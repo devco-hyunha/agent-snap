@@ -23,7 +23,7 @@
 
 ## 잔여 (T2 구조 점검 이관분)
 
-- 상태: 진행 (R1·R2 구현 완료·게이트 3종 Windows·WSL 통과. T3 상세 문서는 `docs/tasks/03/01-tool-trait/T3-structure-fix.md`. 독립 리뷰 대기)
+- 상태: 완료 (R1·R2 구현 완료·게이트 3종 Windows·WSL 통과. T3 상세 문서는 `docs/tasks/03/01-tool-trait/T3-structure-fix.md`. 독립 리뷰 r1 미달 minor 3건 → 문서 보정·코드 확정. 커밋 `1371b0c` → PR #19로 `feature/agent` 병합)
 
 | 번호 | 대상 | 위반 사유 | 할 일 |
 |---|---|---|---|

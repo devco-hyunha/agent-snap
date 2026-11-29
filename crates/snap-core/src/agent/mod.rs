@@ -1,1 +1,35 @@
-//! 에이전트 실행 모듈 자리.
+//! 에이전트 루프 모듈 자리. 선언·재수출 골격만 둔다.
+mod arguments;
+mod chat_request;
+mod detect;
+mod fallback;
+mod loop_record;
+mod outcome;
+mod prompt;
+mod record;
+mod request;
+mod run;
+mod support;
+mod tool_run;
+mod tools_spec;
+mod types;
+
+pub use arguments::parse_tool_arguments;
+pub use chat_request::chat_request;
+pub use detect::fallback_point_of;
+pub use detect::is_tool_unsupported_status;
+pub use detect::tool_unsupported_of;
+pub use fallback::FallbackPoint;
+pub use outcome::LoopAnswer;
+pub use outcome::LoopOutcome;
+pub use prompt::system_text;
+pub use record::MessageRecord;
+pub use request::LoopLimits;
+pub use request::LoopRequest;
+pub use run::AgentLoop;
+pub use support::ToolUnsupportedError;
+pub use tool_run::run_call;
+pub use tools_spec::tools_spec;
+pub use types::RecordedMessage;
+pub use types::RecordedToolCall;
+pub use types::Role;

@@ -36,6 +36,11 @@ impl ToolRegistry {
             .map(Box::as_ref)
     }
 
+    /// 등록한 도구 목록. 등록 순서대로 읽기.
+    pub fn tools(&self) -> &[Box<dyn Tool>] {
+        &self.tools
+    }
+
     /// 등록한 도구 수.
     pub fn len(&self) -> usize {
         self.tools.len()

@@ -1,7 +1,7 @@
 # 03-2 에이전트 루프·호출 형식 1안: 상세 기획
 
-- 상태: 계획 (착수 승인 대기)
-- 상위 문서: [../../03-agent-loop-tools.md](../../03-agent-loop-tools.md), 선행: [03-1](../01/plan.md) (완료·r2 PASS 2026-11-29)
+- 상태: 완료 (T1 r2 PASS, T2 r3 PASS 2026-11-29. T3 구조 점검 잔여 1건(R1 `run.rs` 책임 동거) → T4 구현 → r1 미달 major 2·minor 4 → 보정 → r2 미달 minor 1 → 근거 보정·코드 확정. 03-2 작업 전체 리뷰 r3 미달 minor 2건 → 문서·독스트링 보정·코드 확정(HARNESS 9절로 r4 재리뷰는 열지 않음). PR #20으로 `feature/agent` 병합 완료. 리뷰 기록 `docs/reviews/03/03-2-t1-r2.md`·`03-2-t2-r3.md`·`03-2-t4-r1-r2.md`·`03-2-full-r3.md`)
+- 상위 문서: [../../03-agent-loop-tools.md](../../03-agent-loop-tools.md), 선행: [03-1](../01/plan.md) (완료·r2 PASS 2026-11-29, T2 구조 점검·잔여 R1·R2(T3)까지 확정, PR #18로 `feature/agent` 병합)
 
 ## 목적
 
@@ -37,15 +37,16 @@
 |---|---|---|---|---|---|
 | T1 루프 골격·1안 경로 | 시스템 프롬프트 조립, 메시지 기록, 1안 왕복, 반복 상한·종료 | 2안 본문, 도구 본문 | 루프 모듈 + 모의 서버 시험 | cargo fmt/clippy/test | 03-1 |
 | T2 폴백 연결 지점 | 미지원 감지 인터페이스·4xx 판별·전환 후보 기록 자리 | 2안 조립 본문 | 감지 타입 + 시험 | cargo fmt/clippy/test | T1 |
-| T3 구조 점검 (미커밋 작업 파일 전수) | 03-2가 만든 파일 전수를 PROJECT_RULES 개발 규칙에 견줘 표로 남긴다 | 코드 변경·커밋·파일 삭제 | 구조 점검 표 산출물, 위반 잔여 이관 | 주석 전용 경량 게이트 | T2 |
+| T3 구조 점검 (미커밋 작업 파일 전수) | 03-2가 만든 파일 전수를 PROJECT_RULES 개발 규칙에 견줘 표로 남긴다 | 코드 변경·커밋·파일 삭제 | 구조 점검 표 산출물, 위반 잔여 이관 | 주석 전용 경량 게이트 | T1·T2 |
 
 ## 작업 파일
 
 | 파일 | 작업 | 상태 |
 |---|---|---|
-| `docs/tasks/03/02-agent-loop/T1-agent-loop.md` | 루프 골격·1안 경로 | 계획 |
-| `docs/tasks/03/02-agent-loop/T2-fallback-point.md` | 폴백 연결 지점 | 계획 |
-| `docs/tasks/03/02-agent-loop/T3-structure-check.md` | 구조 점검 (미커밋 작업 파일 전수) | 계획 |
+| `docs/tasks/03/02-agent-loop/T1-agent-loop.md` | 루프 골격·1안 경로 | 완료 (r2 PASS) |
+| `docs/tasks/03/02-agent-loop/T2-fallback-point.md` | 폴백 연결 지점 | 완료 (r3 PASS) |
+| `docs/tasks/03/02-agent-loop/T3-structure-check.md` | 미커밋 작업 파일 전수 구조 점검 | 완료 (표 32종·잔여 1건 이관) |
+| `docs/tasks/03/02-agent-loop/T4-residual-fix.md` | 잔여 R1 보정(책임 분리·책임용 시험) | 완료 (r1 미달 major 2·minor 4 → 보정 → r2 미달 minor 1 → 근거 보정·코드 확정) |
 
 ## AC
 
