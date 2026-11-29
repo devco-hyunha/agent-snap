@@ -41,9 +41,9 @@
 
 | 파일 | 작업 | 상태 |
 |---|---|---|
-| `docs/tasks/03/12-batch-2/T1-web-read.md` | 웹 읽기 도구 | 계획 |
-| `docs/tasks/03/12-batch-2/T2-web-write.md` | 웹 쓰기 도구 | 계획 |
-| `docs/tasks/03/12-batch-2/T3-checkpoint.md` | 체크포인트 | 계획 |
+| `docs/tasks/03/11-web-checkpoint/T1-web-read.md` | 웹 읽기 도구 | 계획 |
+| `docs/tasks/03/11-web-checkpoint/T2-web-write.md` | 웹 쓰기 도구 | 계획 |
+| `docs/tasks/03/11-web-checkpoint/T3-checkpoint.md` | 체크포인트 | 계획 |
 
 ## AC
 

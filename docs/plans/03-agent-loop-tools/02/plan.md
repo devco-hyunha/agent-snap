@@ -1,7 +1,7 @@
 # 03-2 에이전트 루프·호출 형식 1안: 상세 기획
 
-- 상태: 계획
-- 상위 문서: [../../03-agent-loop-tools.md](../../03-agent-loop-tools.md), 선행: [03-1](../01/plan.md)
+- 상태: 계획 (착수 승인 대기)
+- 상위 문서: [../../03-agent-loop-tools.md](../../03-agent-loop-tools.md), 선행: [03-1](../01/plan.md) (완료·r2 PASS 2026-11-29)
 
 ## 목적
 

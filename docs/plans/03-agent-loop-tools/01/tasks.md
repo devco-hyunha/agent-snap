@@ -1,6 +1,6 @@
 # 03-1 작업 계획
 
-- 상태: 계획 (착수 승인 대기)
+- 상태: 완료 (T1 구현 완료·r1 미달(minor 3) 보정 후 r2 PASS 2026-11-29. 리뷰 기록 `docs/reviews/03/03-1-t1-r2.md`)
 - 하네스 전달: T-파일 `읽을 파일`에 `harness/HARNESS.md`, `AGENTS.md`, `harness/PROJECT_RULES.md`, dev-principles 색인(`.claude/skills/dev-principles/SKILL.md`)을 넣는다.
 - 지정 잎(build·review): solid·dry·kiss-yagni·separation·naming·errors·security·testing·comments·workflow.
 - 작업 방식: 세부 작업 하나는 한 번 위임하고 한 번 코드 리뷰로 끝낸다.
