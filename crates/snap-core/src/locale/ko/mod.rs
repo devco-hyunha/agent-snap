@@ -6,5 +6,6 @@ pub mod models;
 pub mod save;
 pub mod selection;
 pub mod sse;
+pub mod tools;
 pub mod transport;
 pub mod validate;

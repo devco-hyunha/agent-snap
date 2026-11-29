@@ -10,5 +10,6 @@ pub use ko::models;
 pub use ko::save;
 pub use ko::selection;
 pub use ko::sse;
+pub use ko::tools;
 pub use ko::transport;
 pub use ko::validate;

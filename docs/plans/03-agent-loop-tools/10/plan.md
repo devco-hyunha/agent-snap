@@ -42,9 +42,9 @@
 
 | 파일 | 작업 | 상태 |
 |---|---|---|
-| `docs/tasks/03/11-batch-1/T1-plan-mode.md` | 계획 모드 | 계획 |
-| `docs/tasks/03/11-batch-1/T2-approval-tiers.md` | 승인 규칙 골격(L1) | 계획 |
-| `docs/tasks/03/11-batch-1/T3-ask-user.md` | ask_user | 계획 |
+| `docs/tasks/03/10-plan-mode/T1-plan-mode.md` | 계획 모드 | 계획 |
+| `docs/tasks/03/10-plan-mode/T2-approval-rules.md` | 승인 규칙 골격(L1) | 계획 |
+| `docs/tasks/03/10-plan-mode/T3-ask-user.md` | ask_user | 계획 |
 
 ## AC
 

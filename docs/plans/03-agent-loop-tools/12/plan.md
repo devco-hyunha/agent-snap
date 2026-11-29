@@ -39,9 +39,9 @@
 
 | 파일 | 작업 | 상태 |
 |---|---|---|
-| `docs/tasks/03/13-batch-3/T1-symbol-tools.md` | 심볼 도구 | 계획 |
-| `docs/tasks/03/13-batch-3/T2-hooks.md` | 훅 | 계획 |
-| `docs/tasks/03/13-batch-3/T3-mcp.md` | MCP 확장 | 계획 |
+| `docs/tasks/03/12-symbol-hooks/T1-symbol-tools.md` | 심볼 도구 | 계획 |
+| `docs/tasks/03/12-symbol-hooks/T2-hooks.md` | 훅 | 계획 |
+| `docs/tasks/03/12-symbol-hooks/T3-mcp.md` | MCP 확장 | 계획 |
 
 ## AC
 
