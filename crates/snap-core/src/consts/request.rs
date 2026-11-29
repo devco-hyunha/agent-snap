@@ -71,3 +71,6 @@ pub const DATA_KEY: &str = "data";
 
 /// 모델 목록 `data` 항목의 식별 키.
 pub const ID_KEY: &str = "id";
+
+/// 도구 결과 메시지에 남기는 호출 id 표시 키. 02-5 `ChatMessage`는 본문에 id 칸이 없어 본문 앞줄에 붙임.
+pub const TOOL_CALL_ID_KEY: &str = "tool_call_id:";

@@ -37,7 +37,7 @@
 | 파일 | 작업 | 상태 |
 |---|---|---|
 | `docs/tasks/03/05-agents-md/T1-agents-md.md` | AGENTS.md 조립 | 계획 |
-| `docs/tasks/03/05-agents-md/T2-structure-check.md` | 구조 점검 (미커밋 작업 파일 전수) | 계획 |
+| `docs/tasks/03/05-agents-md/T2-structure-check.md` | 미커밋 작업 파일 전수 구조 점검 | 계획 |
 
 ## AC
 

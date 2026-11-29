@@ -37,7 +37,7 @@
 | T3 모델 선택 | `--model`·목록 선택·오류 형식 | 기본값 하드코딩 | 모델 선택 + 시험 | cargo fmt/clippy/test | T1 |
 | T4 스모크·보고 | 3형식·배치 골격 포함 과제 3개, `docs/reports/03-smoke.md` | 임의 PASS | 스모크 보고 | 스모크 기록 확인 | T1~T3, 03-4, 03-8, 03-11~13 |
 | T5 잔여 인계 | `## 잔여` 절 기록 | 항목 은폐 | tasks.md 잔여 절 | 문서 확인 | T4 |
-| T6 구조 점검 (미커밋 작업 파일 전수) | 03-10이 만든 파일 전수를 PROJECT_RULES 개발 규칙에 견줘 표로 남긴다 | 코드 변경·커밋·파일 삭제 | 구조 점검 표 산출물, 위반 잔여 이관 | 주석 전용 경량 게이트 | T5 |
+| T6 구조 점검 (미커밋 작업 파일 전수) | 03-10이 만든 파일 전수를 PROJECT_RULES 개발 규칙에 견줘 표로 남긴다 | 코드 변경·커밋·파일 삭제 | 구조 점검 표 산출물, 위반 잔여 이관 | 주석 전용 경량 게이트 | T1~T5 |
 
 ## 작업 파일
 
@@ -48,7 +48,7 @@
 | `docs/tasks/03/13-run-smoke/T3-model-select.md` | 모델 선택 | 계획 |
 | `docs/tasks/03/13-run-smoke/T4-smoke-report.md` | 스모크·보고 | 계획 |
 | `docs/tasks/03/13-run-smoke/T5-handoff.md` | 잔여 인계 | 계획 |
-| `docs/tasks/03/13-run-smoke/T6-structure-check.md` | 구조 점검 (미커밋 작업 파일 전수) | 계획 |
+| `docs/tasks/03/13-run-smoke/T6-structure-check.md` | 미커밋 작업 파일 전수 구조 점검 | 계획 |
 
 ## AC
 

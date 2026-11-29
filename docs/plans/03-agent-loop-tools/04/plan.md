@@ -40,7 +40,7 @@
 | 파일 | 작업 | 상태 |
 |---|---|---|
 | `docs/tasks/03/04-form-protocol/T1-text-protocol-fallback.md` | 2안 폴백 경로 | 계획 |
-| `docs/tasks/03/04-form-protocol/T2-structure-check.md` | 구조 점검 (미커밋 작업 파일 전수) | 계획 |
+| `docs/tasks/03/04-form-protocol/T2-structure-check.md` | 미커밋 작업 파일 전수 구조 점검 | 계획 |
 
 ## AC
 

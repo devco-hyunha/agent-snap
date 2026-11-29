@@ -72,7 +72,7 @@
 - 도구 미지원 서버·모델
   - 링크: [llama.cpp 함수 호출](https://github.com/ggml-org/llama.cpp/blob/master/docs/function-calling.md), [OpenRouter 도구 호출](https://openrouter.ai/docs/guides/features/tool-calling)
   - 핵심: llama.cpp 서버는 `--jinja`와 도구를 아는 채팅 템플릿이 있어야 하고, 템플릿을 모르면 Generic 처리로 떨어져 토큰이 더 들고 효율이 낮다. `/props`의 `chat_template`, `chat_template_tool_use`로 확인할 수 있다. 극단적인 KV 캐시 양자화는 도구 호출을 해칠 수 있다. OpenRouter는 `supported_parameters=tools`로 모델을 거를 수 있다고 한다. 도구를 못 쓰는 모델이 오류를 내는지 무시하는지는 열어 본 문서 어디에도 적혀 있지 않아 확인하지 못했다.
-  - 적용 위치: 4xx 응답은 루프가 도구 미지원 오류로 알린다. 판별 방식은 스모크에서 확정한다.
+  - 적용 위치: 4xx 응답은 루프가 도구 미지원 오류로 알린다. 03-2 T2 적용: 코드 표는 `crates/snap-core/src/consts/agent.rs`의 `TOOL_UNSUPPORTED_STATUS_CODES`(결정 25 다시 볼 점 표), 감지 로직은 `crates/snap-core/src/agent/detect.rs`. 본문 글자·`type` 판별은 쓰지 않는다. 스모크(03-10)에서 표 실측을 다시 본다.
   - 미적용: 모델 목록 메타데이터(`supported_parameters`)로 사전 판별(서버마다 없어서 공통 근거가 안 됨).
 - 작은 모델의 도구 호출 신뢰성
   - 링크: [arXiv 2609.07370](https://arxiv.org/abs/2609.07370)

@@ -3,6 +3,7 @@ pub mod en;
 pub mod ko;
 
 // 언어 전환 지점. 도메인별 재수출 줄의 ko를 en으로 바꾸면 문구가 바뀜.
+pub use ko::agent;
 pub use ko::config;
 pub use ko::credentials;
 pub use ko::jsonc;
