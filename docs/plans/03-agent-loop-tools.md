@@ -1,6 +1,6 @@
 # 03 에이전트 루프와 도구
 
-- 상태: 진행 (세부 계획 13종·결정 23~26·연구 기록 2종 작성 완료, 문서 리뷰 r5 PASS. 순서 1의 03-1 완료: r2 PASS 2026-11-29, 리뷰 기록 `docs/reviews/03/03-1-t1-r2.md`. 순서 2의 03-2 착수 대기)
+- 상태: 진행 (세부 계획 13종·결정 23~26·연구 기록 2종 작성 완료, 문서 리뷰 r5 PASS. 순서 1의 03-1 T1 완료: r2 PASS 2026-11-29. 03-1 T2 구조 점검은 r1 미달 3건 보정 후 r2 미달(major 1·minor 4) → 문서 정본 보정 완료(HARNESS 9절로 r3 재리뷰는 열지 않음). 잔여 R1·R2는 T3에서 구현 완료·게이트 3종 Windows·WSL 통과, 독립 리뷰 r1 미달 minor 3건 → 문서 보정·코드 확정. 순서 2의 03-2 착수 대기. 전 계획 39종에 구조 점검·11잎·Windows·Linux 동등 반영. 리뷰 기록 `docs/reviews/03/03-1-t1-r2.md`·`03-1-t2-r1.md`·`03-1-t2-r2.md`·`03-1-t3-r1.md`)
 
 ## 근거(선행 계획 잔여)
 - 02 `tasks.md`의 `## 잔여` 절을 포인터로 따라간다. 잔여 PASS 뒤에 착수한다.
@@ -103,9 +103,12 @@
 각 세부 작업의 tasks.md는 이 절을 따른다.
 - 문서 규격: `plan.md`에 `## 작업계획` 표와 `## 작업 파일` 표, T-파일은 `docs/tasks/03/...`에 둔다.
 - 하네스 전달: T-파일 `읽을 파일`에 `harness/HARNESS.md`, `AGENTS.md`, `harness/PROJECT_RULES.md` 개발 규칙 절, dev-principles 경로를 넣는다.
+- 지정 잎(build·review 11종): solid·dry·kiss-yagni·separation·naming·errors·security·testing·comments·workflow·constants-locale.
 - 작업 방식: 한 번 위임하고 한 번 코드 리뷰로 끝낸다.
 - 검증 명령: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`.
-- 공통 DoD: 그 세부 작업의 AC를 충족한다. 검증 명령이 통과한다. `docs/RESEARCH.md` 적용 위치를 갱신했다. 코드 품질 리뷰(review-harness 체크리스트와 dev-principles 2~11절, 테스트 코드 포함)가 PASS했고 기록이 `docs/reviews/03/`에 있다.
+- 마지막 단계는 항상 `구조 점검`으로 둔다. 커밋되지 않은 모든 작업 파일을 PROJECT_RULES 개발 규칙에 견줘 표로 남긴다. 점검 항목은 PROJECT_RULES 개발 규칙의 구조 점검 항목을 따른다.
+- Windows·Linux 동등: 지원 대상은 Windows와 Linux 동등이고 같은 커밋에서 서로 한 번씩 검증한다. Windows는 로컬 게이트 3종, Linux는 `wsl -d Ubuntu -- bash -lc`로 게이트 3종을 돌린다. `.rs`를 바꾼 작업은 양쪽 검증을 DoD에 둔다.
+- 공통 DoD: 그 세부 작업의 AC를 충족한다. 검증 명령이 통과한다. Windows·Linux 동등 검증을 마쳤다. `docs/RESEARCH.md` 적용 위치를 갱신했다. 코드 품질 리뷰(review-harness 체크리스트와 dev-principles 2~11절, 테스트 코드 포함)가 PASS했고 기록이 `docs/reviews/03/`에 있다. 구조 점검 표 산출물이 있고 위반 잔여를 같은 계획 잔여로 이관했다.
 
 ## AC
 1. 모의 서버 시나리오에서 도구 호출 → 결과 전달 → 최종 답 루프가 끝까지 돈다.
@@ -136,4 +139,6 @@
 ## DoD
 AC 충족, 검증 통과, 리뷰 PASS.
 - 추가: 03 완료 시 "코딩 한 바퀴" 기본 도구가 전부 갖춰진 상태여 한다. 기능 목록과 대조한 결과를 `docs/reports/03-smoke.md`에 남긴다. 목록의 후보 중 04 배치 항목을 04 기획에 넘기는지 확인한다.
+- Windows·Linux 동등: 세부 작업마다 Windows 로컬 게이트 3종과 WSL(Ubuntu) 게이트 3종을 같은 커밋에서 한 번씩 검증한다.
+- 구조 점검: 세부 작업마다 마지막 단계로 구조 점검 표를 남기고, 위반 잔여를 같은 계획 잔여로 이관한다.
 - 인계: 03 잔여(미완료 세부 작업·미리뷰 항목)를 `tasks.md`에 남긴다. 04에 넘길 규칙 계층·세션 상태 관리를 04 계획의 근거 절이 가리키게 한다.

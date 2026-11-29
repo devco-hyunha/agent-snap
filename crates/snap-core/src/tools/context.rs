@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use crate::config::types::Config;
-use crate::tools::approver::Approver;
+use crate::tools::approval::Approver;
 
 /// 도구 실행에 주입하는 값. 작업 폴더·승인자·설정값.
 ///

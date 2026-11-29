@@ -36,4 +36,5 @@
 
 ## DoD
 AC 충족, 검증 통과, 리뷰 PASS.
+- 공통 기준: 세부 작업은 지정 잎 11종(solid·dry·kiss-yagni·separation·naming·errors·security·testing·comments·workflow·constants-locale)을 따르고, 마지막 단계로 구조 점검 표를 남기며, Windows 로컬·WSL(Ubuntu) 게이트 3종 동등 검증을 같은 커밋에서 한다.
 - 인계: 07 잔여는 `tasks.md`의 `## 잔여` 절에 남긴다. 08에 넘길 승인 목록·런타임 확인 순서를 08 계획 근거 절이 가리키게 한다.

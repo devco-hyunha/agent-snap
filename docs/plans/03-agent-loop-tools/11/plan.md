@@ -36,6 +36,7 @@
 | T1 웹 읽기 도구 | URL 본문 읽기, 크기 제한 | 브라우저 자동화 | 웹 읽기 도구 + 시험 | cargo fmt/clippy/test | 03-3·03-11 |
 | T2 웹 쓰기 도구 | 저장·업로드, 승인 규칙 결합 | 무인 업로드 | 웹 쓰기 도구 + 시험 | cargo fmt/clippy/test | T1·03-11 |
 | T3 체크포인트 | 변화 전 상태 기록, 되돌리기 승인 | 무제한 보존 | 체크포인트 + 시험 | cargo fmt/clippy/test | 03-3·03-11 |
+| T4 구조 점검 (미커밋 작업 파일 전수) | 03-12가 만든 파일 전수를 PROJECT_RULES 개발 규칙에 견줘 표로 남긴다 | 코드 변경·커밋·파일 삭제 | 구조 점검 표 산출물, 위반 잔여 이관 | 주석 전용 경량 게이트 | T3 |
 
 ## 작업 파일
 
@@ -44,6 +45,7 @@
 | `docs/tasks/03/11-web-checkpoint/T1-web-read.md` | 웹 읽기 도구 | 계획 |
 | `docs/tasks/03/11-web-checkpoint/T2-web-write.md` | 웹 쓰기 도구 | 계획 |
 | `docs/tasks/03/11-web-checkpoint/T3-checkpoint.md` | 체크포인트 | 계획 |
+| `docs/tasks/03/11-web-checkpoint/T4-structure-check.md` | 구조 점검 (미커밋 작업 파일 전수) | 계획 |
 
 ## AC
 
@@ -56,4 +58,4 @@
 
 ## DoD
 
-AC 충족, 검증 통과, 리뷰 PASS(`docs/reviews/03/`). Windows·Linux 동등 확인.
+AC 충족, 검증 통과(Windows 로컬·WSL Ubuntu 게이트 3종), 리뷰 PASS(`docs/reviews/03/`), Windows·Linux 동등 확인, 구조 점검 표 산출물·위반 잔여 같은 계획 이관.

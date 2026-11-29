@@ -37,6 +37,7 @@
 | T2 목록·검색 도구 | list_dir·glob·grep, 고정 제외 | `.gitignore` 해석 | 도구 파일 + 시험 | cargo fmt/clippy/test | T1 |
 | T3 경로 경계·비밀 차단 | 작업 폴더 밖 거부, `snap.jsonc`·`credentials.jsonc` 차단 | `.env` 계열(별도 작업) | 경계·차단 모듈 + 시험 | cargo fmt/clippy/test | T1·T2 |
 | T4 `.env` 계열 차단 | `.env`·`.env`로 시작하는 파일 읽기·쓰기·목록·검색 차단 | 규칙 해석 일반화 | 차단 모듈 확장 + 시험 | cargo fmt/clippy/test | T3 |
+| T5 구조 점검 (미커밋 작업 파일 전수) | 03-3이 만든 파일 전수를 PROJECT_RULES 개발 규칙에 견줘 표로 남긴다 | 코드 변경·커밋·파일 삭제 | 구조 점검 표 산출물, 위반 잔여 이관 | 주석 전용 경량 게이트 | T4 |
 
 ## 작업 파일
 
@@ -46,6 +47,7 @@
 | `docs/tasks/03/03-file-tools/T2-list-search-tools.md` | 목록·검색 | 계획 |
 | `docs/tasks/03/03-file-tools/T3-path-guard.md` | 경로 경계·비밀 차단 | 계획 |
 | `docs/tasks/03/03-file-tools/T4-env-block.md` | `.env` 계열 차단 | 계획 |
+| `docs/tasks/03/03-file-tools/T5-structure-check.md` | 구조 점검 (미커밋 작업 파일 전수) | 계획 |
 
 ## AC
 
@@ -61,4 +63,4 @@
 
 ## DoD
 
-AC 충족, 검증 통과, 리뷰 PASS(`docs/reviews/03/`).
+AC 충족, 검증 통과(Windows 로컬·WSL Ubuntu 게이트 3종), 리뷰 PASS(`docs/reviews/03/`), 구조 점검 표 산출물·위반 잔여 같은 계획 이관.

@@ -45,6 +45,13 @@
 - 04-3 슬래시 커맨드·상태 라인·출력 형식.
 - 04-4 서버 층(04-1 뒤에 착수): axum 기반 HTTP 서버로 세션 이어가기·승인 요청·스트리밍 표시를 외부 접속에서 쓰게 한다. 서버가 받아들이는 주소와 포트는 `snap.jsonc` 설정에 두고, 계정(ID)과 비밀번호는 사용자 설정 폴더의 자격 파일(`credentials.jsonc`)에만 두고, 런타임에는 환경 변수로 주입한다. 기본 수신 주소는 로컬 루프백(127.0.0.1)이고, 외부(IP·도메인)로 여는 것은 설정으로 켠 때만 허용하고 인증을 거친다. 서버 모듈은 `snap-core/src/server/`에 자리만 잡아 두고, 모듈 목록 정본(`harness/PROJECT_RULES.md`와 `docs/plans/01-foundation.md`)에 `server`를 함께 적는다. 세부 설계(라우트·인증 세션 유지·TLS)는 04-4 착수 시 plan.md·spec.md·tasks.md를 `docs/plans/04-cli-session-context/server/`에 작성해 확정한다.
 
+### 세부 작업 공통 기준
+각 세부 작업의 tasks.md는 이 절을 따른다.
+- 지정 잎(build·review 11종): solid·dry·kiss-yagni·separation·naming·errors·security·testing·comments·workflow·constants-locale.
+- 마지막 단계는 항상 `구조 점검`으로 두고, 커밋되지 않은 모든 작업 파일을 PROJECT_RULES 개발 규칙에 견줘 표로 남긴다.
+- Windows·Linux 동등: Windows 로컬 게이트 3종과 WSL(Ubuntu) 게이트 3종을 같은 커밋에서 한 번씩 검증한다. `.rs`를 바꾼 작업은 양쪽 검증을 DoD에 둔다.
+- 검증 명령: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`.
+
 ## AC
 1. Ctrl+C가 현재 스트림만 끊고 세션은 유지된다(테스트 또는 기록).
 2. 세션을 저장하고 이어 가면 대화가 이어진다(테스트).

@@ -34,6 +34,7 @@
 | T1 심볼 도구 | 기호 위치 탐색 도구, 경계·크기 규칙 | 자체 파서 개발 | 심볼 도구 + 시험 | cargo fmt/clippy/test | 03-3 |
 | T2 훅 | 실행 전·후 지점, 승인 게이트 결합 | 무승인 훅 실행 | 훅 지점 + 시험 | cargo fmt/clippy/test | 03-11 |
 | T3 MCP 확장 | 외부 도구 등록, 승인 규칙 결합 | 서버 구현 | MCP 등록 + 시험 | cargo fmt/clippy/test | 03-1·03-11 |
+| T4 구조 점검 (미커밋 작업 파일 전수) | 03-13이 만든 파일 전수를 PROJECT_RULES 개발 규칙에 견줘 표로 남긴다 | 코드 변경·커밋·파일 삭제 | 구조 점검 표 산출물, 위반 잔여 이관 | 주석 전용 경량 게이트 | T3 |
 
 ## 작업 파일
 
@@ -42,6 +43,7 @@
 | `docs/tasks/03/12-symbol-hooks/T1-symbol-tools.md` | 심볼 도구 | 계획 |
 | `docs/tasks/03/12-symbol-hooks/T2-hooks.md` | 훅 | 계획 |
 | `docs/tasks/03/12-symbol-hooks/T3-mcp.md` | MCP 확장 | 계획 |
+| `docs/tasks/03/12-symbol-hooks/T4-structure-check.md` | 구조 점검 (미커밋 작업 파일 전수) | 계획 |
 
 ## AC
 
@@ -54,4 +56,4 @@
 
 ## DoD
 
-AC 충족, 검증 통과, 리뷰 PASS(`docs/reviews/03/`). Windows·Linux 동등 확인.
+AC 충족, 검증 통과(Windows 로컬·WSL Ubuntu 게이트 3종), 리뷰 PASS(`docs/reviews/03/`), Windows·Linux 동등 확인, 구조 점검 표 산출물·위반 잔여 같은 계획 이관.

@@ -1,4 +1,4 @@
-//! T1 시험: `Tool` 트레이트 계약 책임. 가짜 도구로 이름·설명·스키마·실행 왕복 확인.
+//! T1 시험: `Tool` 트레이트 계약 책임. 가짜 도구로 이름·설명·스키마·실행 왕복 확인. 컨텍스트 필드 확인은 `context.rs`가 맡음.
 
 use serde_json::json;
 
@@ -15,21 +15,12 @@ use crate::materials::test_dir;
 #[test]
 fn fake_tool_reports_name_description_schema() {
     let tool = FakeTool::new("read_file", false, empty_success());
-    let working_dir = test_dir();
-    let config = config();
-    let approver = approver();
-    let context = ToolContext::new(working_dir.as_path(), &config, &approver);
 
     assert_eq!(tool.name(), "read_file", "name is the registry key");
     assert!(!tool.description().is_empty(), "description is not empty");
 
     let schema = tool.schema();
     assert_eq!(schema["type"], "object", "schema is an object schema");
-    assert_eq!(
-        context.working_dir,
-        working_dir.as_path(),
-        "context keeps working dir"
-    );
 }
 
 #[test]

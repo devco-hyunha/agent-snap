@@ -31,12 +31,14 @@
 | 작업 | 범위 | 금지 | 산출물 | 검증 명령 | 선행 작업 |
 |---|---|---|---|---|---|
 | T1 프로세스 트리 종료 | Job Object·프로세스 그룹 조립, 손자 포함 종료 | breakaway 허용, 격리 | 트리 종료 모듈(OS별 파일) + 시험 | cargo fmt/clippy/test | 03-6 |
+| T2 구조 점검 (미커밋 작업 파일 전수) | 03-7이 만든 파일 전수를 PROJECT_RULES 개발 규칙에 견줘 표로 남긴다 | 코드 변경·커밋·파일 삭제 | 구조 점검 표 산출물, 위반 잔여 이관 | 주석 전용 경량 게이트 | T1 |
 
 ## 작업 파일
 
 | 파일 | 작업 | 상태 |
 |---|---|---|
 | `docs/tasks/03/07-process-tree/T1-process-tree.md` | 트리 종료 | 계획 |
+| `docs/tasks/03/07-process-tree/T2-structure-check.md` | 구조 점검 (미커밋 작업 파일 전수) | 계획 |
 
 ## AC
 
@@ -47,4 +49,4 @@
 
 ## DoD
 
-AC 충족, 검증 통과, 리뷰 PASS(`docs/reviews/03/`). Windows·Linux 동등 확인.
+AC 충족, 검증 통과(Windows 로컬·WSL Ubuntu 게이트 3종), 리뷰 PASS(`docs/reviews/03/`), Windows·Linux 동등 확인, 구조 점검 표 산출물·위반 잔여 같은 계획 이관.
