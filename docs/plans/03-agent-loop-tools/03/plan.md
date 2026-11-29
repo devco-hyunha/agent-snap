@@ -1,7 +1,7 @@
 # 03-3 파일 도구·검색 도구·비밀 파일 차단: 상세 기획
 
 - 상태: 계획
-- 상위 문서: [../../03-agent-loop-tools.md](../../03-agent-loop-tools.md), 선행: [03-1](../01/plan.md), [03-2](../02/plan.md)
+- 상위 문서: [../../03-agent-loop-tools.md](../../03-agent-loop-tools.md), 선행: [03-1](../01/plan.md) (완료·T2 구조 점검·잔여 R1·R2(T3) 확정, `feature/agent` 병합), [03-2](../02/plan.md) (완료·T3 점검 잔여 R1(T4)·작업 전체 리뷰 확정, `feature/agent` 병합 완료 가정)
 
 ## 목적
 
@@ -37,7 +37,7 @@
 | T2 목록·검색 도구 | list_dir·glob·grep, 고정 제외 | `.gitignore` 해석 | 도구 파일 + 시험 | cargo fmt/clippy/test | T1 |
 | T3 경로 경계·비밀 차단 | 작업 폴더 밖 거부, `snap.jsonc`·`credentials.jsonc` 차단 | `.env` 계열(별도 작업) | 경계·차단 모듈 + 시험 | cargo fmt/clippy/test | T1·T2 |
 | T4 `.env` 계열 차단 | `.env`·`.env`로 시작하는 파일 읽기·쓰기·목록·검색 차단 | 규칙 해석 일반화 | 차단 모듈 확장 + 시험 | cargo fmt/clippy/test | T3 |
-| T5 구조 점검 (미커밋 작업 파일 전수) | 03-3이 만든 파일 전수를 PROJECT_RULES 개발 규칙에 견줘 표로 남긴다 | 코드 변경·커밋·파일 삭제 | 구조 점검 표 산출물, 위반 잔여 이관 | 주석 전용 경량 게이트 | T4 |
+| T5 구조 점검 (미커밋 작업 파일 전수) | 03-3이 만든 파일 전수를 PROJECT_RULES 개발 규칙에 견줘 표로 남긴다 | 코드 변경·커밋·파일 삭제 | 구조 점검 표 산출물, 위반 잔여 이관 | 주석 전용 경량 게이트 | T1~T4 |
 
 ## 작업 파일
 
@@ -47,7 +47,7 @@
 | `docs/tasks/03/03-file-tools/T2-list-search-tools.md` | 목록·검색 | 계획 |
 | `docs/tasks/03/03-file-tools/T3-path-guard.md` | 경로 경계·비밀 차단 | 계획 |
 | `docs/tasks/03/03-file-tools/T4-env-block.md` | `.env` 계열 차단 | 계획 |
-| `docs/tasks/03/03-file-tools/T5-structure-check.md` | 구조 점검 (미커밋 작업 파일 전수) | 계획 |
+| `docs/tasks/03/03-file-tools/T5-structure-check.md` | 미커밋 작업 파일 전수 구조 점검 | 계획 |
 
 ## AC
 

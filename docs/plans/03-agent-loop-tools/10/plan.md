@@ -37,7 +37,7 @@
 | T1 계획 모드 | 읽기·검색만 허용 모드, 쓰기·명령 닫기 | 쓰기 개방 | 계획 모드 + 시험 | cargo fmt/clippy/test | 03-2·03-3 |
 | T2 승인 규칙 골격 | 규칙 테이블(3열) 골격, L1 판정, L2·L3는 상수·자리만 | 패턴 자동 허용, L2·L3 판정 구현 | 승인 규칙 골격 + 시험 | cargo fmt/clippy/test | 03-6 |
 | T3 ask_user | 질문 생성·기록·대기 | 임의 진행 | ask_user 도구 + 시험 | cargo fmt/clippy/test | T2 |
-| T4 구조 점검 (미커밋 작업 파일 전수) | 03-11이 만든 파일 전수를 PROJECT_RULES 개발 규칙에 견줘 표로 남긴다 | 코드 변경·커밋·파일 삭제 | 구조 점검 표 산출물, 위반 잔여 이관 | 주석 전용 경량 게이트 | T3 |
+| T4 구조 점검 (미커밋 작업 파일 전수) | 03-11이 만든 파일 전수를 PROJECT_RULES 개발 규칙에 견줘 표로 남긴다 | 코드 변경·커밋·파일 삭제 | 구조 점검 표 산출물, 위반 잔여 이관 | 주석 전용 경량 게이트 | T1~T3 |
 
 ## 작업 파일
 
@@ -46,7 +46,7 @@
 | `docs/tasks/03/10-plan-mode/T1-plan-mode.md` | 계획 모드 | 계획 |
 | `docs/tasks/03/10-plan-mode/T2-approval-rules.md` | 승인 규칙 골격(L1) | 계획 |
 | `docs/tasks/03/10-plan-mode/T3-ask-user.md` | ask_user | 계획 |
-| `docs/tasks/03/10-plan-mode/T4-structure-check.md` | 구조 점검 (미커밋 작업 파일 전수) | 계획 |
+| `docs/tasks/03/10-plan-mode/T4-structure-check.md` | 미커밋 작업 파일 전수 구조 점검 | 계획 |
 
 ## AC
 
