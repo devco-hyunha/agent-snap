@@ -2,7 +2,7 @@
 
 - 상태: 계획 (착수 승인 대기)
 - 하네스 전달: T-파일 `읽을 파일`에 `harness/HARNESS.md`, `AGENTS.md`, `harness/PROJECT_RULES.md`, dev-principles 색인(`.claude/skills/dev-principles/SKILL.md`)을 넣는다.
-- 지정 잎(build·review): solid·dry·kiss-yagni·separation·naming·errors·security·testing·comments·workflow.
+- 지정 잎(build·review): solid·dry·kiss-yagni·separation·naming·errors·security·testing·comments·workflow·constants-locale.
 - 작업 방식: 세부 작업 하나는 한 번 위임하고 한 번 코드 리뷰로 끝낸다.
 - 검증 명령: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`(게이트 3종).
 
@@ -39,8 +39,14 @@
 - 확인: 잔여 절 기록.
 - 검증: 문서 확인.
 
+### T6 구조 점검 (미커밋 작업 파일 전수)
+- 범위: 03-10이 만든 파일 전수를 PROJECT_RULES 개발 규칙에 견줘 표로 남긴다.
+- 금지: 코드 변경·커밋·파일 삭제.
+- 확인: 대상 파일 전수 표, 위반 여부와 잔여 이관 목록.
+- 검증: 주석 전용 경량 게이트(`cargo fmt --check`).
+
 ## 테스트 계획
 모의 서버 재료로 네트워크 없이 확인한다. 스모크는 실제 엔드포인트 설정을 가진 때만 수행하고, 없으면 수행 기록을 잔여로 남긴다.
 
 ## DoD
-AC 1~7 충족, 게이트 3종 통과, `docs/reviews/03/`에 리뷰 PASS 기록, 문서 연쇄 반영 목록 완료. Plan 03 완료 시 "코딩 한 바퀴" 기본 도구 목록 대조 결과를 스모크 보고에 남긴다.
+AC 1~7 충족, 게이트 3종 통과, Windows·Linux 동등 검증(Windows 로컬·WSL Ubuntu 게이트 3종), `docs/reviews/03/`에 리뷰 PASS 기록, 문서 연쇄 반영 목록 완료, 구조 점검 표 산출물·위반 잔여 같은 계획 이관. Plan 03 완료 시 "코딩 한 바퀴" 기본 도구 목록 대조 결과를 스모크 보고에 남긴다.

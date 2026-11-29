@@ -47,6 +47,13 @@
 - 05-3 교정 루프(4전략)와 재시도 상한, 세션 로그 이벤트 기록
 - 05-4 판정 모델 수용용 인터페이스 문서화
 
+### 세부 작업 공통 기준
+각 세부 작업의 tasks.md는 이 절을 따른다.
+- 지정 잎(build·review 11종): solid·dry·kiss-yagni·separation·naming·errors·security·testing·comments·workflow·constants-locale.
+- 마지막 단계는 항상 `구조 점검`으로 두고, 커밋되지 않은 모든 작업 파일을 PROJECT_RULES 개발 규칙에 견줘 표로 남긴다.
+- Windows·Linux 동등: Windows 로컬 게이트 3종과 WSL(Ubuntu) 게이트 3종을 같은 커밋에서 한 번씩 검증한다. `.rs`를 바꾼 작업은 양쪽 검증을 DoD에 둔다.
+- 검증 명령: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`.
+
 ## AC
 1. 감시기마다 양성·음성 단위 테스트가 있고, 코드 블록 안의 한자·영어는 감지하지 않는다.
 2. 모의 서버로 감지 → 중단 → 교정 → 재생성 흐름과 재시도 상한을 확인한다.

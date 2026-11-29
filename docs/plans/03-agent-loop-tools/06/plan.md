@@ -35,12 +35,14 @@
 | 작업 | 범위 | 금지 | 산출물 | 검증 명령 | 선행 작업 |
 |---|---|---|---|---|---|
 | T1 run_command·승인자 | 도구 본문, 승인자 기본 구현, 실행·승인 deadline, 동작 단위 승인 표시 | 트리 종료, 백그라운드 | 도구·승인자 모듈 + 상수·locale + 시험 | cargo fmt/clippy/test | 03-2·03-3 |
+| T2 구조 점검 (미커밋 작업 파일 전수) | 03-6이 만든 파일 전수를 PROJECT_RULES 개발 규칙에 견줘 표로 남긴다 | 코드 변경·커밋·파일 삭제 | 구조 점검 표 산출물, 위반 잔여 이관 | 주석 전용 경량 게이트 | T1 |
 
 ## 작업 파일
 
 | 파일 | 작업 | 상태 |
 |---|---|---|
 | `docs/tasks/03/06-run-command/T1-run-command.md` | run_command·승인자 | 계획 |
+| `docs/tasks/03/06-run-command/T2-structure-check.md` | 구조 점검 (미커밋 작업 파일 전수) | 계획 |
 
 ## AC
 
@@ -58,4 +60,4 @@
 
 ## DoD
 
-AC 충족, 검증 통과, 리뷰 PASS(`docs/reviews/03/`).
+AC 충족, 검증 통과(Windows 로컬·WSL Ubuntu 게이트 3종), 리뷰 PASS(`docs/reviews/03/`), 구조 점검 표 산출물·위반 잔여 같은 계획 이관.

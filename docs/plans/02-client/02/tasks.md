@@ -3,7 +3,7 @@
 - 상태: 완료 (T1~T5 완료·전체 리뷰 PASS 2026-11-24. R 값 검증·자격 파일·이름 규칙 SRP 분리 R1~R4 리뷰 PASS. T6 구조 점검 완료. 커밋 `0090f3a`, PR #4 병합으로 `feature/client` 반영 완료)
 - 상위 문서: [plan.md](plan.md), [spec.md](spec.md)
 - 하네스 전달: T-파일 `읽을 파일`에 `harness/HARNESS.md`, `AGENTS.md`, `harness/PROJECT_RULES.md`, dev-principles 색인(`.agents/skills/dev-principles/SKILL.md`, Cursor·Claude는 `.claude/skills/…`)을 넣는다.
-- 지정 잎(build·review): solid·dry·kiss-yagni·separation·naming·errors·security·testing·comments·workflow.
+- 지정 잎(build·review): solid·dry·kiss-yagni·separation·naming·errors·security·testing·comments·workflow·constants-locale.
 - 작업 방식: 세부 작업 하나는 한 번 위임하고 한 번 코드 리뷰로 끝낸다.
 - 검증 명령: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`(게이트 3종). Windows 로컬과 WSL(Ubuntu) 양쪽.
 

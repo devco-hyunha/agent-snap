@@ -1,6 +1,6 @@
 //! 승인자 트레이트 선언 자리. `Tool` 트레이트와 분리된 확인 계약.
 
-use crate::tools::approval::Approval;
+use crate::tools::approval::result::Approval;
 
 /// 도구 실행 전에 확인을 받는 계약. 03-1은 선언만 두고 기본 구현은 03-6에서 만듦.
 ///

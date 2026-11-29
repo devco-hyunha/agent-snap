@@ -37,6 +37,7 @@
 |---|---|---|---|---|---|
 | T1 루프 골격·1안 경로 | 시스템 프롬프트 조립, 메시지 기록, 1안 왕복, 반복 상한·종료 | 2안 본문, 도구 본문 | 루프 모듈 + 모의 서버 시험 | cargo fmt/clippy/test | 03-1 |
 | T2 폴백 연결 지점 | 미지원 감지 인터페이스·4xx 판별·전환 후보 기록 자리 | 2안 조립 본문 | 감지 타입 + 시험 | cargo fmt/clippy/test | T1 |
+| T3 구조 점검 (미커밋 작업 파일 전수) | 03-2가 만든 파일 전수를 PROJECT_RULES 개발 규칙에 견줘 표로 남긴다 | 코드 변경·커밋·파일 삭제 | 구조 점검 표 산출물, 위반 잔여 이관 | 주석 전용 경량 게이트 | T2 |
 
 ## 작업 파일
 
@@ -44,6 +45,7 @@
 |---|---|---|
 | `docs/tasks/03/02-agent-loop/T1-agent-loop.md` | 루프 골격·1안 경로 | 계획 |
 | `docs/tasks/03/02-agent-loop/T2-fallback-point.md` | 폴백 연결 지점 | 계획 |
+| `docs/tasks/03/02-agent-loop/T3-structure-check.md` | 구조 점검 (미커밋 작업 파일 전수) | 계획 |
 
 ## AC
 
@@ -59,4 +61,4 @@
 
 ## DoD
 
-AC 충족, 검증 통과, 리뷰 PASS(`docs/reviews/03/`).
+AC 충족, 검증 통과(Windows 로컬·WSL Ubuntu 게이트 3종), 리뷰 PASS(`docs/reviews/03/`), 구조 점검 표 산출물·위반 잔여 같은 계획 이관.

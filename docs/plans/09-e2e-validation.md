@@ -23,4 +23,5 @@ test 분할과 코딩 과제로 감시·교정의 최종 효과를 확인한다.
 
 ## DoD
 AC 충족, 검증 통과, 리뷰 PASS.
+- 공통 기준: 세부 작업은 지정 잎 11종(solid·dry·kiss-yagni·separation·naming·errors·security·testing·comments·workflow·constants-locale)을 따르고, 마지막 단계로 구조 점검 표를 남기며, Windows 로컬·WSL(Ubuntu) 게이트 3종 동등 검증을 같은 커밋에서 한다.
 - 인계: 09는 최종 계획이다. 잔여는 `tasks.md`의 `## 잔여` 절에 남기고, 재검토 예정인 앱 계층(Tauri + SolidJS) 판단은 `docs/PLAN.md`의 범위 밖 항목을 따라 새 계획 문서로 올린다.

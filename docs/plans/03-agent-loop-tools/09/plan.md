@@ -32,6 +32,7 @@
 |---|---|---|---|---|---|
 | T1 백그라운드 전환 규칙 | 600초 초과 예측·백그라운드 명시·사용자 지시 규칙 | 자동 전환 | 규칙 + 시험 | cargo fmt/clippy/test | 03-6 |
 | T2 주기 점검·wake | 등록 시각 계산, 점검 확인, 종료 wake | 순수 폴링 | 주기 점검 + wake + 시험 | cargo fmt/clippy/test | T1·03-6 |
+| T3 구조 점검 (미커밋 작업 파일 전수) | 03-9가 만든 파일 전수를 PROJECT_RULES 개발 규칙에 견줘 표로 남긴다 | 코드 변경·커밋·파일 삭제 | 구조 점검 표 산출물, 위반 잔여 이관 | 주석 전용 경량 게이트 | T2 |
 
 ## 작업 파일
 
@@ -39,6 +40,7 @@
 |---|---|---|
 | `docs/tasks/03/09-background/T1-background-rules.md` | 백그라운드 전환 규칙 | 계획 |
 | `docs/tasks/03/09-background/T2-wake-tick.md` | 주기 점검·wake | 계획 |
+| `docs/tasks/03/09-background/T3-structure-check.md` | 구조 점검 (미커밋 작업 파일 전수) | 계획 |
 
 ## AC
 
@@ -52,4 +54,4 @@
 
 ## DoD
 
-AC 충족, 검증 통과, 리뷰 PASS(`docs/reviews/03/`). Windows·Linux 동등 확인.
+AC 충족, 검증 통과(Windows 로컬·WSL Ubuntu 게이트 3종), 리뷰 PASS(`docs/reviews/03/`), Windows·Linux 동등 확인, 구조 점검 표 산출물·위반 잔여 같은 계획 이관.

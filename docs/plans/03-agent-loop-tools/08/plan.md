@@ -33,6 +33,7 @@
 |---|---|---|---|---|---|
 | T1 엔진 선택 확정 | rquickjs 0.15.0 기준 확인(라이선스·MSRV·기능) | 코드 도입 | 엔진 선택 메모 | crates.io·docs.rs 열람 | 03-1 |
 | T2 execute 브리지 | rquickjs 왕복, 읽기 전용 도구 등록, 승인 게이트 결합 | 쓰기·명령 개방 | execute 도구 + 의존 + 시험 | cargo fmt/clippy/test | T1·03-3·03-6 |
+| T3 구조 점검 (미커밋 작업 파일 전수) | 03-8이 만든 파일 전수를 PROJECT_RULES 개발 규칙에 견줘 표로 남긴다 | 코드 변경·커밋·파일 삭제 | 구조 점검 표 산출물, 위반 잔여 이관 | 주석 전용 경량 게이트 | T2 |
 
 ## 작업 파일
 
@@ -40,6 +41,7 @@
 |---|---|---|
 | `docs/tasks/03/08-execute-bridge/T1-engine-selection.md` | 엔진 선택 메모 | 계획 |
 | `docs/tasks/03/08-execute-bridge/T2-execute-bridge.md` | execute 브리지 | 계획 |
+| `docs/tasks/03/08-execute-bridge/T3-structure-check.md` | 구조 점검 (미커밋 작업 파일 전수) | 계획 |
 
 ## AC
 
@@ -56,4 +58,4 @@
 
 ## DoD
 
-AC 충족, 검증 통과, 리뷰 PASS(`docs/reviews/03/`). Windows·Linux 동등 확인.
+AC 충족, 검증 통과(Windows 로컬·WSL Ubuntu 게이트 3종), 리뷰 PASS(`docs/reviews/03/`), Windows·Linux 동등 확인, 구조 점검 표 산출물·위반 잔여 같은 계획 이관.
