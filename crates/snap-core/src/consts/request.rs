@@ -1,4 +1,4 @@
-//! 요청 본문·헤더 키 이름 자리. 본문 조립과 헤더 조립이 쓰는 키 이름만 담음.
+//! 요청 본문·헤더 키 이름.
 
 /// 요청 본문 모델 식별 키.
 pub const BODY_MODEL_KEY: &str = "model";
@@ -72,5 +72,6 @@ pub const DATA_KEY: &str = "data";
 /// 모델 목록 `data` 항목의 식별 키.
 pub const ID_KEY: &str = "id";
 
-/// 도구 결과 메시지에 남기는 호출 id 표시 키. 02-5 `ChatMessage`는 본문에 id 칸이 없어 본문 앞줄에 붙임.
+/// 도구 결과 메시지에 남기는 호출 id 표시 키.
+/// `ChatMessage`에 id 칸이 없어 본문 앞줄에 붙임.
 pub const TOOL_CALL_ID_KEY: &str = "tool_call_id:";

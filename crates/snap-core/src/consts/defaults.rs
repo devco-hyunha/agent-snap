@@ -1,4 +1,4 @@
-//! 설정 기본값 자리.
+//! 설정 기본값.
 /// snap 설정 폴더 이름.
 pub const CONFIG_DIR_NAME: &str = "snap";
 

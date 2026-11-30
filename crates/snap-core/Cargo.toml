@@ -8,6 +8,8 @@ publish.workspace = true
 description = "snap 코어 라이브러리"
 
 [dependencies]
+grep = "0.4.2"
+ignore = "0.4.35"
 # cst 기능: 주석·공백을 살린 채 값만 고르는 편집 창구.
 jsonc-parser = { version = "0.34.0", features = ["serde", "cst"] }
 reqwest = { version = "0.13.5", features = ["json", "stream"] }

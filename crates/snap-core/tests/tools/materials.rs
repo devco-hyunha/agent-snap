@@ -1,4 +1,4 @@
-//! T1 시험 재료 자리. 가짜 도구·가짜 승인자·설정 재료를 담음.
+//! 도구 골격 시험 재료. 가짜 도구·가짜 승인자·설정.
 
 use std::path::Path;
 use std::path::PathBuf;
@@ -14,7 +14,7 @@ use snap_core::tools::Tool;
 use snap_core::tools::ToolContext;
 use snap_core::tools::ToolOutcome;
 
-/// 가짜 도구. 이름과 쓰기 여부, 결과를 정해서 채운다.
+/// 가짜 도구. 이름과 쓰기 여부, 결과를 정해서 채움.
 pub struct FakeTool {
     /// 시험이 정한 도구 이름.
     pub name: String,
@@ -27,7 +27,7 @@ pub struct FakeTool {
 }
 
 impl FakeTool {
-    /// 쓰기 여부와 결과를 정해 가짜 도구를 만든다.
+    /// 쓰기 여부와 결과를 정해 가짜 도구를 만듦.
     pub fn new(name: &str, writes: bool, outcome: ToolOutcome) -> Self {
         Self {
             name: name.to_owned(),
@@ -59,7 +59,7 @@ impl Tool for FakeTool {
     }
 }
 
-/// 가짜 승인자. 정한 승인 결과만 돌려준다.
+/// 가짜 승인자. 정한 승인 결과만 돌려줌.
 pub struct StaticApprover {
     /// 시험이 정한 승인 결과.
     pub approval: Approval,
@@ -78,7 +78,7 @@ impl Approver for StaticApprover {
     }
 }
 
-/// 시험용 설정. 빈 객체 텍스트를 검증 규칙으로 거쳐 만든다.
+/// 시험용 설정. 빈 객체 텍스트를 검증 규칙으로 거쳐 만듦.
 #[allow(clippy::expect_used)]
 pub fn config() -> Config {
     config_from_str("{}", Path::new("test-snap.jsonc")).expect("test config parses")
@@ -89,7 +89,7 @@ pub const fn approver() -> StaticApprover {
     StaticApprover::new(Approval::Approved)
 }
 
-/// 빈 성공 결과. 도구 결과 생성을 쓰지 않고 만든다.
+/// 빈 성공 결과. 도구 결과 생성을 쓰지 않고 만듦.
 pub const fn empty_success() -> ToolOutcome {
     ToolOutcome::Success {
         content: String::new(),
@@ -99,4 +99,12 @@ pub const fn empty_success() -> ToolOutcome {
 /// 시험용 작업 폴더. 저장소 루트 기준 임시 폴더 경로.
 pub fn test_dir() -> PathBuf {
     std::env::temp_dir().join("snap-tools-test")
+}
+
+/// 시험용 사용자 설정 폴더. 작업 폴더와 같은 부모 아래에 두는 경로.
+pub fn test_config_dir() -> PathBuf {
+    test_dir()
+        .parent()
+        .map(|parent| parent.join("snap-tools-config-test"))
+        .unwrap_or_else(|| std::env::temp_dir().join("snap-tools-config-test"))
 }

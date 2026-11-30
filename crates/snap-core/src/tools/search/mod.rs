@@ -1,0 +1,89 @@
+//! `grep` 검색 실행. 상한을 걸고 파일마다 검색해 한 본문으로 모음.
+//! ripgrep 기본 자동 필터는 그대로. 상한 3종만 적용.
+
+pub(crate) mod types;
+
+pub(crate) use types::SearchLimits;
+pub(crate) use types::SearchReport;
+
+use std::path::Path;
+
+use grep::matcher::Matcher;
+use grep::printer::StandardBuilder;
+use grep::searcher::SearcherBuilder;
+use serde_json::Value;
+
+use crate::consts::arguments::MAX_BYTES_KEY;
+use crate::consts::arguments::MAX_COLUMNS_KEY;
+use crate::consts::arguments::MAX_MATCHES_KEY;
+use crate::consts::search::GREP_DEFAULT_MAX_BYTES;
+use crate::consts::search::GREP_DEFAULT_MAX_COLUMNS;
+use crate::consts::search::GREP_DEFAULT_MAX_MATCHES;
+use crate::tools::support::arguments::positive_number;
+use crate::tools::walk::relative;
+use crate::tools::walk::walker;
+
+/// 상한 인자 3종을 읽음. 기본값은 `consts::search` 값. 형식이 틀리면 없음.
+pub(crate) fn limits_of(arguments: &Value) -> Option<SearchLimits> {
+    let max_matches = positive_number(
+        arguments,
+        MAX_MATCHES_KEY,
+        GREP_DEFAULT_MAX_MATCHES as usize,
+    )?;
+    let max_columns = positive_number(
+        arguments,
+        MAX_COLUMNS_KEY,
+        GREP_DEFAULT_MAX_COLUMNS as usize,
+    )?;
+    let max_bytes = positive_number(arguments, MAX_BYTES_KEY, GREP_DEFAULT_MAX_BYTES as usize)?;
+    Some(SearchLimits {
+        max_matches,
+        max_columns,
+        max_bytes,
+    })
+}
+
+/// 시작 폴더 아래 파일 하나씩 검색해 한 본문으로 모음. 매치 없으면 없음.
+/// 상한에 걸리면 ripgrep이 줄을 건너뛰거나 매치 수만 남김.
+pub(crate) fn search_files<M: Matcher>(
+    root: &Path,
+    matcher: &M,
+    limits: &SearchLimits,
+) -> Option<SearchReport> {
+    let mut searcher = SearcherBuilder::new()
+        .max_matches(Some(limits.max_matches as u64))
+        .max_bytes(Some(limits.max_bytes as u64))
+        .build();
+    let mut printer = StandardBuilder::new()
+        .path(true)
+        .stats(true)
+        .max_columns(Some(limits.max_columns as u64))
+        .build_no_color(Vec::new());
+    let mut matched_lines = 0_u64;
+    let mut written = false;
+    for entry in walker(root).build().flatten() {
+        if !entry.file_type().is_some_and(|kind| kind.is_file()) {
+            continue;
+        }
+        let path = entry.path();
+        let mut sink = printer.sink_with_path(matcher, relative(root, path));
+        let Ok(()) = searcher.search_path(matcher, path, &mut sink) else {
+            continue;
+        };
+        if let Some(stats) = sink.stats() {
+            matched_lines += stats.matched_lines();
+        }
+        written = written || sink.match_count() > 0;
+    }
+    if !written {
+        return None;
+    }
+    let bytes = printer.into_inner().into_inner();
+    let body = String::from_utf8_lossy(bytes.as_slice())
+        .trim_end()
+        .to_owned();
+    Some(SearchReport {
+        matched_lines,
+        body,
+    })
+}

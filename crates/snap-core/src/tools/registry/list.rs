@@ -1,4 +1,4 @@
-//! 도구 등록 목록 자리. 등록과 이름 조회의 한곳 정본.
+//! 도구 등록 목록. 등록과 이름 조회의 한곳 정본.
 
 use crate::tools::registry::error::RegistryError;
 use crate::tools::tool::Tool;

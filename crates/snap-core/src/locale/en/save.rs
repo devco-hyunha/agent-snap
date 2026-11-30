@@ -11,7 +11,7 @@ pub const SAVE_CREATE_TEMP_FAILED: &str = "Failed to create temporary file";
 /// 임시 파일에 쓰지 못했을 때 문구. 폴더 경로만 붙임.
 pub const SAVE_WRITE_TEMP_FAILED: &str = "Failed to write temporary file";
 
-/// 원본 교체를 하지 못했을 때 문구. 원본 경로만 붙임. 원본은 그대로 남는다.
+/// 원본 교체를 하지 못했을 때 문구. 원본 경로만 붙임. 원본은 그대로 남음.
 pub const SAVE_REPLACE_FAILED: &str = "Failed to replace config file. Original file is unchanged";
 
 /// 설정 파일을 읽지 못했을 때 저장 문구. 경로만 붙임.
