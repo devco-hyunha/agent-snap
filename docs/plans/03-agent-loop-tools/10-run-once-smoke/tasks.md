@@ -1,4 +1,4 @@
-# 03-11 작업 계획 (배치 골격 1차)
+# 03-10 작업 계획 (배치 골격 1차)
 
 - 상태: 계획 (착수 승인 대기)
 - 하네스 전달: T-파일 `읽을 파일`에 `harness/HARNESS.md`, `AGENTS.md`, `harness/PROJECT_RULES.md`, dev-principles 색인(`.claude/skills/dev-principles/SKILL.md`)을 넣는다.

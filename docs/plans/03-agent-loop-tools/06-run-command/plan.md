@@ -1,7 +1,7 @@
 # 03-6 run_command·승인자 주입·승인/실행 deadline: 상세 기획
 
 - 상태: 계획
-- 상위 문서: [../../03-agent-loop-tools.md](../../03-agent-loop-tools.md), 선행: [03-2](../02/plan.md), [03-3](../03/plan.md)
+- 상위 문서: [../../03-agent-loop-tools.md](../../03-agent-loop-tools.md), 선행: [03-2](../02-agent-loop/plan.md), [03-3](../03-file-tools/plan.md)
 
 ## 목적
 

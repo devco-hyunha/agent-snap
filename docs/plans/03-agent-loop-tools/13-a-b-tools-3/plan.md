@@ -1,7 +1,7 @@
 # 03-10 단발 run·작업 명세·검증 명령·스모크: 상세 기획
 
 - 상태: 계획
-- 상위 문서: [../../03-agent-loop-tools.md](../../03-agent-loop-tools.md), 선행: [04](../04/plan.md)(03-4), [08](../08/plan.md)(03-8), [06](../06/plan.md)(03-6), [10](../10/plan.md)~[12](../12/plan.md)(03-11~13)
+- 상위 문서: [../../03-agent-loop-tools.md](../../03-agent-loop-tools.md), 선행: [04](../04-form-protocol/plan.md)(03-4), [08](../08-execute-bridge/plan.md)(03-8), [06](../06-run-command/plan.md)(03-6), [10](../10-run-once-smoke/plan.md)~[12](../12-a-b-tools-2/plan.md)(03-11~13)
 
 ## 목적
 

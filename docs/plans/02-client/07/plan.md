@@ -60,13 +60,11 @@
 | `docs/research/02-client-models.md` | 02-7 조사 상세 | 완료 |
 | `docs/tasks/02/07/T1-selection-key.md` | T1 위임 문서 | 완료 |
 | `docs/tasks/02/07/T2-client-build.md` | T2 위임 문서 | 완료 |
-| `docs/tasks/02/07/T2-fix-kind-fallback-test.md` | T2 폴백 시험 보정 | 완료 |
+| `docs/tasks/02/07/T2-fix-kind-fallback-test.md` | T2 폴백 시험 보정 (r2 판별력 보강 라운드를 같은 파일의 라운드 절에 함께 담음) | 완료 |
 | `docs/tasks/02/07/T3-models-list.md` | T3 위임 문서 | 완료 |
 | `docs/tasks/02/07/T3-fix-models-list.md` | T3 minor 3건 보정 | 완료 |
-| `docs/tasks/02/07/T4-discovery.md` | T4 위임 문서 | 완료 |
-| `docs/tasks/02/07/T4-fix-discovery-secret.md` | T4 주소 가리기 보정 | 완료 |
+| `docs/tasks/02/07/T4-discovery.md` | T4 위임 문서 (T4 주소 가리기 보정, 작업 단위 리뷰 r1 지적 1 보정 라운드를 같은 파일의 라운드 절에 함께 담음) | 완료 |
 | `docs/tasks/02/07/T5-structure-check.md` | T5 위임 문서 | 완료 |
-| `docs/tasks/02/07/unit-fix-discovery-window.md` | 작업 단위 리뷰 r1 지적 1 보정 | 완료 |
 
 ## 문서 영향
 

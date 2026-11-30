@@ -1,7 +1,7 @@
 # 03-4 호출 형식 2안 텍스트 프로토콜 폴백: 상세 기획
 
 - 상태: 계획
-- 상위 문서: [../../03-agent-loop-tools.md](../../03-agent-loop-tools.md), 선행: [03-2](../02/plan.md)
+- 상위 문서: [../../03-agent-loop-tools.md](../../03-agent-loop-tools.md), 선행: [03-2](../02-agent-loop/plan.md)
 
 ## 목적
 

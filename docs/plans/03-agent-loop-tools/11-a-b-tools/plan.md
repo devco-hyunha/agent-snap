@@ -1,7 +1,7 @@
 # 03-12 배치 골격 2차: 웹 도구·체크포인트: 상세 기획
 
 - 상태: 계획
-- 상위 문서: [../../03-agent-loop-tools.md](../../03-agent-loop-tools.md), 선행: [10](../10/plan.md)(03-11)
+- 상위 문서: [../../03-agent-loop-tools.md](../../03-agent-loop-tools.md), 선행: [10](../10-run-once-smoke/plan.md)(03-11)
 
 ## 목적
 

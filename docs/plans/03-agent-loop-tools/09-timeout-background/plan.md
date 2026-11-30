@@ -1,7 +1,7 @@
 # 03-9 백그라운드 전환과 주기 점검: 상세 기획
 
 - 상태: 계획
-- 상위 문서: [../../03-agent-loop-tools.md](../../03-agent-loop-tools.md), 선행: [03-6](../06/plan.md), [03-7](../07/plan.md)
+- 상위 문서: [../../03-agent-loop-tools.md](../../03-agent-loop-tools.md), 선행: [03-6](../06-run-command/plan.md), [03-7](../07-process-tree/plan.md)
 
 ## 목적
 

@@ -71,8 +71,7 @@
 | `docs/research/02-client-retry-apply.md` | 02-6 조사 상세 | 완료 |
 | `docs/tasks/02/06/T1-retry-after-header.md` | T1 위임 문서 | 완료 |
 | `docs/tasks/02/06/T2-failure-mapping.md` | T2 위임 문서 | 완료 |
-| `docs/tasks/02/06/T3-retry-wrapper.md` | T3 위임 문서 | 완료 |
-| `docs/tasks/02/06/T3-fix-stream-reset.md` | T3 r1 critical 보정 문서 | 완료 |
+| `docs/tasks/02/06/T3-retry-wrapper.md` | T3 위임 문서 (r1 critical 보정 라운드를 같은 파일의 라운드 절에 함께 담음) | 완료 |
 | `docs/tasks/02/06/T4-backoff-cancel.md` | T4 위임 문서 | 완료 |
 | `docs/tasks/02/06/T4-fix-docs-const.md` | T4 r1 minor 2건 보정 문서 | 완료 |
 | `docs/tasks/02/06/T5-random-settings.md` | T5 위임 문서 | 완료 |

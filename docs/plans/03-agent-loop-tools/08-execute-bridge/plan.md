@@ -1,7 +1,7 @@
 # 03-8 호출 형식 3안 execute 브리지: 상세 기획
 
 - 상태: 계획
-- 상위 문서: [../../03-agent-loop-tools.md](../../03-agent-loop-tools.md), 선행: [03-1](../01/plan.md), [03-3](../03/plan.md), [03-6](../06/plan.md)
+- 상위 문서: [../../03-agent-loop-tools.md](../../03-agent-loop-tools.md), 선행: [03-1](../01-tool-trait/plan.md), [03-3](../03-file-tools/plan.md), [03-6](../06-run-command/plan.md)
 
 ## 목적
 

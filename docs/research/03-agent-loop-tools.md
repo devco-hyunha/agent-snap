@@ -16,26 +16,26 @@
   - 적용 위치: `snap-core`의 도구 트레이트와 도구 7종, 도구 트레이트의 이름·설명·스키마·실행 선언, 실패를 `오류: 이유` 한 줄로 변환하는 책임.
 - 에이전트 도구 설계 참고 (opencode, Codex CLI, Pi, Flue)
   - 확인: 2026-10-28.
-  - opencode
-    - 링크: [Tools](https://opencode.ai/docs/tools/), [Permissions](https://opencode.ai/docs/permissions/)
+- opencode
+  - 링크: [Tools](https://opencode.ai/docs/tools/), [Permissions](https://opencode.ai/docs/permissions/)
     - 핵심: 편집 도구는 정확한 텍스트 일치를 바꾸는 방식이라고만 적혀 있고, 인자와 다중 일치 처리는 문서에 없다. grep과 glob은 ripgrep을 쓰고 `.gitignore`를 존중하며 glob은 수정 시각순으로 돌려준다. 권한은 allow, ask, deny 세 가지이고 bash는 명령 패턴(와일드카드, 마지막으로 맞는 규칙 우선)별로 정할 수 있으며 편집·쓰기·패치는 하나의 edit 권한으로 묶인다. 승인 창에서는 한 번 허용, 세션 동안 허용, 거부를 고른다.
     - 적용 위치: 명령 실행 전 사용자 확인(허용·거부 두 갈래)은 03-6의 승인자 책임. 콘솔(사람 확인 창)은 04 배치.
-    - 미적용: 패턴별 자동 허용 규칙과 세션 동안 허용(범위 밖, 필요해지면 별도 작업).
-  - Codex CLI
-    - 링크: [저장소 README](https://github.com/openai/codex), [승인과 보안](https://learn.chatgpt.com/docs/agent-approvals-security)
+  - 미적용: 패턴별 자동 허용 규칙과 세션 동안 허용(범위 밖, 필요해지면 별도 작업).
+- Codex CLI
+  - 링크: [저장소 README](https://github.com/openai/codex), [승인과 보안](https://learn.chatgpt.com/docs/agent-approvals-security)
     - 핵심: 샌드박스 모드(read-only, workspace-write, danger-full-access)와 승인 정책(on-request, never, granular)을 따로 둔다. 샌드박스 안 명령은 묻지 않고 실행하며, 밖으로 나가거나 네트워크가 필요하면 승인을 요청한다. 승인 검토자가 기본은 사용자다. 검색-치환 편집 도구와 다중 일치 처리는 열어 본 문서에 없어 확인하지 못했다.
     - 적용 위치: 03-6의 승인자 인터페이스가 승인자 미주입 시 기다리지 않고 거부한다. 콘솔(사람 확인 창)은 04 배치.
-    - 미적용: 샌드박스 격리(운영체제별 구현이 크고 범위 밖).
-  - Pi 코딩 에이전트
-    - 링크: [coding-agent README](https://github.com/badlogic/pi-mono/tree/main/packages/coding-agent), [사용법](https://github.com/badlogic/pi-mono/blob/main/packages/coding-agent/docs/usage.md), [동작 방식](https://github.com/badlogic/pi-mono/blob/main/packages/coding-agent/docs/how-pi-works.md)
+  - 미적용: 샌드박스 격리(운영체제별 구현이 크고 범위 밖).
+- Pi 코딩 에이전트
+  - 링크: [coding-agent README](https://github.com/badlogic/pi-mono/tree/main/packages/coding-agent), [사용법](https://github.com/badlogic/pi-mono/blob/main/packages/coding-agent/docs/usage.md), [동작 방식](https://github.com/badlogic/pi-mono/blob/main/packages/coding-agent/docs/how-pi-works.md)
     - 핵심: 최소 하네스를 표방하며 하위 에이전트와 계획 모드를 기본에서 뺀다. 도구 호출마다 묻지 않고 샌드박스를 권한다. 시스템 프롬프트는 기본 지시와 발견한 맥락 파일로 만들고, 요청에는 도구 정의와 스킬 설명이 실리며 스킬 본문은 필요할 때 불러온다. 기본 도구 목록과 프롬프트 길이는 열어 본 문서에서 확인하지 못했다.
     - 적용 위치: 시스템 프롬프트 골격과 프롬프트 조립 책임.
-    - 미적용: 승인 없이 실행하는 방식(이 프로젝트는 명령 실행에 사용자 확인을 요구).
-  - Flue
-    - 링크: [withastro/flue](https://github.com/withastro/flue)
+  - 미적용: 승인 없이 실행하는 방식(이 프로젝트는 명령 실행에 사용자 확인을 요구).
+- Flue
+  - 링크: [withastro/flue](https://github.com/withastro/flue)
     - 핵심: Apache-2.0, TypeScript 에이전트 하네스다. 에이전트를 함수로 선언하고 그 안에서 모델, 샌드박스, 스킬, 도구를 조합한다. 도구는 일반 모듈에서 가져오는 타입 있는 동작이고, 샌드박스는 가상·로컬·원격 컨테이너로 바꿔 끼운다. Pi와의 관계는 열어 본 페이지에 나오지 않았다.
     - 적용 위치: 도구 트레이트(이름·설명·스키마·실행을 한 트레이트에 선언)와 도구 컨텍스트(작업 폴더·승인자 주입) 책임.
-    - 미적용: 함수 선언 방식의 에이전트 정의(언어와 맞지 않음), 원격 샌드박스.
+  - 미적용: 함수 선언 방식의 에이전트 정의(언어와 맞지 않음), 원격 샌드박스.
 
 ## 03-2 루프 반복 상한
 
@@ -350,8 +350,8 @@
 - 사용자 설정 폴더 관례
   - 링크: [dirs::config_dir](https://docs.rs/dirs/latest/dirs/fn.config_dir.html), [XDG Base Directory](https://specifications.freedesktop.org/basedir/latest/)
   - 핵심: Windows는 Roaming AppData, 리눅스는 `$XDG_CONFIG_HOME` 또는 `$HOME/.config`이다. XDG 값이 상대 경로면 무시한다.
-- 적용 위치: 사용자 설정 폴더, `AGENT_SNAP_CONFIG_DIR`, 파일 도구의 비밀 파일 차단. 설정 파일과 자격 파일 분리는 02에서 끝났다.
-- 미적용: 프로젝트별 덮어쓰기(지금 필요 없음), `dirs` 크레이트(표준 라이브러리로 충분), macOS `Library/Application Support`(Windows 우선, 다른 에이전트도 홈 아래 폴더를 씀).
+- 적용 위치: 사용자 설정 폴더, `AGENT_SNAP_CONFIG_DIR`, 파일 도구의 비밀 파일 차단. 설정 파일과 자격 파일 분리는 02에서 끝났다. 03-3 T3·T4에서 차단 규칙 한곳 정본은 `crates/snap-core/src/consts/guard.rs`의 `BLOCKED_FILE_NAMES`·`BLOCKED_NAME_PREFIX`, 이름 검사는 `crates/snap-core/src/tools/guard/secret.rs`의 `is_blocked_file`, 보행 제외는 `crates/snap-core/src/tools/walk.rs`의 `is_excluded`. `.env`·`.env` 접두는 차단(deny)으로 두고 `.env.example`도 현행 차단한다.
+- 미적용: 프로젝트별 덮어쓰기(지금 필요 없음), `dirs` 크레이트(표준 라이브러리로 충분), macOS `Library/Application Support`(Windows 우선, 다른 에이전트도 홈 아래 폴더를 씀), OpenCode형 승인 요청(ask). snap은 차단으로 두고 승인 화면은 03-6.
 
 ## 멀티 세션·서브세션 기능 비교 (타 에이전트)
 

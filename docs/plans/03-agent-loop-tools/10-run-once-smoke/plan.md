@@ -1,7 +1,7 @@
-# 03-11 배치 골격 1차: 계획 모드·3단계 승인 규칙·ask_user: 상세 기획
+# 03-10 배치 골격 1차: 계획 모드·3단계 승인 규칙·ask_user: 상세 기획
 
 - 상태: 계획
-- 상위 문서: [../../03-agent-loop-tools.md](../../03-agent-loop-tools.md), 선행: [03-2](../02/plan.md), [03-6](../06/plan.md)
+- 상위 문서: [../../03-agent-loop-tools.md](../../03-agent-loop-tools.md), 선행: [03-2](../02-agent-loop/plan.md), [03-6](../06-run-command/plan.md)
 
 ## 목적
 
@@ -28,7 +28,7 @@
 - 승인 규칙·계획 모드 근거: [research/03-agent-loop-tools.md](../../../research/03-agent-loop-tools.md) '결정 24 근거: 코딩 에이전트별 승인·되돌리기·샌드박스 비교' 절과 '03-1 도구 인터페이스와 작은 모델 논문' 절의 '에이전트 도구 설계 참고' 항목의 Pi(계획 모드).
 - 결정 23: 자동화 단계는 L1만 03에서 구현한다. L2(규칙 테이블 판정)·L3(무인)은 06 배치 항목이며 03에서는 골격과 상수 선언만 둔다.
 - 결정 24: 승인 규칙은 동작 단위 기준.
-- 승인 규칙 테이블(3열 action·resource·effect, 판정 순서 `deny → ask → allow`, 규칙 표와 권한 경표 분리): [research/03-agent-loop-tools.md](../../../research/03-agent-loop-tools.md) '03-11 승인 규칙 테이블 설계' 절.
+- 승인 규칙 테이블(3열 action·resource·effect, 판정 순서 `deny → ask → allow`, 규칙 표와 권한 경표 분리): [research/03-agent-loop-tools.md](../../../research/03-agent-loop-tools.md) '03-10 승인 규칙 테이블 설계' 절.
 
 ## 작업계획
 
@@ -37,7 +37,7 @@
 | T1 계획 모드 | 읽기·검색만 허용 모드, 쓰기·명령 닫기 | 쓰기 개방 | 계획 모드 + 시험 | cargo fmt/clippy/test | 03-2·03-3 |
 | T2 승인 규칙 골격 | 규칙 테이블(3열) 골격, L1 판정, L2·L3는 상수·자리만 | 패턴 자동 허용, L2·L3 판정 구현 | 승인 규칙 골격 + 시험 | cargo fmt/clippy/test | 03-6 |
 | T3 ask_user | 질문 생성·기록·대기 | 임의 진행 | ask_user 도구 + 시험 | cargo fmt/clippy/test | T2 |
-| T4 구조 점검 (미커밋 작업 파일 전수) | 03-11이 만든 파일 전수를 PROJECT_RULES 개발 규칙에 견줘 표로 남긴다 | 코드 변경·커밋·파일 삭제 | 구조 점검 표 산출물, 위반 잔여 이관 | 주석 전용 경량 게이트 | T1~T3 |
+| T4 구조 점검 (미커밋 작업 파일 전수) | 03-10이 만든 파일 전수를 PROJECT_RULES 개발 규칙에 견줘 표로 남긴다 | 코드 변경·커밋·파일 삭제 | 구조 점검 표 산출물, 위반 잔여 이관 | 주석 전용 경량 게이트 | T1~T3 |
 
 ## 작업 파일
 

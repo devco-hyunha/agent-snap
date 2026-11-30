@@ -1,7 +1,7 @@
 # 03-13 배치 골격 3차: 심볼 도구·훅·MCP: 상세 기획
 
 - 상태: 계획
-- 상위 문서: [../../03-agent-loop-tools.md](../../03-agent-loop-tools.md), 선행: [11](../11/plan.md)(03-12)
+- 상위 문서: [../../03-agent-loop-tools.md](../../03-agent-loop-tools.md), 선행: [11](../11-a-b-tools/plan.md)(03-12)
 
 ## 목적
 

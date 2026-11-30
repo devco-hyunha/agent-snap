@@ -1,7 +1,7 @@
 # 03-7 프로세스 트리 종료: 상세 기획
 
 - 상태: 계획
-- 상위 문서: [../../03-agent-loop-tools.md](../../03-agent-loop-tools.md), 선행: [03-6](../06/plan.md)
+- 상위 문서: [../../03-agent-loop-tools.md](../../03-agent-loop-tools.md), 선행: [03-6](../06-run-command/plan.md)
 
 ## 목적
 

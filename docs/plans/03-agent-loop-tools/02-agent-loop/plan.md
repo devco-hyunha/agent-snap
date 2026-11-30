@@ -1,7 +1,7 @@
 # 03-2 에이전트 루프·호출 형식 1안: 상세 기획
 
 - 상태: 완료 (T1 r2 PASS, T2 r3 PASS 2026-11-29. T3 구조 점검 잔여 1건(R1 `run.rs` 책임 동거) → T4 구현 → r1 미달 major 2·minor 4 → 보정 → r2 미달 minor 1 → 근거 보정·코드 확정. 03-2 작업 전체 리뷰 r3 미달 minor 2건 → 문서·독스트링 보정·코드 확정(HARNESS 9절로 r4 재리뷰는 열지 않음). PR #20으로 `feature/agent` 병합 완료. 리뷰 기록 `docs/reviews/03/03-2-t1-r2.md`·`03-2-t2-r3.md`·`03-2-t4-r1-r2.md`·`03-2-full-r3.md`)
-- 상위 문서: [../../03-agent-loop-tools.md](../../03-agent-loop-tools.md), 선행: [03-1](../01/plan.md) (완료·r2 PASS 2026-11-29, T2 구조 점검·잔여 R1·R2(T3)까지 확정, PR #18로 `feature/agent` 병합)
+- 상위 문서: [../../03-agent-loop-tools.md](../../03-agent-loop-tools.md), 선행: [03-1](../01-tool-trait/plan.md) (완료·r2 PASS 2026-11-29, T2 구조 점검·잔여 R1·R2(T3)까지 확정, PR #18로 `feature/agent` 병합)
 
 ## 목적
 
