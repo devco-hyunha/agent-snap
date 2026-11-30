@@ -1,4 +1,4 @@
-//! T4 대상 항목 없음 책임. 자격 키 표에 그 이름이 없으면 이름만 밝힌 오류이고 파일은 그대로인지 봄.
+//! 대상 항목 없음 시험. 이름만 밝힌 오류, 파일은 그대로.
 use snap_core::config::save::remove_key;
 use snap_core::config::save::update_key;
 

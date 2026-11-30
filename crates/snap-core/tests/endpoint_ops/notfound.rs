@@ -1,4 +1,4 @@
-//! T2 대상 항목 없음 책임. 찾지 못하면 이름만 밝힌 오류이고 파일은 그대로인지 봄.
+//! 대상 항목 없음 시험. 이름만 밝힌 오류, 파일은 그대로.
 use snap_core::config::save::remove_endpoint;
 use snap_core::config::save::update_endpoint;
 

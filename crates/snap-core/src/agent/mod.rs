@@ -1,4 +1,4 @@
-//! 에이전트 루프 모듈 자리. 선언·재수출 골격만 둔다.
+//! 에이전트 루프 모듈 선언과 재수출.
 mod arguments;
 mod chat_request;
 mod detect;

@@ -1,4 +1,4 @@
-//! 청크 델타 필드 타입 자리. 청크 하나가 담는 필드 묶음·문자열 값 상태·도구 호출 델타만 담음.
+//! 청크 델타 필드 타입. 청크 하나의 필드 묶음·문자열 값 상태·도구 호출 델타만 둠.
 
 use std::collections::BTreeMap;
 
@@ -6,7 +6,7 @@ use serde_json::Value;
 
 use crate::llm::delta::types::Usage;
 
-/// 청크 하나가 담는 델타 필드 묶음.
+/// 청크 하나의 델타 필드 묶음.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ChunkDelta {
     /// `delta.content` 원문 필드.

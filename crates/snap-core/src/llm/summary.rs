@@ -1,4 +1,4 @@
-//! 서버 오류 요약 조립 자리. 가린 요약으로 만들고 길이 상한만 더함.
+//! 서버 오류 요약을 가리고 길이 상한을 맞춤.
 
 use serde_json::Value;
 
@@ -14,7 +14,7 @@ const MESSAGE_KEY: &str = "message";
 pub const SUMMARY_MAX_CHARS: usize = 120;
 
 /// 최상위 `error` 객체가 있으면 서버가 준 오류 요약 텍스트.
-/// `message`가 없는 폴백은 JSON 원문 전체. 가리기 전 단계라 원문을 그대로 둠.
+/// `message`가 없으면 JSON 원문 전체. 가리기 전이라 원문 그대로.
 pub fn stream_error_text(value: &Value) -> Option<String> {
     let error = value.get(ERROR_KEY)?;
     let message = error.get(MESSAGE_KEY).and_then(Value::as_str);
@@ -24,10 +24,8 @@ pub fn stream_error_text(value: &Value) -> Option<String> {
     Some(message.to_owned())
 }
 
-/// 서버가 준 오류 텍스트를 가린 요약으로 옮김.
-/// 칸 전체가 키·토큰·시크릿·주소면 가렸음 표시로 바꾸고,
-/// 칸 전체가 아니면 구분자·괄호로 나눈 조각 중 키로 보이는 조각만 가렸음 표시로 바꿈.
-/// 그 밖의 칸은 순서대로 이어 붙이고 길이 상한으로 자름.
+/// 서버 오류 텍스트를 가린 요약으로 옮김.
+/// 키·토큰·시크릿·주소 칸만 가렸음 표시로 바꾸고 길이 상한으로 자름.
 pub fn redact_summary(raw: &str) -> RedactedSummary {
     let mut kept: Vec<String> = Vec::new();
     let mut used = 0usize;

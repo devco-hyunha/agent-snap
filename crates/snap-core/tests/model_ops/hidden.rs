@@ -1,4 +1,4 @@
-//! T3 모델 연산의 가리기 책임. 오류 문구·Debug에 키·주소·파일 내용이 안 나오는지만 봄.
+//! 모델 연산 가리기 시험. 오류·Debug에 키·주소·파일 내용 없음.
 use snap_core::config::save::ModelChanges;
 use snap_core::config::save::add_model;
 use snap_core::config::save::update_model;

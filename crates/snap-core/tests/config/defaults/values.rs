@@ -1,4 +1,4 @@
-//! T2 설정 기본값 시험: 기본값 책임. 빠진 값의 기본값만 봄.
+//! 설정 기본값 시험. 빠진 값의 기본값.
 use std::path::Path;
 
 use snap_core::config::config_from_str;

@@ -1,4 +1,4 @@
-//! T1 자격 파일 읽기의 02-1 계승 시험. trim·None 규칙을 그대로 둠.
+//! 자격 파일 읽기 trim·None 규칙 시험.
 use std::path::Path;
 
 use snap_core::config::credentials_from_str;

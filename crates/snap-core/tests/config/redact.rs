@@ -1,4 +1,4 @@
-//! T2 설정 값 가리기 시험. Debug 출력에 주소가 나오지 않는 책임을 둠.
+//! 설정 값 가리기 시험. Debug 출력에 주소가 나오지 않음.
 use std::path::Path;
 
 use snap_core::config::config_from_str;

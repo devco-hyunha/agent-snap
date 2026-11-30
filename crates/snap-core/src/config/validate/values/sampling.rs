@@ -1,4 +1,4 @@
-//! 샘플링 값 검증 자리. 항목 이름과 범위를 봄.
+//! 샘플링 값 검증. 항목 이름과 범위 확인.
 
 use serde_json::Map;
 use serde_json::Value;

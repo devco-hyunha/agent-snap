@@ -1,4 +1,4 @@
-//! `http` 값 검증 자리. 키 7종과 backoff 범위를 봄.
+//! `http` 값 검증. 키 7종과 backoff 범위 확인.
 
 use serde_json::Map;
 use serde_json::Value;

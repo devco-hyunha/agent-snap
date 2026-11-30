@@ -1,4 +1,4 @@
-//! T2 snap 설정 폴더 경로 결정 시험 묶음. 공통 시험과 OS별 시험을 각각의 파일로 둠.
+//! snap 설정 폴더 경로 시험 묶음. 공통과 OS별을 파일로 나눔.
 #[cfg(all(unix, not(windows)))]
 mod unix;
 #[cfg(windows)]

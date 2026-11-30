@@ -1,4 +1,4 @@
-//! 02-3 T3 content 순서 보존 시험. 보낸 순서대로 이어 붙이는 동작만 봄.
+//! content 순서 보존 시험. 보낸 순서대로 이어 붙임.
 
 use snap_core::llm::DeltaState;
 use snap_core::llm::LineState;

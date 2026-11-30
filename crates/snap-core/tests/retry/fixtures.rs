@@ -1,4 +1,4 @@
-//! 02-4 재시도 시험 재료 정본. 설정·기준 시각·난수 공급원을 한곳에 모음.
+//! 재시도 시험 재료 정본. 설정·기준 시각·난수 공급원을 한곳에 모음.
 
 use std::time::Duration;
 use std::time::SystemTime;
@@ -7,7 +7,7 @@ use std::time::UNIX_EPOCH;
 use snap_core::llm::RandomSource;
 use snap_core::llm::RetrySettings;
 
-/// 02-2 `http` 기본값과 같은 설정. 재시도 3회, 지수 대기 1~30초, `Retry-After` 상한 60초.
+/// `http` 기본값과 같은 설정. 재시도 3회, 지수 대기 1~30초, `Retry-After` 상한 60초.
 pub(crate) const SETTINGS: RetrySettings = RetrySettings {
     max_retries: 3,
     backoff_min: Duration::from_secs(1),

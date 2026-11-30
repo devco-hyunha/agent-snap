@@ -1,4 +1,4 @@
-//! T3 검증 시험: `extra` 값 책임. 예약 키 거부와 그 밖의 키 허용만 봄.
+//! `extra` 값 시험. 예약 키 거부와 그 밖의 키 허용.
 use crate::material::endpoints;
 use crate::material::parse;
 use crate::material::reject_message;

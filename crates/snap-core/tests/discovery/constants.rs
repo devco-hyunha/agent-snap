@@ -1,4 +1,4 @@
-//! 02-7 T4 기본 주소 상수 시험. 상수 값과 종류별 매핑 한곳만 봄.
+//! 기본 주소 상수 시험. 상수 값과 종류별 매핑.
 
 use snap_core::consts::defaults::DEFAULT_LMSTUDIO_BASE_URL;
 use snap_core::consts::defaults::DEFAULT_OLLAMA_BASE_URL;

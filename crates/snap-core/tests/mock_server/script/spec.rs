@@ -1,4 +1,4 @@
-//! 응답 스크립트 규격 타입 자리. 응답 시점과 연결 종료 규칙 타입만 담는다.
+//! 응답 스크립트 규격 타입. 응답 시점과 연결 종료 규칙.
 use std::time::Duration;
 
 /// 응답 헤더가 나가는 시점 규칙.
@@ -27,20 +27,20 @@ pub enum StreamStop {
     /// 조각을 다 보낸 뒤 정상 종료.
     End,
 
-    /// 조각 없이 연결만 끊음.
+    /// 조각 없이 연결만 종료.
     Drop,
 
-    /// 조각을 다 보낸 뒤 연결을 끊음.
+    /// 조각 전송 뒤 연결 종료.
     Cut,
 
-    /// 헤더를 보낸 뒤 본문을 급히 끊음. 본문 끝 표시를 보내지 않는다.
+    /// 헤더 이후 Abort. 본문 끝 표시 없이 읽기 오류.
     Abort,
 }
 
 /// 스트림이 흘려보낼 규칙.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum StreamStep {
-    /// SSE 조각 하나. 조각을 보낸 뒤 기다릴 시간을 함께 담음.
+    /// SSE 조각 하나. 보낸 뒤 기다릴 시간 포함.
     Chunk {
         /// 보낼 조각.
         bytes: Vec<u8>,
@@ -53,7 +53,7 @@ pub enum StreamStep {
     Stop(StreamStop),
 }
 
-/// 응답 스크립트 규격. 상태 코드·응답 헤더·헤더 지연·본문 규칙·연결 종료를 담는다.
+/// 응답 스크립트 규격. 상태·헤더·지연·본문 규칙·연결 종료.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MockScript {
     /// 응답 상태 코드.

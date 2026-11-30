@@ -1,4 +1,4 @@
-//! T3 검증 시험: 이름 trim 저장 규칙. 저장 시 trim 결과를 보는 책임을 둠.
+//! 이름 trim 저장 시험. 저장 시 trim 결과 확인.
 use crate::material::endpoints;
 use crate::material::parse;
 

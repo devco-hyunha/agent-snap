@@ -1,4 +1,4 @@
-//! T1 저장 골격 시험: 교체 실패 책임. 실패할 때 원본과 폴더가 그대로인지만 봄.
+//! 저장 골격 교체 실패 시험. 실패하면 원본과 폴더 유지.
 //! 교체 실패 재료는 '경로 자리에 폴더': Windows·유닉스 양쪽에서 교체 거부됨.
 #[test]
 fn replace_failure_keeps_original_and_leaves_no_temp_file() {

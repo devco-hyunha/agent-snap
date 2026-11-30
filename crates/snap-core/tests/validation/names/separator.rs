@@ -1,4 +1,4 @@
-//! T3 검증 시험: 구분자 거부 책임. 이름 안 `/`만 봄.
+//! 구분자 거부 시험. 이름 안 `/`.
 use crate::material::HOST;
 use crate::material::endpoints;
 use crate::material::reject_message;

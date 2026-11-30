@@ -1,11 +1,11 @@
-//! T4 자격 키 연산의 가리기 책임. 오류 문구·Debug에 키 값·파일 내용이 안 나오는지만 봄.
+//! 자격 키 연산 가리기 시험. 오류·Debug에 키 값·파일 내용 없음.
 use snap_core::config::save::add_key;
 use snap_core::config::save::remove_key;
 use snap_core::config::save::update_key;
 
 use crate::materials::write_credentials;
 
-/// 키 값이 걸린 자격 파일 텍스트. 값이 형식 오류를 가진다.
+/// 키 값이 걸린 자격 파일 텍스트. 값이 형식 오류를 가짐.
 const SECRET_TEXT: &str = "{\n  \"api_keys\": {\n    \"local\": \"SECRET-VALUE-6321\",\n    \"broken\": {\n      \"nested\": \"NESTED-VALUE-8890\"\n    }\n  }\n}";
 
 #[test]

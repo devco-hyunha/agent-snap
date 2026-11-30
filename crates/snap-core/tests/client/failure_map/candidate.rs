@@ -1,4 +1,4 @@
-//! 02-4 판단 입력 후보 판별 시험. 02-4 spec 매핑 표의 후보 칸을 `is_candidate` 동작으로 확인함.
+//! 판단 입력 후보 판별 시험. 매핑 표 후보 칸을 `is_candidate`로 확인.
 
 use snap_core::llm::RetryCandidate;
 use snap_core::llm::TransportError;

@@ -1,4 +1,4 @@
-//! T2 설정 기본값 시험: 빈 목록 정규화 책임. 생략·빈 목록의 정규화만 봄.
+//! 설정 기본값 빈 목록 정규화 시험. 생략·빈 목록 정규화.
 use std::path::Path;
 
 use snap_core::config::config_from_str;

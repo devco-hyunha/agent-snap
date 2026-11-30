@@ -1,4 +1,4 @@
-//! 모의 서버 실행 자리. 임시 포트 접속·스크립트 큐·서버 끝내기만 담당.
+//! 모의 서버 실행. 임시 포트·스크립트 큐·서버 끝내기.
 use std::net::SocketAddr;
 use std::sync::Arc;
 
@@ -12,7 +12,7 @@ use crate::script::MockScript;
 use crate::state::ServerState;
 use crate::types::RequestLog;
 
-/// 로컬 임시 포트에 붙은 시험용 모의 서버. 응답 스크립트와 요청 기록을 함께 쓴다.
+/// 로컬 임시 포트에 붙은 시험용 모의 서버. 응답 스크립트와 요청 기록을 함께 씀.
 #[derive(Debug)]
 pub struct MockServer {
     /// 서버가 붙은 주소.
@@ -61,7 +61,7 @@ impl MockServer {
         self.address
     }
 
-    /// 요청을 보낼 기본 주소. 끝에 `/`가 없다.
+    /// 요청을 보낼 기본 주소. 끝에 `/`가 없음.
     pub fn base_url(&self) -> String {
         format!("http://{}", self.address)
     }
@@ -81,7 +81,7 @@ impl MockServer {
         self.closed.is_closed()
     }
 
-    /// 서버를 끝냄.
+    /// 모의 서버 종료.
     pub fn stop(&self) {
         self.shutdown.cancel();
     }

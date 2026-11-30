@@ -1,5 +1,4 @@
-//! UTC 달력 지식 자리. 요일·월 이름·윤년·월 날 수와 epoch 초 변환만 담음.
-//!
+//! UTC 달력 지식. 요일·월 이름·윤년·월 날 수와 epoch 초 변환만 둠.
 //! 외부 크레이트 달력 대신 std 시간 타입과 손으로 계산한 달력을 씀.
 
 use std::time::Duration;
@@ -58,7 +57,7 @@ pub fn civil_utc_to_epoch_seconds(
 
 /// 1970-01-01부터의 초를 [`SystemTime`]으로 바꿈.
 ///
-/// epoch 이전 초는 음수로 받고, 플랫폼이 담지 못하면 `None`.
+/// epoch 이전 초는 음수. 플랫폼이 표현하지 못하면 `None`.
 pub fn system_time_from_epoch_seconds(epoch_seconds: i64) -> Option<SystemTime> {
     if let Ok(seconds) = u64::try_from(epoch_seconds) {
         return UNIX_EPOCH.checked_add(Duration::from_secs(seconds));

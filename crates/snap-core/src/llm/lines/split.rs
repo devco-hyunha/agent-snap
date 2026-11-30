@@ -1,4 +1,4 @@
-//! 바이트 조각에서 완성 줄을 가르는 로직 자리. 줄 끝·UTF-8 변환·꼬리 추출만 봄.
+//! 바이트 조각에서 완성 줄을 가르는 로직. 줄 끝·UTF-8 변환·꼬리 추출만 처리.
 
 use std::str::from_utf8;
 
@@ -7,7 +7,7 @@ use crate::llm::split_error::SplitError;
 const CR: u8 = b'\r';
 const LF: u8 = b'\n';
 
-/// 완성 줄만 잘라 내고, 줄 끝이 없는 꼬리는 바이트로 되돌림.
+/// 완성 줄만 자름. 줄 끝 없는 꼬리는 바이트로 되돌림.
 pub fn split_complete_lines(source: &[u8]) -> (Vec<Vec<u8>>, Vec<u8>) {
     let mut lines = Vec::new();
     let mut start = 0usize;

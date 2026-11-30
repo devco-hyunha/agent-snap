@@ -1,4 +1,4 @@
-//! 원자 저장 자리. 임시 파일을 원본 폴더에 쓰고 원본과 교체.
+//! 원자 저장. 임시 파일을 원본 폴더에 쓰고 원본과 교체.
 pub(crate) mod error;
 
 use std::fs::create_dir_all;

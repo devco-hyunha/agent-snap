@@ -1,4 +1,4 @@
-//! 바이트 조각을 완성 줄로 재결합하는 상태 타입 자리.
+//! 바이트 조각을 완성 줄로 재결합하는 상태 타입.
 
 use crate::llm::lines::split::decode;
 use crate::llm::lines::split::split_complete_lines;

@@ -1,4 +1,4 @@
-//! T3 검증 시험: 이름 중복 거부 책임. 엔드포인트·모델 이름 중복만 봄.
+//! 이름 중복 거부 시험. 엔드포인트·모델 이름 중복.
 use crate::material::HOST;
 use crate::material::endpoints;
 use crate::material::parse;

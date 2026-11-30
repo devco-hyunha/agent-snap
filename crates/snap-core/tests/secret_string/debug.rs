@@ -1,4 +1,4 @@
-//! T1 비밀 값 래퍼 Debug 가리기 시험.
+//! 비밀 값 래퍼 Debug 가리기 시험.
 use snap_core::config::SecretString;
 use snap_core::locale::config::SECRET_REDACTED;
 

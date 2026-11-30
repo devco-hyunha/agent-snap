@@ -1,4 +1,4 @@
-//! 응답 스트림을 조각 단위로 내보내는 본문 자리. `http_body::Body` 구현만 담당.
+//! 응답 스트림을 조각 단위로 내보내는 본문. `http_body::Body` 구현만 담당.
 use std::pin::Pin;
 use std::task::Context;
 use std::task::Poll;
@@ -37,7 +37,7 @@ impl ChunkBody {
         }
     }
 
-    /// 조각 사이 대기가 끝났는지 먼저 봄. 끝나면 다음 규칙을 처리함.
+    /// 조각 사이 대기가 끝났는지 먼저 확인. 끝나면 다음 규칙을 처리.
     fn poll_next_step(&mut self, cx: &mut Context<'_>) -> Poll<Step> {
         loop {
             let Some(gap) = self.gap.as_mut() else {

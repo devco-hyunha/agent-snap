@@ -1,6 +1,5 @@
-//! 스트림 조각 읽기 자리. 유휴 시간·취소·읽기를 한 번씩 경합시키는 한 책임만 담음.
-//!
-//! reqwest `read_timeout`은 구간을 가리지 못해 미사용. 유휴는 이 파일이 tokio로 측정.
+//! 응답 본문 조각을 유휴 한도와 취소 신호와 함께 읽음.
+//! reqwest `read_timeout`은 미사용. 유휴는 tokio로 측정.
 
 use reqwest::Response;
 use tokio::time::timeout;
@@ -10,11 +9,8 @@ use crate::llm::TransportError;
 use crate::llm::client::timings::TransportTimings;
 use crate::llm::client::traits::StreamReceiver;
 
-/// 응답 본문을 끝까지 읽어 수신자에 넣고 결과를 냄.
-///
-/// 조각이 없는 시간(유휴)은 `stream_idle`로 재고, 취소는 같은 자리에서 경합.
-/// 헤더를 받은 뒤의 조각 읽기 실패는 `stream_read`. 헤더 전 연결 구분과 달리 재시도 대상이 아니다.
-/// 취소·유휴로 끝나면 응답 값을 버려 연결을 정리한다.
+/// 응답 본문을 끝까지 읽어 수신자에 넣음.
+/// 유휴는 `stream_idle`, 읽기 실패는 `stream_read`(재시도 대상 아님).
 pub async fn read_stream<R: StreamReceiver>(
     response: &mut Response,
     receiver: &mut R,

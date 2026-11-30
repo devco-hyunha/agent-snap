@@ -1,7 +1,5 @@
-//! 자동 발견 프로브 자리. 연결 한 번·대상 판단·주소 채우기만 담음.
-//!
-//! 상시 폴링·재시도·캐시·mDNS·`/health` 먼저 확인은 두지 않는다.
-//! reqwest 타입은 밖에 내지 않는다.
+//! 자동 발견 프로브. 연결 한 번으로 주소를 채움.
+//! 상시 폴링·재시도·캐시·mDNS·`/health` 먼저 확인은 두지 않음.
 
 use tokio_util::sync::CancellationToken;
 
@@ -22,10 +20,8 @@ pub const fn default_base_url(kind: EndpointKind) -> Option<&'static str> {
     }
 }
 
-/// 기본 주소 값을 받아 자동 발견함. 시험이 루프백 주소를 넣는 자리.
-///
-/// `base_url`이 비어 있으면 `default_url`에만 연결을 한 번 시도한다.
-/// 주소가 채워진 경우·연결 실패는 발견 실패로 본다.
+/// `base_url`이 비면 `default_url`에 연결을 한 번 시도함.
+/// 주소가 이미 있거나 연결 실패면 발견 실패.
 pub async fn discover_from(
     kind: EndpointKind,
     base_url: &str,
@@ -45,9 +41,7 @@ pub async fn discover_from(
     not_found(kind)
 }
 
-/// 주소 한곳에 연결이 열리는지 한 번만 시도함. 응답 헤더가 오면 참.
-///
-/// 연결이 안 되면 참이 아니다. 재시도·폴링은 하지 않는다.
+/// 주소 한곳에 연결이 열리는지 한 번만 시도함.
 async fn probe_reachable(
     base_url: &str,
     timings: &TransportTimings,

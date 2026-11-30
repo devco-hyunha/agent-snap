@@ -1,4 +1,4 @@
-//! 인증 헤더 조립 자리. 헤더 값 만드는 한 책임만.
+//! 인증 헤더 조립. 헤더 값만 만듦.
 
 use crate::config::secret_string::SecretString;
 use crate::consts::request::AUTH_HEADER;

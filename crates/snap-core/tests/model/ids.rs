@@ -1,4 +1,4 @@
-//! 02-7 T3 정상 id 추출 시험. 섞인 필드 중 `id`만 나오는지만 봄(spec AC 3).
+//! 정상 id 추출 시험. 섞인 필드 중 `id`만.
 
 use serde_json::json;
 
@@ -6,7 +6,7 @@ use crate::materials::json_script;
 use crate::materials::models_of;
 use crate::server::MockServer;
 
-/// 서버가 섞어 보낸 필드 중 `id` 문자열 목록만 결과에 남는다.
+/// 서버가 섞어 보낸 필드 중 `id` 문자열 목록만 결과에 남음.
 #[tokio::test]
 #[allow(clippy::unwrap_used)]
 async fn models_list_keeps_only_ids() {
@@ -30,7 +30,7 @@ async fn models_list_keeps_only_ids() {
     server.stop();
 }
 
-/// 빈 `data` 배열은 빈 목록으로 정상 처리한다.
+/// 빈 `data` 배열은 빈 목록으로 정상 처리.
 #[tokio::test]
 #[allow(clippy::unwrap_used)]
 async fn models_list_keeps_empty_data_as_empty_list() {

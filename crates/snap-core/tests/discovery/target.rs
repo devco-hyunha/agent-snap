@@ -1,10 +1,10 @@
-//! 02-7 T4 대상 아닌 경우 시험. 대상 종류가 아닌 경우·주소가 채워진 경우의 발견 실패만 봄.
+//! 대상 아닌 경우 시험. 비대상 종류·주소 이미 있음은 발견 실패.
 
 use snap_core::llm::EndpointKind;
 
 use crate::materials::discover_with_default;
 
-/// `llamacpp`·`vllm`·`openai`는 자동 발견 대상이 아니다.
+/// `llamacpp`·`vllm`·`openai`는 자동 발견 대상이 아님.
 #[tokio::test]
 async fn non_target_kinds_are_not_discovered() {
     for kind in [
@@ -21,7 +21,7 @@ async fn non_target_kinds_are_not_discovered() {
     }
 }
 
-/// `base_url`이 채워져 있으면 프로브하지 않고 발견 실패로 본다. 설정 입력이 정본이다.
+/// `base_url`이 채워져 있으면 프로브하지 않고 발견 실패. 설정 입력이 정본.
 #[tokio::test]
 async fn filled_base_url_is_not_probed() {
     for kind in [EndpointKind::Ollama, EndpointKind::Lmstudio] {

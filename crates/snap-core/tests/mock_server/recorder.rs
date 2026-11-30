@@ -1,10 +1,10 @@
-//! 받은 요청 기록 로직 자리. 요청에서 기록을 뽑는 일만.
+//! 받은 요청에서 기록을 뽑음.
 use axum::body::to_bytes;
 use axum::extract::Request;
 
 use crate::types::RecordedRequest;
 
-/// 요청 본문 크기 상한. 시험 본문은 작다.
+/// 요청 본문 크기 상한. 시험 본문은 작음.
 const BODY_LIMIT: usize = 1024 * 1024;
 
 /// 요청에서 메서드·경로·헤더·본문만 뽑아 기록으로 만듦.

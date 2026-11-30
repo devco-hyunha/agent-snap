@@ -1,4 +1,4 @@
-//! 생각 강도 허용값·설정 값 매핑 자리. `ReasoningEffort`의 강도 변환 로직만 담음.
+//! 생각 강도 허용값·설정 값 매핑. `ReasoningEffort`의 강도 변환 로직만 둠.
 
 use crate::llm::client::request::ReasoningEffort;
 

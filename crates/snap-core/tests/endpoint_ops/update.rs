@@ -1,4 +1,4 @@
-//! T2 엔드포인트 수정 시험: 대상 선택 책임. 같은 이름 항목만 바뀌고 나머지는 그대로인지 봄(spec AC 3).
+//! 엔드포인트 수정 시험. 같은 이름만 바뀌고 나머지는 그대로.
 use snap_core::config::save::update_endpoint;
 
 use crate::materials::write_config;

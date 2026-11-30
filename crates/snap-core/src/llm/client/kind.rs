@@ -1,9 +1,7 @@
-//! 엔드포인트 종류 타입 자리. 서버 형식 6종과 이름 매핑 한곳만 담음.
+//! 엔드포인트 종류. 서버 형식 6종과 이름 매핑.
 
-/// 설정 파일 `kind` 값과 요청 변환이 쓰는 서버 형식.
-///
-/// 설정 검증이 허용하는 값의 한곳 정본. `PAIRS`가 곧 허용 목록.
-/// 요청 변환은 이 타입으로만 종류를 받음.
+/// 설정 `kind`와 요청 변환이 쓰는 서버 형식.
+/// `PAIRS`가 허용 목록 정본.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EndpointKind {
     /// OpenAI 형식. `reasoning_effort` 사용.
@@ -26,7 +24,7 @@ pub enum EndpointKind {
 }
 
 impl EndpointKind {
-    /// 설정 값과 종류를 잇는 짝. 허용값과 이름 매핑의 한곳 정본.
+    /// 설정 값과 종류를 잇는 짝. 허용값·이름 매핑 정본.
     pub const PAIRS: [(Self, &'static str); 6] = [
         (Self::Openai, "openai"),
         (Self::Openrouter, "openrouter"),
@@ -36,7 +34,7 @@ impl EndpointKind {
         (Self::Lmstudio, "lmstudio"),
     ];
 
-    /// 설정 검증이 허용하는 `kind` 값. `PAIRS`에서 만든 목록.
+    /// 설정 검증이 허용하는 `kind` 값.
     pub const NAMES: [&'static str; 6] = Self::names();
 
     /// `PAIRS`의 이름만 순서대로 모음.

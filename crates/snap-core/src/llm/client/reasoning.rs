@@ -1,4 +1,4 @@
-//! `kind`별 `reasoning` 변환 규칙 자리. 변환 한 책임만 담음.
+//! `kind`별 `reasoning`을 본문 필드로 바꿈.
 
 use serde_json::Map;
 use serde_json::Value;
@@ -13,9 +13,8 @@ use crate::consts::request::REASONING_VALUE_OFF;
 use crate::llm::client::kind::EndpointKind;
 use crate::llm::client::request::ReasoningEffort;
 
-/// 생각 강도를 엔드포인트 형식에 맞는 본문 필드로 바꿔 본문에 합침.
-///
-/// 강도가 없으면 관련 필드를 넣지 않는다. `lmstudio`는 공통 thinking 필드가 없다.
+/// 생각 강도를 엔드포인트 형식에 맞는 본문 필드로 합침.
+/// 강도가 없으면 관련 필드를 넣지 않음. `lmstudio`는 공통 thinking 필드 없음.
 pub fn attach_reasoning(
     body: &mut Map<String, Value>,
     kind: EndpointKind,
@@ -41,7 +40,7 @@ pub fn attach_reasoning(
     }
 }
 
-/// 본문에 담는 강도 값 문자열. `off`는 `none`으로 바꿈.
+/// 본문에 넣는 강도 값. `off`는 `none`.
 const fn value_text(effort: ReasoningEffort) -> &'static str {
     match effort {
         ReasoningEffort::Off => REASONING_VALUE_OFF,

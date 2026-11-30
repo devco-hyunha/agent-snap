@@ -1,4 +1,5 @@
-//! 에이전트 루프 입력 타입 자리. 필드만 담음. 조립 로직은 `prompt`·`chat_request`·`run`이 맡음.
+//! 에이전트 루프 입력 타입.
+//! 조립 로직은 `prompt`·`chat_request`·`run`에 둠.
 
 use std::path::Path;
 use std::path::PathBuf;
@@ -10,7 +11,7 @@ use crate::consts::agent::DEFAULT_MAX_TOOL_ROUNDS;
 /// 루프가 따를 상한과 샘플링 값.
 #[derive(Debug, Clone, Copy)]
 pub struct LoopLimits {
-    /// 도구 라운드 상한. 런 시작 시 0으로 리셋하는 카운터 기준.
+    /// 도구 라운드 상한. 런 시작 때 카운터를 0으로 리셋.
     pub max_tool_rounds: u32,
 
     /// 요청에 실는 샘플링 값. 기본 온도는 0.
@@ -31,22 +32,22 @@ impl Default for LoopLimits {
     }
 }
 
-/// 루프가 받는 값. 필드만 담음.
+/// 루프 입력 필드.
 #[derive(Debug, Clone)]
 pub struct LoopRequest {
     /// 서버에 보내는 모델 식별 값.
     pub model_id: String,
 
-    /// 사용자 과제 원문. 그대로 메시지 기록에 넣음.
+    /// 사용자 과제 원문.
     pub task: String,
 
     /// 시스템 프롬프트 규범 본문.
     pub norms: String,
 
-    /// AGENTS.md 원문. 03-5가 붙이기 전까지 없음.
+    /// AGENTS.md 원문. 없으면 비움.
     pub project_rules: Option<String>,
 
-    /// 작업 폴더. 도구 실행 기준 경로.
+    /// 도구 실행 기준 작업 폴더.
     pub working_dir: PathBuf,
 
     /// 루프 상한과 샘플링 값.

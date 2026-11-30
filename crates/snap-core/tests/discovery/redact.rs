@@ -1,4 +1,4 @@
-//! 02-7 T4 발견 결과 가리기 시험. `Found`의 주소가 Debug에 원문으로 나가지 않는지, Display는 값을 유지하는지만 봄.
+//! 발견 결과 가리기 시험. `Found` 주소는 Debug에 없고 Display는 유지.
 
 use snap_core::config::SecretString;
 use snap_core::llm::DiscoveryOutcome;
@@ -13,7 +13,7 @@ fn found_outcome() -> DiscoveryOutcome {
     }
 }
 
-/// Debug 출력에 주소 원문이 나오지 않는다.
+/// Debug 출력에 주소 원문이 나오지 않음.
 #[test]
 fn debug_hides_found_address() {
     let output = format!("{:?}", found_outcome());
@@ -24,7 +24,7 @@ fn debug_hides_found_address() {
     );
 }
 
-/// Display는 명세상 금지 대상이 아니므로 채운 주소 값을 그대로 낸다.
+/// Display는 규칙상 금지 대상이 아니므로 채운 주소 값을 그대로 냄.
 #[test]
 fn display_keeps_found_address() {
     assert_eq!(found_outcome().to_string(), TEST_BASE_URL);

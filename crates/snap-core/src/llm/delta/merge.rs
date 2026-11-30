@@ -1,6 +1,5 @@
-//! 델타 누적 계산 자리. 청크에서 뽑은 필드를 누적 칸에 붙이고 교체하는 계산만 담음.
-//!
-//! 누적 상태 타입은 `state`가, 필드 타입은 `chunk_types`가, 해석은 `parse`가 맡음.
+//! 델타 누적 계산. 청크에서 뽑은 필드를 누적 칸에 붙이고 교체.
+//! 누적 상태 타입은 `state`, 필드 타입은 `chunk_types`, 해석은 `parse`가 담당.
 
 use crate::llm::delta::chunk_types::ChunkDelta;
 use crate::llm::delta::chunk_types::FieldText;

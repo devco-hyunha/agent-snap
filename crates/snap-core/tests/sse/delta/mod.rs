@@ -1,4 +1,4 @@
-//! 02-3 델타 복원 시험 묶음. 책임별 파일(순서·생각·도구 호출·모르는 필드·사용량·되풀이)만 봄.
+//! 델타 복원 시험 묶음. 순서·생각·도구·모르는 필드·사용량·되풀이를 파일로 나눔.
 
 mod finish;
 mod order;
@@ -7,7 +7,7 @@ mod tool_calls;
 mod unknown;
 mod usage;
 
-/// delta 객체를 payload JSON 문자열로 만든다. `choices[0].delta` 골격을 함께 쓴다.
+/// delta 객체를 payload JSON 문자열로 만듦. `choices[0].delta` 골격을 함께 씀.
 pub(super) fn delta_payload(delta: serde_json::Value) -> String {
     serde_json::json!({ "choices": [{ "delta": delta }] }).to_string()
 }

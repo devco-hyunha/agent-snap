@@ -1,4 +1,4 @@
-//! T2 설정 읽기 시험: 파일 읽기 책임. 폴더 안 설정 파일을 읽는 것만 봄.
+//! 설정 읽기 파일 시험. 폴더 안 설정 파일 읽기.
 #[test]
 fn reads_config_file_from_folder() {
     let dir = tempfile::tempdir().expect("test creates temp folder");

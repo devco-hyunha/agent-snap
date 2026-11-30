@@ -1,4 +1,4 @@
-//! 02-8 T1 설정 읽기 시험: 맥락 한도 값 책임. 모델 `context_window` 값 읽기만 봄.
+//! 설정 읽기 맥락 한도 시험. 모델 `context_window` 값 읽기.
 use std::path::Path;
 
 use snap_core::config::config_from_str;

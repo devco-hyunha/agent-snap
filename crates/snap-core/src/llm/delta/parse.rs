@@ -1,4 +1,4 @@
-//! 청크 JSON 해석 자리. `serde_json`으로 payload를 읽고 델타 필드를 뽑음.
+//! 청크 JSON 해석. `serde_json`으로 payload를 읽고 델타 필드를 뽑음.
 //! JSONC 파서(`jsonc.rs`)가 아니라 표준 JSON 파서 사용. SSE payload는 주석 없는 JSON.
 
 use std::collections::BTreeMap;

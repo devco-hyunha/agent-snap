@@ -1,4 +1,4 @@
-//! 상용 난수원 산술 계산 자리. 다음 상태·허용 개수·나초 시드만 담음.
+//! 상용 난수원 산술 계산. 다음 상태·허용 개수·나초 시드만 둠.
 
 use std::time::SystemTime;
 use std::time::UNIX_EPOCH;
@@ -23,7 +23,7 @@ pub(super) fn accepted_count(width: u64) -> u128 {
     range - (range % u128::from(width))
 }
 
-/// 1970-01-01부터의 나초. 그 이전 시각은 0으로 봄.
+/// 1970-01-01부터의 나초. 그 이전 시각은 0.
 pub(super) fn epoch_nanos(now: SystemTime) -> u64 {
     let Ok(since_epoch) = now.duration_since(UNIX_EPOCH) else {
         return 0;

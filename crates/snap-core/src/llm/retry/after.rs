@@ -1,6 +1,5 @@
-//! `Retry-After` 헤더 해석과 상한 비교 자리.
-//!
-//! 헤더가 없거나 해석할 수 없으면 헤더 없음으로 봄. 상한을 넘으면 대기 초를 밝힌 포기로 봄.
+//! `Retry-After` 헤더 해석과 상한 비교.
+//! 헤더가 없거나 해석할 수 없으면 헤더 없음. 상한을 넘으면 대기 초를 밝힌 포기.
 
 use std::time::Duration;
 use std::time::SystemTime;
@@ -10,7 +9,7 @@ use crate::llm::retry::outcome::RetryAfterOutcome;
 
 /// `Retry-After` 헤더를 해석하고 상한과 비교함.
 ///
-/// 해석 불가·음수는 헤더 없음, 0초와 과거 HTTP 날짜는 대기 0초로 봄.
+/// 해석 불가·음수는 헤더 없음, 0초와 과거 HTTP 날짜는 대기 0초.
 pub fn interpret_retry_after(
     header: Option<&str>,
     now: SystemTime,

@@ -1,5 +1,5 @@
-//! `snap.jsonc`의 `endpoints` 배열에 엔드포인트를 추가·수정·삭제하는 자리.
-//! 저장은 `save_config`가 검증하고, 항목을 고르는 규칙은 `select`가 맡는다. 키 칸은 만들지 않는다.
+//! `snap.jsonc`의 `endpoints`에 엔드포인트를 추가·수정·삭제함.
+//! 저장 검증은 `save_config`, 항목 선택은 `select`. 키 칸은 만들지 않음.
 
 use jsonc_parser::cst::CstInputValue;
 use std::path::Path;
@@ -15,7 +15,7 @@ use crate::config::save::select::replace_fields;
 use crate::config::save::validated::save_config;
 use crate::config::snap_file_in;
 
-/// 엔드포인트 이름·주소·`kind`를 받아 `endpoints` 배열 끝에 항목을 더한다.
+/// 이름·주소·`kind`로 `endpoints` 끝에 항목을 더함.
 pub fn add_endpoint(
     config_dir: &Path,
     name: &str,
@@ -31,7 +31,7 @@ pub fn add_endpoint(
     })
 }
 
-/// 같은 이름 항목의 주소·`kind`만 바꾼다. 다른 항목은 건드리지 않는다.
+/// 같은 이름 항목의 주소·`kind`만 바꿈.
 pub fn update_endpoint(
     config_dir: &Path,
     name: &str,
@@ -49,7 +49,7 @@ pub fn update_endpoint(
     })
 }
 
-/// 같은 이름 항목을 배열에서 제거한다.
+/// 같은 이름 항목을 배열에서 제거함.
 pub fn remove_endpoint(config_dir: &Path, name: &str) -> Result<(), ConfigSaveError> {
     let target_name = name.trim().to_owned();
     let error_path = snap_file_in(config_dir);
@@ -61,7 +61,7 @@ pub fn remove_endpoint(config_dir: &Path, name: &str) -> Result<(), ConfigSaveEr
     })
 }
 
-/// 추가·수정이 만드는 항목의 칸들. 키 칸은 없다.
+/// 추가·수정이 만드는 항목 칸. 키 칸은 없음.
 fn endpoint_fields(name: &str, base_url: &str, kind: &str) -> Vec<(String, CstInputValue)> {
     [(NAME_KEY, name), (BASE_URL_KEY, base_url), (KIND_KEY, kind)]
         .map(|(key, value)| (key.to_owned(), CstInputValue::from(value.trim())))

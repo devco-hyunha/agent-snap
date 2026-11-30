@@ -1,4 +1,4 @@
-//! T1 선택 키 시험 공통 재료. 설정 한 채를 만들고 오류 문구만 꺼냄.
+//! 선택 키 시험 공통 재료. 설정 한 채를 만들고 오류 문구만 꺼냄.
 
 use snap_core::config::Config;
 use snap_core::config::EndpointConfig;

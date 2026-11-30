@@ -1,4 +1,4 @@
-//! T4 키 수정 시험: 대상 선택 책임. 같은 이름 항목의 값만 바뀌고 나머지는 그대로인지 봄(spec AC 3).
+//! 키 수정 시험. 같은 이름 값만 바뀌고 나머지는 그대로.
 use snap_core::config::find_api_key;
 use snap_core::config::read_credentials;
 use snap_core::config::save::update_key;

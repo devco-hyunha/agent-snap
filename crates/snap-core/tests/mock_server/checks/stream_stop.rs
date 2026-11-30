@@ -1,4 +1,4 @@
-//! 본문 멈춤 확인. 스트림 규칙이 대기로 멈추고 규칙 멈춤·급히 끊기로 끝나는 지점만 본다.
+//! 본문 멈춤 확인. 대기 멈춤·규칙 멈춤·급히 끊기.
 use std::time::Duration;
 
 use crate::fixtures::ChunkRead;
@@ -15,7 +15,7 @@ const IDLE_WAIT: Duration = Duration::from_millis(80);
 /// 첫 조각을 읽을 때 쓰는 넉넉한 대기 하한.
 const FIRST_WAIT: Duration = Duration::from_millis(600);
 
-/// 조각 뒤에 긴 대기를 주면 본문이 멈춘 상태로 남고, 시험은 짧은 대기로 멈춤을 확인한다.
+/// 조각 뒤 긴 대기를 두고 짧은 대기로 본문 멈춤을 확인.
 #[tokio::test]
 async fn long_gap_after_chunk_stops_body() {
     #[allow(clippy::unwrap_used)]
@@ -44,7 +44,7 @@ async fn long_gap_after_chunk_stops_body() {
     server.stop();
 }
 
-/// 본문 규칙 중간에 멈춤 규칙을 두면 그 뒤 조각은 나가지 않고 연결이 닫힌다.
+/// 본문 규칙 중간의 멈춤 규칙 뒤 조각은 생략. 연결은 종료.
 #[tokio::test]
 async fn stop_rule_in_body_closes_connection() {
     #[allow(clippy::unwrap_used)]
@@ -74,9 +74,8 @@ async fn stop_rule_in_body_closes_connection() {
     server.stop();
 }
 
-/// 급히 끊기 규칙은 헤더를 보낸 뒤 본문 끝 표시 없이 읽기를 실패로 끝낸다.
-///
-/// 첫 조각 뒤 짧은 대기를 두어 헤더와 조각이 클라이언트로 옮겨간 뒤에 끊긴다.
+/// Abort 규칙. 헤더 이후 본문 끝 표시 없이 읽기 실패.
+/// 첫 조각이 클라이언트로 간 뒤 짧은 대기로 연결을 끊음.
 #[tokio::test]
 async fn abort_after_header_fails_body_read() {
     #[allow(clippy::unwrap_used)]

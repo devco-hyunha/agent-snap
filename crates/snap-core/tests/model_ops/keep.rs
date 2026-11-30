@@ -1,4 +1,4 @@
-//! T3 엔드포인트 보존 책임. 모델 연산이 `endpoints` 배열 항목은 건드리지 않는지만 봄(spec AC 4).
+//! 엔드포인트 보존 시험. 모델 연산이 `endpoints` 항목을 건드리지 않음.
 use std::path::Path;
 
 use snap_core::config::config_from_str;

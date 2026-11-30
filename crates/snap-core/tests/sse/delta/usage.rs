@@ -1,6 +1,5 @@
-//! 02-3 T5 사용량 읽기 시험. 최상위 `usage`를 읽고 값으로 쌓는 동작만 봄.
-//!
-//! `finish_reason` 되풀이의 내용 중복 방지는 `delta/finish.rs`가 본다.
+//! 사용량 읽기 시험. 최상위 `usage`를 읽고 값으로 쌓음.
+//! `finish_reason` 되풀이 내용 중복 방지는 `delta/finish.rs`.
 
 use snap_core::llm::DeltaState;
 use snap_core::llm::Usage;

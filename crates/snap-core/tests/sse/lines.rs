@@ -1,6 +1,5 @@
-//! 02-3 T1 SSE 줄 처리 시험. 형식별 입력(주석·data 여러 줄·줄 끝 3종·BOM·`[DONE]`·빈 줄 없는 종료)만 봄.
-//!
-//! 조각 경계에서 잘린 멀티바이트 문자 복원은 `boundaries.rs`가 본다.
+//! SSE 줄 처리 시험. 주석·data 여러 줄·줄 끝·BOM·`[DONE]`·빈 줄 없는 종료.
+//! 조각 경계에서 잘린 멀티바이트 복원은 `boundaries.rs`.
 use snap_core::llm::LineState;
 use snap_core::llm::SseEvent;
 

@@ -1,7 +1,5 @@
-//! 응답 스크립트 골격 선언 자리. 규격 타입 파일과 생성 창구 파일을 함께 엶.
-//!
-//! `tests/mock_server/main.rs`의 `mod script;`가 이 파일을 열고, 아래 파일을 함께 컴파일한다.
-//! `tests/client/main.rs`가 같은 파일을 경로나열로 쓰므로 자식 경로를 명시한다.
+//! 응답 스크립트. 규격 타입과 생성 창구.
+//! `tests/client/main.rs`가 경로나열로 읽으므로 자식 경로를 명시함.
 
 #[path = "script/build.rs"]
 mod build;

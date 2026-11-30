@@ -1,6 +1,5 @@
-//! snap 설정 타입 자리. 타입 정의와 기본값 창구 참조만 담고 검증 규칙은 T3가 맡음.
-//!
-//! 기본값 창구는 `config::defaults`에 둠.
+//! snap 설정 타입. 검증 규칙은 검증 코드.
+//! 기본값 창구는 `config::defaults`.
 
 use serde::Deserialize;
 
@@ -15,7 +14,7 @@ use crate::config::defaults::default_retry_after_max;
 use crate::config::defaults::default_stream_idle_seconds;
 use crate::config::secret_string::SecretString;
 
-/// 최상위 설정. 생략한 목록은 빈 배열로 정규화.
+/// 최상위 설정. 생략한 목록은 빈 배열.
 #[derive(Debug, Deserialize)]
 pub struct Config {
     /// 화면 문구 언어. 기본 `ko`.
@@ -24,7 +23,7 @@ pub struct Config {
     /// 엔드포인트 목록. 생략하면 빈 배열.
     #[serde(default)]
     pub endpoints: Vec<EndpointConfig>,
-    /// 샘플링 기본값. 모델별 값이 있으면 그쪽이 우선(적용은 02-7).
+    /// 샘플링 기본값. 모델별 값이 있으면 그쪽이 우선.
     #[serde(default)]
     pub sampling: Option<Sampling>,
     /// 시간·재시도 값. 생략하면 기본값.
@@ -32,14 +31,14 @@ pub struct Config {
     pub http: HttpSettings,
 }
 
-/// 엔드포인트 하나. 키 칸은 자격 파일에만 두므로 이 타입에 없음.
+/// 엔드포인트 하나. 키 칸은 자격 파일에만 둠.
 #[derive(Debug, Deserialize)]
 pub struct EndpointConfig {
     /// 엔드포인트 이름.
     pub name: String,
     /// 엔드포인트 주소. Debug에 값이 나오지 않음.
     pub base_url: SecretString,
-    /// 서버 형식 구분 값. 값 검증은 T3가 맡음.
+    /// 서버 형식 구분 값.
     pub kind: String,
     /// 이 엔드포인트 아래 모델 목록. 생략하면 빈 배열.
     #[serde(default)]
@@ -56,13 +55,13 @@ pub struct ModelConfig {
     /// 맥락 토큰 한도. 생략하면 기본값.
     #[serde(default = "default_context_window")]
     pub context_window: u64,
-    /// 모델별 샘플링 값. 없으면 최상위 기본값 사용(적용은 02-7).
+    /// 모델별 샘플링 값. 없으면 최상위 기본값.
     #[serde(default)]
     pub sampling: Option<Sampling>,
-    /// 생각 강도 값. 값 검증은 T3가 맡음.
+    /// 생각 강도 값.
     #[serde(default)]
     pub reasoning: Option<String>,
-    /// 공통 옵션에 없는 값. 요청 본문 합치기는 02-5가 맡음.
+    /// 공통 옵션에 없는 값. 본문 합치기는 요청 조립 코드.
     #[serde(default)]
     pub extra: Option<serde_json::Map<String, serde_json::Value>>,
 }
@@ -70,18 +69,18 @@ pub struct ModelConfig {
 /// 샘플링 값. 없는 항목은 두지 않아 서버 기본을 따름.
 #[derive(Debug, Clone, Copy, Deserialize)]
 pub struct Sampling {
-    /// 온도. 범위 검증은 T3가 맡음.
+    /// 온도.
     #[serde(default)]
     pub temperature: Option<f64>,
-    /// 상위 확률 합계. 범위 검증은 T3가 맡음.
+    /// 상위 확률 합계.
     #[serde(default)]
     pub top_p: Option<f64>,
-    /// 생성 최대 토큰 수. 범위 검증은 T3가 맡음.
+    /// 생성 최대 토큰 수.
     #[serde(default)]
     pub max_tokens: Option<u64>,
 }
 
-/// 시간·재시도 값. 키 7종만 인정하고 값 검증은 T3가 맡음.
+/// 시간·재시도 값. 키 7종만 인정.
 #[derive(Debug, Deserialize)]
 pub struct HttpSettings {
     /// 재시도 횟수.

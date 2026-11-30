@@ -1,4 +1,4 @@
-//! 엔드포인트 값 검증 자리. `kind`·`base_url`과 모델별 `reasoning`·`extra`·`context_window`를 봄.
+//! 엔드포인트 값 검증. `kind`·`base_url`과 모델별 `reasoning`·`extra`·`context_window` 확인.
 
 use serde_json::Value;
 
@@ -22,7 +22,7 @@ pub(super) fn check_endpoints(root: &Value) -> Result<(), ValidationError> {
     Ok(())
 }
 
-/// 엔드포인트 하나를 `kind`·`base_url`과 모델별 `reasoning`·`extra`·`context_window`로 봄.
+/// 엔드포인트 하나의 `kind`·`base_url`과 모델별 `reasoning`·`extra`·`context_window` 확인.
 fn check_endpoint(endpoint: &Value) -> Result<(), ValidationError> {
     let name = endpoint_name(endpoint);
     check_kind(endpoint, &name)?;
@@ -55,7 +55,7 @@ fn endpoint_name(endpoint: &Value) -> String {
         .to_owned()
 }
 
-/// `kind`가 허용값 안에 있는지 봄. 허용 서버 형식의 한 정의는 `EndpointKind`.
+/// `kind`가 허용값인지 확인. 허용 서버 형식의 한 정의는 `EndpointKind`.
 fn check_kind(endpoint: &Value, endpoint_name: &str) -> Result<(), ValidationError> {
     let Some(kind) = endpoint.get("kind").and_then(Value::as_str) else {
         return Ok(());
@@ -89,7 +89,7 @@ fn check_base_url(endpoint: &Value, endpoint_name: &str) -> Result<(), Validatio
     })
 }
 
-/// `reasoning`이 허용값 안에 있는지 봄. 허용 강도의 한 정의는 `ReasoningEffort`.
+/// `reasoning`이 허용값인지 확인. 허용 강도의 한 정의는 `ReasoningEffort`.
 fn check_reasoning(model: &Value, model_name: &str) -> Result<(), ValidationError> {
     let Some(reasoning) = model.get("reasoning").and_then(Value::as_str) else {
         return Ok(());
@@ -103,7 +103,7 @@ fn check_reasoning(model: &Value, model_name: &str) -> Result<(), ValidationErro
     })
 }
 
-/// `extra`에 예약 키가 있는지 봄. `extra` 값은 미포함.
+/// `extra`에 예약 키가 있으면 거부. `extra` 값은 빼 둠.
 fn check_extra(model: &Value, model_name: &str) -> Result<(), ValidationError> {
     let Some(extra) = model.get("extra").and_then(Value::as_object) else {
         return Ok(());
@@ -120,7 +120,7 @@ fn check_extra(model: &Value, model_name: &str) -> Result<(), ValidationError> {
     })
 }
 
-/// `context_window`가 1 이상 정수인지 봄. 칸이 없으면 기본값 정규화에 맡김.
+/// `context_window`가 1 이상 정수인지 확인. 칸이 없으면 기본값 정규화가 채움.
 fn check_context_window(model: &Value, model_name: &str) -> Result<(), ValidationError> {
     let Some(value) = model.get("context_window") else {
         return Ok(());

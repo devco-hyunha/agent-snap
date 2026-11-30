@@ -1,4 +1,4 @@
-//! T4 키 추가 시험: 왕복 책임. 자격 파일에 키가 쓰이고 다시 읽히는지만 봄(spec AC 5).
+//! 키 추가 시험. 자격 파일에 키가 쓰이고 다시 읽힘.
 use snap_core::config::find_api_key;
 use snap_core::config::read_credentials;
 use snap_core::config::save::add_key;

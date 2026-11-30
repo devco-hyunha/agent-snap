@@ -1,4 +1,4 @@
-//! T3 모델 수정 시험: 수정 책임. 같은 엔드포인트 안 같은 이름 항목의 지정한 칸만 바뀌는지 봄(spec AC 3).
+//! 모델 수정 시험. 같은 엔드포인트·이름의 지정 칸만 바뀜.
 use std::path::Path;
 
 use snap_core::config::config_from_str;

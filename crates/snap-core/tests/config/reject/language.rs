@@ -1,4 +1,4 @@
-//! T2 설정 거부 시험: 모르는 언어 책임. 언어 값 거부만 봄.
+//! 설정 거부 모르는 언어 시험. 언어 값 거부.
 use std::path::Path;
 
 use snap_core::config::config_from_str;

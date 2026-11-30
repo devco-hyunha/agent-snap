@@ -1,4 +1,4 @@
-//! 이름 규칙 검증 자리. trim한 값 기준 빈 값·`/`·중복 거부.
+//! 이름 규칙 검증. trim한 값 기준 빈 값·`/`·중복 거부.
 
 use serde_json::Value;
 
@@ -48,7 +48,7 @@ fn check_endpoint(
     check_models(endpoint, name)
 }
 
-/// 같은 엔드포인트 안 모델 이름만 봄. 다른 엔드포인트의 같은 별칭은 허용.
+/// 같은 엔드포인트 안 모델 이름 중복만 검사. 다른 엔드포인트의 같은 별칭은 허용.
 fn check_models(endpoint: &Value, endpoint_name: &str) -> Result<(), ValidationError> {
     let Some(models) = endpoint.get("models").and_then(Value::as_array) else {
         return Ok(());

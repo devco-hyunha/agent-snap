@@ -1,4 +1,4 @@
-//! T2 설정 거부 시험: 파일 없음 책임. 설정 파일이 없을 때의 읽기 실패만 봄.
+//! 설정 거부 파일 없음 시험. 파일 없을 때 읽기 실패.
 #[test]
 fn rejects_missing_config_file() {
     let dir = tempfile::tempdir().expect("test creates temp folder");

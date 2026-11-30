@@ -1,4 +1,4 @@
-//! 응답 스크립트를 만드는 창구 자리. 생성자와 스크립트 상수만 담당.
+//! 응답 스크립트를 만드는 창구. 생성자와 스크립트 상수.
 use std::time::Duration;
 
 use super::spec::HeaderMode;
@@ -10,7 +10,7 @@ use super::spec::StreamStop;
 pub const ABORT_GAP: Duration = Duration::from_millis(20);
 
 impl StreamStep {
-    /// 조각 규칙을 만든다. 조각 뒤 대기는 0.
+    /// 조각 규칙을 만듦. 조각 뒤 대기는 0.
     pub fn chunk(bytes: impl Into<Vec<u8>>) -> Self {
         Self::Chunk {
             bytes: bytes.into(),
@@ -18,7 +18,7 @@ impl StreamStep {
         }
     }
 
-    /// 조각 규칙에 조각 뒤 대기 시간을 입힌다.
+    /// 조각 규칙에 조각 뒤 대기 시간을 입힘.
     pub fn chunk_after(self, gap: Duration) -> Self {
         match self {
             Self::Chunk { bytes, .. } => Self::Chunk { bytes, gap },
@@ -53,19 +53,19 @@ impl MockScript {
         self
     }
 
-    /// 응답 본문 규칙을 채운다.
+    /// 응답 본문 규칙을 채움.
     pub fn with_body(mut self, body: Vec<StreamStep>) -> Self {
         self.body = body;
         self
     }
 
-    /// 응답에 실을 추가 헤더를 채운다.
+    /// 응답에 실을 추가 헤더를 채움.
     pub fn with_header(mut self, name: &str, value: &str) -> Self {
         self.headers.push((name.to_owned(), value.to_owned()));
         self
     }
 
-    /// 본문 규칙이 끝난 뒤 연결 종료 규칙을 채운다.
+    /// 본문 규칙이 끝난 뒤 연결 종료 규칙을 채움.
     pub fn with_stop(mut self, stop: StreamStop) -> Self {
         self.stop = stop;
         self

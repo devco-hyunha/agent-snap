@@ -1,4 +1,4 @@
-//! JSONC 해석 자리. 파서 옵션의 한곳 정본.
+//! JSONC 해석. 파서 옵션의 한곳 정본.
 
 use jsonc_parser::ParseOptions;
 use serde_json::Value;
@@ -21,7 +21,7 @@ pub(crate) fn parse_options() -> ParseOptions {
     }
 }
 
-/// JSONC 텍스트를 serde 값으로 읽는 자리.
+/// JSONC 텍스트를 serde 값으로 읽음.
 pub fn parse_jsonc(text: &str) -> Result<Value, JsoncError> {
     jsonc_parser::parse_to_serde_value(text, &parse_options()).map_err(|e| JsoncError::Syntax {
         line: e.line_display(),

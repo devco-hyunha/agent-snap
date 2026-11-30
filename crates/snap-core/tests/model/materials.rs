@@ -1,4 +1,4 @@
-//! 02-7 T3 모델 목록 시험 공통 재료. 조회 창구·시간 값·응답 본문 조립만 담음.
+//! 모델 목록 시험 공통 재료. 조회 창구·시간 값·응답 본문 조립.
 //! 같은 시험 묶음의 정상·형식·상태·경로 시험이 재사용하는 재료 파일.
 
 use std::time::Duration;
@@ -16,7 +16,7 @@ use crate::script::MockScript;
 use crate::script::StreamStep;
 use crate::server::MockServer;
 
-/// 시험용 시간 값. 연결은 넉넉히, 헤더 대기는 짧게 둔다.
+/// 시험용 시간 값. 연결은 넉넉히, 헤더 대기는 짧게 둠.
 pub(crate) const TIMINGS: TransportTimings = TransportTimings {
     connect: Duration::from_secs(5),
     header_wait: Duration::from_secs(2),

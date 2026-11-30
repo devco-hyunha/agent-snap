@@ -1,4 +1,4 @@
-//! T1 선택 키 시험: 대상 조회 성공 책임. trim한 이름 비교만 봄.
+//! 선택 키 대상 조회 성공 시험. trim한 이름 비교.
 
 use crate::material::config;
 use crate::material::target_text;

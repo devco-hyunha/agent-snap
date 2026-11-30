@@ -1,4 +1,4 @@
-//! T3 검증 시험: backoff 범위 책임. 상한 역전 거부와 같은 값 허용만 봄.
+//! backoff 범위 시험. 상한 역전 거부와 같은 값 허용.
 use crate::material::parse;
 use crate::material::reject_message;
 

@@ -1,4 +1,4 @@
-//! 시도 횟수 초과 판별 시험. spec AC 3의 경계(경계 통과·초과)를 확인함.
+//! 시도 횟수 초과 판별 시험. 경계(경계 통과·초과)를 확인함.
 
 use snap_core::llm::is_attempt_limit_exceeded;
 

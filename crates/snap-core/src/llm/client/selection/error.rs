@@ -1,4 +1,4 @@
-//! 선택 키 해석·조회 실패 오류 자리. 키 원문과 주소는 담지 않음.
+//! 선택 키 해석·조회 실패 오류. 키 원문과 주소는 빼 둠.
 
 use thiserror::Error;
 
@@ -6,7 +6,7 @@ use crate::locale::selection::SELECTION_KEY_EMPTY_PART;
 use crate::locale::selection::SELECTION_KEY_NO_SEPARATOR;
 use crate::locale::selection::SELECTION_TARGET_MISSING;
 
-/// 선택 키 형식 오류의 세부 사실. 원문 값은 담지 않음.
+/// 선택 키 형식 오류의 세부 사실. 원문 값은 빼 둠.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
 pub enum SelectionFormatProblem {
     /// 구분자가 아예 없음.
@@ -29,14 +29,14 @@ impl std::fmt::Display for SelectionFormatProblem {
 /// 선택 키 해석·조회 실패. 라이브러리가 쓰는 오류 타입.
 #[derive(Debug, Error)]
 pub enum SelectionError {
-    /// 키 형식 오류. 구분자 없음·빈 칸 사실만 담음.
+    /// 키 형식 오류. 구분자 없음·빈 칸 사실만 둠.
     #[error("{problem}")]
     Format {
         /// 형식 실패 세부 사실.
         problem: SelectionFormatProblem,
     },
 
-    /// 설정에 대상 없음. 엔드포인트 이름과 모델 이름만 담음.
+    /// 설정에 대상 없음. 엔드포인트 이름과 모델 이름만 둠.
     #[error("{SELECTION_TARGET_MISSING}: {endpoint} / {model}")]
     TargetMissing {
         /// 찾지 못한 엔드포인트 이름.

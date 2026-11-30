@@ -1,8 +1,8 @@
-//! 02-3 T2 조각 경계 불변성 시험. 한 번에 넣은 결과와 나눈 넣기 결과의 동일성만 봄.
+//! 조각 경계 불변성 시험. 한 번에 넣은 결과와 나눈 넣기 결과가 같음.
 use snap_core::llm::LineState;
 use snap_core::llm::SseEvent;
 
-/// 형식이 섞인 덩어리. 주석·data 여러 줄·줄 끝 3종·BOM·`[DONE]`·빈 줄 없는 종료·멀티바이트를 한 흐름에 담음.
+/// 형식이 섞인 덩어리. 주석·data·줄 끝·BOM·`[DONE]`·빈 줄 없는 종료·멀티바이트.
 const MIXED_STREAM: &str = concat!(
     "\u{feff}: keep-alive\r\n",
     ": OPENROUTER PROCESSING\r",
@@ -30,7 +30,7 @@ fn three_byte_chunks_match_whole_stream() {
 
 #[test]
 fn every_chunk_size_matches_whole_stream() {
-    // 1~3을 명시 시험으로 두고, 그 밖의 경계까지 폭넓게 확인.
+    // 1~3 명시 시험에 더해 그 밖의 경계까지 확인.
     for size in 4..=MIXED_STREAM.len() {
         assert_matches_whole(size);
     }

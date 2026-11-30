@@ -1,4 +1,4 @@
-//! T1 자격 파일 읽기의 해석 실패 전달 시험. 줄 번호만 밝히는 책임만 봄.
+//! 자격 파일 읽기 해석 실패 전달 시험. 줄 번호만 밝힘.
 use std::path::Path;
 
 use snap_core::config::credentials_from_str;
