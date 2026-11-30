@@ -1,6 +1,5 @@
-//! T7 보정 시험: HTTP 200 안 최상위 `error` 청크로 서버가 키를 되돌려 주는 경로의 2차 가리기만 봄.
-//!
-//! 관찰 지점은 스트림 오류 요약(`RedactedSummary`)다. 전송 오류 Display·Debug는 요약 값을 구조상 담지 않아 2차 가리기를 볼 수 없다.
+//! 스트림 오류 2차 가리기 시험. HTTP 200 `error` 청크에서 키 가림.
+//! 관찰 지점은 스트림 오류 요약(`RedactedSummary`). Display·Debug로는 2차 가리기를 볼 수 없음.
 
 use snap_core::config::SecretString;
 use snap_core::llm::LlmClient;
@@ -10,11 +9,11 @@ use snap_core::llm::TransportError;
 use snap_core::locale::config::SECRET_REDACTED;
 use tokio_util::sync::CancellationToken;
 
-use crate::request::request_with_user_message;
+use crate::request::materials::request_with_user_message;
 use crate::server::MockServer;
-use crate::stream_echo::ECHO_KEY;
-use crate::stream_echo::echo_stream_script_for_host;
-use crate::stream_echo::echo_transport;
+use crate::stream::echo::ECHO_KEY;
+use crate::stream::echo::echo_stream_script_for_host;
+use crate::stream::echo::echo_transport;
 
 /// 스트림 오류를 받아냄.
 #[allow(clippy::expect_used)]

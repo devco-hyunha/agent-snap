@@ -1,4 +1,4 @@
-//! 스트림 오류 2차 가리기 시험 재료. 어림 가리기를 그대로 지나가는 키·호스트 값과 전송 조립만 담음.
+//! 스트림 오류 2차 가리기 시험 재료. 어림 가리기를 지나는 키·호스트와 전송 조립.
 //! 같은 시험 묶음의 스트림 오류 가리기 시험이 재사용하는 재료 파일.
 
 use snap_core::config::SecretString;
@@ -10,8 +10,8 @@ use serde_json::json;
 use crate::script::MockScript;
 use crate::script::StreamStep;
 use crate::server::MockServer;
-use crate::stream_open::OPEN_TIMINGS;
-use crate::stream_open::base_url;
+use crate::stream::open::OPEN_TIMINGS;
+use crate::stream::open::base_url;
 
 /// 어림 가리기를 그대로 지나가는 시험용 키 값. 2차 가리기 대상만 확인.
 pub(crate) const ECHO_KEY: &str = "echoedkeyvalue9999";

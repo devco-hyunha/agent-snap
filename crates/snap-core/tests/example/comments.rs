@@ -1,12 +1,12 @@
-//! 예시 파일 시험: `context_window` 안내 주석 책임. 주석 내용과 값 미포함만 봄.
+//! 예시 파일 시험. `context_window` 안내 주석 내용과 값 미포함.
 use snap_core::config::config_from_str;
 use snap_core::consts::defaults::DEFAULT_CONTEXT_WINDOW;
 
-use crate::paths::example_path;
+use crate::example_file;
 
 #[test]
 fn example_file_documents_context_window() {
-    let text = std::fs::read_to_string(example_path()).expect("test reads example file");
+    let text = std::fs::read_to_string(example_file()).expect("test reads example file");
 
     // 안내 주석이 값 규칙과 기본값 숫자를 함께 밝힘.
     assert!(
@@ -17,7 +17,7 @@ fn example_file_documents_context_window() {
 
 #[test]
 fn example_file_keeps_context_window_unset() {
-    let path = example_path();
+    let path = example_file();
     let text = std::fs::read_to_string(&path).expect("test reads example file");
 
     // 주석만 두고 실제 키 칸은 두지 않음. 값은 기본값으로 정규화됨.

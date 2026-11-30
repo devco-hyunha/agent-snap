@@ -1,4 +1,4 @@
-//! 모의 서버로 스트림을 열어 종료 결과를 읽는 창구 재료. 사용량·시각·재시도 시험이 함께 쓰는 공용 조립과 상수를 담음.
+//! 모의 서버 스트림 열기 창구 재료. 사용량·시각·재시도 공용 조립과 상수.
 use std::time::Duration;
 
 use snap_core::llm::EndpointKind;
@@ -9,7 +9,7 @@ use snap_core::llm::StreamReceiver;
 use snap_core::llm::TransportTimings;
 use tokio_util::sync::CancellationToken;
 
-use crate::request::request_with_user_message;
+use crate::request::materials::request_with_user_message;
 use crate::script::MockScript;
 use crate::script::StreamStep;
 use crate::script::StreamStop;

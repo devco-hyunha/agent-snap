@@ -1,14 +1,14 @@
-//! 02-4 재시도 래퍼 가리기 시험. 래퍼가 내보내는 오류 문자열에서 키·호스트가 가려지는지 봄.
+//! 재시도 래퍼 가리기 시험. 오류 문자열에서 키·호스트 가림.
 
 use snap_core::llm::LlmClient;
 use tokio_util::sync::CancellationToken;
 
-use crate::request::request_with_user_message;
+use crate::request::materials::request_with_user_message;
 use crate::retry_wrapper::materials::SETTINGS;
 use crate::retry_wrapper::materials::wrapper;
 use crate::script::MockScript;
 use crate::server::MockServer;
-use crate::stream_open::base_url;
+use crate::stream::open::base_url;
 
 #[tokio::test]
 async fn wrapper_error_hides_base_url_host() {

@@ -1,4 +1,4 @@
-//! T5 전송 통합 시험: 모의 SSE 서버 조각을 수신자에 넣어 복원 결과 확인.
+//! 전송 통합 시험. 모의 SSE 조각을 수신자에 넣어 복원.
 
 use std::time::Duration;
 use std::time::Instant;
@@ -13,10 +13,10 @@ use crate::script::MockScript;
 use crate::script::StreamStep;
 use crate::script::StreamStop;
 use crate::server::MockServer;
-use crate::stream_payload::data_line;
-use crate::stream_payload::delta_payload;
-use crate::stream_payload::error_payload;
-use crate::stream_payload::mixed_stream;
+use crate::stream::payload::data_line;
+use crate::stream::payload::delta_payload;
+use crate::stream::payload::error_payload;
+use crate::stream::payload::mixed_stream;
 use serde_json::json;
 
 /// 조각을 읽을 때 쓰는 넉넉한 대기 하한.
@@ -96,7 +96,7 @@ fn sse_steps(stream: &str) -> Vec<StreamStep> {
     ]
 }
 
-/// 모의 서버에서 조각을 읽어 수신자에 넣고, 첫 실패 결과 반환.
+/// 모의 서버 조각을 수신자에 넣은 뒤 첫 실패를 반환.
 #[allow(clippy::expect_used)]
 async fn read_into_receiver(
     server: &MockServer,

@@ -1,4 +1,4 @@
-//! T7 상태 오류 가리기 시험: 서버가 되돌린 키·호스트를 2차로 가린 결과만 봄.
+//! 상태 오류 가리기 시험. 서버가 되돌린 키·호스트 2차 가리기.
 
 use snap_core::config::SecretString;
 use snap_core::llm::TransportError;
@@ -7,7 +7,7 @@ use crate::redact::materials::ECHO_HOST;
 use crate::redact::materials::echo_script;
 use crate::redact::materials::open_error;
 use crate::server::MockServer;
-use crate::stream_echo::ECHO_KEY;
+use crate::stream::echo::ECHO_KEY;
 
 #[tokio::test]
 async fn status_error_hides_key_echoed_by_server() {

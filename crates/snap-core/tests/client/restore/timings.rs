@@ -1,13 +1,13 @@
-//! T8 시각 기록 시험: 복원 수신자가 남기는 토큰 시각 순서와 값만 봄.
+//! 복원 수신자 시각 기록 시험. 토큰 시각 순서와 값.
 
 use std::time::Instant;
 
 use snap_core::llm::RestoreReceiver;
 use snap_core::llm::StreamReceiver;
 
-use crate::stream_payload::data_line;
-use crate::stream_payload::mixed_stream;
-use crate::stream_payload::payload_with;
+use crate::stream::payload::data_line;
+use crate::stream::payload::mixed_stream;
+use crate::stream::payload::payload_with;
 
 #[test]
 fn timings_follow_token_order() {

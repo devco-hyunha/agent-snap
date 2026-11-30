@@ -1,4 +1,4 @@
-//! T5 복원 연결 시험 재료 정본. SSE payload 골격·조각 원문·스트림 원문 조립·스크립트 시간 상수 정본만 담음.
+//! 복원 연결 시험 재료. SSE payload·조각·스트림 원문·스크립트 시간 상수.
 //! 같은 시험 묶음의 복원 단위·계약·전송 통합·시간 초과·취소 시험 재사용 재료.
 
 use std::time::Duration;
@@ -45,7 +45,7 @@ pub(crate) fn data_line(payload: &str) -> String {
     format!("data: {payload}\n\n")
 }
 
-/// 02-3 AC 1과 같은 형식의 스트림 원문. 주석·content·생각·도구 호출·사용량을 섞음.
+/// 스트림 형식 원문. 주석·content·생각·도구 호출·사용량을 섞음.
 pub(crate) fn mixed_stream() -> String {
     let content = delta_payload(json!({ "content": "가나다" }));
     let reasoning = delta_payload(json!({ "reasoning": "생각" }));

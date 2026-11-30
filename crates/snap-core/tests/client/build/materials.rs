@@ -1,5 +1,4 @@
-//! 02-7 T2 조립 시험 공통 재료. 설정 한 채·선택 키·자격 키·조립 창구만 담음.
-//! 같은 시험 묶음의 스트림·래퍼·폴백 시험이 재사용하는 재료 파일.
+//! 조립 시험 공통 재료. 설정·선택 키·자격 키·조립 창구.
 
 use snap_core::config::Config;
 use snap_core::config::CredentialsError;
@@ -15,7 +14,7 @@ use snap_core::llm::find_target;
 use snap_core::llm::parse_selection_key;
 
 use crate::server::MockServer;
-use crate::stream_open::base_url;
+use crate::stream::open::base_url;
 
 /// 시험용 선택 키. `local/qwen`은 설정의 엔드포인트 이름과 모델 이름.
 pub(crate) const KEY: &str = "local/qwen";
@@ -26,7 +25,7 @@ pub(crate) const MODEL_NAME: &str = "qwen";
 /// 시험용 모델 식별 값. 서버에 보내는 값.
 pub(crate) const MODEL_ID: &str = "qwen-id";
 
-/// 조립 시험용 시간 값. 연결은 넉넉히, 헤더 대기와 유휴는 짧게 둔다.
+/// 조립 시험용 시간 값. 연결은 넉넉히, 헤더 대기와 유휴는 짧게 둠.
 pub(crate) fn http_settings() -> HttpSettings {
     HttpSettings {
         retries: 1,
@@ -40,7 +39,7 @@ pub(crate) fn http_settings() -> HttpSettings {
 }
 
 /// 모의 서버 주소를 쓰는 설정 한 채. `local` 엔드포인트와 `qwen` 모델 하나, `kind`은 인수로 지정한 값.
-/// 조립 시험의 정본 재료이고, 폴백 시험이 목록 밖 값을 넣는 데도 함께 쓴다.
+/// 조립 시험 정본 재료. 폴백 시험이 목록 밖 값을 넣을 때도 씀.
 pub(crate) fn config_with_kind(server: &MockServer, kind: &str) -> Config {
     Config {
         language: "ko".to_owned(),

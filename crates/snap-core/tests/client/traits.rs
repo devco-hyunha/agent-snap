@@ -1,4 +1,4 @@
-//! T3 시험: 트레이트 서명 책임. 골격 트레이트를 구현해 흐름만 확인.
+//! 트레이트 서명 시험. 골격 트레이트 구현으로 흐름 확인.
 use std::future::Ready;
 use std::time::Instant;
 
@@ -11,9 +11,9 @@ use snap_core::llm::StreamTimings;
 use snap_core::llm::TransportError;
 use tokio_util::sync::CancellationToken;
 
-use crate::request::request;
+use crate::request::materials::request;
 
-/// 시험용 스트림 수신자. 조각을 저장하고 끝난 뒤 합친 응답을 만든다.
+/// 시험용 스트림 수신자. 조각을 저장하고 끝난 뒤 합친 응답을 만듦.
 struct RecordingReceiver {
     pieces: Vec<Vec<u8>>,
     is_closed: bool,
@@ -46,7 +46,7 @@ impl StreamReceiver for RecordingReceiver {
     }
 }
 
-/// 시험용 클라이언트. 요청을 받아 수신자를 연다.
+/// 시험용 클라이언트. 요청을 받아 수신자를 엶.
 struct RecordingClient;
 
 impl LlmClient for RecordingClient {

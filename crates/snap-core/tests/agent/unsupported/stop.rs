@@ -1,4 +1,4 @@
-//! 미지원 감지 정지 책임 시험: 표 코드 정지와 표 밖 코드 실패 유지만 봄.
+//! 미지원 감지 정지 책임 시험. 표 코드 정지와 표 밖 코드 실패 유지만 확인.
 
 use snap_core::agent::FallbackPoint;
 use snap_core::agent::LoopOutcome;
@@ -10,7 +10,7 @@ use crate::loop_materials::run_with_scripts;
 use crate::script::MockScript;
 use crate::server::MockServer;
 
-/// 감지 표 코드 하나. 400은 재시도 후보가 아니라 루프가 한 번만 연다.
+/// 감지 표 코드 하나. 400은 재시도 후보가 아니라 루프가 한 번만 열음.
 const UNSUPPORTED_CODE: u16 = 400;
 
 #[tokio::test]

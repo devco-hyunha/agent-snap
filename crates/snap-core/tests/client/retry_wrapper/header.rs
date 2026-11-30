@@ -1,17 +1,17 @@
-//! 상태 오류의 `Retry-After` 헤더 전달 시험. 헤더 있음·없음과 2차 가리기만 담음.
+//! 재시도 래퍼 `Retry-After` 헤더 전달 시험. 있음·없음과 2차 가리기.
 
 use snap_core::config::SecretString;
 use snap_core::llm::LlmClient;
 use snap_core::llm::TransportError;
 use tokio_util::sync::CancellationToken;
 
-use crate::request::request_with_user_message;
+use crate::request::materials::request_with_user_message;
 use crate::script::MockScript;
 use crate::script::StreamStep;
 use crate::server::MockServer;
-use crate::stream_echo::ECHO_KEY;
-use crate::stream_echo::echo_transport;
-use crate::stream_open::RETRY_AFTER;
+use crate::stream::echo::ECHO_KEY;
+use crate::stream::echo::echo_transport;
+use crate::stream::open::RETRY_AFTER;
 
 /// 키가 있는 전송으로 요청을 보내고 상태 오류를 받아냄.
 #[allow(clippy::expect_used)]

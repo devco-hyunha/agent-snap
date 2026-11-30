@@ -1,13 +1,13 @@
-//! T4 시험: `extra` 병합 책임. 원문 그대로 합치기만 봄.
+//! `extra` 병합 시험. 원문 그대로 합침.
 use serde_json::Map;
 use serde_json::Value;
 use serde_json::json;
 use snap_core::llm::EndpointKind;
 use snap_core::llm::build_body;
 
-use crate::request::request;
-use crate::request::request_with_extra;
-use crate::request_body::field;
+use crate::request::body::field;
+use crate::request::materials::request;
+use crate::request::materials::request_with_extra;
 
 /// 키와 값이 같은 extra 객체.
 fn extra(pairs: &[(&str, Value)]) -> Map<String, Value> {

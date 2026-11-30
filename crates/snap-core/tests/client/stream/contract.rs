@@ -1,4 +1,4 @@
-//! T5 스트림 상태 계약 시험: 한 번 실패한 뒤 재호출이 성공으로 오해되지 않음만 봄.
+//! 스트림 상태 계약 시험. 한 번 실패 뒤 재호출이 성공으로 오해되지 않음.
 
 use std::time::Instant;
 
@@ -6,9 +6,9 @@ use snap_core::llm::RestoreReceiver;
 use snap_core::llm::StreamReceiver;
 use snap_core::llm::TransportError;
 
-use crate::stream_payload::data_line;
-use crate::stream_payload::delta_payload;
-use crate::stream_payload::error_payload;
+use crate::stream::payload::data_line;
+use crate::stream::payload::delta_payload;
+use crate::stream::payload::error_payload;
 
 /// content가 하나 들어온 뒤 서버 오류 청크로 실패한 스트림 원문.
 fn stream_that_fails() -> String {

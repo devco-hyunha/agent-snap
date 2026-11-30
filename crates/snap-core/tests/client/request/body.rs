@@ -1,14 +1,14 @@
-//! T4 시험: 요청 본문 조립 책임. 필드 채움과 금지 키만 봄.
+//! 요청 본문 조립 시험. 필드 채움과 금지 키.
 use serde_json::Value;
 use serde_json::json;
 use snap_core::llm::EndpointKind;
 use snap_core::llm::build_body;
 
-use crate::request::MODEL_ID;
-use crate::request::request_with_user_message;
-use crate::request::sampling_with_values;
+use crate::request::materials::MODEL_ID;
+use crate::request::materials::request_with_user_message;
+use crate::request::materials::sampling_with_values;
 
-/// 본문에서 필드 하나만 꺼냄. 같은 시험 묶음의 변환·병합 시험이 함께 쓴다.
+/// 본문에서 필드 하나만 꺼냄. 같은 시험 묶음의 변환·병합 시험이 함께 씀.
 #[allow(clippy::expect_used)]
 pub(crate) fn field<'a>(body: &'a Value, key: &str) -> Option<&'a Value> {
     body.as_object().expect("body is object").get(key)

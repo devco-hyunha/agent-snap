@@ -1,4 +1,4 @@
-//! 기본 온도 책임 시험: 요청 본문 온도가 0인지와 기본 상한 값만 봄.
+//! 기본 온도 시험. 요청 본문 온도 0과 기본 상한.
 
 use snap_core::agent::LoopLimits;
 use snap_core::consts::agent::DEFAULT_AGENT_TEMPERATURE;
@@ -6,6 +6,7 @@ use snap_core::consts::agent::DEFAULT_MAX_TOOL_ROUNDS;
 use snap_core::tools::ToolOutcome;
 
 use crate::loop_materials::FINAL_CONTENT;
+use crate::loop_materials::body_of;
 use crate::loop_materials::config;
 use crate::loop_materials::content_chunk;
 use crate::loop_materials::loop_request;
@@ -30,11 +31,8 @@ async fn request_body_carries_zero_temperature() {
 
     let requests = server.requests().snapshot();
     assert!(!requests.is_empty(), "loop sends one request");
-    let Some(first) = requests.first() else {
-        return;
-    };
-    let body: serde_json::Value =
-        serde_json::from_str(&first.body_text()).expect("recorded body is json");
+
+    let body = body_of(&server, 0);
     assert_eq!(
         body.get("temperature"),
         Some(&serde_json::json!(DEFAULT_AGENT_TEMPERATURE)),

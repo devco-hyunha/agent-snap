@@ -1,13 +1,13 @@
-//! T5 복원 단위 시험: 02-3 형식을 수신자가 같은 결과로 복원하는지 확인만 봄.
+//! 복원 단위 시험. 스트림 형식을 같은 결과로 복원.
 
 use std::time::Instant;
 
 use snap_core::llm::RestoreReceiver;
 use snap_core::llm::StreamReceiver;
 
-use crate::stream_payload::mixed_stream;
+use crate::stream::payload::mixed_stream;
 
-/// 02-3 AC 1과 같은 형식을 한 번에 넣어 복원한 결과.
+/// 스트림 형식을 한 번에 넣어 복원한 결과.
 #[allow(clippy::expect_used)]
 fn restore_once(stream: &str) -> String {
     let mut receiver = RestoreReceiver::new(Instant::now());

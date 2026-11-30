@@ -1,4 +1,4 @@
-//! 02-7 T2 보정 시험: 조립 창구의 `kind` 폴백 책임. 허용 목록 밖 `kind`로 조립하면 OpenAI 형식 본문이 되는지 봄.
+//! 조립 창구 `kind` 폴백 시험. 목록 밖이면 OpenAI 형식 본문.
 
 use snap_core::llm::LlmClient;
 use snap_core::llm::ReasoningEffort;
@@ -7,17 +7,17 @@ use tokio_util::sync::CancellationToken;
 
 use crate::build::materials::MODEL_ID;
 use crate::build::materials::bundle_for_kind;
-use crate::request::request_with_reasoning;
-use crate::request::user_message;
-use crate::request_body::field;
+use crate::request::body::field;
+use crate::request::materials::request_with_reasoning;
+use crate::request::materials::user_message;
 use crate::script::MockScript;
 use crate::script::StreamStep;
 use crate::script::StreamStop;
 use crate::server::MockServer;
-use crate::stream_payload::FIRST_CHUNK;
+use crate::stream::payload::FIRST_CHUNK;
 
-/// 허용 목록 밖 `kind` 값을 가진 설정으로 강도를 채운 요청을 조립하면, 조립 창구가 OpenAI 형식 본문으로 스트림을 연다.
-/// OpenAI 형식은 강도를 `reasoning_effort` 키 한 칸으로 열고, OpenRouter 형식은 `reasoning` 객체로 열므로 두 키로 형식을 가린다.
+/// 목록 밖 `kind`면 강도 요청을 OpenAI 형식 본문으로 조립.
+/// OpenAI는 `reasoning_effort`, OpenRouter는 `reasoning` 키.
 #[tokio::test]
 #[allow(clippy::unwrap_used, clippy::expect_used)]
 async fn outside_kind_assembles_as_openai_body() {

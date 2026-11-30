@@ -1,6 +1,6 @@
-//! T6 시간 초과 시험: 헤더 대기·스트림 유휴를 따로 재는 동작만 봄.
+//! 시간 초과 시험. 헤더 대기·스트림 유휴를 따로 잼.
 //!
-//! 시험용 시간 값은 짧게 주고, 경과 시간은 넉넉한 하한·상한으로만 확인.
+//! 짧은 시험용 시간으로 경과 시간을 하한·상한만 확인.
 
 use std::time::Duration;
 use std::time::Instant;
@@ -13,15 +13,15 @@ use snap_core::llm::TransportError;
 use snap_core::llm::TransportTimings;
 use tokio_util::sync::CancellationToken;
 
-use crate::request::request_with_user_message;
+use crate::request::materials::request_with_user_message;
 use crate::script::MockScript;
 use crate::script::StreamStep;
 use crate::server::MockServer;
-use crate::stream_open::base_url;
-use crate::stream_open::transport_timings;
-use crate::stream_payload::FIRST_CHUNK;
-use crate::stream_payload::SECOND_CHUNK;
-use crate::stream_payload::STOPPED_BODY;
+use crate::stream::open::base_url;
+use crate::stream::open::transport_timings;
+use crate::stream::payload::FIRST_CHUNK;
+use crate::stream::payload::SECOND_CHUNK;
+use crate::stream::payload::STOPPED_BODY;
 
 /// 시험용 연결 시간.
 const CONNECT: Duration = Duration::from_millis(500);
