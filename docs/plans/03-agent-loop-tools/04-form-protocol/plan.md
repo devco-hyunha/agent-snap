@@ -1,6 +1,6 @@
 # 03-4 호출 형식 2안 텍스트 프로토콜 폴백: 상세 기획
 
-- 상태: 계획
+- 상태: 진행 (착수 승인 완료 2026-12-01. T1 구현 완료·리뷰 r1~r5 닫음(기록 `docs/reviews/03/03-4-t1-r1-r5.md`). T2 구조 점검 완료(표 143종, 리뷰 r1 major 5·r2 minor 4·r3 major 1·minor 3·r4 minor 1 전부 해소 — 기록 `docs/reviews/03/03-4-t2-r1.md`·`03-4-t2-r2.md`·`03-4-t2-r3.md`). 잔여 R1~R7 SRP·타입 정의 분리·폴더링 21건 해소. 게이트 4종 Windows·WSL 통과, 시험 601. 2안 결과는 `role: user` 글자라 호출 id 매김 불필요, 1안 id 재투입 함정은 06 실측 이관. 커밋·푸시·PR·병합은 미실행 — 미커밋 143종이 `feature/agent` 작업 트리에 있고 커밋 허락을 기다리는 상태)
 - 상위 문서: [../../03-agent-loop-tools.md](../../03-agent-loop-tools.md), 선행: [03-2](../02-agent-loop/plan.md)
 
 ## 목적
@@ -11,7 +11,7 @@
 
 - 2안 조립: `tools` 배열을 빼고, 프롬프트에 스키마를 적고 JSON·태그로 쓰게 한 뒤 응답 글자에서 호출을 뽑는다.
 - 전환 규칙: 선언(`tool_call_form` `openai`·`text`·`auto`) 우선, `auto`일 때만 4x 상태 코드 표로 감지. 텍스트 2회 연속에서 전환.
-- 복원 래더: Markdown 코드블럭 둘레 제거 → 중괄호 객체 추출 → 파싱 → 닫힘 기호 1회 복구 → `Tool::parameters_schema` 검증 → 모호하면 거부하고 짧은 오류.
+- 복원 래더: Markdown 코드블럭 둘레 제거 → 중괄호 객체 추출 → 파싱 → 닫힘 기호 1회 복구 → `Tool::schema` 검증 → 모호하면 거부하고 짧은 오류.
 - 이어쓰기: 1안에서 쌓은 messages를 두고 2안 줄만 새로 붙임. 2안 assistant는 `tool_calls` 없이 내용만, 도구 결과는 `role: user` 글자로 붙임.
 - 설정 칸 `tool_call_form`(`openai` 기본·`text`·`auto`)을 `ModelConfig`에 더하고 읽기·저장·기본값·예시 파일을 같은 작업에서 고친다.
 
@@ -39,8 +39,8 @@
 
 | 파일 | 작업 | 상태 |
 |---|---|---|
-| `docs/tasks/03/04-form-protocol/T1-text-protocol-fallback.md` | 2안 폴백 경로 | 계획 |
-| `docs/tasks/03/04-form-protocol/T2-structure-check.md` | 미커밋 작업 파일 전수 구조 점검 | 계획 |
+| `docs/tasks/03/04-form-protocol/T1-text-protocol-fallback.md` | 2안 폴백 경로 | 진행 |
+| `docs/tasks/03/04-form-protocol/T2-structure-check.md` | 미커밋 작업 파일 전수 구조 점검 | 완료 |
 
 ## AC
 

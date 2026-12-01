@@ -6,10 +6,16 @@
 mod body;
 #[path = "../mock_server/connections.rs"]
 mod connections;
-#[path = "../mock_server/fixtures.rs"]
-mod fixtures;
+#[path = "../mock_server/frame/mod.rs"]
+mod frame;
+#[path = "../mock_server/head/mod.rs"]
+mod head;
+#[path = "../mock_server/read.rs"]
+mod read;
 #[path = "../mock_server/recorder.rs"]
 mod recorder;
+#[path = "../mock_server/request_line.rs"]
+mod request_line;
 #[path = "../mock_server/response.rs"]
 mod response;
 #[path = "../mock_server/router.rs"]
@@ -38,7 +44,7 @@ mod error;
 mod extra_merge;
 mod failure_map;
 mod kind;
-mod mock_request;
+mod mock;
 mod reasoning;
 mod redact;
 mod request;

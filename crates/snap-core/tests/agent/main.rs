@@ -1,4 +1,5 @@
 //! 루프 시험 묶음. 왕복·인자·상한·온도·미지원·전환·본문 조립을 파일로 나눔.
+//! 글자 형식 텍스트 프로토콜은 `text/` 하위 폴더에서 조립·전환·결과·복원으로 나눔.
 //! 모의 서버 재료는 `mock_server` 시험과 같은 파일을 경로나열로 재사용함.
 #![allow(dead_code)]
 
@@ -6,10 +7,16 @@
 mod body;
 #[path = "../mock_server/connections.rs"]
 mod connections;
-#[path = "../mock_server/fixtures.rs"]
-mod fixtures;
+#[path = "../mock_server/frame/mod.rs"]
+mod frame;
+#[path = "../mock_server/head/mod.rs"]
+mod head;
+#[path = "../mock_server/read.rs"]
+mod read;
 #[path = "../mock_server/recorder.rs"]
 mod recorder;
+#[path = "../mock_server/request_line.rs"]
+mod request_line;
 #[path = "../mock_server/response.rs"]
 mod response;
 #[path = "../mock_server/router.rs"]
@@ -29,17 +36,26 @@ mod stream_step;
 #[path = "../mock_server/types.rs"]
 mod types;
 
+#[path = "../tools/fake_tool.rs"]
+mod fake_tool;
 #[path = "../tools/materials.rs"]
 mod materials;
 #[path = "../client/stream/payload.rs"]
 mod payload;
+#[path = "../tools/static_approver.rs"]
+mod static_approver;
 
 mod arguments;
 mod broken_arguments;
 mod chat_request;
 mod fallback_candidate;
+mod format_state;
 mod limits;
-mod loop_materials;
+mod r#loop;
+mod registry;
+mod request_body;
+mod response_chunks;
 mod round_trip;
 mod temperature;
+mod text;
 mod unsupported;

@@ -9,4 +9,6 @@ pub struct ModelChanges {
     pub context_window: Option<u64>,
     /// 생각 강도 값. 검증은 저장 직전 `check_config`.
     pub reasoning: Option<String>,
+    /// 도구 호출 형식 값. 검증은 저장 직전 `check_config`.
+    pub tool_call_form: Option<String>,
 }

@@ -19,6 +19,7 @@ fn update_changes_only_target_model_fields() {
         id: Some("small-new".to_owned()),
         context_window: Some(16384),
         reasoning: None,
+        tool_call_form: None,
     };
     update_model(&config_dir, "local", "small", &changes).expect("test updates model");
 
@@ -43,6 +44,7 @@ fn update_adds_missing_field_and_keeps_others() {
         id: None,
         context_window: None,
         reasoning: Some("low".to_owned()),
+        tool_call_form: None,
     };
     update_model(&config_dir, "local", "small", &changes).expect("test updates model");
 
@@ -59,6 +61,39 @@ fn update_adds_missing_field_and_keeps_others() {
 }
 
 #[test]
+fn update_adds_tool_call_form_and_keeps_others() {
+    let base = tempfile::tempdir().expect("test creates temp folder");
+    let config_dir = write_config(base.path(), TWO_MODELS);
+
+    let changes = ModelChanges {
+        id: None,
+        context_window: None,
+        reasoning: None,
+        tool_call_form: Some("text".to_owned()),
+    };
+    update_model(&config_dir, "local", "small", &changes).expect("test updates model");
+
+    let config = config_from_str(
+        &std::fs::read_to_string(config_dir.join("snap.jsonc")).expect("test reads saved config"),
+        Path::new("snap.jsonc"),
+    )
+    .expect("test reads updated tool call form");
+    let models = &config.endpoints[0].models;
+    assert_eq!(
+        models[0].tool_call_form,
+        snap_core::agent::ToolCallFormat::Text,
+        "saved tool_call_form reads back as text"
+    );
+    assert_eq!(
+        models[1].tool_call_form,
+        snap_core::agent::ToolCallFormat::Openai,
+        "untouched model keeps the openai default"
+    );
+    assert_eq!(models[0].id, "small-id", "id stays untouched");
+    assert_eq!(models[0].context_window, 2048, "window stays untouched");
+}
+
+#[test]
 fn update_keeps_endpoint_fields() {
     let base = tempfile::tempdir().expect("test creates temp folder");
     let config_dir = write_config(base.path(), TWO_MODELS);
@@ -67,6 +102,7 @@ fn update_keeps_endpoint_fields() {
         id: Some("small-new".to_owned()),
         context_window: None,
         reasoning: None,
+        tool_call_form: None,
     };
     update_model(&config_dir, "local", "small", &changes).expect("test updates model");
 

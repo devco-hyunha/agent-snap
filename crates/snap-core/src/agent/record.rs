@@ -50,6 +50,11 @@ impl MessageRecord {
         );
     }
 
+    /// 글자 형식의 도구 결과·거부 글자를 `role: user` 글자로 쌓음. 호출 id는 두지 않음.
+    pub fn push_text_tool_result(&mut self, content: &str) {
+        self.add(Role::User, content, &[]);
+    }
+
     /// 메시지 하나를 추가 순서대로 넣음.
     fn add(&mut self, role: Role, content: &str, tool_calls: &[RecordedToolCall]) {
         self.messages
@@ -60,10 +65,7 @@ impl MessageRecord {
     pub fn chat_messages(&self) -> Vec<ChatMessage> {
         self.messages
             .iter()
-            .map(|message| ChatMessage {
-                role: message.role.as_str().to_owned(),
-                content: message.content.clone(),
-            })
+            .map(RecordedMessage::chat_message)
             .collect()
     }
 }

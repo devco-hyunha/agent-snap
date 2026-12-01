@@ -6,8 +6,8 @@ use std::path::PathBuf;
 
 use crate::shared::create_parent;
 
+pub use crate::approver::approver;
 pub use crate::shared::Workspace;
-pub use crate::shared::approver;
 pub use crate::shared::config;
 pub use crate::shared::context_of;
 

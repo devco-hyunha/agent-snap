@@ -1,4 +1,5 @@
-//! 오류 요약 가리기 시험. 키·토큰·주소성 값을 가렸음 표시로 바꿈.
+//! 가림 대상 판별 단정. 키 쌍·단독 토큰·opaque·주소성 값이 가렸음 표시로 바뀜을 확인.
+//! 치환 방식(주변 글자 보존·Debug·폴백) 단정은 `replace.rs`가 담당.
 
 use snap_core::llm::redact_summary;
 
@@ -66,40 +67,6 @@ fn address_is_replaced_in_summary() {
 }
 
 #[test]
-fn summary_debug_hides_value() {
-    let summary = redact_summary(&format!("key={SECRET_MARK}"));
-
-    let shown = format!("{summary:?}");
-    assert!(
-        !shown.contains(SECRET_MARK),
-        "debug must not carry the value: {shown}"
-    );
-}
-
-#[test]
-fn key_inside_delimiter_token_is_replaced_in_summary() {
-    let forms = [
-        format!("Bearer:{SECRET_MARK}"),
-        format!("Bearer={SECRET_MARK}"),
-        format!("({SECRET_MARK})"),
-        format!(r#""detail":"{SECRET_MARK}""#),
-    ];
-
-    for form in forms {
-        let summary = redact_summary(&format!("quota {form} exceeded"));
-        let shown = summary.expose();
-        assert!(
-            !shown.contains(SECRET_MARK),
-            "key inside delimiters must be hidden: {shown}"
-        );
-        assert!(
-            shown.contains("quota") && shown.contains("exceeded"),
-            "plain words stay: {shown}"
-        );
-    }
-}
-
-#[test]
 fn base64url_key_token_is_replaced_in_summary() {
     let summary = redact_summary(&format!("bearer {BASE64URL_MARK} rejected"));
     let shown = summary.expose();
@@ -163,17 +130,5 @@ fn letters_only_long_token_is_replaced_in_summary() {
     assert!(
         shown.contains("bearer") && shown.contains("rejected"),
         "plain words stay: {shown}"
-    );
-}
-
-#[test]
-fn error_without_message_fallback_hides_key() {
-    let payload = format!(r#"{{"error": {{"detail": "{SECRET_MARK}"}}}}"#);
-    #[allow(clippy::unwrap_used)]
-    let shown = super::stream_error_from(&payload).to_string();
-
-    assert!(
-        !shown.contains(SECRET_MARK),
-        "fallback must not carry the key: {shown}"
     );
 }

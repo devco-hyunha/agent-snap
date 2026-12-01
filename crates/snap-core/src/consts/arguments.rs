@@ -9,6 +9,12 @@ pub const OFFSET_KEY: &str = "offset";
 /// 읽을 줄 수 인자 키.
 pub const LIMIT_KEY: &str = "limit";
 
+/// 글자 형식 호출 글자의 도구 이름 칸.
+pub const TOOL_CALL_NAME_KEY: &str = "tool";
+
+/// 글자 형식 호출 글자의 인자 칸.
+pub const TOOL_CALL_PARAMS_KEY: &str = "params";
+
 /// 파일 본문에 쓸 내용 인자 키.
 pub const CONTENT_KEY: &str = "content";
 

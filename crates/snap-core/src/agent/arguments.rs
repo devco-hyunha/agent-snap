@@ -23,12 +23,12 @@ pub fn parse_tool_arguments(raw: &str) -> Option<Value> {
 }
 
 /// JSON 문자열을 값으로 해석함.
-fn parse_json(text: &str) -> Option<Value> {
+pub(crate) fn parse_json(text: &str) -> Option<Value> {
     serde_json::from_str(text).ok()
 }
 
 /// Markdown 코드블럭 둘레를 제거함.
-fn strip_code_fences(text: &str) -> &str {
+pub(crate) fn strip_code_fences(text: &str) -> &str {
     let Some(body) = text.strip_prefix("```") else {
         return text;
     };
@@ -40,7 +40,7 @@ fn strip_code_fences(text: &str) -> &str {
 }
 
 /// 첫 `{`부터 짝 `}`까지 잘라냄.
-fn extract_object(text: &str) -> &str {
+pub(crate) fn extract_object(text: &str) -> &str {
     let Some(start) = text.find('{') else {
         return text;
     };

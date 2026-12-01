@@ -1,6 +1,6 @@
 # 03-3 작업 계획
 
-- 상태: in-progress (착수 승인 완료 2026-11-30. 브랜치 `feature/agent-file-tools`. T1~T5 작업 문서 작성 완료. 읽기 상한은 줄 2,000 + 바이트 50KiB 둘 다로 확정(사용자 승인 2026-11-30))
+- 상태: 완료 (착수 승인 완료 2026-11-30. T1~T5 구현·구조 점검·잔여 R1~R14 해소, 독립 리뷰 PASS. PR #21로 `feature/agent` 병합 완료 (2026-12-01). 읽기 상한은 줄 2,000 + 바이트 50KiB 둘 다로 확정(사용자 승인 2026-11-30))
 - 하네스 전달: T-파일 `읽을 파일`에 `harness/HARNESS.md`, `AGENTS.md`, `harness/PROJECT_RULES.md`, dev-principles 색인(`.claude/skills/dev-principles/SKILL.md`)을 넣는다.
 - 지정 잎(build·review): solid·dry·kiss-yagni·separation·naming·errors·security·testing·comments·workflow·constants-locale.
 - 작업 방식: 세부 작업 하나는 한 번 위임하고 한 번 코드 리뷰로 끝낸다.

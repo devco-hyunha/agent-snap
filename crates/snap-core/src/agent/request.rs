@@ -1,9 +1,10 @@
 //! 에이전트 루프 입력 타입.
-//! 조립 로직은 `prompt`·`chat_request`·`run`에 둠.
+//! 조립 로직은 `prompt`·`chat_request`·`round`에 둠.
 
 use std::path::Path;
 use std::path::PathBuf;
 
+use crate::agent::format::ToolCallFormat;
 use crate::config::types::Sampling;
 use crate::consts::agent::DEFAULT_AGENT_TEMPERATURE;
 use crate::consts::agent::DEFAULT_MAX_TOOL_ROUNDS;
@@ -52,10 +53,13 @@ pub struct LoopRequest {
 
     /// 루프 상한과 샘플링 값.
     pub limits: LoopLimits,
+
+    /// 선언된 도구 호출 형식. `auto`일 때만 감지를 씀.
+    pub tool_call_format: ToolCallFormat,
 }
 
 impl LoopRequest {
-    /// 기본 상한과 규범으로 루프 입력 만들기.
+    /// 기본 상한과 규범으로 루프 입력 만들기. 형식 선언은 `openai` 기본.
     pub fn new(model_id: &str, task: &str, norms: &str, working_dir: &Path) -> Self {
         Self {
             model_id: model_id.to_owned(),
@@ -64,6 +68,7 @@ impl LoopRequest {
             project_rules: None,
             working_dir: working_dir.to_path_buf(),
             limits: LoopLimits::default(),
+            tool_call_format: ToolCallFormat::default(),
         }
     }
 }

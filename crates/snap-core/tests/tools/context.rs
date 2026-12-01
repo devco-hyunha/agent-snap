@@ -2,10 +2,10 @@
 
 use snap_core::tools::ToolContext;
 
-use crate::materials::approver;
 use crate::materials::config;
 use crate::materials::test_config_dir;
 use crate::materials::test_dir;
+use crate::static_approver::approver;
 
 #[test]
 fn context_keeps_injected_working_dir() {

@@ -23,3 +23,6 @@ pub(super) const CONTEXT_WINDOW_KEY: &str = "context_window";
 
 /// 모델 생각 강도 칸 이름.
 pub(super) const REASONING_KEY: &str = "reasoning";
+
+/// 모델 도구 호출 형식 칸 이름.
+pub(super) const TOOL_CALL_FORM_KEY: &str = "tool_call_form";

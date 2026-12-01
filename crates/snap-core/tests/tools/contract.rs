@@ -6,12 +6,12 @@ use snap_core::tools::Tool;
 use snap_core::tools::ToolContext;
 use snap_core::tools::success;
 
-use crate::materials::FakeTool;
-use crate::materials::approver;
+use crate::fake_tool::FakeTool;
+use crate::fake_tool::empty_success;
 use crate::materials::config;
-use crate::materials::empty_success;
 use crate::materials::test_config_dir;
 use crate::materials::test_dir;
+use crate::static_approver::approver;
 
 #[test]
 fn fake_tool_reports_name_description_schema() {

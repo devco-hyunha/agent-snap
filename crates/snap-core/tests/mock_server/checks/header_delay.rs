@@ -1,10 +1,10 @@
-//! 헤더 지연 제어 확인. 늦은 헤더와 즉시 헤더.
+﻿//! 헤더 지연 제어 확인. 늦은 헤더와 즉시 헤더.
 use std::time::Duration;
 
 use tokio::time::Instant;
 
-use crate::fixtures::ChunkRead;
-use crate::fixtures::RawClient;
+use crate::frame::ChunkRead;
+use crate::read::RawClient;
 use crate::script::MockScript;
 use crate::script::StreamStep;
 use crate::server::MockServer;

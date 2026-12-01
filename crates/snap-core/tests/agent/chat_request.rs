@@ -3,16 +3,17 @@
 use snap_core::agent::LoopLimits;
 use snap_core::agent::MessageRecord;
 use snap_core::agent::Role;
+use snap_core::agent::ToolCallFormat;
 use snap_core::agent::chat_request;
 use snap_core::config::Sampling;
 use snap_core::consts::agent::DEFAULT_AGENT_TEMPERATURE;
 
-use crate::loop_materials::MODEL_ID;
-use crate::loop_materials::NORMS;
-use crate::loop_materials::TASK;
-use crate::loop_materials::TOOL_NAME;
-use crate::loop_materials::loop_request;
-use crate::loop_materials::registry;
+use crate::r#loop::materials::MODEL_ID;
+use crate::r#loop::materials::NORMS;
+use crate::r#loop::materials::TASK;
+use crate::r#loop::materials::TOOL_NAME;
+use crate::r#loop::materials::loop_request;
+use crate::registry::registry;
 
 /// 규범·과제를 쌓은 기록.
 fn record() -> MessageRecord {
@@ -23,13 +24,23 @@ fn record() -> MessageRecord {
 
 #[test]
 fn chat_request_carries_model_id_from_loop_request() {
-    let chat = chat_request(&loop_request(), &record(), &registry());
+    let chat = chat_request(
+        &loop_request(),
+        &record(),
+        &registry(),
+        ToolCallFormat::Openai,
+    );
     assert_eq!(chat.model_id, MODEL_ID, "model id comes from loop request");
 }
 
 #[test]
 fn chat_request_carries_record_messages_in_order() {
-    let chat = chat_request(&loop_request(), &record(), &registry());
+    let chat = chat_request(
+        &loop_request(),
+        &record(),
+        &registry(),
+        ToolCallFormat::Openai,
+    );
     let roles: Vec<&str> = chat.messages.iter().map(|m| m.role.as_str()).collect();
     assert_eq!(
         roles,
@@ -54,7 +65,12 @@ fn chat_request_carries_record_messages_in_order() {
 
 #[test]
 fn chat_request_carries_registered_tools_spec() {
-    let chat = chat_request(&loop_request(), &record(), &registry());
+    let chat = chat_request(
+        &loop_request(),
+        &record(),
+        &registry(),
+        ToolCallFormat::Openai,
+    );
     assert_eq!(chat.tools.len(), 1, "tools carries one registered tool");
     let function = chat.tools[0].get("function");
     assert!(function.is_some(), "tools entry carries a function object");
@@ -79,7 +95,7 @@ fn chat_request_carries_sampling_from_limits() {
             max_tokens: Some(64),
         },
     };
-    let chat = chat_request(&request, &record(), &registry());
+    let chat = chat_request(&request, &record(), &registry(), ToolCallFormat::Openai);
     assert_eq!(
         chat.sampling.temperature,
         Some(0.5),
@@ -100,7 +116,12 @@ fn chat_request_carries_sampling_from_limits() {
 
 #[test]
 fn chat_request_leaves_reasoning_and_extra_empty() {
-    let chat = chat_request(&loop_request(), &record(), &registry());
+    let chat = chat_request(
+        &loop_request(),
+        &record(),
+        &registry(),
+        ToolCallFormat::Openai,
+    );
     assert!(
         chat.reasoning.is_none(),
         "reasoning is empty until 03-4 fills it"

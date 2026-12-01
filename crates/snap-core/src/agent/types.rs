@@ -1,5 +1,6 @@
 //! 루프가 쓰는 역할·기록 메시지·도구 호출 타입.
 
+use crate::llm::ChatMessage;
 use crate::llm::ToolCall;
 
 /// 루프가 쓰는 네 가지 메시지 역할.
@@ -85,6 +86,14 @@ impl RecordedMessage {
             role,
             content: content.to_owned(),
             tool_calls: tool_calls.to_vec(),
+        }
+    }
+
+    /// 요청 본문용 메시지로 옮김. 호출 목록은 본문에만 담음.
+    pub fn chat_message(&self) -> ChatMessage {
+        ChatMessage {
+            role: self.role.as_str().to_owned(),
+            content: self.content.clone(),
         }
     }
 }

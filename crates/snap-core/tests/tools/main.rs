@@ -4,6 +4,8 @@
 mod approver;
 mod context;
 mod contract;
+mod fake_tool;
 mod materials;
 mod registry;
 mod result;
+mod static_approver;

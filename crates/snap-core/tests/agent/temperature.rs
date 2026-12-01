@@ -5,13 +5,13 @@ use snap_core::consts::agent::DEFAULT_AGENT_TEMPERATURE;
 use snap_core::consts::agent::DEFAULT_MAX_TOOL_ROUNDS;
 use snap_core::tools::ToolOutcome;
 
-use crate::loop_materials::FINAL_CONTENT;
-use crate::loop_materials::body_of;
-use crate::loop_materials::config;
-use crate::loop_materials::content_chunk;
-use crate::loop_materials::loop_request;
-use crate::loop_materials::registry_with;
-use crate::loop_materials::run_with_chunks;
+use crate::r#loop::materials::FINAL_CONTENT;
+use crate::r#loop::materials::config;
+use crate::r#loop::materials::loop_request;
+use crate::r#loop::run::run_with_chunks;
+use crate::registry::registry_with;
+use crate::request_body::body_of;
+use crate::response_chunks::content_chunk;
 use crate::server::MockServer;
 
 #[tokio::test]
