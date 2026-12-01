@@ -1,8 +1,9 @@
-//! 서버 오류 요약을 가리고 길이 상한을 맞춤.
+//! 서버 오류 요약을 가림. 길이 상한 계산은 `llm/limit`에 있음.
 
 use serde_json::Value;
 
-use crate::llm::redact::is_hidden;
+use crate::llm::hidden::is_hidden;
+use crate::llm::limit::clamp_len;
 use crate::llm::redact::redact_key_parts;
 use crate::llm::redacted::RedactedSummary;
 use crate::locale::config::SECRET_REDACTED;
@@ -48,19 +49,4 @@ pub fn redact_summary(raw: &str) -> RedactedSummary {
     let joined = kept.join(" ");
     let capped = &joined[..clamp_len(&joined, SUMMARY_MAX_CHARS)];
     RedactedSummary::new(capped.to_owned())
-}
-
-/// 길이 상한까지의 문자열 인덱스. 문자 경계를 지킴.
-pub(crate) fn clamp_len(text: &str, max_len: usize) -> usize {
-    if text.len() <= max_len {
-        return text.len();
-    }
-    let mut end = 0usize;
-    for (index, ch) in text.char_indices() {
-        if index + ch.len_utf8() > max_len {
-            break;
-        }
-        end = index + ch.len_utf8();
-    }
-    end
 }

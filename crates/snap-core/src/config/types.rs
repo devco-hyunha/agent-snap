@@ -3,6 +3,7 @@
 
 use serde::Deserialize;
 
+use crate::agent::format::ToolCallFormat;
 use crate::config::defaults::default_backoff_max;
 use crate::config::defaults::default_backoff_min;
 use crate::config::defaults::default_connect_seconds;
@@ -12,6 +13,7 @@ use crate::config::defaults::default_language;
 use crate::config::defaults::default_retries;
 use crate::config::defaults::default_retry_after_max;
 use crate::config::defaults::default_stream_idle_seconds;
+use crate::config::defaults::default_tool_call_form;
 use crate::config::secret_string::SecretString;
 
 /// 최상위 설정. 생략한 목록은 빈 배열.
@@ -61,6 +63,9 @@ pub struct ModelConfig {
     /// 생각 강도 값.
     #[serde(default)]
     pub reasoning: Option<String>,
+    /// 도구 호출 형식. 생략하면 기본값 `openai`.
+    #[serde(default = "default_tool_call_form")]
+    pub tool_call_form: ToolCallFormat,
     /// 공통 옵션에 없는 값. 본문 합치기는 요청 조립 코드.
     #[serde(default)]
     pub extra: Option<serde_json::Map<String, serde_json::Value>>,

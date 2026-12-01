@@ -1,7 +1,7 @@
 //! 파일 도구 시험 재료. 공용 재료에 파일 읽기 창구만 얹음.
 
+pub use crate::approver::approver;
 pub use crate::shared::Workspace;
-pub use crate::shared::approver;
 pub use crate::shared::config;
 pub use crate::shared::context_of;
 

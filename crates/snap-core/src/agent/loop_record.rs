@@ -2,7 +2,7 @@
 
 use crate::agent::record::MessageRecord;
 use crate::agent::request::LoopRequest;
-use crate::agent::tool_run::run_call;
+use crate::agent::tool::run_call;
 use crate::agent::types::RecordedToolCall;
 use crate::llm::Delta;
 use crate::tools::ToolContext;
@@ -35,15 +35,26 @@ pub fn record_assistant(record: &mut MessageRecord, delta: &Delta) -> Vec<Record
     calls
 }
 
+/// 글자 형식의 어시스턴트 줄을 호출 목록 없이 쌓음.
+pub fn record_text_assistant(record: &mut MessageRecord, content: &str) {
+    record.push_assistant(content, &[]);
+}
+
 /// 도구 호출마다 실행 결과를 기록에 쌓음.
+/// `tools` 배열 형식은 `role: tool`, 글자 형식은 도구 결과를 `role: user` 글자로 붙임.
 pub fn record_tool_results(
     record: &mut MessageRecord,
     calls: &[RecordedToolCall],
     registry: &ToolRegistry,
     context: &ToolContext<'_>,
+    is_text: bool,
 ) {
     for call in calls {
         let content = run_call(call, registry, context);
+        if is_text {
+            record.push_text_tool_result(&content);
+            continue;
+        }
         record.push_tool_result(call, &content);
     }
 }

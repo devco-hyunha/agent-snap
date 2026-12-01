@@ -31,6 +31,7 @@ fn update_missing_model_reports_name_only() {
         id: Some("new-id".to_owned()),
         context_window: None,
         reasoning: None,
+        tool_call_form: None,
     };
     let error = update_model(&config_dir, "local", "absent", &changes)
         .expect_err("test expects missing model");

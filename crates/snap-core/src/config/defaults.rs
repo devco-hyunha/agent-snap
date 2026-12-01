@@ -1,6 +1,7 @@
 //! 설정 필드 기본값을 돌려주는 창구.
 //! 상수 원본은 `consts::defaults`. 검증 규칙은 검증 코드.
 
+use crate::agent::format::ToolCallFormat;
 use crate::consts::defaults::DEFAULT_BACKOFF_MAX_SECONDS;
 use crate::consts::defaults::DEFAULT_BACKOFF_MIN_SECONDS;
 use crate::consts::defaults::DEFAULT_CONNECT_SECONDS;
@@ -10,6 +11,7 @@ use crate::consts::defaults::DEFAULT_LANGUAGE;
 use crate::consts::defaults::DEFAULT_RETRIES;
 use crate::consts::defaults::DEFAULT_RETRY_AFTER_MAX_SECONDS;
 use crate::consts::defaults::DEFAULT_STREAM_IDLE_SECONDS;
+use crate::consts::defaults::DEFAULT_TOOL_CALL_FORM;
 
 /// 언어 기본값.
 pub(crate) fn default_language() -> String {
@@ -54,4 +56,9 @@ pub(crate) const fn default_stream_idle_seconds() -> f64 {
 /// 맥락 토큰 한도 기본값.
 pub(crate) const fn default_context_window() -> u64 {
     DEFAULT_CONTEXT_WINDOW
+}
+
+/// 도구 호출 형식 기본값.
+pub(crate) const fn default_tool_call_form() -> ToolCallFormat {
+    DEFAULT_TOOL_CALL_FORM
 }

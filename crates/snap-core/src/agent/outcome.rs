@@ -1,6 +1,7 @@
 //! 에이전트 루프 실행 결과 타입.
 
 use crate::agent::fallback::FallbackPoint;
+use crate::agent::format::FormatSwitch;
 use crate::agent::record::MessageRecord;
 use crate::agent::support::ToolUnsupportedError;
 use crate::llm::TransportError;
@@ -16,6 +17,9 @@ pub struct LoopAnswer {
 
     /// 도구 호출 없는 텍스트에서 남긴 전환 후보.
     pub fallback: Option<FallbackPoint>,
+
+    /// 왕복에서 쌓은 전환 기록 한 줄 목록.
+    pub switches: Vec<FormatSwitch>,
 }
 
 /// 루프 종료 네 형태.
@@ -28,6 +32,9 @@ pub enum LoopOutcome {
     TurnLimit {
         /// 상한 도달까지 쌓은 대화 기록.
         record: MessageRecord,
+
+        /// 상한까지 쌓은 전환 기록 한 줄 목록.
+        switches: Vec<FormatSwitch>,
     },
 
     /// 재시도 없이 전송 오류로 종료.
@@ -37,6 +44,9 @@ pub enum LoopOutcome {
 
         /// 실패 시점까지 쌓은 대화 기록.
         record: MessageRecord,
+
+        /// 실패 시점까지 쌓은 전환 기록 한 줄 목록.
+        switches: Vec<FormatSwitch>,
     },
 
     /// 도구 미지원으로 루프 정지.
@@ -46,5 +56,8 @@ pub enum LoopOutcome {
 
         /// 감지 시점까지 쌓은 대화 기록.
         record: MessageRecord,
+
+        /// 감지 시점까지 쌓은 전환 기록 한 줄 목록.
+        switches: Vec<FormatSwitch>,
     },
 }

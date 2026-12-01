@@ -17,6 +17,7 @@ fn rejection_error_text_has_no_key_or_address() {
         id: Some("small-new".to_owned()),
         context_window: Some(4096),
         reasoning: None,
+        tool_call_form: None,
     };
     let error =
         update_model(&config_dir, "local", "small", &changes).expect_err("test expects rejection");

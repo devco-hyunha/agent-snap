@@ -1,4 +1,4 @@
-//! 전송 통합 시험. 모의 SSE 조각을 수신자에 넣어 복원.
+﻿//! 전송 통합 시험. 모의 SSE 조각을 수신자에 넣어 복원.
 
 use std::time::Duration;
 use std::time::Instant;
@@ -7,8 +7,8 @@ use snap_core::llm::RestoreReceiver;
 use snap_core::llm::StreamReceiver;
 use snap_core::llm::TransportError;
 
-use crate::fixtures::ChunkRead;
-use crate::fixtures::RawClient;
+use crate::frame::ChunkRead;
+use crate::read::RawClient;
 use crate::script::MockScript;
 use crate::script::StreamStep;
 use crate::script::StreamStop;

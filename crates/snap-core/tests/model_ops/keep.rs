@@ -22,6 +22,7 @@ fn model_ops_keep_endpoint_count_and_order() {
         id: Some("small-new".to_owned()),
         context_window: None,
         reasoning: None,
+        tool_call_form: None,
     };
     update_model(&config_dir, "local", "small", &changes).expect("test updates model");
     remove_model(&config_dir, "local", "small").expect("test removes model");

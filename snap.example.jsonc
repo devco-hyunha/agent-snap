@@ -25,6 +25,9 @@
           "id": "model-a",
           // 생각 강도 허용값: off, low, medium, high.
           "reasoning": "low",
+          // 도구 호출 형식 tool_call_form 허용값: openai, text, auto. 기본은 openai.
+          // text는 tools 배열 없이 글자로 호출하고, auto는 4x 감지로만 전환.
+          // 이 예시에는 값을 넣지 않음.
           // 공통 옵션에 없는 값. model·messages·stream·tools 예약 키는 사용 불가.
           "extra": { "server-specific-option": "placeholder" }
         }

@@ -4,6 +4,8 @@ mod client;
 mod delta;
 mod error;
 mod event;
+mod hidden;
+mod limit;
 mod lines;
 mod redact;
 mod redacted;

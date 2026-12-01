@@ -1,6 +1,6 @@
 # 03-3 파일 도구·검색 도구·비밀 파일 차단: 상세 기획
 
-- 상태: in-progress (착수 승인 완료 2026-11-30. 브랜치 `feature/agent-file-tools`, T1~T5 작업 문서 작성, 논문 4편 요약 번역 `.local/research/03-agent-loop-tools/`에 완료)
+- 상태: 완료 (착수 승인 완료 2026-11-30. T1~T5 구현·구조 점검·잔여 R1~R14 해소, 독립 리뷰 PASS 기록 `docs/reviews/03/03-3-*`. PR #21로 `feature/agent` 병합 완료 (2026-12-01). 저장소 전체 전수 구조 점검(시험 303종 표)까지 반영)
 - 상위 문서: [../../03-agent-loop-tools.md](../../03-agent-loop-tools.md), 선행: [03-1](../01-tool-trait/plan.md) (완료·T2 구조 점검·잔여 R1·R2(T3) 확정, `feature/agent` 병합), [03-2](../02-agent-loop/plan.md) (완료·T3 점검 잔여 R1(T4)·작업 전체 리뷰 확정, PR #20으로 `feature/agent` 병합 완료)
 
 ## 목적

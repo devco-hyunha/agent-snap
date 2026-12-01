@@ -4,15 +4,15 @@ use snap_core::agent::FallbackPoint;
 use snap_core::agent::LoopOutcome;
 use snap_core::agent::Role;
 
-use crate::loop_materials::FINAL_CONTENT;
-use crate::loop_materials::TOOL_NAME;
-use crate::loop_materials::config;
-use crate::loop_materials::content_chunk;
-use crate::loop_materials::loop_request;
-use crate::loop_materials::registry;
-use crate::loop_materials::run_with_chunks;
-use crate::loop_materials::run_with_rounds;
-use crate::loop_materials::tool_call_chunk;
+use crate::r#loop::materials::FINAL_CONTENT;
+use crate::r#loop::materials::TOOL_NAME;
+use crate::r#loop::materials::config;
+use crate::r#loop::materials::loop_request;
+use crate::r#loop::run::run_with_chunks;
+use crate::r#loop::run::run_with_rounds;
+use crate::registry::registry;
+use crate::response_chunks::content_chunk;
+use crate::response_chunks::tool_call_chunk;
 use crate::server::MockServer;
 
 #[tokio::test]

@@ -1,15 +1,13 @@
 //! `endpoints[].models`에 모델을 추가·수정·삭제함.
-//! 저장 검증은 `save_config`, 항목 선택은 `select`.
+//! 저장 검증은 `save_config`, 항목 선택은 `select`, 칸 조립은 `model/fields`.
 
 use jsonc_parser::cst::CstInputValue;
 use std::path::Path;
 
 use crate::config::save::error::ConfigSaveError;
-use crate::config::save::keys::CONTEXT_WINDOW_KEY;
-use crate::config::save::keys::ID_KEY;
-use crate::config::save::keys::NAME_KEY;
-use crate::config::save::keys::REASONING_KEY;
 use crate::config::save::model::changes::ModelChanges;
+use crate::config::save::model::fields::change_fields;
+use crate::config::save::model::fields::model_fields;
 use crate::config::save::select::endpoints_array;
 use crate::config::save::select::find_endpoint_object;
 use crate::config::save::select::find_model;
@@ -78,34 +76,4 @@ pub fn remove_model(
         found.remove();
         Ok(())
     })
-}
-
-/// 추가가 만드는 모델 칸. `context_window`가 없으면 칸을 만들지 않음.
-fn model_fields(name: &str, id: &str, context_window: Option<u64>) -> Vec<(String, CstInputValue)> {
-    let mut fields = vec![
-        (NAME_KEY.to_owned(), CstInputValue::from(name.trim())),
-        (ID_KEY.to_owned(), CstInputValue::from(id.trim())),
-    ];
-    if let Some(window) = context_window {
-        fields.push((CONTEXT_WINDOW_KEY.to_owned(), CstInputValue::from(window)));
-    }
-    fields
-}
-
-/// 수정이 바꿀 칸. `None`인 칸은 목록에 넣지 않음.
-fn change_fields(changes: &ModelChanges) -> Vec<(String, CstInputValue)> {
-    let mut fields = Vec::new();
-    if let Some(id) = &changes.id {
-        fields.push((ID_KEY.to_owned(), CstInputValue::from(id.trim())));
-    }
-    if let Some(window) = changes.context_window {
-        fields.push((CONTEXT_WINDOW_KEY.to_owned(), CstInputValue::from(window)));
-    }
-    if let Some(reasoning) = &changes.reasoning {
-        fields.push((
-            REASONING_KEY.to_owned(),
-            CstInputValue::from(reasoning.trim()),
-        ));
-    }
-    fields
 }

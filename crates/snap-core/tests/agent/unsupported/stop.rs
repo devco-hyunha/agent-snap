@@ -3,10 +3,10 @@
 use snap_core::agent::FallbackPoint;
 use snap_core::agent::LoopOutcome;
 
-use crate::loop_materials::config;
-use crate::loop_materials::loop_request;
-use crate::loop_materials::registry;
-use crate::loop_materials::run_with_scripts;
+use crate::r#loop::materials::config;
+use crate::r#loop::materials::loop_request;
+use crate::r#loop::run::run_with_scripts;
+use crate::registry::registry;
 use crate::script::MockScript;
 use crate::server::MockServer;
 
@@ -34,12 +34,18 @@ async fn loop_stops_with_unsupported_error_on_table_code() {
             outcome,
             LoopOutcome::Unsupported {
                 error: _,
-                record: _
+                record: _,
+                switches: _
             }
         ),
         "table code stops the loop with the unsupported outcome: {outcome:?}"
     );
-    let LoopOutcome::Unsupported { error, record } = outcome else {
+    let LoopOutcome::Unsupported {
+        error,
+        record,
+        switches: _,
+    } = outcome
+    else {
         return;
     };
     assert_eq!(

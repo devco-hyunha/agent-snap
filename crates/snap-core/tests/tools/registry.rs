@@ -1,9 +1,9 @@
-//! 등록 목록 조회 시험. 이름 조회와 목록 밖 거부 확인.
+﻿//! 등록 목록 조회 시험. 이름 조회와 목록 밖 거부 확인.
 
 use snap_core::tools::ToolRegistry;
 use snap_core::tools::success;
 
-use crate::materials::FakeTool;
+use crate::fake_tool::FakeTool;
 
 #[test]
 fn registry_finds_registered_tool_by_name() {

@@ -36,6 +36,7 @@ fn update_rejects_zero_context_window_and_keeps_original() {
         id: None,
         context_window: Some(0),
         reasoning: None,
+        tool_call_form: None,
     };
     let error =
         update_model(&config_dir, "local", "small", &changes).expect_err("test expects rejection");
@@ -57,6 +58,7 @@ fn update_rejects_bad_reasoning_and_keeps_original() {
         id: None,
         context_window: None,
         reasoning: Some("bogus".to_owned()),
+        tool_call_form: None,
     };
     let error =
         update_model(&config_dir, "local", "small", &changes).expect_err("test expects rejection");
