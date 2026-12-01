@@ -1,6 +1,5 @@
-//! 델타 누적 상태 타입 자리. 합치는 필드와 누적 칸만 담음.
-//!
-//! 필드를 붙이고 교체하는 계산은 `merge`가 맡음.
+//! 델타 누적 상태 타입. 합치는 필드와 누적 칸만 둠.
+//! 필드를 붙이고 교체하는 계산은 `merge`가 담당.
 
 use crate::llm::delta::chunk_error::ChunkError;
 use crate::llm::delta::chunk_types::ChunkDelta;

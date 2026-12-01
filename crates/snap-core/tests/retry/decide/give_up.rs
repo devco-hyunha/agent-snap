@@ -1,4 +1,4 @@
-//! `decide_retry`의 즉시 포기 시험. spec AC 5·6의 대상 아님·횟수 없는 포기를 확인함.
+//! `decide_retry` 즉시 포기 시험. 대상 아님·횟수 없는 포기.
 
 use snap_core::llm::FailureInput;
 use snap_core::llm::RetryDecision;
@@ -76,7 +76,7 @@ fn header_wait_timeout_is_give_up() {
     );
 }
 
-/// 포기 이유의 대상 아님 칸은 입력 종류를 그대로 담음.
+/// 포기 이유의 대상 아님 칸은 입력 종류를 그대로 둠.
 #[test]
 fn not_retryable_reason_carries_input() {
     let mut rng = FixedSource { value: 0 };

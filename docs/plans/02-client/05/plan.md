@@ -71,7 +71,7 @@ OpenAI 호환 엔드포인트에 스트리밍 요청을 보내고 02-3으로 복
 | T7 | 오류 종류와 가리기: 헤더 전 연결 6종 구분, 어림 가리기에 알고 있는 키·호스트 2차 가리기 | 02-4 `decide_retry` 호출, 오류에 키·base_url 원문 담기 | 전송 오류 타입·분류·가리기와 통합 시험 | 게이트 3종 |
 | T8 | 사용량과 시각(요청 시작·첫 토큰·마지막 토큰) 반환, `docs/RESEARCH.md`·`docs/research/02-client-transport.md`에 02-5 코드 적용 위치 갱신 | 평균 지표·토큰별 시각 기록 | 사용량·시각 타입과 시험, 조사 적용 위치 갱신 | 게이트 3종 |
 | T9 | 미커밋 작업 파일 전수 구조 점검 표 작성, 위반 잔여 이관 | 코드 변경, 파일 삭제, 커밋·푸시 | 구조 점검 표 산출물 | 주석 전용 경량 게이트 |
-| T10 | T9 잔여 4건 해소(강도 허용값 정본 통합, 상수 자리 이동, 타입·로직·책임 분리, 시험 재료 정본 재사용) | 동작 변경, 파일 삭제, 커밋·푸시 | 분리·이동 파일(`effort.rs`·`consts/status.rs`·`token_times.rs`·`store.rs`·`timeout_connect.rs`·`connect_redact.rs`·`restore_timings.rs`), 잔여 해소 기록 | 게이트 3종 |
+| T10 | T9 잔여 4건 해소(강도 허용값 정본 통합, 상수 자리 이동, 타입·로직·책임 분리, 시험 재료 정본 재사용) | 동작 변경, 파일 삭제, 커밋·푸시 | 분리·이동 파일(`effort.rs`·`consts/status.rs`·`token_times.rs`·`store.rs`·`timeout_connect.rs`·`connect_redact.rs`·`restore_timings.rs`), 잔여 해소 기록 (R8에서 `tests/client` 접두 하위 폴더로 묶어 현재 경로는 `tests/client/timeout/connect.rs`·`tests/client/connect/redact.rs`·`tests/client/restore/timings.rs`) | 게이트 3종 |
 
 ## 작업 파일
 

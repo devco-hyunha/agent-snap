@@ -1,4 +1,4 @@
-//! 모의 서버 상태 자리. 응답 스크립트 큐·요청 기록·서버 끝낼 표시를 공유하는 상태만 담당.
+//! 모의 서버 공유 상태. 스크립트 큐·요청 기록·서버 끝낼 표시.
 use std::collections::VecDeque;
 use std::sync::Mutex;
 
@@ -30,7 +30,7 @@ impl ServerState {
         }
     }
 
-    /// 서버 끝낼 표시를 연결함. 끊기 규칙이 서버 연결을 정리하게 쓴다.
+    /// 서버 끝낼 표시를 연결함. 끊기 규칙이 서버 연결을 정리하게 씀.
     pub fn attach_shutdown(&self, token: CancellationToken) {
         let Ok(mut shutdown) = self.shutdown.lock() else {
             return;

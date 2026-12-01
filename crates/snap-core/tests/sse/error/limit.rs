@@ -1,4 +1,4 @@
-//! 02-3 T4 요약 길이 상한 시험. 상한을 지키는 동작과 상한 정점 보존만 봄.
+//! 요약 길이 상한 시험. 상한 준수와 상한 정점 보존.
 
 use snap_core::llm::SUMMARY_MAX_CHARS;
 use snap_core::llm::redact_summary;

@@ -1,4 +1,4 @@
-//! 02-7 T4 채움 성공 시험. 루프백에 서버가 서 있을 때 기본 주소가 채워지는지만 봄(spec AC 7).
+//! 채움 성공 시험. 루프백 서버가 있으면 기본 주소 채움.
 
 use snap_core::config::SecretString;
 use snap_core::llm::EndpointKind;
@@ -7,7 +7,7 @@ use crate::materials::discover_with_default;
 use crate::materials::server_default_url;
 use crate::server::MockServer;
 
-/// `ollama`이고 `base_url`이 비면 연결이 열리는 기본 주소로 채운다.
+/// `ollama`이고 `base_url`이 비면 연결이 열리는 기본 주소로 채움.
 #[tokio::test]
 async fn ollama_fills_default_when_server_reachable() {
     let server = MockServer::start().await.expect("server starts");
@@ -27,7 +27,7 @@ async fn ollama_fills_default_when_server_reachable() {
     server.stop();
 }
 
-/// `lmstudio`도 같은 규칙으로 채운다.
+/// `lmstudio`도 같은 규칙으로 채움.
 #[tokio::test]
 async fn lmstudio_fills_default_when_server_reachable() {
     let server = MockServer::start().await.expect("server starts");
@@ -44,7 +44,7 @@ async fn lmstudio_fills_default_when_server_reachable() {
     server.stop();
 }
 
-/// 채운 주소로 프로브 요청이 한 번만 나간다.
+/// 채운 주소로 프로브 요청이 한 번만 나감.
 #[tokio::test]
 async fn discovery_probes_exactly_once() {
     let server = MockServer::start().await.expect("server starts");

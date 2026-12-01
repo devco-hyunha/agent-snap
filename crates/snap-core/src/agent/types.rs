@@ -1,8 +1,8 @@
-//! 루프가 쓰는 대화 타입 자리. 역할·기록 메시지·도구 호출 필드만 담음.
+//! 루프가 쓰는 역할·기록 메시지·도구 호출 타입.
 
 use crate::llm::ToolCall;
 
-/// 대화 메시지 역할 자리. 1안 경로가 쓰는 네 역할만 다룸.
+/// 루프가 쓰는 네 가지 메시지 역할.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Role {
     /// 규범·지시 역할.
@@ -19,7 +19,7 @@ pub enum Role {
 }
 
 impl Role {
-    /// 요청 본문에 담는 역할 이름.
+    /// 요청 본문에 넣는 역할 이름.
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::System => "system",
@@ -30,7 +30,7 @@ impl Role {
     }
 }
 
-/// 어시스턴트 응답이 담는 도구 호출 하나. 기록에 남기는 형태.
+/// 기록에 남기는 도구 호출 하나.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RecordedToolCall {
     /// 서버가 준 호출 id. 없으면 순서로만 매김.
@@ -55,7 +55,7 @@ impl RecordedToolCall {
 }
 
 impl From<&ToolCall> for RecordedToolCall {
-    /// 02-3 델타 복원 결과를 기록용으로 옮김.
+    /// 델타 복원 결과를 기록용으로 옮김.
     fn from(call: &ToolCall) -> Self {
         Self {
             id: call.id.clone(),
@@ -65,7 +65,7 @@ impl From<&ToolCall> for RecordedToolCall {
     }
 }
 
-/// 대화 메시지 하나. 역할·본문·어시스턴트 도구 호출 목록.
+/// 대화 메시지 하나.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RecordedMessage {
     /// 메시지 역할.

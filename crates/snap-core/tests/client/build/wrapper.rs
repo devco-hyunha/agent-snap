@@ -1,18 +1,18 @@
-//! 02-7 T2 재시도 래퍼 확인 시험. 조립 결과가 래퍼를 포함하는지 한 책임만 봄.
+//! 재시도 래퍼 포함 시험. 조립 결과에 래퍼가 있음.
 
 use snap_core::llm::LlmClient;
 use snap_core::llm::StreamReceiver;
 use tokio_util::sync::CancellationToken;
 
 use crate::build::materials::bundle_for;
-use crate::request::request_with_user_message;
+use crate::request::materials::request_with_user_message;
 use crate::script::MockScript;
 use crate::script::StreamStep;
 use crate::script::StreamStop;
 use crate::server::MockServer;
-use crate::stream_payload::FIRST_CHUNK;
+use crate::stream::payload::FIRST_CHUNK;
 
-/// 조립된 클라이언트가 429를 만나면 시도를 하나 더 연다. 래퍼가 감겨 있어야 가능한 동작.
+/// 429 뒤 재시도 래퍼가 한 번 더 열기를 수행.
 #[tokio::test]
 #[allow(clippy::unwrap_used, clippy::expect_used)]
 async fn assembled_client_reopens_after_rate_limit() {

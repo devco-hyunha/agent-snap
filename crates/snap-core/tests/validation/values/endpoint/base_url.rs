@@ -1,4 +1,4 @@
-//! T3 검증 시험: `base_url` 값 책임. 허용 접두부 거부와 대문자 접두부 허용만 봄.
+//! `base_url` 값 시험. 허용 접두부 거부와 대문자 접두부 허용.
 use crate::material::HOST;
 use crate::material::endpoints;
 use crate::material::parse;

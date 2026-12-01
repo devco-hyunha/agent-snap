@@ -1,4 +1,4 @@
-//! T3 모델 추가 시험: 왕복 책임. 추가 뒤에 다시 읽혔는지와 `models` 칸 생성만 봄(spec AC 4).
+//! 모델 추가 시험. 추가 뒤 다시 읽기와 `models` 칸 생성.
 use std::path::Path;
 
 use snap_core::config::config_from_str;

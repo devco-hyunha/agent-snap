@@ -1,4 +1,4 @@
-//! T2 설정 읽기 시험: 값 책임. 샘플링·http 값 읽기만 봄.
+//! 설정 읽기 값 시험. 샘플링·http 값 읽기.
 use std::path::Path;
 
 use snap_core::config::config_from_str;

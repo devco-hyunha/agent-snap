@@ -1,4 +1,4 @@
-//! 편집 결과를 검증한 뒤에만 저장하는 골격 자리. 검증 규칙은 받은 창구가 정한다.
+//! 편집 결과를 검증한 뒤에만 저장함. 검증 규칙은 받은 창구가 정함.
 
 use std::cell::RefCell;
 use std::fs::read_to_string;
@@ -14,9 +14,8 @@ use crate::jsonc::edit_jsonc;
 use crate::jsonc::parse_jsonc;
 use crate::jsonc::write_text_atomic;
 
-/// 파일을 읽고 편집하고, 결과를 다시 해석해 검사한 뒤에만 원자 저장.
-/// `read`은 파일 텍스트 창구, `check`은 해석 결과 검사 창구. 두 창구가 정본 규칙을 부른다.
-/// 검사에 걸리면 저장이 타지 않는다. 편집이 실패하면 파일을 건드리지 않는다.
+/// 읽고 편집한 뒤 검사 통과 때만 원자 저장.
+/// 검사 실패·편집 실패면 파일을 건드리지 않음.
 pub(crate) fn save_validated(
     path: &Path,
     read: impl FnOnce(&Path) -> Result<String, ConfigSaveError>,
@@ -41,7 +40,7 @@ pub(crate) fn save_validated(
     write_text_atomic(path, &edited).map_err(|e| ConfigSaveError::Save(Box::new(e)))
 }
 
-/// `snap.jsonc`를 설정 검증(`check_config`)으로 확인한 뒤에만 저장하는 자리.
+/// `snap.jsonc`를 `check_config`로 확인한 뒤에만 저장함.
 pub(crate) fn save_config(
     config_dir: &Path,
     edit: impl FnOnce(&CstObject) -> Result<(), ConfigSaveError>,
@@ -52,7 +51,7 @@ pub(crate) fn save_config(
     })
 }
 
-/// `snap.jsonc` 텍스트 읽기. 파일이 없으면 읽기 실패로 밝힌다.
+/// `snap.jsonc` 텍스트 읽기. 없으면 읽기 실패.
 fn read_config_text(path: &Path) -> Result<String, ConfigSaveError> {
     read_to_string(path).map_err(|_| ConfigSaveError::Read {
         path: path.display().to_string(),

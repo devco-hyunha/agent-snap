@@ -1,4 +1,4 @@
-//! T3 검증 시험: `kind` 값 책임. 모르는 값 거부와 6종 허용만 봄.
+//! `kind` 값 시험. 모르는 값 거부와 6종 허용.
 use crate::material::endpoints;
 use crate::material::parse;
 use crate::material::reject_message;

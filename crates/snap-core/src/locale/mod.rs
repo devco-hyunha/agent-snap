@@ -1,4 +1,4 @@
-//! 로케일 모듈 자리. 언어별 문구를 키 목록으로 묶음.
+//! 로케일 모듈. 언어별 문구를 키 목록으로 묶음.
 pub mod en;
 pub mod ko;
 
@@ -6,9 +6,12 @@ pub mod ko;
 pub use ko::agent;
 pub use ko::config;
 pub use ko::credentials;
+pub use ko::file;
+pub use ko::guard;
 pub use ko::jsonc;
 pub use ko::models;
 pub use ko::save;
+pub use ko::search;
 pub use ko::selection;
 pub use ko::sse;
 pub use ko::tools;

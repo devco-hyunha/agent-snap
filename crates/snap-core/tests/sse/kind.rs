@@ -1,4 +1,4 @@
-//! 02-3 T1 SSE 이벤트 종류 구분 시험. 종류 값 다섯 종만 봄.
+//! SSE 이벤트 종류 구분 시험. 종류 값 다섯 종.
 use snap_core::llm::EventKind;
 
 #[test]

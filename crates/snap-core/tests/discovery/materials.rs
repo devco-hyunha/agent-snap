@@ -1,4 +1,4 @@
-//! 02-7 T4 자동 발견 시험 공통 재료. 시간 값·루프백 주소·발견 창구·목록 조회 창구만 담음.
+//! 자동 발견 시험 공통 재료. 시간 값·루프백·발견·목록 조회 창구.
 //! 같은 시험 묶음의 채움·실패·대상·목록 연결 시험이 재사용하는 재료 파일.
 
 use std::net::SocketAddr;
@@ -20,14 +20,14 @@ use crate::script::MockScript;
 use crate::script::StreamStep;
 use crate::server::MockServer;
 
-/// 시험용 시간 값. 프로브 연결만 짧게 재고, 헤더 대기는 프로브가 쓰지 않음.
+/// 프로브 연결만 짧게 재는 시험용 시간 값.
 pub(crate) const TIMINGS: TransportTimings = TransportTimings {
     connect: Duration::from_secs(2),
     header_wait: Duration::from_secs(2),
     stream_idle: Duration::from_secs(2),
 };
 
-/// 기본 주소 값을 주입해 자동 발견함. 상용 포트 상수는 시험에서 루프백 주소로 채운다.
+/// 기본 주소 값을 주입해 자동 발견함. 상용 포트 상수는 시험에서 루프백 주소로 채움.
 pub(crate) async fn discover_with_default(
     kind: EndpointKind,
     base_url: &str,
@@ -42,7 +42,7 @@ pub(crate) fn server_default_url(server: &MockServer) -> String {
     format!("{}/v1", server.base_url())
 }
 
-/// 연결하면 거부되는 루프백 주소. 리스너를 붙였다 내려서 프로브 실패 재료로 쓴다.
+/// 연결하면 거부되는 루프백 주소. 리스너를 붙였다 내려서 프로브 실패 재료로 씀.
 #[allow(clippy::unwrap_used)]
 pub(crate) async fn closed_loopback_url() -> String {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();

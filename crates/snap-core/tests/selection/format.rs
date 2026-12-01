@@ -1,4 +1,4 @@
-//! T1 선택 키 시험: 형식 거부 책임. 구분자·빈 칸만 봄.
+//! 선택 키 형식 거부 시험. 구분자·빈 칸.
 
 use snap_core::llm::SelectionFormatProblem;
 use snap_core::llm::parse_selection_key;

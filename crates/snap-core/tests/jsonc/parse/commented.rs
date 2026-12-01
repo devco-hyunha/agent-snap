@@ -1,4 +1,4 @@
-//! T1 공용 JSONC 해석기 시험. 주석·쉼표 없는 텍스트를 해석하는 책임만 봄.
+//! 공용 JSONC 해석기 시험. 주석·쉼표 없는 텍스트 해석.
 use snap_core::jsonc::parse_jsonc;
 
 #[test]

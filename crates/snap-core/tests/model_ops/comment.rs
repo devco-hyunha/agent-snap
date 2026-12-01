@@ -1,4 +1,4 @@
-//! T3 모델 연산의 주석 보존 책임. 사용자가 단 주석·빈 줄이 그대로 남는지 봄(spec AC 2).
+//! 모델 연산 주석 보존 시험. 사용자 주석·빈 줄 유지.
 use snap_core::config::save::ModelChanges;
 use snap_core::config::save::add_model;
 use snap_core::config::save::remove_model;

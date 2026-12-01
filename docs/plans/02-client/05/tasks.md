@@ -76,8 +76,8 @@ T9 구조 점검에서 넘긴 4건. 같은 계획 02-5 안에서 잇는다. 상�
 
 - 잔여 1 (T10 해소): 강도 허용값 정본을 `crates/snap-core/src/llm/client/effort.rs`의 `ReasoningEffort::PAIRS` 한곳으로 모으고 `consts/limits.rs`의 `ALLOWED_REASONING`을 제거했다. 설정 검증 `check_reasoning`은 같은 타입의 `from_setting`만 쓴다.
 - 잔여 2 (T10 해소): `BODY_MAX_BYTES`를 `crates/snap-core/src/consts/status.rs`로 옮겼다.
-- 잔여 3 (T10 해소): 타입·로직 분리는 `llm/client/request.rs`(타입만)·`llm/client/effort.rs`(강도 로직), `tests/mock_server/types.rs`(타입만)·`tests/mock_server/store.rs`(저장 로직). 시각 기록은 `llm/client/token_times.rs`로 분리. 시험은 `tests/client/timeout.rs`(시간 초과)·`tests/client/timeout_connect.rs`(연결 실패), `tests/client/connect_kinds.rs`(세부 구분)·`tests/client/connect_redact.rs`(가리기), `tests/client/restore.rs`(복원)·`tests/client/restore_timings.rs`(시각)로 나눴다.
-- 잔여 4 (T10 해소): `base_url`·`transport_timings` 정본을 `tests/client/stream_open.rs`에, `FIRST_CHUNK`·`SECOND_CHUNK` 정본을 `tests/client/stream_payload.rs`에, `ECHO_KEY` 정본을 `tests/client/stream_echo.rs`에 두고, `cancel.rs`·`timeout.rs`·`redact.rs`·`mock_request.rs`·`connect_kinds.rs`의 중복 정의를 지웠다.
+- 잔여 3 (T10 해소): 타입·로직 분리는 `llm/client/request.rs`(타입만)·`llm/client/effort.rs`(강도 로직), `tests/mock_server/types.rs`(타입만)·`tests/mock_server/store.rs`(저장 로직). 시각 기록은 `llm/client/token_times.rs`로 분리. 시험은 `tests/client/timeout/header.rs`(시간 초과)·`tests/client/timeout/connect.rs`(연결 실패), `tests/client/connect/kinds.rs`(세부 구분)·`tests/client/connect/redact.rs`(가리기), `tests/client/restore/content.rs`(복원)·`tests/client/restore/timings.rs`(시각)로 나눴다 (R8에서 접두 하위 폴더로 묶은 자리를 반영).
+- 잔여 4 (T10 해소): `base_url`·`transport_timings` 정본을 `tests/client/stream/open.rs`에, `FIRST_CHUNK`·`SECOND_CHUNK` 정본을 `tests/client/stream/payload.rs`에, `ECHO_KEY` 정본을 `tests/client/stream/echo.rs`에 두고, `cancel.rs`·`timeout.rs`·`redact.rs`·`mock_request.rs`·`connect_kinds.rs`의 중복 정의를 지웠다 (R8에서 접두 하위 폴더로 묶은 자리를 반영).
 
 ## 테스트 계획
 

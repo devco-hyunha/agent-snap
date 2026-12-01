@@ -1,4 +1,4 @@
-//! 설정 저장 연산이 쓰는 `snap.jsonc` 칸 이름 상수 자리. 저장 연산의 한곳 정본.
+//! 설정 저장 연산이 쓰는 `snap.jsonc` 칸 이름 상수. 저장 연산의 한곳 정본.
 
 /// 최상위 엔드포인트 목록 칸 이름.
 pub(super) const ENDPOINTS_KEY: &str = "endpoints";

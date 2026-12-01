@@ -1,4 +1,4 @@
-//! T1 공용 JSONC 해석기 가리기 시험. 모르는 토큰 줄의 내용을 숨김만 봄.
+//! 공용 JSONC 해석기 가리기 시험. 모르는 토큰 줄의 내용 숨김.
 use snap_core::jsonc::parse_jsonc;
 
 #[test]

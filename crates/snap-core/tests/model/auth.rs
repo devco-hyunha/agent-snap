@@ -1,4 +1,4 @@
-//! 02-7 T3 목록 GET 요청 헤더 시험. 키가 있을 때만 Bearer를 보내는지만 봄.
+//! 목록 GET 요청 헤더 시험. 키가 있을 때만 Bearer.
 
 use snap_core::config::SecretString;
 
@@ -9,7 +9,7 @@ use crate::materials::models_of_keyed;
 use crate::materials::models_of_without_key;
 use crate::server::MockServer;
 
-/// 키 없이 조회하면 인증 헤더를 보내지 않는다.
+/// 키 없이 조회하면 인증 헤더를 보내지 않음.
 #[tokio::test]
 #[allow(clippy::unwrap_used)]
 async fn models_request_without_key_sends_no_authorization() {
@@ -31,7 +31,7 @@ async fn models_request_without_key_sends_no_authorization() {
     server.stop();
 }
 
-/// 키가 있으면 Bearer 헤더로만 보낸다.
+/// 키가 있으면 Bearer 헤더로만 보냄.
 #[tokio::test]
 #[allow(clippy::unwrap_used)]
 async fn models_request_with_key_sends_bearer_header() {

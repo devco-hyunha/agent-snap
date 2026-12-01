@@ -1,5 +1,5 @@
-//! `credentials.jsonc`의 `api_keys` 표에 키를 추가·수정·삭제하는 자리.
-//! 저장은 `save_validated`가 검증하고, 항목을 고르는 규칙은 `select`가 맡는다. 키는 이 파일에만 쓴다.
+//! `credentials.jsonc`의 `api_keys`에 키를 추가·수정·삭제함.
+//! 저장 검증은 `save_validated`, 항목 선택은 `select`. 키 값은 이 파일에만 씀.
 
 use jsonc_parser::cst::CstInputValue;
 use jsonc_parser::cst::CstObject;
@@ -13,8 +13,8 @@ use crate::config::save::credentials::select::find_key;
 use crate::config::save::error::ConfigSaveError;
 use crate::config::save::validated::save_validated;
 
-/// 엔드포인트 이름과 키 값을 받아 `api_keys` 표에 항목을 더한다.
-/// 자격 파일이 없으면 최상위 `api_keys` 객체를 가진 파일로 새로 만든다.
+/// 엔드포인트 이름과 키를 `api_keys`에 더함.
+/// 파일이 없으면 `api_keys` 객체를 가진 새 파일로 만듦.
 pub fn add_key(config_dir: &Path, endpoint: &str, key: &str) -> Result<(), ConfigSaveError> {
     let name = endpoint.trim().to_owned();
     let value = key.trim().to_owned();
@@ -25,7 +25,7 @@ pub fn add_key(config_dir: &Path, endpoint: &str, key: &str) -> Result<(), Confi
     })
 }
 
-/// 같은 엔드포인트 이름 항목의 키 값만 바꾼다. 다른 항목은 건드리지 않는다.
+/// 같은 엔드포인트 항목의 키 값만 바꿈.
 pub fn update_key(config_dir: &Path, endpoint: &str, key: &str) -> Result<(), ConfigSaveError> {
     let name = endpoint.trim().to_owned();
     let value = key.trim().to_owned();
@@ -37,7 +37,7 @@ pub fn update_key(config_dir: &Path, endpoint: &str, key: &str) -> Result<(), Co
     })
 }
 
-/// 같은 엔드포인트 이름 항목을 `api_keys` 표에서 제거한다.
+/// 같은 엔드포인트 항목을 `api_keys`에서 제거함.
 pub fn remove_key(config_dir: &Path, endpoint: &str) -> Result<(), ConfigSaveError> {
     let name = endpoint.trim().to_owned();
     save_credentials(config_dir, move |object| {
@@ -48,7 +48,7 @@ pub fn remove_key(config_dir: &Path, endpoint: &str) -> Result<(), ConfigSaveErr
     })
 }
 
-/// 자격 파일을 읽고 편집하고, 결과를 자격 구조 검사로 확인한 뒤에만 원자 저장.
+/// 자격 파일을 읽어 편집한 뒤 구조 검사 통과 때만 원자 저장.
 fn save_credentials(
     config_dir: &Path,
     edit: impl FnOnce(&CstObject) -> Result<(), ConfigSaveError>,

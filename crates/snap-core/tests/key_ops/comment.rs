@@ -1,4 +1,4 @@
-//! T4 자격 키 연산의 주석 보존 책임. 사용자가 단 주석·빈 줄이 그대로 남는지 봄(spec AC 2).
+//! 자격 키 연산 주석 보존 시험. 사용자 주석·빈 줄 유지.
 use snap_core::config::save::add_key;
 use snap_core::config::save::remove_key;
 use snap_core::config::save::update_key;

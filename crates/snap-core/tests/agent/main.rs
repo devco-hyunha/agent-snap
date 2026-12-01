@@ -1,5 +1,5 @@
-//! 03-2 루프 시험 묶음. 왕복·인자 해석·상한·온도·미지원 감지·전환 후보·요청 본문 조립 책임을 각각의 파일로 둠.
-//! 모의 서버 재료는 `mock_server` 시험과 같은 파일을 경로나열로 재사용한다.
+//! 루프 시험 묶음. 왕복·인자·상한·온도·미지원·전환·본문 조립을 파일로 나눔.
+//! 모의 서버 재료는 `mock_server` 시험과 같은 파일을 경로나열로 재사용함.
 #![allow(dead_code)]
 
 #[path = "../mock_server/body.rs"]
@@ -31,8 +31,8 @@ mod types;
 
 #[path = "../tools/materials.rs"]
 mod materials;
-#[path = "../client/stream_payload.rs"]
-mod stream_payload;
+#[path = "../client/stream/payload.rs"]
+mod payload;
 
 mod arguments;
 mod broken_arguments;
@@ -42,5 +42,4 @@ mod limits;
 mod loop_materials;
 mod round_trip;
 mod temperature;
-mod unsupported_status;
-mod unsupported_stop;
+mod unsupported;

@@ -1,4 +1,4 @@
-//! 깨진 인자 JSON 복구 책임 시험: 루프가 짧은 오류를 모델에 돌려주는지만 봄.
+//! 깨진 인자 JSON 복구 시험. 루프가 짧은 오류를 모델에 돌림.
 
 use snap_core::tools::ToolOutcome;
 
@@ -11,6 +11,7 @@ use crate::loop_materials::loop_request;
 use crate::loop_materials::registry_with;
 use crate::loop_materials::run_with_rounds;
 use crate::loop_materials::tool_call_chunk;
+use crate::loop_materials::tool_content_of;
 use crate::server::MockServer;
 use snap_core::locale::agent::ARGUMENTS_PARSE_FAILED;
 
@@ -42,42 +43,13 @@ async fn broken_arguments_send_short_error_to_model() {
         requests.get(1).is_some(),
         "loop sends a second request after the broken round"
     );
-    let Some(second) = requests.get(1) else {
-        return;
-    };
-    let body: serde_json::Value =
-        serde_json::from_str(&second.body_text()).expect("second body is json");
-    let messages = body.get("messages").and_then(serde_json::Value::as_array);
+
+    let content = tool_content_of(&server, 1);
     assert!(
-        messages.is_some(),
-        "second request body carries a messages array"
-    );
-    let Some(messages) = messages else {
-        return;
-    };
-    let tool_message = messages
-        .iter()
-        .filter(|message| message.get("role").and_then(serde_json::Value::as_str) == Some("tool"))
-        .filter_map(serde_json::Value::as_object)
-        .next();
-    assert!(
-        tool_message.is_some(),
+        content.is_some(),
         "second request carries one tool result message"
     );
-    let Some(tool_message) = tool_message else {
-        return;
-    };
-    assert!(
-        tool_message
-            .get("content")
-            .and_then(serde_json::Value::as_str)
-            .is_some(),
-        "tool result message carries a string content"
-    );
-    let Some(content) = tool_message
-        .get("content")
-        .and_then(serde_json::Value::as_str)
-    else {
+    let Some(content) = content else {
         return;
     };
     assert!(
@@ -121,41 +93,13 @@ async fn recovered_arguments_run_the_tool() {
         requests.get(1).is_some(),
         "loop sends a second request after the recovered round"
     );
-    let Some(second) = requests.get(1) else {
-        return;
-    };
-    let body: serde_json::Value =
-        serde_json::from_str(&second.body_text()).expect("second body is json");
-    let messages = body.get("messages").and_then(serde_json::Value::as_array);
+
+    let content = tool_content_of(&server, 1);
     assert!(
-        messages.is_some(),
-        "second request body carries a messages array"
-    );
-    let Some(messages) = messages else {
-        return;
-    };
-    let tool_message = messages
-        .iter()
-        .filter_map(serde_json::Value::as_object)
-        .find(|message| message.get("role").and_then(serde_json::Value::as_str) == Some("tool"));
-    assert!(
-        tool_message.is_some(),
+        content.is_some(),
         "second request carries one tool result message"
     );
-    let Some(tool_message) = tool_message else {
-        return;
-    };
-    assert!(
-        tool_message
-            .get("content")
-            .and_then(serde_json::Value::as_str)
-            .is_some(),
-        "tool result message carries a string content"
-    );
-    let Some(content) = tool_message
-        .get("content")
-        .and_then(serde_json::Value::as_str)
-    else {
+    let Some(content) = content else {
         return;
     };
     assert!(

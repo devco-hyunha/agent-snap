@@ -1,4 +1,4 @@
-//! 02-7 T3 `/v1` 보정 경로 시험. 요청 경로가 이중 `/v1/v1`이 아닌지만 봄(spec AC 6).
+//! `/v1` 보정 경로 시험. 이중 `/v1/v1`이 아님.
 
 use snap_core::llm::ensure_v1;
 use snap_core::llm::models_url;

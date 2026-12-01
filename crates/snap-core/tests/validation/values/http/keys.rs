@@ -1,4 +1,4 @@
-//! T3 검증 시험: http 키·값 책임. 모르는 키 거부와 값 상한 거부만 봄.
+//! http 키·값 시험. 모르는 키 거부와 값 상한 거부.
 use crate::material::reject_message;
 
 #[test]

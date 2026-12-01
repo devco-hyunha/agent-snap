@@ -1,4 +1,4 @@
-//! 도구 실행 결과 타입 자리. 세 형태와 표시만 담음. 생성 로직은 `tools/outcome.rs`.
+//! 도구 실행 결과 타입. 세 형태와 표시. 생성은 `tools/outcome.rs`.
 
 use crate::locale::tools::TOOL_FAILURE_PREFIX;
 use crate::locale::tools::TOOL_TRUNCATED_MARK;
@@ -14,11 +14,11 @@ pub enum ToolOutcome {
 
     /// 실패 한 줄. 표시할 때 `오류: 이유` 형식으로 나감.
     Failure {
-        /// 이유만 담음. 표시 접두는 locale이 붙임.
+        /// 이유만 둠. 표시 접두는 locale이 붙임.
         reason: String,
     },
 
-    /// 잘림. 남은 본문과 잘린 글자 수를 함께 담음.
+    /// 잘림. 남은 본문과 잘린 글자 수를 함께 둠.
     Truncated {
         /// 잘린 뒤 남은 본문.
         content: String,

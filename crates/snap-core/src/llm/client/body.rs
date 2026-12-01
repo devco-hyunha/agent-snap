@@ -1,4 +1,4 @@
-//! 요청 본문 조립 자리. 본문 객체를 만드는 한 책임만 담음.
+//! 채팅 요청을 OpenAI 호환 본문 객체로 조립함.
 
 use serde_json::Map;
 use serde_json::Value;
@@ -18,9 +18,8 @@ use crate::llm::client::reasoning::attach_reasoning;
 use crate::llm::client::request::ChatMessage;
 use crate::llm::client::request::ChatRequest;
 
-/// 채팅 요청 하나를 OpenAI 호환 본문 객체로 조립함.
-///
-/// `tool_choice`·`n`·`stream_options`는 넣지 않는다. `context_window`는 본문에 담지 않는다.
+/// 채팅 요청을 OpenAI 호환 본문 객체로 조립함.
+/// `tool_choice`·`n`·`stream_options`·`context_window`는 넣지 않음.
 pub fn build_body(request: &ChatRequest, kind: EndpointKind) -> Value {
     let mut body = Map::new();
     body.insert(
@@ -59,7 +58,7 @@ fn message_value(message: &ChatMessage) -> Value {
     Value::Object(object)
 }
 
-/// 도구 목록이 있을 때만 본문에 넣음. 빈 목록은 서버 기본을 따름.
+/// 도구 목록이 있을 때만 본문에 넣음. 빈 목록은 서버 기본.
 fn attach_tools(body: &mut Map<String, Value>, tools: &[Value]) {
     if tools.is_empty() {
         return;
@@ -80,7 +79,7 @@ fn attach_sampling(body: &mut Map<String, Value>, sampling: &Sampling) {
     }
 }
 
-/// 모델 `extra` 원문을 본문에 그대로 합침. 예약 키는 설정 검증이 이미 거부함.
+/// 모델 `extra` 원문을 본문에 그대로 합침. 예약 키는 설정 검증이 이미 거부.
 fn attach_extra(body: &mut Map<String, Value>, extra: &Option<Map<String, Value>>) {
     let Some(extra) = extra else {
         return;

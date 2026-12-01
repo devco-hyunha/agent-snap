@@ -1,4 +1,4 @@
-//! 요청 본문 조립 책임 시험: `chat_request`가 채우는 `model_id`·`messages`·`tools`·`sampling`만 봄.
+//! 요청 본문 조립 책임 시험. `chat_request`가 채우는 `model_id`·`messages`·`tools`·`sampling`만 확인.
 
 use snap_core::agent::LoopLimits;
 use snap_core::agent::MessageRecord;

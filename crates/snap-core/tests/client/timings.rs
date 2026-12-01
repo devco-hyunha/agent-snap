@@ -1,8 +1,8 @@
-//! T8 시각 시험: `StreamTimings` 세 필드의 순서와 토큰 없는 경우만 봄.
+//! 스트림 시각 시험. `StreamTimings` 세 필드 순서와 토큰 없는 경우.
 use crate::server::MockServer;
-use crate::stream_open::CHUNK_GAP;
-use crate::stream_open::NO_GAP;
-use crate::stream_open::outcome_from;
+use crate::stream::open::CHUNK_GAP;
+use crate::stream::open::NO_GAP;
+use crate::stream::open::outcome_from;
 use crate::usage_stream::chunks_with_usage;
 use crate::usage_stream::usage_only_chunks;
 

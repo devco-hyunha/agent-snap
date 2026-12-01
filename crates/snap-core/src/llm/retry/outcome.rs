@@ -1,10 +1,10 @@
-//! `Retry-After` 해석 결과 타입 자리.
+//! `Retry-After` 해석 결과 타입.
 
 use std::time::Duration;
 
 /// `Retry-After` 헤더를 해석하고 상한과 비교한 결과.
 ///
-/// 포기는 대기 초만 담고 키·주소·응답 본문은 담지 않음.
+/// 포기는 대기 초만 두고 키·주소·응답 본문은 빼 둠.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RetryAfterOutcome {
     /// 상한 이하이므로 이 시간만큼 기다림. 0초 포함.

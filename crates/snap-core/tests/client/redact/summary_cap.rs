@@ -1,4 +1,4 @@
-//! T7 요약 상한 시험: 가린 요약이 문자 상한 안에 남는지와 긴 본문에서 키가 지워지는지 봄.
+//! 요약 상한 시험. 가린 요약 길이 상한과 긴 본문에서 키 제거.
 
 use snap_core::config::SecretString;
 use snap_core::llm::TransportError;
@@ -7,7 +7,7 @@ use crate::redact::materials::open_error;
 use crate::script::MockScript;
 use crate::script::StreamStep;
 use crate::server::MockServer;
-use crate::stream_echo::ECHO_KEY;
+use crate::stream::echo::ECHO_KEY;
 
 #[tokio::test]
 async fn status_error_summary_stays_inside_length_cap() {

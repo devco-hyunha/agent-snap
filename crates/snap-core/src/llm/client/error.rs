@@ -1,4 +1,4 @@
-//! 전송 오류 타입 골격 자리. 키·base_url 호스트는 담지 않음.
+//! 전송 오류 타입. 키·base_url 호스트는 넣지 않음.
 
 use thiserror::Error;
 
@@ -16,20 +16,20 @@ use crate::locale::transport::STREAM_CLOSED;
 use crate::locale::transport::STREAM_IDLE_TIMEOUT;
 use crate::locale::transport::STREAM_READ_FAILED;
 
-/// 스트림을 여는 중의 실패. 02-6이 02-4에 넣을 입력으로 옮기는 일은 02-6 몫.
+/// 스트림을 여는 중의 실패.
 #[derive(Debug, Error, PartialEq)]
 pub enum TransportError {
-    /// 헤더를 받기 전 연결 실패. 종류와 연결 설정 초 값만 담음.
+    /// 헤더를 받기 전 연결 실패.
     #[error("{CONNECT_FAILED}: {}", display_name(*.kind))]
     Connect {
-        /// 02-4 매핑 표의 헤더 전 연결 세부 종류.
+        /// 매핑 표의 헤더 전 연결 세부 종류.
         kind: PreHeaderConnectKind,
 
         /// 연결 시도 설정 초 값.
         connect_seconds: f64,
     },
 
-    /// 서버가 잘못된 HTTP 상태로 응답함. 코드와 가린 요약, 가린 `Retry-After` 값만 담음.
+    /// 서버가 잘못된 HTTP 상태로 응답함.
     #[error("{STATUS_FAILED}: {status}")]
     Status {
         /// HTTP 상태 코드.
@@ -38,7 +38,7 @@ pub enum TransportError {
         /// 가린 뒤 길이를 제한한 본문 요약.
         summary: RedactedSummary,
 
-        /// 서버가 준 `Retry-After` 헤더 값. 2차 가리기를 지난 값. 헤더 없으면 없음.
+        /// 2차 가리기를 지난 `Retry-After` 값.
         retry_after: Option<RetryAfterHeader>,
     },
 
@@ -56,14 +56,14 @@ pub enum TransportError {
         seconds: f64,
     },
 
-    /// 헤더를 받은 뒤 응답 스트림 조각 읽기 실패. 연결 설정 초 값만 담음.
+    /// 헤더 이후 응답 스트림 조각 읽기 실패.
     #[error("{STREAM_READ_FAILED}: {connect_seconds}s")]
     StreamRead {
         /// 연결 시도 설정 초 값.
         connect_seconds: f64,
     },
 
-    /// 서버가 보낸 오류 청크·형식 오류. 02-3의 `SseError`를 그대로 씀.
+    /// 서버가 보낸 오류 청크·형식 오류.
     #[error("{SERVER_ERROR_CHUNK}")]
     Stream(#[source] SseError),
 
@@ -77,7 +77,7 @@ pub enum TransportError {
 }
 
 impl TransportError {
-    /// 헤더 전 연결 실패 만들기. 종류와 연결 설정 초 값만 씀.
+    /// 헤더 전 연결 실패 만들기.
     pub const fn connect(kind: PreHeaderConnectKind, connect_seconds: f64) -> Self {
         Self::Connect {
             kind,
@@ -85,7 +85,7 @@ impl TransportError {
         }
     }
 
-    /// 잘못된 HTTP 상태 오류 만들기. 코드·가린 요약·가린 `Retry-After` 값만 씀.
+    /// 잘못된 HTTP 상태 오류 만들기.
     pub const fn status(
         status: u16,
         summary: RedactedSummary,
@@ -98,17 +98,17 @@ impl TransportError {
         }
     }
 
-    /// 헤더 대기 시간 초과 만들기. 설정 초 값만 씀.
+    /// 헤더 대기 시간 초과 만들기.
     pub const fn header_wait(seconds: f64) -> Self {
         Self::HeaderWait { seconds }
     }
 
-    /// 스트림 유휴 시간 초과 만들기. 설정 초 값만 씀.
+    /// 스트림 유휴 시간 초과 만들기.
     pub const fn idle(seconds: f64) -> Self {
         Self::Idle { seconds }
     }
 
-    /// 헤더 이후 조각 읽기 실패 만들기. 연결 설정 초 값만 씀.
+    /// 헤더 이후 조각 읽기 실패 만들기.
     pub const fn stream_read(connect_seconds: f64) -> Self {
         Self::StreamRead { connect_seconds }
     }

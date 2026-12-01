@@ -1,4 +1,4 @@
-//! 02-6 전송 오류 타입 담는 값 시험. 변형이 받는 값과 생성자 전달만 봄.
+//! 전송 오류 타입 담는 값 시험. 변형 값과 생성자 전달.
 //! 시험 본문과 단정값은 `tests/client/error.rs`에서 그대로 옮김.
 
 use snap_core::llm::ChunkErrorKind;

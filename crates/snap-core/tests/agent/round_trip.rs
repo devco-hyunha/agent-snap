@@ -1,4 +1,4 @@
-//! 1안 경로 왕복 시험: 도구 호출 → 결과 전달 → 최종 답 순서가 끝까지 도는지만 봄.
+//! 루프 왕복 시험. 도구 호출 → 결과 → 최종 답 순서.
 
 use snap_core::agent::LoopOutcome;
 use snap_core::agent::Role;
@@ -7,6 +7,7 @@ use snap_core::tools::ToolOutcome;
 use crate::loop_materials::FINAL_CONTENT;
 use crate::loop_materials::TOOL_CONTENT;
 use crate::loop_materials::TOOL_NAME;
+use crate::loop_materials::body_of;
 use crate::loop_materials::config;
 use crate::loop_materials::content_chunk;
 use crate::loop_materials::loop_request;
@@ -15,18 +16,6 @@ use crate::loop_materials::run_with_chunks;
 use crate::loop_materials::run_with_rounds;
 use crate::loop_materials::tool_call_chunk;
 use crate::server::MockServer;
-
-/// 왕복 응답에서 받은 요청 본문 JSON.
-#[allow(clippy::expect_used)]
-fn body_of(server: &MockServer, index: usize) -> serde_json::Value {
-    let recorded = server
-        .requests()
-        .snapshot()
-        .get(index)
-        .map(|request| request.body_text())
-        .expect("mock server records the request");
-    serde_json::from_str(&recorded).expect("recorded body is json")
-}
 
 #[tokio::test]
 async fn loop_runs_tool_call_then_final_answer() {

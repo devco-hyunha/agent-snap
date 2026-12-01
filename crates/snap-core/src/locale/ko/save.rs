@@ -11,7 +11,7 @@ pub const SAVE_CREATE_TEMP_FAILED: &str = "임시 파일을 만들 수 없습니
 /// 임시 파일에 쓰지 못했을 때 문구. 폴더 경로만 붙임.
 pub const SAVE_WRITE_TEMP_FAILED: &str = "임시 파일에 쓸 수 없습니다";
 
-/// 원본 교체를 하지 못했을 때 문구. 원본 경로만 붙임. 원본은 그대로 남는다.
+/// 원본 교체를 하지 못했을 때 문구. 원본 경로만 붙임. 원본은 그대로 남음.
 pub const SAVE_REPLACE_FAILED: &str = "설정 파일을 교체할 수 없습니다. 원본은 그대로입니다";
 
 /// 설정 파일을 읽지 못했을 때 저장 문구. 경로만 붙임.

@@ -1,4 +1,4 @@
-//! 인자 JSON 해석 책임 시험: 정상·깨진 입력·복구 성공·복구 실패만 봄.
+//! 인자 JSON 해석 책임 시험. 정상·깨진 입력·복구 성공·복구 실패만 확인.
 
 use snap_core::agent::parse_tool_arguments;
 

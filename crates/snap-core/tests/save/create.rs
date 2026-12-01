@@ -1,4 +1,4 @@
-//! T1 저장 골격 시험: 생성 책임. 폴더·파일이 없을 때 새로 만들어지는지만 봄(spec AC 7).
+//! 저장 골격 생성 시험. 폴더·파일이 없으면 새로 만듦.
 #[test]
 fn creates_missing_folder_and_file() {
     let base = tempfile::tempdir().expect("test creates temp folder");

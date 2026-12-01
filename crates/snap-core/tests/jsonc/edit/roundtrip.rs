@@ -1,4 +1,4 @@
-//! T1 CST 편집 창구 시험: 값 교체 책임. 기존 키를 바꾸면 그 키만 바뀌는지만 봄.
+//! CST 편집 창구 값 교체 시험. 기존 키를 바꾸면 그 키만 바뀜.
 use snap_core::jsonc::CstInputValue;
 
 #[test]

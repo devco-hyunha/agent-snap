@@ -1,4 +1,4 @@
-//! T1 공용 JSONC 해석기 줄 번호 시험. 쉼표 누락·마지막 쉼표의 줄 번호만 밝힘을 봄.
+//! 공용 JSONC 해석기 줄 번호 시험. 쉼표 누락·마지막 쉼표의 줄 번호만.
 use snap_core::jsonc::parse_jsonc;
 use snap_core::locale::jsonc::JSONC_PARSE_FAILED;
 

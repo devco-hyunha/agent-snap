@@ -1,6 +1,6 @@
-//! 문자열 자리수 파싱 자리. HTTP-date 파서가 쓰는 순수 함수만 담음.
+//! 문자열 고정 길이 숫자 파싱. HTTP-date 파서가 쓰는 순수 함수만 둠.
 
-/// 정해진 자리 수의 10진수를 읽음. 자리 수가 맞지 않으면 `None`.
+/// 정해진 개수의 숫자로 된 10진수를 읽음. 길이가 맞지 않으면 `None`.
 pub fn parse_fixed_digits(value: &str, digits: usize) -> Option<u32> {
     if value.len() != digits || !value.bytes().all(|byte| byte.is_ascii_digit()) {
         return None;

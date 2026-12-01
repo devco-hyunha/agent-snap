@@ -1,7 +1,5 @@
-//! 재시도 루프 자리. 시도를 열고 판단이 재시도를 주면 대기를 채운 뒤 같은 작업을 다시 연다.
-//!
-//! 헤더를 받은 뒤 실패는 판단에 넣지 않고 그대로 돌려준다. 판단이 `None`인 경로가 그 경계.
-//! 채팅 스트림 열기와 모델 목록 열기가 같은 루프를 쓴다. 판단은 `decide`로 넘긴다.
+//! 재시도 루프. 재시도 판단이면 대기 뒤 같은 작업을 재개.
+//! 헤더 이후 실패는 판단에 넣지 않음. 채팅·모델 목록이 같은 루프를 씀.
 
 use std::future::Future;
 
@@ -18,9 +16,8 @@ use tokio_util::sync::CancellationToken;
 /// 첫 요청의 시도 번호.
 const FIRST_ATTEMPT: u64 = 1;
 
-/// 시도를 열고, 판단이 재시도를 주면 대기를 채운 뒤 같은 요청을 다시 연다.
-///
-/// 첫 요청을 시도 1로 센다. 포기가 정해지면 안쪽 오류를 그대로 돌려준다.
+/// 채팅 요청 열기를 재시도 루프에 넣음.
+/// 포기면 안쪽 오류를 그대로 돌림.
 pub(super) async fn open_with_retry<Inner, Rng>(
     inner: Inner,
     settings: RetrySettings,
@@ -37,10 +34,8 @@ where
     retry_loop(open, open_decision, settings, rng, &cancel).await
 }
 
-/// 작업을 열고, 판단이 재시도를 주면 대기를 채운 뒤 같은 작업을 다시 연다.
-///
-/// 첫 시도를 시도 1로 센다. 포기가 정해지면 안쪽 오류를 그대로 돌려준다.
-/// `decide`가 판단 입력을 만드는 자리까지 맡는다. 판단이 `None`이면 첫 오류를 그대로 낸다.
+/// 열기 실패 뒤 재시도 판단으로 대기·재개 또는 포기를 고름.
+/// 판단이 `None`이거나 포기면 안쪽 오류를 그대로 돌림.
 pub(super) async fn retry_loop<T, E, Open, Fut, Decide, Rng>(
     mut open: Open,
     mut decide: Decide,

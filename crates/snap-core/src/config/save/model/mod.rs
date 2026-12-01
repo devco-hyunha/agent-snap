@@ -1,4 +1,4 @@
-//! 모델 수정 칸 묶음 자리.
+//! 모델 수정 칸 묶음.
 
 pub mod changes;
 mod ops;

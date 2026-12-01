@@ -1,4 +1,4 @@
-//! 헤더 전 연결 종류 표시 이름 자리. 종류 6종 매핑 한곳만 담음.
+//! 헤더 전 연결 종류 표시 이름. 종류 6종 매핑만 둠.
 
 use crate::llm::PreHeaderConnectKind;
 use crate::locale::transport::CONNECT_KIND_CONNECT_TIMEOUT;

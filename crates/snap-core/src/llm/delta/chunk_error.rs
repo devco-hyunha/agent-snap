@@ -1,4 +1,4 @@
-//! 청크 JSON 해석 실패 타입 자리. payload 원문은 밝히지 않고 종류만 담음.
+//! 청크 JSON 해석 실패. payload 원문은 밝히지 않고 종류만.
 
 use thiserror::Error;
 
@@ -7,11 +7,11 @@ use crate::locale::sse::CHUNK_ERROR_IO_OR_EOF;
 use crate::locale::sse::CHUNK_ERROR_SYNTAX;
 use crate::locale::sse::CHUNK_PARSE_FAILED;
 
-/// 청크 JSON 해석 실패 상태. payload 원문은 미포함.
+/// 청크 JSON 해석 실패. payload 원문은 미포함.
 #[derive(Debug, Error)]
 #[error("{CHUNK_PARSE_FAILED}: {category}")]
 pub struct ChunkError {
-    /// JSON 오류 종류만 밝힘. payload 원문은 미포함.
+    /// JSON 오류 종류만.
     pub category: ChunkErrorKind,
 }
 
@@ -24,7 +24,7 @@ impl ChunkError {
 }
 
 impl ChunkErrorKind {
-    /// serde_json 오류의 종류만 남김. payload 원문은 미포함.
+    /// serde_json 오류의 종류만 남김.
     pub fn from_json_error(error: &serde_json::Error) -> Self {
         match error.classify() {
             serde_json::error::Category::Syntax => Self::Syntax,
@@ -33,7 +33,7 @@ impl ChunkErrorKind {
         }
     }
 
-    /// 잘린 UTF-8 문자열을 종류만 남김. 잘린 마지막 이벤트의 읽기 실패로 본다.
+    /// 잘린 UTF-8을 읽기 실패로 옮김.
     pub const fn from_split_error(_error: &crate::llm::split_error::SplitError) -> Self {
         Self::IoOrEof
     }
@@ -42,10 +42,10 @@ impl ChunkErrorKind {
 /// 청크 JSON 해석 실패 종류.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ChunkErrorKind {
-    /// JSON 문법이 틀린 자리.
+    /// JSON 문법이 틀림.
     Syntax,
 
-    /// 문법은 맞으나 값 타입이 맞지 않는 자리.
+    /// 문법은 맞으나 값 타입이 맞지 않음.
     Data,
 
     /// 읽기 실패 또는 예상 못한 끝.

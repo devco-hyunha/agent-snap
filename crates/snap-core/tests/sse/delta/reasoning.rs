@@ -1,4 +1,4 @@
-//! 02-3 T3 생각 두 이름 시험. `reasoning_content`와 `reasoning` 둘 다 읽고 순서를 유지하는 동작만 봄.
+//! 생각 두 이름 시험. `reasoning_content`와 `reasoning` 둘 다 읽고 순서 유지.
 
 use snap_core::llm::DeltaState;
 

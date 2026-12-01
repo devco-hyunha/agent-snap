@@ -1,9 +1,9 @@
-//! 받은 요청 기록 저장 로직 자리. 헤더 찾기·본문 읽기·기록 추가만 담음.
+//! 받은 요청 기록 저장 로직. 헤더 찾기·본문 읽기·기록 추가만 둠.
 use crate::types::RecordedRequest;
 use crate::types::RequestLog;
 
 impl RecordedRequest {
-    /// 헤더 값을 이름으로 찾음. 대·소문자 구분 없이 봄.
+    /// 헤더 값을 이름으로 찾음. 대·소문자 구분 없음.
     pub fn header(&self, name: &str) -> Option<&str> {
         self.headers
             .iter()
@@ -11,7 +11,7 @@ impl RecordedRequest {
             .map(|(_, value)| value.as_str())
     }
 
-    /// 요청 본문을 UTF-8 텍스트로 봄. 본문이 없으면 빈 텍스트.
+    /// 요청 본문을 UTF-8 텍스트로 읽음. 본문이 없으면 빈 텍스트.
     pub fn body_text(&self) -> String {
         String::from_utf8_lossy(&self.body).into_owned()
     }

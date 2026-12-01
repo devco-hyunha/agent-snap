@@ -1,11 +1,11 @@
-//! T4 시험: `kind`별 `reasoning` 변환 책임. 변환 표와 값 매핑만 봄.
+//! `kind`별 `reasoning` 변환 시험. 변환 표와 값 매핑.
 use serde_json::json;
 use snap_core::llm::EndpointKind;
 use snap_core::llm::ReasoningEffort;
 use snap_core::llm::build_body;
 
-use crate::request::request_with_reasoning;
-use crate::request_body::field;
+use crate::request::body::field;
+use crate::request::materials::request_with_reasoning;
 
 #[test]
 fn shared_kinds_use_reasoning_effort_field() {

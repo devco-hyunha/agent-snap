@@ -1,4 +1,4 @@
-//! 서버 오류 요약 가림 대상 판정 자리. 키·토큰·시크릿·주소성 칸을 가렸음 표시로 바꿀지 봄.
+//! 서버 오류 요약에서 키·토큰·시크릿·주소성 칸을 가렸음 표시로 바꿈.
 
 use crate::locale::config::SECRET_REDACTED;
 
@@ -15,16 +15,15 @@ const BEARING_NAMES: [&str; 7] = [
 const SCHEME_SEP: &str = "://";
 const KEY_PREFIXES: [&str; 2] = ["sk-", "pk-"];
 const OPAQUE_MIN_CHARS: usize = 32;
-// 키가 붙을 수 있는 칸 구분자. 쉼표·따옴표·괄호·중괄호·역슬래시까지 포함.
+// 키가 붙을 수 있는 칸 구분자.
 const TOKEN_SEPARATORS: [char; 12] = [':', '=', '(', ')', '[', ']', '{', '}', ',', '"', '\'', '\\'];
 
-/// 주소성 칸. `https://host/v1`처럼 scheme과 host가 붙거나,
-/// `api.example-host.test/v1`처럼 scheme 없이 host에 `.`과 `/`가 붙으면 가림 대상.
+/// 주소성 칸. scheme+host 또는 host에 `.`과 `/`가 있으면 가림 대상.
 fn is_address(token: &str) -> bool {
     token.contains(SCHEME_SEP) || has_host_path(token)
 }
 
-/// scheme 없는 host과 경로 조각. host에 `.`이 있고 `/`로 경로가 붙은 형태만 host로 봄.
+/// scheme 없는 host과 경로. host에 `.`이 있고 `/`로 경로가 붙은 형태만.
 fn has_host_path(token: &str) -> bool {
     let Some((host, path)) = token.split_once('/') else {
         return false;
@@ -42,7 +41,7 @@ fn is_bearing_pair(token: &str) -> bool {
     is_bearing && !value.is_empty()
 }
 
-/// 키 접두가 붙은 맨 단독 토큰(`sk-…`). 구분자 없이 값만 온 형태.
+/// 키 접두가 붙은 단독 토큰(`sk-…`).
 fn is_key_prefix_token(token: &str) -> bool {
     let lowered = token.to_ascii_lowercase();
     KEY_PREFIXES
@@ -50,7 +49,7 @@ fn is_key_prefix_token(token: &str) -> bool {
         .any(|prefix| lowered.starts_with(prefix))
 }
 
-/// 32자 이상 hex·base64·base64url 토큰. 숫자 섞임 또는 대·소문자 섞임이면 opaque로 봄.
+/// 32자 이상 hex·base64·base64url. 숫자 또는 대·소문자 섞임이면 opaque.
 fn is_opaque_token(token: &str) -> bool {
     if token.len() < OPAQUE_MIN_CHARS || !token.chars().all(is_base64_char) {
         return false;
@@ -61,7 +60,7 @@ fn is_opaque_token(token: &str) -> bool {
     has_digit || has_case_mix
 }
 
-/// hex·base64·base64url 문자 집합. `-`·`_`는 base64url 키용 문자.
+/// hex·base64·base64url 문자 집합.
 fn is_base64_char(c: char) -> bool {
     c.is_ascii_alphanumeric() || matches!(c, '+' | '/' | '=' | '-' | '_')
 }
@@ -75,7 +74,6 @@ pub(super) fn is_hidden(token: &str) -> bool {
 }
 
 /// 칸을 구분자 조각으로 나눈 뒤 키로 보이는 조각만 가렸음 표시로 바꿈.
-/// 구분자는 원문 그대로 자리에 남긴다.
 pub(super) fn redact_key_parts(token: &str) -> String {
     let mut out = String::new();
     let mut part = String::new();
@@ -91,7 +89,7 @@ pub(super) fn redact_key_parts(token: &str) -> String {
     out
 }
 
-/// 쌓아 둔 조각이 키로 보이면 가렸음 표시로 바꿔 out에 붙임. 조각은 초기화.
+/// 쌓아 둔 조각이 키로 보이면 가렸음 표시로 바꿔 out에 붙임.
 fn flush_part(out: &mut String, part: &mut String) {
     if !part.is_empty() {
         if is_hidden(part) {

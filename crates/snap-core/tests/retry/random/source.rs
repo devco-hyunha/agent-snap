@@ -1,4 +1,4 @@
-//! 상용 난수원 경계 시험. 같은 시드 재현과 상한 초과 금지만 봄.
+//! 상용 난수원 경계 시험. 같은 시드 재현과 상한 초과 금지만 확인.
 
 use std::time::SystemTime;
 use std::time::UNIX_EPOCH;

@@ -1,4 +1,4 @@
-//! T3 자격 파일 이름 조회 시험. 정상 읽기·trim·이름 없음을 같은 책임으로 묶음.
+//! 자격 파일 이름 조회 시험. 정상 읽기·trim·이름 없음.
 use std::path::Path;
 
 use snap_core::config::credentials_from_str;

@@ -72,27 +72,26 @@
 
 | 순서 | 번호 | 이름 | 선행 | 문서 |
 |---|---|---|---|---|
-| 1 | 03-1 | `Tool` 트레이트 설계(도구 등록·결과·승인자 자리) | 02 | [01/plan.md](./01/plan.md) |
-| 2 | 03-2 | 에이전트 루프·호출 형식 1안(OpenAI 기본 경로) | 03-1 | [02/plan.md](./02/plan.md) |
-| 3 | 03-3 | 파일 도구·grep·glob·list_dir·비밀 파일 차단 | 03-1, 03-2 | [03/plan.md](./03/plan.md) |
-| 4 | 03-4 | 호출 형식 2안 텍스트 프로토콜 폴백(로컬 미지원 모델) | 03-2 | [04/plan.md](./04/plan.md) |
-| 5 | 03-5 | AGENTS.md 읽기 조립 | 03-2 | [05/plan.md](./05/plan.md) |
-| 6 | 03-6 | run_command·승인자 주입·승인/실행 deadline | 03-2, 03-3 | [06/plan.md](./06/plan.md) |
-| 7 | 03-7 | 프로세스 트리 종료(Job Object 등) | 03-6 | [07/plan.md](./07/plan.md) |
-| 8 | 03-8 | 호출 형식 3안 execute 브리지(읽기 전용 도구부터) | 03-3, 03-6 | [08/plan.md](./08/plan.md) |
-| 9 | 03-9 | 실행 시간 상한 후 백그라운드 전환과 주기 확인 | 03-6, 03-7 | [09/plan.md](./09/plan.md) |
-| 10 | 03-11 | 배치 골격 1차(계획 모드·승인 규칙 골격(L1)·ask_user) | 03-2, 03-6 | [10/plan.md](./10/plan.md) |
-| 11 | 03-12 | 배치 골격 2차(웹 도구·체크포인트) | 03-11 | [11/plan.md](./11/plan.md) |
-| 12 | 03-13 | 배치 골격 3차(심볼 도구·훅·MCP) | 03-12 | [12/plan.md](./12/plan.md) |
-| 13 | 03-10 | 단발 run·작업 명세·검증 명령·스모크(3형식·배치 골격 최종 검증)과 잔여 인계 | 03-4, 03-8, 03-6, 03-11~13 | [13/plan.md](./13/plan.md) |
+| 1 | 03-1 | `Tool` 트레이트 설계(도구 등록·결과·승인자 자리) | 02 | [03-agent-loop-tools/01-tool-trait/plan.md](./03-agent-loop-tools/01-tool-trait/plan.md) |
+| 2 | 03-2 | 에이전트 루프·호출 형식 1안(OpenAI 기본 경로) | 03-1 | [03-agent-loop-tools/02-agent-loop/plan.md](./03-agent-loop-tools/02-agent-loop/plan.md) |
+| 3 | 03-3 | 파일 도구·grep·glob·list_dir·비밀 파일 차단 | 03-1, 03-2 | [03-agent-loop-tools/03-file-tools/plan.md](./03-agent-loop-tools/03-file-tools/plan.md) |
+| 4 | 03-4 | 호출 형식 2안 텍스트 프로토콜 폴백(로컬 미지원 모델) | 03-2 | [03-agent-loop-tools/04-form-protocol/plan.md](./03-agent-loop-tools/04-form-protocol/plan.md) |
+| 5 | 03-5 | AGENTS.md 읽기 조립 | 03-2 | [03-agent-loop-tools/05-agents-md/plan.md](./03-agent-loop-tools/05-agents-md/plan.md) |
+| 6 | 03-6 | run_command·승인자 주입·승인/실행 deadline | 03-2, 03-3 | [03-agent-loop-tools/06-run-command/plan.md](./03-agent-loop-tools/06-run-command/plan.md) |
+| 7 | 03-7 | 프로세스 트리 종료(Job Object 등) | 03-6 | [03-agent-loop-tools/07-process-tree/plan.md](./03-agent-loop-tools/07-process-tree/plan.md) |
+| 8 | 03-8 | 호출 형식 3안 execute 브리지(읽기 전용 도구부터) | 03-3, 03-6 | [03-agent-loop-tools/08-execute-bridge/plan.md](./03-agent-loop-tools/08-execute-bridge/plan.md) |
+| 9 | 03-9 | 실행 시간 상한 후 백그라운드 전환과 주기 확인 | 03-6, 03-7 | [03-agent-loop-tools/09-timeout-background/plan.md](./03-agent-loop-tools/09-timeout-background/plan.md) |
+| 10 | 03-10 | 배치 골격 1차(계획 모드·승인 규칙 골격(L1)·ask_user) | 03-2, 03-6 | [03-agent-loop-tools/10-run-once-smoke/plan.md](./03-agent-loop-tools/10-run-once-smoke/plan.md) |
+| 11 | 03-11 | 배치 골격 2차(웹 도구·체크포인트) | 03-10 | [03-agent-loop-tools/11-a-b-tools/plan.md](./03-agent-loop-tools/11-a-b-tools/plan.md) |
+| 12 | 03-12 | 배치 골격 3차(심볼 도구·훅·MCP) | 03-11 | [03-agent-loop-tools/12-a-b-tools-2/plan.md](./03-agent-loop-tools/12-a-b-tools-2/plan.md) |
+| 13 | 03-13 | 단발 run·작업 명세·검증 명령·스모크(3형식·배치 골격 최종 검증)과 잔여 인계 | 03-4, 03-8, 03-6, 03-10~12 | [03-agent-loop-tools/13-a-b-tools-3/plan.md](./03-agent-loop-tools/13-a-b-tools-3/plan.md) |
 
 순서 근거:
 - 03-1(트레이트 설계)가 루프·파일도구·execute의 재료이므로 맨 앞에 둔다.
-- 03-4(로컬 AI 폴백)은 주요 사용처가 로컬 모델이므로 스모크(03-10)보다 앞서 만든다.
+- 03-4(로컬 AI 폴백)은 주요 사용처가 로컬 모델이므로 스모크(03-13)보다 앞서 만든다.
 - 03-8(execute)는 도구 7개가 갖춰진 뒤 같은 게이트를 지나는 브리지로 붙인다.
-- 03-10(스모크)는 3형식과 배치 골격(03-11~13)을 다 갖춘 뒤 최종 검증으로 맨 마지막에 둔다. 번호 03-10은 표의 순서 13에 배치한다(번호와 순서가 어긋나는 것은 이 의도다).
-- 배치 골격(03-11~13)은 순서 10~12에 두고, 스모크가 이 골격을 함께 검증한다.
-- AC 10(완료 시 인계)은 순서 13의 03-10 세부 작업이 `tasks.md`의 `## 잔여` 절을 채우는 작업으로 대응한다.
+- 배치 골격(03-10~12)은 순서 10~12에 두고, 스모크(03-13)는 3형식과 배치 골격을 다 갖춘 뒤 최종 검증으로 순서 13에 맨 마지막에 둔다. 번호와 순서는 1:1로 맞춘다.
+- AC 10(완료 시 인계)은 순서 13의 03-13 세부 작업이 `tasks.md`의 `## 잔여` 절을 채우는 작업으로 대응한다.
 
 배치 메모:
 - 병렬 호출(parallel_tool_calls, 한 응답의 여러 호출)은 03-2가 순차 실행만 처리하고, 한 응답의 여러 호출 파라미터는 06에서 측정한 뒤 판단한다. 2안 이상의 여러 호출 파싱은 03-4가 정한다.
@@ -120,7 +119,7 @@
 7. 작업 명세의 완료 조건에 검증 명령이 있으면 에이전트가 끝난 뒤 그 명령을 실행하고, 실패하면 0이 아닌 종료 코드와 실패 이유를 낸다(모의 서버 테스트).
 8. `run_command`가 deadline 만료 시 명령을 끝내지 않고 백그라운드로 옮겼다는 표시를 도구 결과로 내고, wake로 완료 결과를 받음을 확인한다. 백그라운드 명령도 프로그램 종료에 자식 프로세스가 테스트에서 남지 않음을 확인한다(플랫폼 가능 범위, 기본값 600초·설정 가능).
 9. 승인 응답 deadline 만료 시 명령이 실행되지 않고 거부로 기록됨을 테스트로 확인한다(기본값 300초·설정 가능). 승인자 미주입/비대화형은 즉시 거부.
-10. (완료 시 인계) 잔여 항목을 03-10 세부 작업의 `tasks.md`(`docs/plans/03-agent-loop-tools/13/tasks.md`)의 `## 잔여` 절에 남기고, 04·05에 넘길 항목(세션 상태 관리, 규칙 계층)을 근거로 넘긴다.
+10. (완료 시 인계) 잔여 항목을 03-10 세부 작업의 `tasks.md`(`docs/plans/03-agent-loop-tools/13-a-b-tools-3/tasks.md`)의 `## 잔여` 절에 남기고, 04·05에 넘길 항목(세션 상태 관리, 규칙 계층)을 근거로 넘긴다.
 
 ## 테스트 계획
 검증 명령(`cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`), 실제 엔드포인트 스모크.

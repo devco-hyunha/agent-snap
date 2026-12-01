@@ -1,4 +1,4 @@
-//! snap 코어 라이브러리. 로직 전체를 담는 자리.
+//! snap 코어 라이브러리. 로직 전체를 둠.
 pub mod agent;
 pub mod config;
 pub mod consts;

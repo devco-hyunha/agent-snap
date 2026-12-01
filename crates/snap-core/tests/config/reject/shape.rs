@@ -1,4 +1,4 @@
-//! T2 설정 거부 시험: 구조 오류 책임. 값 타입이 틀린 경우만 봄.
+//! 설정 거부 구조 오류 시험. 값 타입이 틀린 경우.
 use std::path::Path;
 
 use snap_core::config::config_from_str;

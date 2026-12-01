@@ -1,4 +1,4 @@
-//! T3 시험: `EndpointKind`와 설정 검증의 연결 책임. 허용값 한 정의가 이어지는지 봄.
+//! `EndpointKind`와 설정 검증 연결 시험. 허용값 한 정의가 이어짐.
 use std::path::Path;
 
 use snap_core::config::config_from_str;

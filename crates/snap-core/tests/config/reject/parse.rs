@@ -1,4 +1,4 @@
-//! T2 설정 거부 시험: 해석 실패 책임. 줄 번호만 밝히는 해석 오류만 봄.
+//! 설정 거부 해석 실패 시험. 줄 번호만 밝히는 해석 오류.
 use std::path::Path;
 
 use snap_core::config::config_from_str;

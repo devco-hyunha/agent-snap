@@ -1,4 +1,4 @@
-//! 02-4 판단 입력 조립 자리. 전송 오류를 판단 입력으로 옮기고 헤더 값을 얹어 판단에 넘김.
+//! 전송 오류를 재시도 판단 입력으로 옮김.
 
 use std::time::SystemTime;
 
@@ -9,7 +9,7 @@ use crate::llm::retry::RetryDecision;
 use crate::llm::retry::RetrySettings;
 use crate::llm::retry::decide_retry;
 
-/// `open` 단계 실패를 02-4 판단으로 옮김. 판단 입력이 아니면 `None`.
+/// `open` 단계 실패를 재시도 판단으로 옮김. 입력이 아니면 `None`.
 pub(super) fn open_decision<Rng>(
     error: &TransportError,
     attempt: u64,
@@ -32,7 +32,7 @@ where
     Some(decision)
 }
 
-/// 상태 오류가 담은 가린 `Retry-After` 값. 그 밖의 오류는 값 없음.
+/// 상태 오류가 담은 가린 `Retry-After` 값.
 fn retry_after_of(error: &TransportError) -> Option<String> {
     let TransportError::Status { retry_after, .. } = error else {
         return None;

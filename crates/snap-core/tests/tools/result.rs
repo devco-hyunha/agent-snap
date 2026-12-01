@@ -1,4 +1,4 @@
-//! T1 시험: 도구 결과 생성 책임. 성공·실패·잘림 생성과 표시 확인.
+//! 도구 결과 생성 시험. 성공·실패·잘림 생성과 표시 확인.
 
 use snap_core::tools::ToolOutcome;
 use snap_core::tools::failure;

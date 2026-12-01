@@ -1,18 +1,17 @@
-//! T7 전송 오류 가리기 시험 재료 자리. 되돌린 키·호스트 본문과 전송 조립만 담음.
-//!
-//! 시험용 키·호스트 값은 어림 가리기를 그대로 지나, 2차 가리기로만 지워지는 형태다.
+//! 전송 오류 가리기 시험 재료. 되돌린 키·호스트 본문과 전송 조립.
+//! 시험용 키·호스트 값은 어림 가리기를 그대로 지나 2차 가리기로만 지워지는 형태.
 
 use snap_core::config::SecretString;
 use snap_core::llm::LlmClient;
 use snap_core::llm::TransportError;
 use tokio_util::sync::CancellationToken;
 
-use crate::request::request_with_user_message;
+use crate::request::materials::request_with_user_message;
 use crate::script::MockScript;
 use crate::script::StreamStep;
 use crate::server::MockServer;
-use crate::stream_echo::ECHO_KEY;
-use crate::stream_echo::echo_transport;
+use crate::stream::echo::ECHO_KEY;
+use crate::stream::echo::echo_transport;
 
 /// 어림 가리기를 그대로 지나가는 시험용 호스트 문자열.
 pub(crate) const ECHO_HOST: &str = "api.echo-host.invalid";

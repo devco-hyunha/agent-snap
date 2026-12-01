@@ -1,4 +1,4 @@
-//! T3 자격 파일 jsonc 해석 시험. 주석 허용과 마지막 쉼표 거부를 같은 책임으로 묶음.
+//! 자격 파일 jsonc 해석 시험. 주석 허용과 마지막 쉼표 거부.
 use std::path::Path;
 
 use snap_core::config::credentials_from_str;

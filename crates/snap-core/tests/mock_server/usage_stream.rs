@@ -1,4 +1,4 @@
-//! 02-5 T8 모의 서버 재료. content 조각과 사용량 종료 조각 조립만 담당.
+//! 모의 서버 재료. content 조각과 사용량 종료 조각 조립.
 use serde_json::json;
 
 /// content 델타 조각 하나.

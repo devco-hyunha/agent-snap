@@ -1,11 +1,11 @@
-//! 채팅 요청 타입 자리. 필드만 담는 파일. 본문 조립은 02-5 T4가 맡고, 강도 변환 로직은 `effort.rs`가 맡음.
+//! 채팅 요청 타입. 본문 조립·강도 변환은 별도 파일.
 
 use serde_json::Map;
 use serde_json::Value;
 
 use crate::config::types::Sampling;
 
-/// 채팅 요청 하나. 클라이언트 트레이트가 받는 입력 골격.
+/// 채팅 요청 하나. 클라이언트 트레이트가 받는 입력.
 #[derive(Debug, Clone)]
 pub struct ChatRequest {
     /// 서버에 보내는 모델 식별 값.
@@ -23,7 +23,7 @@ pub struct ChatRequest {
     /// 생각 강도. 없으면 관련 필드를 보내지 않음.
     pub reasoning: Option<ReasoningEffort>,
 
-    /// 모델별 `extra` 원문. 본문 합치기는 T4.
+    /// 모델별 `extra` 원문. 본문 합치기는 별도 파일.
     pub extra: Option<Map<String, Value>>,
 }
 
@@ -37,7 +37,7 @@ pub struct ChatMessage {
     pub content: String,
 }
 
-/// 생각 강도 값. 설정이 허용하는 네 값만 다룸.
+/// 생각 강도 값. 설정이 허용하는 네 값만.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ReasoningEffort {
     /// 설정 값 `off`.

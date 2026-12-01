@@ -1,4 +1,4 @@
-//! T3 모델 삭제 시험: 삭제 책임. 같은 엔드포인트 안 같은 이름 항목만 빠지는지 봄(spec AC 4).
+//! 모델 삭제 시험. 같은 엔드포인트·이름 항목만 삭제.
 use std::path::Path;
 
 use snap_core::config::config_from_str;

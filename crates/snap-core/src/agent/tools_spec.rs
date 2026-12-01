@@ -1,4 +1,4 @@
-//! 등록 목록을 요청 본문 `tools` 배열로 조립하는 자리. 정의 객체 만들기만 담음.
+//! 등록 목록을 요청 본문 `tools` 배열로 조립함.
 
 use serde_json::Map;
 use serde_json::Value;
@@ -8,8 +8,7 @@ use crate::tools::Tool;
 use crate::tools::ToolRegistry;
 
 /// 등록한 도구 정의를 OpenAI `tools` 배열 항목으로 옮김.
-///
-/// 항목 하나는 `{"type":"function","function":{name,description,parameters}}` 형식.
+/// 항목 형식은 `{"type":"function","function":{name,description,parameters}}`.
 pub fn tools_spec(registry: &ToolRegistry) -> Vec<Value> {
     registry
         .tools()

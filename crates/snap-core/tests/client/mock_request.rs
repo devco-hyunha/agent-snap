@@ -1,4 +1,4 @@
-//! T4 시험: 모의 서버로 확인하는 요청 전송 책임. `kind`별 본문과 무키 요청만 봄.
+//! 모의 서버 요청 전송 시험. `kind`별 본문과 무키 요청.
 use snap_core::config::SecretString;
 use snap_core::llm::ChatRequest;
 use snap_core::llm::EndpointKind;
@@ -8,13 +8,13 @@ use snap_core::llm::build_body;
 use snap_core::llm::completions_url;
 
 use crate::fixtures::RawClient;
-use crate::request::KEY;
-use crate::request::request_with_reasoning;
-use crate::request::sampling_with_values;
-use crate::request::user_message;
+use crate::request::materials::KEY;
+use crate::request::materials::request_with_reasoning;
+use crate::request::materials::sampling_with_values;
+use crate::request::materials::user_message;
 use crate::script::MockScript;
 use crate::server::MockServer;
-use crate::stream_open::base_url;
+use crate::stream::open::base_url;
 use serde_json::json;
 
 /// 모의 서버 시험용 요청 골격. 강도·extra·샘플링·메시지를 채움.

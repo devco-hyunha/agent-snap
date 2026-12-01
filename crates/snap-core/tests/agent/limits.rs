@@ -1,4 +1,4 @@
-//! 반복 상한 책임 시험: 상한 도달 표시와 런 시작 리셋만 봄.
+//! 반복 상한 시험. 상한 도달 표시와 런 시작 리셋.
 
 use snap_core::agent::LoopLimits;
 use snap_core::agent::LoopOutcome;

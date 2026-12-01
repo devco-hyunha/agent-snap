@@ -1,4 +1,4 @@
-//! T2 엔드포인트 연산의 주석 보존 책임. 사용자가 단 주석·빈 줄이 그대로 남는지 봄(spec AC 2).
+//! 엔드포인트 연산 주석 보존 시험. 사용자 주석·빈 줄 유지.
 use snap_core::config::save::add_endpoint;
 use snap_core::config::save::remove_endpoint;
 use snap_core::config::save::update_endpoint;

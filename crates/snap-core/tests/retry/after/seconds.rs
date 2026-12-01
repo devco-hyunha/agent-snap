@@ -1,4 +1,4 @@
-//! delay-seconds(초 형식) 해석 시험. spec AC 2의 0·음수·해석 불가 경계 확인.
+//! delay-seconds(초 형식) 해석 시험. 0·음수·해석 불가 경계를 확인함.
 
 use std::time::Duration;
 use std::time::SystemTime;

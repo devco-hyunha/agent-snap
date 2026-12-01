@@ -1,4 +1,4 @@
-//! 메시지 기록 자리. 시스템·사용자·어시스턴트·도구 결과를 순서대로 쌓는 로직만 담음.
+//! 시스템·사용자·어시스턴트·도구 결과를 순서대로 쌓음.
 
 use crate::agent::prompt::system_text;
 use crate::agent::types::RecordedMessage;
@@ -10,7 +10,7 @@ use crate::llm::ChatMessage;
 /// 시스템·사용자·어시스턴트·도구 결과를 순서대로 쌓은 기록.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct MessageRecord {
-    /// 쌓인 메시지. 추가 순서를 그대로 유지함.
+    /// 추가 순서를 유지한 메시지 목록.
     messages: Vec<RecordedMessage>,
 }
 
@@ -27,21 +27,20 @@ impl MessageRecord {
         &self.messages
     }
 
-    /// 규범·AGENTS.md 원문·사용자 과제를 순서대로 쌓음.
+    /// 규범·AGENTS.md·사용자 과제를 순서대로 쌓음.
     pub fn start(&mut self, norms: &str, project_rules: Option<&str>, task: &str) {
         let system = system_text(norms, project_rules);
         self.add(Role::System, &system, &[]);
         self.add(Role::User, task, &[]);
     }
 
-    /// 어시스턴트 응답을 쌓음. 도구 호출 목록을 함께 남김.
+    /// 어시스턴트 응답과 도구 호출 목록을 쌓음.
     pub fn push_assistant(&mut self, content: &str, tool_calls: &[RecordedToolCall]) {
         self.add(Role::Assistant, content, tool_calls);
     }
 
-    /// 도구 결과를 `role: tool` + `tool_call_id`로 쌓음.
-    ///
-    /// 02-5 `ChatMessage`는 역할과 본문만 받아 id 칸이 없어, id를 본문 앞줄에 붙여 남김.
+    /// 도구 결과를 `role: tool`로 쌓음.
+    /// `ChatMessage`에 id 칸이 없어 본문 앞줄에 id를 붙임.
     pub fn push_tool_result(&mut self, call: &RecordedToolCall, content: &str) {
         let id = call.id.as_deref().unwrap_or(call.name.as_str());
         self.add(

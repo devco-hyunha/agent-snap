@@ -1,4 +1,4 @@
-//! T1 시험: `Tool` 트레이트 계약 책임. 가짜 도구로 이름·설명·스키마·실행 왕복 확인. 컨텍스트 필드 확인은 `context.rs`가 맡음.
+//! `Tool` 트레이트 계약 시험. 가짜 도구로 이름·설명·스키마·실행 왕복. 컨텍스트는 `context.rs`.
 
 use serde_json::json;
 
@@ -10,6 +10,7 @@ use crate::materials::FakeTool;
 use crate::materials::approver;
 use crate::materials::config;
 use crate::materials::empty_success;
+use crate::materials::test_config_dir;
 use crate::materials::test_dir;
 
 #[test]
@@ -42,9 +43,15 @@ fn executes_writes_flag_separates_read_and_write_tools() {
 fn execute_returns_outcome_with_injected_context() {
     let tool = FakeTool::new("read_file", false, success("본문".to_owned()));
     let working_dir = test_dir();
+    let config_dir = test_config_dir();
     let config = config();
     let approver = approver();
-    let context = ToolContext::new(working_dir.as_path(), &config, &approver);
+    let context = ToolContext::new(
+        working_dir.as_path(),
+        config_dir.as_path(),
+        &config,
+        &approver,
+    );
 
     let outcome = tool.execute(&context, &json!({"path": "a.txt"}));
 

@@ -1,4 +1,4 @@
-//! 전환 후보 기록 책임 시험: 텍스트 응답에서 남기는 2안 후보 값만 봄.
+//! 전환 후보 기록 시험. 텍스트 응답에서 남기는 전환 후보.
 
 use snap_core::agent::FallbackPoint;
 use snap_core::agent::LoopOutcome;

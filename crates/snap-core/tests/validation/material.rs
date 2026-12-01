@@ -1,4 +1,4 @@
-//! T3 검증 시험 공통 재료. 설정 텍스트를 읽고 오류 문구만 꺼냄.
+//! 검증 시험 공통 재료. 설정 텍스트를 읽고 오류 문구만 꺼냄.
 use std::path::Path;
 
 use snap_core::config::Config;

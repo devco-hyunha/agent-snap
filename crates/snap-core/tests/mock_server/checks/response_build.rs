@@ -1,4 +1,4 @@
-//! 응답 조립 확인. 상태 코드와 이벤트 스트림 타입을 axum 응답으로 바꾼 결과를 본다.
+//! 응답 조립 확인. 상태 코드와 이벤트 스트림을 axum 응답으로 바꿈.
 use axum::http::header::CONTENT_TYPE;
 
 use crate::response::build_response;

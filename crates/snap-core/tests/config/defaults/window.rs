@@ -1,4 +1,4 @@
-//! 02-8 T1 설정 기본값 시험: 맥락 한도 정규화 책임. `context_window` 생략만 봄.
+//! 설정 기본값 맥락 한도 정규화 시험. `context_window` 생략.
 use std::path::Path;
 
 use snap_core::config::config_from_str;

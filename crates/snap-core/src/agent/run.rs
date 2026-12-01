@@ -1,5 +1,5 @@
-//! 1안 경로 왕복 자리. 스트림 수신·라운드 기록 전달만 맡음. 요청 본문 조립은 `chat_request`가 맡음.
-//! 같은 요청 재시도는 두지 않는다(결정 10). 02-6 재시도 래퍼가 같은 트레이트로 감싼 클라이언트만 받는다.
+//! 스트림 수신과 라운드 기록으로 루프를 돌림.
+//! 요청 본문 조립은 `chat_request`. 같은 요청 재시도는 두지 않음.
 
 use tokio_util::sync::CancellationToken;
 
@@ -21,20 +21,20 @@ use crate::llm::TransportError;
 use crate::tools::ToolContext;
 use crate::tools::ToolRegistry;
 
-/// 1안 경로 루프 왕복 창구. 클라이언트·등록 목록·도구 컨텍스트는 트레이트로만 받음.
+/// 루프 왕복 창구.
 pub struct AgentLoop<'a, C> {
-    /// 02-5 클라이언트 트레이트. 02-6 재시도 래퍼가 감싼 형태도 같은 트레이트로 받음.
+    /// 클라이언트 트레이트. 재시도 래퍼도 같은 트레이트로 받음.
     client: &'a C,
 
     /// 등록 목록. 이름 조회와 `tools` 조립의 한곳 정본.
     registry: &'a ToolRegistry,
 
-    /// 도구 실행에 주입하는 값. 작업 폴더·설정·승인자.
+    /// 도구 실행에 주입하는 작업 폴더·설정·승인자.
     context: ToolContext<'a>,
 }
 
 impl<'a, C: LlmClient> AgentLoop<'a, C> {
-    /// 루프 창구 만들기. 컨텍스트는 도구 실행에 필요한 값만 담아 넘김.
+    /// 루프 창구 만들기.
     pub const fn new(client: &'a C, registry: &'a ToolRegistry, context: ToolContext<'a>) -> Self {
         Self {
             client,
@@ -43,7 +43,8 @@ impl<'a, C: LlmClient> AgentLoop<'a, C> {
         }
     }
 
-    /// 루프를 끝까지 돌림. 도구 라운드 카운터는 이 자리에서 0으로 리셋함.
+    /// 루프를 끝까지 돌림.
+    /// 도구 라운드 카운터는 시작 때 0으로 리셋.
     pub async fn run(&self, request: &LoopRequest, cancel: CancellationToken) -> LoopOutcome {
         let mut record = start_record(request);
         let mut rounds: u32 = 0;
@@ -77,7 +78,7 @@ impl<'a, C: LlmClient> AgentLoop<'a, C> {
         }
     }
 
-    /// 기록을 요청 본문으로 옮겨 한 번 보내고 끝까지 합친 응답을 받음.
+    /// 기록을 요청 본문으로 보내 합친 응답을 받음.
     async fn send(
         &self,
         request: &LoopRequest,

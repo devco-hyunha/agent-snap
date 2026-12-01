@@ -79,7 +79,7 @@
 - `docs/plans/02-client/02/tasks.md`: R 단계 추가·상태 갱신
 - `docs/DECISIONS.md`: SRP 분리 결정 1건
 - `docs/INDEX.md`: 문서 추가 반영
-- 리뷰 기록: `docs/reviews/02/02-2-r{1,2,3,4}-r{n}.md`
+- 리뷰 기록: `docs/reviews/02/02-2-r{1,2,3,4}-{1,2,3,4,5}.md` (라운드 좌표는 작업 단위-라운드 한 번만 적는다. 예: `02-2-r3-5.md`)
 
 ## 잔여 메모
 

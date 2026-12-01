@@ -1,4 +1,4 @@
-//! 02-4 재시도 래퍼 경계 시험. 헤더 전 재시도 성공과 헤더 후 비재시도 경계만 봄.
+//! 재시도 래퍼 경계 시험. 헤더 전 재시도 성공과 헤더 후 비재시도.
 
 use std::sync::atomic::Ordering;
 use std::time::Duration;
@@ -12,7 +12,7 @@ use snap_core::llm::StreamReceiver;
 use snap_core::llm::TransportError;
 use tokio_util::sync::CancellationToken;
 
-use crate::request::request_with_user_message;
+use crate::request::materials::request_with_user_message;
 use crate::retry_wrapper::materials::CONNECT;
 use crate::retry_wrapper::materials::HEADER_WAIT;
 use crate::retry_wrapper::materials::IDLE;
@@ -28,12 +28,12 @@ use crate::script::MockScript;
 use crate::script::StreamStep;
 use crate::script::StreamStop;
 use crate::server::MockServer;
-use crate::stream_open::RETRY_AFTER;
-use crate::stream_open::transport_timings;
-use crate::stream_payload::FIRST_CHUNK;
-use crate::stream_payload::STOPPED_BODY;
-use crate::stream_payload::data_line;
-use crate::stream_payload::error_payload;
+use crate::stream::open::RETRY_AFTER;
+use crate::stream::open::transport_timings;
+use crate::stream::payload::FIRST_CHUNK;
+use crate::stream::payload::STOPPED_BODY;
+use crate::stream::payload::data_line;
+use crate::stream::payload::error_payload;
 
 /// 429가 권유하는 대기 초.
 const RETRY_AFTER_SECONDS: u64 = 1;
