@@ -6,9 +6,9 @@ use reqwest::Url;
 use crate::llm::SseError;
 use crate::llm::TransportError;
 use crate::llm::client::known_secrets::KnownSecrets;
+use crate::llm::limit::clamp_len;
 use crate::llm::redacted::RedactedSummary;
 use crate::llm::summary::SUMMARY_MAX_CHARS;
-use crate::llm::summary::clamp_len;
 use crate::locale::config::SECRET_REDACTED;
 
 /// 가린 요약에서 알고 있는 키·호스트를 가렸음 표시로 바꿈.

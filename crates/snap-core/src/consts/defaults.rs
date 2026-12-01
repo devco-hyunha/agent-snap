@@ -52,3 +52,7 @@ pub const DEFAULT_LMSTUDIO_BASE_URL: &str = "http://127.0.0.1:1234/v1";
 
 /// 모델 맥락 토큰 한도 기본값.
 pub const DEFAULT_CONTEXT_WINDOW: u64 = 65536;
+
+/// 도구 호출 형식 기본값. `openai`.
+pub const DEFAULT_TOOL_CALL_FORM: crate::agent::format::ToolCallFormat =
+    crate::agent::format::ToolCallFormat::Openai;

@@ -35,6 +35,7 @@ fn update_keeps_comments() {
         id: Some("small-new".to_owned()),
         context_window: Some(4096),
         reasoning: None,
+        tool_call_form: None,
     };
     update_model(&config_dir, "local", "small", &changes).expect("test updates model");
 

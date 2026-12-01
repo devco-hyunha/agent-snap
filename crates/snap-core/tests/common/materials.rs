@@ -1,4 +1,5 @@
-//! 파일·목록·검색·차단 시험이 함께 쓰는 재료. 설정·승인자·임시 작업 폴더만 둠.
+﻿//! 파일·목록·검색·차단 시험이 함께 쓰는 설정·폴더 재료. 설정·임시 작업 폴더·컨텍스트 조립만 둠.
+//! 승인자 재료는 `approver`가 담당.
 //! 트리에 고유한 재료(추가 창구·상수)는 각 트리의 재료 파일이 공용 위에 얹음.
 
 use std::path::Path;
@@ -7,18 +8,9 @@ use std::path::PathBuf;
 use snap_core::config::Config;
 use snap_core::config::config_dir_in;
 use snap_core::config::config_from_str;
-use snap_core::tools::Approval;
-use snap_core::tools::Approver;
 use snap_core::tools::ToolContext;
 
-/// 항상 승인으로 답하는 승인자.
-pub struct AllowAll;
-
-impl Approver for AllowAll {
-    fn approve(&self, _tool_name: &str, _action: &str) -> Approval {
-        Approval::Approved
-    }
-}
+use crate::approver::AllowAll;
 
 /// 시험용 설정. 빈 객체 텍스트를 검증 규칙으로 거쳐 만듦.
 #[allow(clippy::expect_used)]
@@ -91,11 +83,6 @@ pub fn create_parent(path: &Path) {
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent).expect("test creates parent folder");
     }
-}
-
-/// 시험용 승인자. 항상 승인으로 답함.
-pub fn approver() -> AllowAll {
-    AllowAll
 }
 
 /// 시험용 컨텍스트. 작업 폴더·설정 폴더·설정·승인자를 한곳에 주입.

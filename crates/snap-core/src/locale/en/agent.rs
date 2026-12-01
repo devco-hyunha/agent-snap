@@ -17,3 +17,23 @@ pub const TOOL_APPROVAL_REJECTED: &str = "Tool execution was not approved";
 
 /// 도구 미지원 감지로 루프를 멈출 때 문구. 서버 상태 코드를 뒤에 붙임.
 pub const TOOL_UNSUPPORTED: &str = "This server does not support tools";
+
+/// 글자 형식 지시문 앞머리. "JSON" 글자를 명시함.
+pub const TEXT_PROTOCOL_GUIDE: &str = "To use a tool, answer with one call JSON only, picked from the list below. Add no other text. Format is {\"tool\": tool name, \"params\": {arguments}}";
+
+/// 글자 형식 지시문의 호출 예시 안내 줄.
+pub const TEXT_PROTOCOL_EXAMPLE_MARK: &str = "Call example JSON";
+
+/// 글자 형식 지시문에 붙이는 등록 도구 상한 안내.
+pub const TEXT_PROTOCOL_TOOL_LIMIT_NOTICE: &str =
+    "More than 20 tools are registered. Register only the tools you need";
+
+/// 글자 형식 복원이 모호할 때 모델에 돌려주는 짧은 오류.
+pub const TEXT_PROTOCOL_AMBIGUOUS: &str =
+    "The call JSON is not readable as one call. Send exactly one JSON";
+
+/// 글자 형식 호출 글자에 도구 이름이 없을 때 돌려주는 짧은 오류.
+pub const TEXT_PROTOCOL_NAME_MISSING: &str = "The call JSON has no tool field";
+
+/// 글자 형식 호출 인자가 스키마와 어긋났을 때 돌려주는 짧은 오류.
+pub const TEXT_PROTOCOL_SCHEMA_MISMATCH: &str = "The call arguments do not match the tool schema";

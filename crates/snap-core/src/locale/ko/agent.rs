@@ -18,3 +18,23 @@ pub const TOOL_APPROVAL_REJECTED: &str = "도구 실행이 승인되지 않았�
 
 /// 도구 미지원 감지로 루프를 멈출 때 문구. 서버 상태 코드를 뒤에 붙임.
 pub const TOOL_UNSUPPORTED: &str = "이 서버는 도구를 지원하지 않습니다";
+
+/// 글자 형식 지시문 앞머리. "JSON" 글자를 명시함.
+pub const TEXT_PROTOCOL_GUIDE: &str = "도구를 쓰려면 아래 목록에서 골라 호출 JSON 한 개만 답하세요. 다른 글자나 설명은 붙이지 않습니다. 형식은 {\"tool\": 도구이름, \"params\": {인자}}입니다";
+
+/// 글자 형식 지시문의 호출 예시 안내 줄.
+pub const TEXT_PROTOCOL_EXAMPLE_MARK: &str = "호출 예시 JSON";
+
+/// 글자 형식 지시문에 붙이는 등록 도구 상한 안내.
+pub const TEXT_PROTOCOL_TOOL_LIMIT_NOTICE: &str =
+    "등록된 도구가 20개를 넘었습니다. 필요한 도구만 골라 등록하세요";
+
+/// 글자 형식 복원이 모호할 때 모델에 돌려주는 짧은 오류.
+pub const TEXT_PROTOCOL_AMBIGUOUS: &str =
+    "호출 JSON을 한 개로 알아볼 수 없습니다. JSON 한 개만 보내세요";
+
+/// 글자 형식 호출 글자에 도구 이름이 없을 때 돌려주는 짧은 오류.
+pub const TEXT_PROTOCOL_NAME_MISSING: &str = "호출 JSON에 tool 칸이 없습니다";
+
+/// 글자 형식 호출 인자가 스키마와 어긋났을 때 돌려주는 짧은 오류.
+pub const TEXT_PROTOCOL_SCHEMA_MISMATCH: &str = "호출 인자가 도구 스키마와 맞지 않습니다";

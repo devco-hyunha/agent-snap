@@ -1,8 +1,11 @@
 //! 시험용 모의 서버 시험 묶음. 재료와 책임별 확인을 파일로 나눔.
 mod body;
 mod connections;
-mod fixtures;
+mod frame;
+mod head;
+mod read;
 mod recorder;
+mod request_line;
 mod response;
 mod router;
 mod script;

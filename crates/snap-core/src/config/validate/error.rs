@@ -22,6 +22,7 @@ use crate::locale::validate::CONFIG_MODEL_NAME_MISSING;
 use crate::locale::validate::CONFIG_NAME_SEPARATOR;
 use crate::locale::validate::CONFIG_REASONING_REJECTED;
 use crate::locale::validate::CONFIG_SAMPLING_REJECTED;
+use crate::locale::validate::CONFIG_TOOL_CALL_FORM_REJECTED;
 
 /// 설정 검증 실패 상태. 엔드포인트·모델·항목 이름만 밝힘.
 #[derive(Debug, Error)]
@@ -130,6 +131,13 @@ pub enum ValidationError {
     /// `context_window` 값이 1 이상 정수 밖. 입력 값은 미포함.
     #[error("{CONFIG_CONTEXT_WINDOW_REJECTED}: {model}")]
     ContextWindowRejected {
+        /// 모델 이름.
+        model: String,
+    },
+
+    /// `tool_call_form` 값이 목록 밖. 입력 값은 미포함.
+    #[error("{CONFIG_TOOL_CALL_FORM_REJECTED}: {model}")]
+    ToolCallFormRejected {
         /// 모델 이름.
         model: String,
     },

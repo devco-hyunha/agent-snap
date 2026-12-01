@@ -48,6 +48,9 @@ pub const CONFIG_REASONING_REJECTED: &str = "reasoning 값이 허용값 밖입�
 /// `context_window` 값 거부 문구. 모델 이름만 붙임.
 pub const CONFIG_CONTEXT_WINDOW_REJECTED: &str = "context_window 값은 1 이상 정수만 됩니다";
 
+/// `tool_call_form` 값 거부 문구. 모델 이름만 붙임.
+pub const CONFIG_TOOL_CALL_FORM_REJECTED: &str = "tool_call_form 값은 openai, text, auto만 됩니다";
+
 /// `extra` 예약 키 거부 문구. 모델 이름과 키 이름만 붙임.
 pub const CONFIG_EXTRA_RESERVED_KEY: &str = "extra에 예약 키를 쓸 수 없습니다";
 

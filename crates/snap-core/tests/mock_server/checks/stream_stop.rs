@@ -1,8 +1,8 @@
-//! 본문 멈춤 확인. 대기 멈춤·규칙 멈춤·급히 끊기.
+﻿//! 본문 멈춤 확인. 대기 멈춤·규칙 멈춤·급히 끊기.
 use std::time::Duration;
 
-use crate::fixtures::ChunkRead;
-use crate::fixtures::RawClient;
+use crate::frame::ChunkRead;
+use crate::read::RawClient;
 use crate::script::ABORT_GAP;
 use crate::script::MockScript;
 use crate::script::StreamStep;

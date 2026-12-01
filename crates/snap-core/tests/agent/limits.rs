@@ -4,14 +4,14 @@ use snap_core::agent::LoopLimits;
 use snap_core::agent::LoopOutcome;
 use snap_core::tools::ToolOutcome;
 
-use crate::loop_materials::TOOL_CONTENT;
-use crate::loop_materials::TOOL_NAME;
-use crate::loop_materials::config;
-use crate::loop_materials::content_chunk;
-use crate::loop_materials::loop_request;
-use crate::loop_materials::registry_with;
-use crate::loop_materials::run_with_rounds;
-use crate::loop_materials::tool_call_chunk;
+use crate::r#loop::materials::TOOL_CONTENT;
+use crate::r#loop::materials::TOOL_NAME;
+use crate::r#loop::materials::config;
+use crate::r#loop::materials::loop_request;
+use crate::r#loop::run::run_with_rounds;
+use crate::registry::registry_with;
+use crate::response_chunks::content_chunk;
+use crate::response_chunks::tool_call_chunk;
 use crate::server::MockServer;
 
 /// 상한 도달까지 쓰는 도구 호출 라운드.
@@ -43,7 +43,11 @@ async fn turn_limit_marks_upper_bound_reached() {
         matches!(outcome, LoopOutcome::TurnLimit { .. }),
         "outcome marks the upper bound"
     );
-    let LoopOutcome::TurnLimit { record } = outcome else {
+    let LoopOutcome::TurnLimit {
+        record,
+        switches: _,
+    } = outcome
+    else {
         return;
     };
     let assistants = record
