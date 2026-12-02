@@ -5,6 +5,7 @@ use std::path::Path;
 use std::path::PathBuf;
 
 use crate::agent::format::ToolCallFormat;
+use crate::agent::project::ProjectRulesRead;
 use crate::config::types::Sampling;
 use crate::consts::agent::DEFAULT_AGENT_TEMPERATURE;
 use crate::consts::agent::DEFAULT_MAX_TOOL_ROUNDS;
@@ -48,6 +49,9 @@ pub struct LoopRequest {
     /// AGENTS.md 원문. 없으면 비움.
     pub project_rules: Option<String>,
 
+    /// AGENTS.md 읽기 표시. 파일 없음·읽기 실패·상한 초과일 때만 값.
+    pub project_rules_notice: Option<String>,
+
     /// 도구 실행 기준 작업 폴더.
     pub working_dir: PathBuf,
 
@@ -60,15 +64,23 @@ pub struct LoopRequest {
 
 impl LoopRequest {
     /// 기본 상한과 규범으로 루프 입력 만들기. 형식 선언은 `openai` 기본.
+    /// AGENTS.md 원문과 읽기 표시는 `project` 창구 결과를 채워 넣는 쪽에서 넘김.
     pub fn new(model_id: &str, task: &str, norms: &str, working_dir: &Path) -> Self {
         Self {
             model_id: model_id.to_owned(),
             task: task.to_owned(),
             norms: norms.to_owned(),
             project_rules: None,
+            project_rules_notice: None,
             working_dir: working_dir.to_path_buf(),
             limits: LoopLimits::default(),
             tool_call_format: ToolCallFormat::default(),
         }
+    }
+
+    /// AGENTS.md 읽기 결과를 루프 입력에 채움. 원문·표시를 함께 넣음.
+    pub fn fill_project_rules(&mut self, read: &ProjectRulesRead) {
+        self.project_rules = read.rules_text();
+        self.project_rules_notice = read.notice_text();
     }
 }

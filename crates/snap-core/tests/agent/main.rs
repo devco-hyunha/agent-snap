@@ -52,6 +52,7 @@ mod fallback_candidate;
 mod format_state;
 mod limits;
 mod r#loop;
+mod project;
 mod registry;
 mod request_body;
 mod response_chunks;

@@ -29,6 +29,9 @@ pub(crate) const TASK: &str = "과제 한 개";
 /// 시험용 규범 본문.
 pub(crate) const NORMS: &str = "규범 한 줄";
 
+/// 시험용 AGENTS.md 원문.
+pub(crate) const PROJECT_RULES_TEXT: &str = "프로젝트 지시 한 줄";
+
 /// 시험용 도구 이름.
 pub(crate) const TOOL_NAME: &str = "fake_tool";
 

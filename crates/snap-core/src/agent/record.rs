@@ -34,6 +34,19 @@ impl MessageRecord {
         self.add(Role::User, task, &[]);
     }
 
+    /// AGENTS.md 읽기 표시를 시스템 메시지 끝에 한 줄로 더함.
+    /// 표시가 없으면 기록을 바꾸지 않음.
+    pub fn append_system_notice(&mut self, notice: &str) {
+        let Some(system) = self
+            .messages
+            .iter_mut()
+            .find(|message| message.role == Role::System)
+        else {
+            return;
+        };
+        system.content = format!("{}\n{notice}", system.content);
+    }
+
     /// 어시스턴트 응답과 도구 호출 목록을 쌓음.
     pub fn push_assistant(&mut self, content: &str, tool_calls: &[RecordedToolCall]) {
         self.add(Role::Assistant, content, tool_calls);

@@ -1,7 +1,13 @@
-//! 에이전트 루프 상수. 반복 상한·기본 온도·미지원 4x 코드 표·글자 형식 상한.
+//! 에이전트 루프 상수. 반복 상한·기본 온도·미지원 4x 코드 표·글자 형식 상한·AGENTS.md 이름과 상한.
 
 /// 루프 기본 반복 상한. 도구 라운드 단위.
 pub const DEFAULT_MAX_TOOL_ROUNDS: u32 = 8;
+
+/// 루트가 읽는 AGENTS.md 파일 이름.
+pub const PROJECT_RULES_FILE_NAME: &str = "AGENTS.md";
+
+/// AGENTS.md 원문 상한 바이트. Codex 기본값(32 KiB)을 채택. 넘기면 잘라 넣지 않고 길이만 표시.
+pub const PROJECT_RULES_MAX_BYTES: usize = 32 * 1024;
 
 /// 글자 형식 지시문에 담는 등록 도구 상한. OpenAI 공식 안내 기준.
 pub const TEXT_PROTOCOL_TOOL_GUIDE_LIMIT: usize = 20;

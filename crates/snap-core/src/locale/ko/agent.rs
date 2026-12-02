@@ -7,6 +7,15 @@ pub const SYSTEM_NORMS: &str =
 /// AGENTS.md 원문을 붙일 때 쓰는 구분 문구.
 pub const SYSTEM_PROJECT_RULES_MARK: &str = "프로젝트 지시";
 
+/// AGENTS.md가 작업 폴더 루트에 없을 때 문구.
+pub const PROJECT_RULES_MISSING: &str = "AGENTS.md 파일이 없습니다";
+
+/// AGENTS.md를 읽지 못했을 때 문구. 파일 없음과 다른 문구.
+pub const PROJECT_RULES_FAILED: &str = "AGENTS.md를 읽을 수 없습니다";
+
+/// AGENTS.md 상한 초과 표시 문구. 원문 바이트 수를 뒤에 붙임.
+pub const PROJECT_RULES_OVER_LIMIT: &str = "AGENTS.md 상한을 넘긴 파일입니다. 바이트 수";
+
 /// 인자 JSON 복구 실패를 모델에 돌려줄 때 문구. 도구 이름을 뒤에 붙임.
 pub const ARGUMENTS_PARSE_FAILED: &str = "도구 인자 JSON을 해석할 수 없습니다";
 
