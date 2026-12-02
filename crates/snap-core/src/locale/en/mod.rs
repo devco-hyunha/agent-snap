@@ -6,6 +6,7 @@ pub mod file;
 pub mod guard;
 pub mod jsonc;
 pub mod models;
+pub mod run;
 pub mod save;
 pub mod search;
 pub mod selection;

@@ -1,4 +1,4 @@
-//! 에이전트 루프 상수. 반복 상한·기본 온도·미지원 4x 코드 표·글자 형식 상한·AGENTS.md 이름과 상한.
+//! 에이전트 루프 상수. 반복 상한·기본 온도·미지원 4x 코드 표·글자 형식 상한·AGENTS.md 이름과 상한·실행과 승인 기한.
 
 /// 루프 기본 반복 상한. 도구 라운드 단위.
 pub const DEFAULT_MAX_TOOL_ROUNDS: u32 = 8;
@@ -17,3 +17,9 @@ pub const DEFAULT_AGENT_TEMPERATURE: f64 = 0.0;
 
 /// 도구 미지원 감지 4x 상태 코드 표.
 pub const TOOL_UNSUPPORTED_STATUS_CODES: [u16; 7] = [400, 404, 405, 406, 415, 422, 501];
+
+/// `run_command` 실행 기한 기본값 초. 넘기면 백그라운드 전환 표시로 넘김.
+pub const DEFAULT_RUN_COMMAND_SECONDS: u64 = 600;
+
+/// 승인 응답 기한 기본값 초. 기한 내 응답 없으면 거부로 기록.
+pub const DEFAULT_APPROVAL_SECONDS: u64 = 300;

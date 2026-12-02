@@ -46,7 +46,7 @@ pub fn record_text_assistant(record: &mut MessageRecord, content: &str) {
 
 /// 도구 호출마다 실행 결과를 기록에 쌓음.
 /// `tools` 배열 형식은 `role: tool`, 글자 형식은 도구 결과를 `role: user` 글자로 붙임.
-pub fn record_tool_results(
+pub async fn record_tool_results(
     record: &mut MessageRecord,
     calls: &[RecordedToolCall],
     registry: &ToolRegistry,
@@ -54,7 +54,7 @@ pub fn record_tool_results(
     is_text: bool,
 ) {
     for call in calls {
-        let content = run_call(call, registry, context);
+        let content = run_call(call, registry, context).await;
         if is_text {
             record.push_text_tool_result(&content);
             continue;

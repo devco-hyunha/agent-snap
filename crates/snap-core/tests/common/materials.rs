@@ -5,6 +5,8 @@
 use std::path::Path;
 use std::path::PathBuf;
 
+use tokio_util::sync::CancellationToken;
+
 use snap_core::config::Config;
 use snap_core::config::config_dir_in;
 use snap_core::config::config_from_str;
@@ -86,10 +88,27 @@ pub fn create_parent(path: &Path) {
 }
 
 /// 시험용 컨텍스트. 작업 폴더·설정 폴더·설정·승인자를 한곳에 주입.
+/// 정지 신호는 정지하지 않은 새 토큰을 쓴다.
 pub fn context_of<'a>(
     workspace: &'a Workspace,
     config: &'a Config,
     approver: &'a AllowAll,
 ) -> ToolContext<'a> {
-    ToolContext::new(workspace.dir(), workspace.config_dir(), config, approver)
+    context_of_with_cancel(workspace, config, approver, CancellationToken::new())
+}
+
+/// 정지 신호를 정해 놓고 만드는 시험용 컨텍스트.
+pub fn context_of_with_cancel<'a>(
+    workspace: &'a Workspace,
+    config: &'a Config,
+    approver: &'a AllowAll,
+    cancel: CancellationToken,
+) -> ToolContext<'a> {
+    ToolContext::new(
+        workspace.dir(),
+        workspace.config_dir(),
+        config,
+        approver,
+        cancel,
+    )
 }

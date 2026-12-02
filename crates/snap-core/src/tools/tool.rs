@@ -20,6 +20,6 @@ pub trait Tool {
     /// 쓰기·실행을 하는 도구인지. 승인 대상 판별.
     fn executes_writes(&self) -> bool;
 
-    /// 인자 JSON을 받아 도구 결과를 돌림. 승인 확인은 `agent` 루프.
+    /// 인자 JSON을 받아 도구 결과를 돌림. 승인 확인은 `tools::approval`.
     fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome;
 }

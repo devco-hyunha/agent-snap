@@ -35,3 +35,12 @@ pub const MAX_COLUMNS_KEY: &str = "max_columns";
 
 /// 파일당 읽는 바이트 상한 인자 키.
 pub const MAX_BYTES_KEY: &str = "max_bytes";
+
+/// 셸 명령 문자열 인자 키.
+pub const COMMAND_KEY: &str = "command";
+
+/// 명령 실행 기준 폴더 인자 키.
+pub const WORKING_DIR_KEY: &str = "working_dir";
+
+/// 표준 입력 열기 여부 인자 키.
+pub const STDIN_KEY: &str = "stdin";

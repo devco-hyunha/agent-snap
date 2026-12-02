@@ -8,4 +8,5 @@ pub mod read;
 pub mod request;
 pub mod rng;
 pub mod search;
+pub mod spawn;
 pub mod status;

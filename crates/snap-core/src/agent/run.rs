@@ -76,21 +76,27 @@ impl<'a, C: LlmClient> AgentLoop<'a, C> {
                 }
             };
             let answer = match format {
-                ToolCallFormat::Text => text_round(
-                    &mut record,
-                    &delta,
-                    &mut state,
-                    self.registry,
-                    &self.context,
-                ),
-                ToolCallFormat::Openai | ToolCallFormat::Auto => openai_round(
-                    &mut record,
-                    &delta,
-                    &mut state,
-                    rounds,
-                    self.registry,
-                    &self.context,
-                ),
+                ToolCallFormat::Text => {
+                    text_round(
+                        &mut record,
+                        &delta,
+                        &mut state,
+                        self.registry,
+                        &self.context,
+                    )
+                    .await
+                }
+                ToolCallFormat::Openai | ToolCallFormat::Auto => {
+                    openai_round(
+                        &mut record,
+                        &delta,
+                        &mut state,
+                        rounds,
+                        self.registry,
+                        &self.context,
+                    )
+                    .await
+                }
             };
             if let Some(answer) = answer {
                 return answer;

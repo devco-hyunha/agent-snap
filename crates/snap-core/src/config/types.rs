@@ -4,6 +4,7 @@
 use serde::Deserialize;
 
 use crate::agent::format::ToolCallFormat;
+use crate::config::defaults::default_approval_seconds;
 use crate::config::defaults::default_backoff_max;
 use crate::config::defaults::default_backoff_min;
 use crate::config::defaults::default_connect_seconds;
@@ -12,6 +13,7 @@ use crate::config::defaults::default_header_wait_seconds;
 use crate::config::defaults::default_language;
 use crate::config::defaults::default_retries;
 use crate::config::defaults::default_retry_after_max;
+use crate::config::defaults::default_run_command_seconds;
 use crate::config::defaults::default_stream_idle_seconds;
 use crate::config::defaults::default_tool_call_form;
 use crate::config::secret_string::SecretString;
@@ -31,6 +33,9 @@ pub struct Config {
     /// 시간·재시도 값. 생략하면 기본값.
     #[serde(default)]
     pub http: HttpSettings,
+    /// 에이전트 동작 값. 생략하면 기본값.
+    #[serde(default)]
+    pub agent: AgentSettings,
 }
 
 /// 엔드포인트 하나. 키 칸은 자격 파일에만 둠.
@@ -121,6 +126,26 @@ impl Default for HttpSettings {
             connect_seconds: default_connect_seconds(),
             header_wait_seconds: default_header_wait_seconds(),
             stream_idle_seconds: default_stream_idle_seconds(),
+        }
+    }
+}
+
+/// 에이전트 동작 값. 키 2종만 인정.
+#[derive(Debug, Deserialize)]
+pub struct AgentSettings {
+    /// `run_command` 실행 기한 초.
+    #[serde(default = "default_run_command_seconds")]
+    pub run_command_deadline: u64,
+    /// 승인 응답 기한 초.
+    #[serde(default = "default_approval_seconds")]
+    pub approval_deadline: u64,
+}
+
+impl Default for AgentSettings {
+    fn default() -> Self {
+        Self {
+            run_command_deadline: default_run_command_seconds(),
+            approval_deadline: default_approval_seconds(),
         }
     }
 }

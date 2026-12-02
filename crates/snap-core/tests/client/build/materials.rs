@@ -1,6 +1,7 @@
 //! 조립 시험 공통 재료. 설정·선택 키·자격 키·조립 창구.
 
 use snap_core::agent::ToolCallFormat;
+use snap_core::config::AgentSettings;
 use snap_core::config::Config;
 use snap_core::config::CredentialsError;
 use snap_core::config::EndpointConfig;
@@ -60,6 +61,7 @@ pub(crate) fn config_with_kind(server: &MockServer, kind: &str) -> Config {
         }],
         sampling: None,
         http: http_settings(),
+        agent: AgentSettings::default(),
     }
 }
 

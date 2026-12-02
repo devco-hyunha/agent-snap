@@ -16,7 +16,7 @@ use crate::tools::ToolContext;
 use crate::tools::ToolRegistry;
 
 /// `tools` 배열 왕복 하나분. 호출 없으면 텍스트 후보로 답, 있으면 결과 쌓기.
-pub(super) fn openai_round(
+pub(super) async fn openai_round(
     record: &mut MessageRecord,
     delta: &Delta,
     state: &mut FormatState,
@@ -30,13 +30,13 @@ pub(super) fn openai_round(
         return Some(answer(record, &delta.content, state));
     }
     state.mark_tool_call();
-    record_tool_results(record, &calls, registry, context, false);
+    record_tool_results(record, &calls, registry, context, false).await;
     None
 }
 
 /// 글자 왕복 하나분. 어시스턴트 줄을 쌓고 복원 결과로 계속 여부 또는 답을 고름.
 /// 어시스턴트 줄은 호출 목록 없이 내용만 담고, 도구 결과는 `role: user`로 붙임.
-pub(super) fn text_round(
+pub(super) async fn text_round(
     record: &mut MessageRecord,
     delta: &Delta,
     state: &mut FormatState,
@@ -52,7 +52,7 @@ pub(super) fn text_round(
         }
         TextRestore::Restored { call } => {
             let calls = [call];
-            record_tool_results(record, &calls, registry, context, true);
+            record_tool_results(record, &calls, registry, context, true).await;
             None
         }
     }
