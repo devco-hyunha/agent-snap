@@ -9,6 +9,7 @@ use crate::tools::ToolContext;
 use crate::tools::ToolRegistry;
 
 /// 규범·AGENTS.md·과제를 순서대로 쌓은 기록을 만듦.
+/// AGENTS.md 읽기 표시가 있으면 같은 기록에 함께 남김.
 pub fn start_record(request: &LoopRequest) -> MessageRecord {
     let mut record = MessageRecord::new();
     record.start(
@@ -16,6 +17,9 @@ pub fn start_record(request: &LoopRequest) -> MessageRecord {
         request.project_rules.as_deref(),
         &request.task,
     );
+    if let Some(notice) = &request.project_rules_notice {
+        record.append_system_notice(notice);
+    }
     record
 }
 
