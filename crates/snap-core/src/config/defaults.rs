@@ -2,6 +2,8 @@
 //! 상수 원본은 `consts::defaults`. 검증 규칙은 검증 코드.
 
 use crate::agent::format::ToolCallFormat;
+use crate::consts::agent::DEFAULT_APPROVAL_SECONDS;
+use crate::consts::agent::DEFAULT_RUN_COMMAND_SECONDS;
 use crate::consts::defaults::DEFAULT_BACKOFF_MAX_SECONDS;
 use crate::consts::defaults::DEFAULT_BACKOFF_MIN_SECONDS;
 use crate::consts::defaults::DEFAULT_CONNECT_SECONDS;
@@ -61,4 +63,14 @@ pub(crate) const fn default_context_window() -> u64 {
 /// 도구 호출 형식 기본값.
 pub(crate) const fn default_tool_call_form() -> ToolCallFormat {
     DEFAULT_TOOL_CALL_FORM
+}
+
+/// `run_command` 실행 기한 기본값.
+pub(crate) const fn default_run_command_seconds() -> u64 {
+    DEFAULT_RUN_COMMAND_SECONDS
+}
+
+/// 승인 응답 기한 기본값.
+pub(crate) const fn default_approval_seconds() -> u64 {
+    DEFAULT_APPROVAL_SECONDS
 }

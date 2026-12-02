@@ -46,3 +46,9 @@ pub const SECONDS_MIN_EXCLUSIVE: f64 = 0.0;
 
 /// 모델 맥락 토큰 한도 최소. 1 이상 정수만 허용.
 pub const CONTEXT_WINDOW_MIN: u64 = 1;
+
+/// 에이전트 기한 값 최소. 0은 허용하지 않음.
+pub const AGENT_SECONDS_MIN: u64 = 1;
+
+/// 허용 `agent` 키. 이 목록 밖은 모르는 키로 거부.
+pub const ALLOWED_AGENT_KEYS: [&str; 2] = ["run_command_deadline", "approval_deadline"];

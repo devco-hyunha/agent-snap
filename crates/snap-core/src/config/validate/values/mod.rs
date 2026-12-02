@@ -1,5 +1,6 @@
-//! 값 규칙 검증. `kind`·`reasoning`·`base_url`·`sampling`·`http`·`extra`·`language`·`context_window`·`tool_call_form` 확인.
+//! 값 규칙 검증. `kind`·`reasoning`·`base_url`·`sampling`·`http`·`agent`·`extra`·`language`·`context_window`·`tool_call_form` 확인.
 
+mod agent;
 mod endpoint;
 mod http;
 mod language;
@@ -10,6 +11,7 @@ mod sampling;
 use serde_json::Value;
 
 use crate::config::validate::error::ValidationError;
+use crate::config::validate::values::agent::check_agent;
 use crate::config::validate::values::endpoint::check_endpoints;
 use crate::config::validate::values::http::check_http;
 use crate::config::validate::values::language::check_language;
@@ -20,6 +22,7 @@ pub fn check_values(root: &Value) -> Result<(), ValidationError> {
     check_endpoints(root)?;
     check_sampling(root.get("sampling"), None)?;
     check_http(root.get("http"))?;
+    check_agent(root.get("agent"))?;
     check_language(root)?;
     Ok(())
 }

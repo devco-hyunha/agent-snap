@@ -75,6 +75,7 @@ pub(crate) async fn run_with_candidate(
         config_dir.as_path(),
         config,
         &approver,
+        CancellationToken::new(),
     );
     let loop_ = AgentLoop::new(&transport, registry, context);
     loop_

@@ -2,6 +2,8 @@
 
 use serde_json::json;
 
+use tokio_util::sync::CancellationToken;
+
 use snap_core::tools::Tool;
 use snap_core::tools::ToolContext;
 use snap_core::tools::success;
@@ -51,6 +53,7 @@ fn execute_returns_outcome_with_injected_context() {
         config_dir.as_path(),
         &config,
         &approver,
+        CancellationToken::new(),
     );
 
     let outcome = tool.execute(&context, &json!({"path": "a.txt"}));

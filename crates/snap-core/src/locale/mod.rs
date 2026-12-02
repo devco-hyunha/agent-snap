@@ -10,6 +10,7 @@ pub use ko::file;
 pub use ko::guard;
 pub use ko::jsonc;
 pub use ko::models;
+pub use ko::run;
 pub use ko::save;
 pub use ko::search;
 pub use ko::selection;

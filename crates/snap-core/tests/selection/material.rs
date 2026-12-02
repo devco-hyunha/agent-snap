@@ -1,6 +1,7 @@
 //! 선택 키 시험 공통 재료. 설정 한 채를 만들고 오류 문구만 꺼냄.
 
 use snap_core::agent::ToolCallFormat;
+use snap_core::config::AgentSettings;
 use snap_core::config::Config;
 use snap_core::config::EndpointConfig;
 use snap_core::config::HttpSettings;
@@ -47,6 +48,7 @@ pub fn config() -> Config {
         }],
         sampling: None,
         http: HttpSettings::default(),
+        agent: AgentSettings::default(),
     }
 }
 

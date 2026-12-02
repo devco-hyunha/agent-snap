@@ -39,3 +39,13 @@ pub(crate) fn positive_number(arguments: &Value, key: &str, default: usize) -> O
     let parsed: u64 = value.as_str()?.trim().parse().ok()?;
     (parsed > 0).then_some(parsed as usize)
 }
+
+/// 선택 문자열 인자 값. 키가 없으면 없음.
+pub(crate) fn optional_string<'a>(arguments: &'a Value, key: &str) -> Option<&'a str> {
+    arguments.get(key)?.as_str()
+}
+
+/// 참 여부 인자 값. 키가 없거나 참이 아니면 거짓.
+pub(crate) fn has_true_flag(arguments: &Value, key: &str) -> bool {
+    arguments.get(key).and_then(Value::as_bool) == Some(true)
+}

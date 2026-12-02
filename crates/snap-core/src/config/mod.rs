@@ -22,6 +22,7 @@ pub use paths::snap_file_in;
 pub use reader::config_from_str;
 pub use reader::read_config;
 pub use secret_string::SecretString;
+pub use types::AgentSettings;
 pub use types::Config;
 pub use types::EndpointConfig;
 pub use types::HttpSettings;
