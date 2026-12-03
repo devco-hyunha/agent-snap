@@ -44,8 +44,3 @@ pub(crate) fn positive_number(arguments: &Value, key: &str, default: usize) -> O
 pub(crate) fn optional_string<'a>(arguments: &'a Value, key: &str) -> Option<&'a str> {
     arguments.get(key)?.as_str()
 }
-
-/// 참 여부 인자 값. 키가 없거나 참이 아니면 거짓.
-pub(crate) fn has_true_flag(arguments: &Value, key: &str) -> bool {
-    arguments.get(key).and_then(Value::as_bool) == Some(true)
-}

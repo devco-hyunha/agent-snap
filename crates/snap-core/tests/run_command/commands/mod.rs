@@ -10,6 +10,8 @@ pub use windows::LONG_COMMAND;
 #[cfg(windows)]
 pub use windows::READ_FILE_COMMAND;
 #[cfg(windows)]
+pub use windows::STDIN_READ_COMMAND;
+#[cfg(windows)]
 pub use windows::long_output_command;
 
 #[cfg(unix)]
@@ -20,6 +22,8 @@ pub use unix::FAILURE_COMMAND;
 pub use unix::LONG_COMMAND;
 #[cfg(unix)]
 pub use unix::READ_FILE_COMMAND;
+#[cfg(unix)]
+pub use unix::STDIN_READ_COMMAND;
 #[cfg(unix)]
 pub use unix::long_output_command;
 

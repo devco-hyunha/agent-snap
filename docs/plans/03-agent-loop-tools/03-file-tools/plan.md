@@ -1,6 +1,6 @@
 # 03-3 파일 도구·검색 도구·비밀 파일 차단: 상세 기획
 
-- 상태: 완료 (착수 승인 완료 2026-11-30. T1~T5 구현·구조 점검·잔여 R1~R14 해소, 독립 리뷰 PASS 기록 `docs/reviews/03/03-3-*`. PR #21로 `feature/agent` 병합 완료 (2026-12-01). 저장소 전체 전수 구조 점검(시험 303종 표)까지 반영)
+- 상태: 완료 (착수 승인 완료 2026-11-30. T1~T5 구현·구조 점검·잔여 R1~R14 해소, 독립 리뷰 PASS 기록 `docs/reviews/03/03-3-*`. PR #21로 `feature/agent` 병합 완료 (2026-12-01). 저장소 전체 전수 구조 점검(시험 303종 표)까지 반영. 큰 파일 거부·열기 보강·`.git` 쓰기 거부는 유지보수 `03-boundary-read-fix` T3·T4·T7·단위 PASS·T11 PASS·`feature/agent` 병합 완료(2026-12-02))
 - 상위 문서: [../../03-agent-loop-tools.md](../../03-agent-loop-tools.md), 선행: [03-1](../01-tool-trait/plan.md) (완료·T2 구조 점검·잔여 R1·R2(T3) 확정, `feature/agent` 병합), [03-2](../02-agent-loop/plan.md) (완료·T3 점검 잔여 R1(T4)·작업 전체 리뷰 확정, PR #20으로 `feature/agent` 병합 완료)
 
 ## 목적
@@ -12,7 +12,8 @@
 - read_file, write_file, edit_file(정확한 문자열 교체, 일치가 하나가 아니면 이유를 담아 실패), list_dir, glob, grep.
 - 작업 폴더 경계: `..`, 절대 경로, 심볼릭 링크로 작업 폴더 밖에 쓰는 것을 거부한다.
 - 비밀 파일 차단: 파일 도구는 사용자 설정 폴더와 작업 폴더(하위 폴더 포함)의 `snap.jsonc`와 `credentials.jsonc`를 읽거나 쓰지 않고 목록·검색 결과로도 내보내지 않는다. `.env` 계열도 차단 목록에 넣는다.
-- 읽기 상한: 큰 파일 기본 읽기 거부, 앞부분만 읽기, 모델에 넘기는 결과 잘림. 구간 읽기(`offset`·`limit`)를 공식 경로로 둔다.
+- 읽기 상한: 줄 2,000 + 바이트 50KiB 중 하나라도 넘으면 기본 읽기 거부(결정 27). 구간 읽기(`offset`·`limit`)를 공식 경로로 둔다. 모델에 넘기는 결과 잘림은 8,192자(결정 28).
+- `.git` 쓰기 거부: `write_file`·`edit_file` 경로에 `.git`이 포함되면 거부(결정 37). 구현은 유지보수 T7.
 - grep·glob은 고정 제외(`.git`, `target`)만 하고 `.gitignore` 규칙 해석은 미적용.
 
 ## 비범위(Out)
@@ -31,7 +32,7 @@
   - 미적용: OpenCode형 승인 요청(ask). snap은 차단(deny)로 두고 승인 화면은 03-6.
 - 결정 24: 작업 폴더 경계·비밀 파일 차이는 현행 유지, 격리는 보류.
 - 읽기 상한 관례(OpenCode 페이지당 2,000줄·50KiB, Claude Code 25,000토큰·256KB 초과 거부): [research/03-agent-loop-tools.md](../../../research/03-agent-loop-tools.md) '03-3 파일 읽기 상한과 구간 읽기' 절.
-  - 채택: 페이지당 줄 수·용량 두 축 상한(사용자 승인 2026-11-30: 줄 2,000 + 바이트 50KiB 둘 다) + `offset`·`limit` 구간 읽기 + 잘림 안내.
+  - 채택: 페이지당 줄 수·용량 두 축 상한(사용자 승인 2026-11-30: 줄 2,000 + 바이트 50KiB 둘 다) + `offset`·`limit` 구간 읽기 + 잘림 안내. 인덱스 결정 27·28.
   - 미적용: Claude Code `allow_large: true`(통째 읽기 허용). 로컬 LLM은 컨텍스트 상한 관리가 불명확.
 - ripgrep 근거(`.gitignore` 기본 존중, "high match counts also tend to both tank performance", 상한 `-m`·`-M`·`--max-bytes`): [research/03-agent-loop-tools.md](../../../research/03-agent-loop-tools.md) '03-3 ripgrep 성능과 `.gitignore` 기본 존중' 절.
   - 채택: ripgrep 기본 동작 그대로, `.gitignore` 존중 설정 플래그 없음. 목록 도구는 고정 제외(`.git`·`target`)만. 출력 상한 `-m`·`-M`·`--max-bytes`.
@@ -75,8 +76,9 @@
 1. 작업 폴더 밖 쓰기를 거부하고, edit_file 다중 일치 실패를 테스트로 확인한다(AC 2 계승).
 2. 사용자 설정 폴더와 작업 폴더의 `snap.jsonc`·`credentials.jsonc`를 파일 도구가 다루지 않음을 테스트로 확인한다.
 3. `.env` 계열 읽기·쓰기 거부와 목록·검색 결과 제외를 테스트로 확인한다.
-4. 큰 파일 기본 읽기 거부와 구간 읽기(`offset`·`limit`)가 동작한다.
-5. 게이트 3종 통과, 테스트 밖 `unwrap`/`expect`/`panic` 0건, 공개 항목에 한국어 문서 주석.
+4. 큰 파일 기본 읽기 거부가 거부 정본이다. 줄 2,000 또는 바이트 50KiB를 넘으면 기본 읽기를 거부하고, 구간 읽기(`offset`·`limit`)가 동작한다(결정 27).
+5. `write_file`·`edit_file`이 경로에 `.git`을 포함하면 거부한다(결정 37). 구현은 유지보수 T7.
+6. 게이트 3종 통과, 테스트 밖 `unwrap`/`expect`/`panic` 0건, 공개 항목에 한국어 문서 주석.
 
 ## 리스크
 

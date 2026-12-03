@@ -6,6 +6,8 @@ mod hidden;
 mod keep;
 mod materials;
 mod notfound;
+mod permissions;
 mod reject;
 mod remove;
+mod rename;
 mod update;

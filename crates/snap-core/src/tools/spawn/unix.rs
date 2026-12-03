@@ -1,5 +1,5 @@
 //! 유닉스 셸 스폰. `sh -c`로 명령 문자열을 작업 폴더에서 실행함.
-//! 표준 출력·표준 오류는 pipe로 받아 합쳐 읽을 수 있게 넘김.
+//! 표준 입력은 닫고, 표준 출력·표준 오류는 pipe로 받아 합쳐 읽음.
 
 use std::path::Path;
 use std::process::Child;
@@ -19,6 +19,7 @@ pub fn spawn_command(command: &str, working_dir: &Path) -> Result<Child, SpawnEr
         .arg(UNIX_SHELL_ARG)
         .arg(command)
         .current_dir(working_dir)
+        .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
     process.spawn().map_err(SpawnError::from_io)

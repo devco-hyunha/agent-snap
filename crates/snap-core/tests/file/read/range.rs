@@ -1,4 +1,4 @@
-//! 읽기 구간 시험. `offset`·`limit`으로 고른 구간만 주는지 확인함.
+//! 읽기 구간 시험. `offset`·`limit` 고름과 구간 잘림 표시를 확인함.
 
 use serde_json::json;
 
@@ -10,6 +10,9 @@ use crate::materials::Workspace;
 use crate::materials::approver;
 use crate::materials::config;
 use crate::materials::context_of;
+
+/// 구간 요청이 줄 상한을 넘기게 만드는 줄 수.
+const OVER_LIMIT_LINES: usize = 2_001;
 
 #[test]
 fn read_offset_and_limit_return_requested_range() {
@@ -53,4 +56,58 @@ fn read_offset_and_limit_accept_numbers() {
         },
         "number arguments pick the range"
     );
+}
+
+#[test]
+fn read_range_cuts_lines_over_line_limit() {
+    let workspace = Workspace::new();
+    let text = "a\n".repeat(OVER_LIMIT_LINES - 1) + "a";
+    workspace.write_file("long.txt", &text);
+    let config = config();
+    let approver = approver();
+    let context = context_of(&workspace, &config, &approver);
+
+    let outcome = ReadFile.execute(
+        &context,
+        &json!({"path": "long.txt", "offset": 1, "limit": OVER_LIMIT_LINES}),
+    );
+
+    let ToolOutcome::Truncated {
+        content,
+        truncated_chars,
+    } = &outcome
+    else {
+        panic!("test cuts over line limit on range read");
+    };
+    assert_eq!(
+        content.split('\n').count(),
+        2_000,
+        "keeps only the line limit"
+    );
+    assert!(*truncated_chars > 0, "reports the cut char count");
+}
+
+#[test]
+fn read_range_cuts_bytes_over_byte_limit() {
+    let workspace = Workspace::new();
+    let line = "가".repeat(64 * 1024);
+    workspace.write_file("wide.txt", &line);
+    let config = config();
+    let approver = approver();
+    let context = context_of(&workspace, &config, &approver);
+
+    let outcome = ReadFile.execute(
+        &context,
+        &json!({"path": "wide.txt", "offset": 1, "limit": 1}),
+    );
+
+    let ToolOutcome::Truncated {
+        content,
+        truncated_chars,
+    } = &outcome
+    else {
+        panic!("test cuts over byte limit on range read");
+    };
+    assert!(content.len() <= 50 * 1024, "keeps only the byte limit");
+    assert!(*truncated_chars > 0, "reports the cut char count");
 }

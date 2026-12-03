@@ -1,6 +1,6 @@
 # 03-3 작업 계획
 
-- 상태: 완료 (착수 승인 완료 2026-11-30. T1~T5 구현·구조 점검·잔여 R1~R14 해소, 독립 리뷰 PASS. PR #21로 `feature/agent` 병합 완료 (2026-12-01). 읽기 상한은 줄 2,000 + 바이트 50KiB 둘 다로 확정(사용자 승인 2026-11-30))
+- 상태: 완료 (착수 승인 완료 2026-11-30. T1~T5 구현·구조 점검·잔여 R1~R14 해소, 독립 리뷰 PASS. PR #21로 `feature/agent` 병합 완료 (2026-12-01). 읽기 상한은 줄 2,000 + 바이트 50KiB 둘 다로 확정(사용자 승인 2026-11-30, 결정 27). 결과 상한 8,192자(결정 28). `.git` 쓰기 거부는 결정 37·유지보수 T7. 유지보수 단위 PASS·T11 PASS·`feature/agent` 병합 완료(2026-12-02))
 - 하네스 전달: T-파일 `읽을 파일`에 `harness/HARNESS.md`, `AGENTS.md`, `harness/PROJECT_RULES.md`, dev-principles 색인(`.claude/skills/dev-principles/SKILL.md`)을 넣는다.
 - 지정 잎(build·review): solid·dry·kiss-yagni·separation·naming·errors·security·testing·comments·workflow·constants-locale.
 - 작업 방식: 세부 작업 하나는 한 번 위임하고 한 번 코드 리뷰로 끝낸다.
@@ -9,9 +9,9 @@
 ## 단계
 
 ### T1 읽기·쓰기·편집 도구
-- 범위: `read_file`·`write_file`·`edit_file`(검색-치환, 다중 일치 실패), 읽기 상한과 구간 읽기.
+- 범위: `read_file`·`write_file`·`edit_file`(검색-치환, 다중 일치 실패), 읽기 상한과 구간 읽기(결정 27·28).
 - 금지: `run_command`, 경로 경계(경계는 T3가 담당).
-- 확인: 다중 일치 실패, 큰 파일 거부, `offset`·`limit` 동작.
+- 확인: 다중 일치 실패, 큰 파일 거부(정본), `offset`·`limit` 동작.
 - 검증: 게이트 3종.
 
 ### T2 목록·검색 도구
@@ -160,4 +160,4 @@ T5 구조 점검 표(`docs/tasks/03/03-file-tools/T5-structure-check-table.md`)�
 - 검증: 게이트 3종.
 
 ## DoD
-AC 1~5 충족, 게이트 3종 통과, Windows·Linux 동등 검증(Windows 로컬·WSL Ubuntu 게이트 3종), `docs/reviews/03/`에 리뷰 PASS 기록, 문서 연쇄 반영 목록 완료, 구조 점검 표 산출물·위반 잔여 같은 계획 이관.
+AC 1~6 충족, 게이트 3종 통과, Windows·Linux 동등 검증(Windows 로컬·WSL Ubuntu 게이트 3종), `docs/reviews/03/`에 리뷰 PASS 기록, 문서 연쇄 반영 목록 완료, 구조 점검 표 산출물·위반 잔여 같은 계획 이관.

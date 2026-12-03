@@ -2,8 +2,6 @@
 
 - 상태: 완료 (초안 2026-11-25. T1~T5 완료, 02-4 작업 단위 전체 리뷰 PASS 2026-11-25. 결정 10·12·13번 기록 완료. 리뷰 기록 `docs/reviews/02/02-4-unit-r1.md`. PR #7로 `feature/client` 병합)
 - 상위 문서: [02-client.md](../../02-client.md)
-- 백업 정본 이식: `C:\Workspace\agent-snap-backup\docs\plans\02-client\02-04-retry\`(done)의 판정 규칙·AC를 그대로 따르고, 경로·결정 번호·연결 문서를 현재 저장소 규칙에 맞췄다.
-
 ## 목적
 
 네트워크 없이 응답 상태, 헤더, 시도 횟수로 다시 시도할지와 대기 시간을 정한다. 판단을 전송과 나눠 두면 시간 의존 없이 단위 테스트로 확인할 수 있고, 적용([02-6](../06/plan.md), 예정)은 이 판단을 부르기만 한다.
@@ -20,7 +18,7 @@
 - Amazon Builders' Library Timouts, retries, and backoff with jitter, AWS SDK retry behavior, Google Cloud retry 전략, Google C++ 재시도 정책: 실무 관례. AWS SDK는 transient base 50ms·throttling base 1,000ms에 Full Jitter, Google C++는 초기 1초·최대 5분·배율 2. Google Cloud는 408·429·5xx·소켓 타임아웃을 재시도 대상으로 본다. 이 계획의 백오프 기본값 1초·상한 30초·배율 2 근거.
 - llama.cpp server README: `/v1/health`가 모델 로딩 중 503과 `Loading model`을 돌려준다. 503 재시도 대상 근거. README가 503을 명시한 자리는 health·slots 엔드포인트이고 chat completions의 503은 그 README에 명시되지 않는다.
 - 참고로만 두고 채택하지 않은 근거: Arolla(NSDI), RetryGuard(arXiv 2511.23278), Scaling Exponential Backoff(JACM 66(1) 2018), Slotted-Aloha Exponential Backoff(ToN 26(1) 2018, 지수 상수 b=1.35가 b=2보다 낫다는 수치), Method overloading the circuit(ICSE 2023), Dispatch Control(arXiv 2611.02926). 프록시·멀티테넌트·서킷 브레이커·공유 자원 이론은 이 세부 작업의 비범위다. 상세는 [docs/research/02-client-retry.md](../../../research/02-client-retry.md)의 참고 근거 절.
-- 백업 결정 계승(현재 번호로 재부여): 한 층 재시도·Full Jitter(10번), 재시도 비대상·입력 매핑·판정 우선순위(12번), HTTP-date 파서 분리(13번). 백업 D14의 세부 경계값은 spec에 그대로 담고 결정으로 따로 남기지 않는다.
+- 결정 계승(현재 번호로 재부여): 한 층 재시도·Full Jitter(10번), 재시도 비대상·입력 매핑·판정 우선순위(12번), HTTP-date 파서 분리(13번). 세부 경계값은 spec에 그대로 담고 결정으로 따로 남기지 않는다.
 
 ## 범위(In)
 

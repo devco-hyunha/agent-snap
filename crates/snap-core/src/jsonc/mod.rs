@@ -8,6 +8,7 @@ pub use edit::edit_jsonc;
 pub use error::JsoncError;
 pub use parse::parse_jsonc;
 pub use save::error::SaveError;
+pub use save::set_force_sync_fail;
 pub use save::write_text_atomic;
 // 편집 창구가 받는 값 타입. 소비자가 같은 이름으로 쓰게 재수출.
 pub use jsonc_parser::cst::CstInputValue;

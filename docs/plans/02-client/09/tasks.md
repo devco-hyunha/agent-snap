@@ -1,6 +1,6 @@
 # 02-9 설정 저장: 작업 계획
 
-- 상태: 완료 (기획 승인 2026-11-28. T1~T5 구현·개별 리뷰 PASS, 잔여 R1~R3 보정 완료. 작업 단위 전체 리뷰 r1 미달(major 1·minor 5) → 보정 → r2 미달(minor 1) → HARNESS 9절로 메인 보정 후 닫음. PR #15로 `feature/client` 병합 2026-11-28)
+- 상태: 완료 (기획 승인 2026-11-28. T1~T5 구현·개별 리뷰 PASS, 잔여 R1~R3 보정 완료. 작업 단위 전체 리뷰 r1 미달(major 1·minor 5) → 보정 → r2 미달(minor 1) → HARNESS 9절로 메인 보정 후 닫음. PR #15로 `feature/client` 병합 2026-11-28. AC 7·자격 권한·저장 순서·`sync_all`은 유지보수 `03-boundary-read-fix` T5·T7·단위 PASS·T11 PASS·`feature/agent` 병합 완료(2026-12-02))
 - 상위 문서: [plan.md](plan.md), [spec.md](spec.md)
 - 하네스 전달: T-파일 `읽을 파일`에 `harness/HARNESS.md`, `AGENTS.md`, `harness/PROJECT_RULES.md`, dev-principles 색인(`.agents/skills/dev-principles/SKILL.md`, Cursor·Claude는 `.claude/skills/…`)을 넣는다.
 - 지정 잎(build·review): solid·dry·kiss-yagni·separation·naming·errors·security·testing·comments·workflow·constants-locale.

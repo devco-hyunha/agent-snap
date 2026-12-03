@@ -3,6 +3,10 @@
 /// 빈 파일 읽기 안내.
 pub const FILE_EMPTY: &str = "File is empty";
 
+/// 기본 읽기 상한 초과 거부. 구간 읽기·검색 안내.
+pub const FILE_READ_OVER_LIMIT: &str =
+    "File exceeds the read limit. Use offset and limit for a range, or grep to search";
+
 /// 마지막 줄 이후 구간 시작 안내. 파일 전체 줄 수를 뒤에 붙임.
 pub const FILE_RANGE_PAST_END: &str = "Range start line is past the last line of the file";
 

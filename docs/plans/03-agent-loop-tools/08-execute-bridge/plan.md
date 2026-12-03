@@ -9,7 +9,7 @@
 
 ## 범위(In)
 
-- `execute` 도구: 스크립트로 읽기 전용 도구(read_file·grep·glob·list_dir)를 조합해 호출하고, 중간 값을 컨텍스트에 안 올린다.
+- `execute` 도구: 스크립트로 읽기 전용 도구(read_file·grep·glob·list_dir)를 조합해 호출하고, 중간 값을 컨텍스트에 안 올린다. 호출 기록·한도·컨텍스트 요약은 결정 33.
 - 엔진: `rquickjs`(기능 `std`+`futures`). ES6 Promise ↔ Rust future 왕복.
 - 승인 게이트 결합: 스크립트 안 쓰기·명령 호출은 03-6 승인 게이트 future를 기다린다. 반복마다 게이트를 거친다.
 - 1차 허용 도구: read_file·grep·glob·list_dir. write_file·edit_file·run_command는 1차에서 닫는다(run_command만 L1 승인).

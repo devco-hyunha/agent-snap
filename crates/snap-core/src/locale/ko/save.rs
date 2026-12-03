@@ -11,8 +11,21 @@ pub const SAVE_CREATE_TEMP_FAILED: &str = "임시 파일을 만들 수 없습니
 /// 임시 파일에 쓰지 못했을 때 문구. 폴더 경로만 붙임.
 pub const SAVE_WRITE_TEMP_FAILED: &str = "임시 파일에 쓸 수 없습니다";
 
+/// 임시 파일을 디스크에 반영하지 못했을 때 문구. 폴더 경로만 붙임.
+pub const SAVE_SYNC_TEMP_FAILED: &str = "임시 파일을 디스크에 반영할 수 없습니다";
+
 /// 원본 교체를 하지 못했을 때 문구. 원본 경로만 붙임. 원본은 그대로 남음.
 pub const SAVE_REPLACE_FAILED: &str = "설정 파일을 교체할 수 없습니다. 원본은 그대로입니다";
+
+/// 자격 파일은 바뀌었는데 설정 파일 교체에 실패했을 때 문구.
+pub const CONFIG_SAVE_PARTIAL_AFTER_CREDENTIALS: &str =
+    "자격 파일은 이미 바뀌었습니다. 설정 파일 저장에 실패했습니다";
+
+/// 새 자격 파일 권한을 좁히지 못했을 때 문구. 경로만 붙임.
+pub const CREDENTIALS_PERMISSION_FAILED: &str = "자격 파일 권한을 설정할 수 없습니다";
+
+/// 새 자격 파일 접근목록을 조립하지 못했을 때 문구. 경로만 붙임.
+pub const CREDENTIALS_ACL_ASSEMBLE_FAILED: &str = "자격 파일 접근목록을 조립할 수 없습니다";
 
 /// 설정 파일을 읽지 못했을 때 저장 문구. 경로만 붙임.
 pub const CONFIG_SAVE_READ_FAILED: &str = "설정 파일을 읽을 수 없어 저장하지 않습니다";

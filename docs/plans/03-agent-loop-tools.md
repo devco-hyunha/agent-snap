@@ -1,6 +1,6 @@
 # 03 에이전트 루프와 도구
 
-- 상태: 진행 (세부 계획 13종·결정 23~26·연구 기록 2종 작성 완료, 문서 리뷰 r5 PASS. 순서 1의 03-1 완료: T1 r2 PASS 2026-11-29, T2 구조 점검은 r1 미달 3건 보정 후 r2 미달(major 1·minor 4) → 문서 정본 보정 완료(HARNESS 9절로 r3 재리뷰는 열지 않음), 잔여 R1·R2는 T3에서 구현 완료·게이트 3종 Windows·WSL 통과, 독립 리뷰 r1 미달 minor 3건 → 문서 보정·코드 확정, PR #18로 `feature/agent` 병합. 순서 2의 03-2 완료: T1 r2 PASS·T2 r3 PASS 2026-11-29, T3 구조 점검 잔여 1건(R1 `run.rs` 책임 동거)은 T4로 구현→r1·r2 미달 보정→코드 확정, 03-2 작업 전체 리뷰 r3 미달 minor 2건→문서·독스트링 보정·코드 확정. PR #20으로 `feature/agent` 병합 완료. 순서 3의 03-3 완료: 파일 도구·검색 도구·비밀 파일 차단 구현, PR #21로 `feature/agent` 병합 완료(2026-12-01). 순서 4의 03-4 완료: 2안 텍스트 프로토콜 폴백 구현, PR #22로 `feature/agent` 병합 완료(2026-12-01). 순서 5의 03-5 완료: 루트 AGENTS.md 읽기·조립 구현, T1 r1·r2·T2 r1·T3 r1 PASS, 작업 단위 종합 리뷰 r1 minor 3건 문서 정정 해소·PASS. PR #23으로 `feature/agent` 병합 완료(2026-12-02). 순서 6의 03-6 완료: `run_command` 도구·L1 승인자 기본 구현·실행 600초/승인 300초 deadline·`Config`의 `agent` 섹션 구현, T1 r1~r5 PASS, T2 구조 점검 전수 표, T3 잔여 2건 해소, 작업 단위 종합 리뷰 r1 미달 3건 문서 보정 해소·PASS. PR #24로 `feature/agent` 병합 완료(2026-12-02). 전 계획 39종에 구조 점검·11잎·Windows·Linux 동등 반영. 리뷰 기록 `docs/reviews/03/03-1-t1-r2.md`·`03-1-t2-r1.md`·`03-1-t2-r2.md`·`03-1-t3-r1.md`·`03-2-t1-r2.md`·`03-2-t2-r3.md`·`03-2-t4-r1-r2.md`·`03-2-full-r3.md`)
+- 상태: 진행 (세부 계획 13종·결정 23~26·연구 기록 2종 작성 완료, 문서 리뷰 r5 PASS. 순서 1~6(03-1~03-6) 완료·PR #18·#20~#24 병합. 유지보수 `03-boundary-read-fix` 완료·T1~T11·단위 PASS `docs/reviews/03/03-boundary-unit-r2.md`·T11 PASS `docs/reviews/03/03-boundary-t11-r2.md`(경계·stdin·큰 파일 거부·열기 보강·키 연동·`.git` 쓰기·자격 권한·저장 순서·`sync_all`·구조 위반 13건 분리·결정 42·43·`PROJECT_RULES` 반영)·`feature/agent` 병합 완료(2026-12-02). 다음 세부 03-7. 전 계획 39종에 구조 점검·11잎·Windows·Linux 동등 반영. 리뷰 기록 `docs/reviews/03/`)
 
 ## 근거(선행 계획 잔여)
 - 02 `tasks.md`의 `## 잔여` 절을 포인터로 따라간다. 잔여 PASS 뒤에 착수한다.
@@ -14,11 +14,11 @@
 - 도구 호출 형식은 모델 프로필로 고른다: 기본은 OpenAI `tools`/`tool_calls`, 로컬 미지원 모델은 텍스트 프로토콜 폴백, `execute`(코드 모드)는 도구 목록을 한 자리에 몰아 넣는 브리지로 둔다.
 - tools(`Tool` 트레이트, 도구당 파일 하나): read_file, write_file, edit_file(정확한 문자열 교체, 일치가 하나가 아니면 이유를 담아 실패), list_dir, glob, grep, run_command.
 - 작업 폴더 경계: `..`, 절대 경로, 심볼릭 링크로 작업 폴더 밖에 쓰는 것을 거부한다.
-- 승인·실행은 CLI가 주입하는 승인자 인터페이스로 분리한다(이후 자동화 단계 교체 가능). 기본 승인자는 명령마다 확인한다. 승인 요청은 도구 이름이 아니라 동작 단위(명령 실행·stdin 쓰기·파일 수정·도구 호출)로 쪼개서 밝힌다. (근거: `docs/research/01-coding-agent-survey.md`)
+- 승인·실행은 CLI가 주입하는 승인자 인터페이스로 분리한다(이후 자동화 단계 교체 가능). 기본 승인자는 명령마다 확인한다. 승인 요청은 도구 이름이 아니라 동작 단위(명령 실행·파일 수정·도구 호출)로 쪼개서 밝힌다. (근거: `docs/research/01-coding-agent-survey.md`)
 - 셸/`run_command` 실행 deadline(기본 600초, 설정으로 변경 가능).
 - 대화형 승인 응답 deadline(기본 300초, 만료 시 거부).
 - 명령 중단·deadline 만료 시 프로세스 트리 종료(플랫폼별; Windows Job Object 우선).
-- 도구 출력이 길면 잘라서 전달한다.
+- 도구·검색 결과를 모델에 넘기기 전 글자 상한은 8,192자다(결정 28). 넘으면 잘라서 전달한다.
 - 작은 로컬 모델에 맞춘 짧은 시스템 프롬프트를 쓴다.
 - `snap run "<과제>"` 단발 실행.
 - 단발 호출의 작업 명세는 사용자 원문을 보존하고 목표·입력·완료 조건만 담는다.
@@ -50,8 +50,19 @@
 | 24 | 도구 격리 보류와 경계·비밀 차단, 승인 정책 | [../decisions/D24-tool-isolation-approval.md](../decisions/D24-tool-isolation-approval.md) |
 | 25 | 호출 형식 3갈래 채택과 전환 감지(`tool_call_form`) | [../decisions/D25-tool-call-form-combo.md](../decisions/D25-tool-call-form-combo.md) |
 | 26 | `execute` 브리지 엔진 선택 | [../decisions/D26-execute-bridge-engine.md](../decisions/D26-execute-bridge-engine.md) |
+| 27 | `read_file` 읽기 상한(줄 2,000 + 바이트 50KiB)·기본 읽기 거부 | [../DECISIONS.md](../DECISIONS.md) · 03-3 |
+| 28 | 도구·검색 결과 글자 상한 8,192자 | [../DECISIONS.md](../DECISIONS.md) · 03-3 |
+| 29 | 백그라운드 wake 주기 기본 30초 | [../DECISIONS.md](../DECISIONS.md) · 03-9 |
+| 30 | 승인 규칙 저장 보안(패턴만·비밀 조각 거부) | [../DECISIONS.md](../DECISIONS.md) · 03-10 |
+| 31 | 체크포인트 커밋 기준(승인 연동) | [../DECISIONS.md](../DECISIONS.md) · 03-11 |
+| 32 | 심볼 도구 7종 | [../DECISIONS.md](../DECISIONS.md) · 03-12 |
+| 33 | `execute` 스크립트 기록·한도·컨텍스트 요약 | [../DECISIONS.md](../DECISIONS.md) · 03-8 |
+| 34 | 백그라운드 상태 3구분 | [../DECISIONS.md](../DECISIONS.md) · 03-9 |
+| 35 | 스트림 델타 누적 단일 경로 | [../DECISIONS.md](../DECISIONS.md) |
+| 36~41 | 자격 권한·`.git` 쓰기·저장 순서·`sync_all`·stdin 차단·N1 미적용·N7 이관 | [../DECISIONS.md](../DECISIONS.md) · 유지보수 `03-boundary-read-fix`(T1~T11·단위 PASS·T11 PASS·`feature/agent` 병합 완료(2026-12-02)) |
+| 42~43 | 리뷰 확인 단위 표·착수 전 점검 게이트 | [../DECISIONS.md](../DECISIONS.md) · `harness/PROJECT_RULES.md` 반영 |
 
-인덱스: [../DECISIONS.md](../DECISIONS.md)
+인덱스: [../DECISIONS.md](../DECISIONS.md). 결정 27~43 본문은 인덱스 표를 정본으로 본다.
 
 ## 반영할 연구
 - 도구는 최소·구조화하고 실패 시 짧은 오류를 돌려준다(SWE-agent 2405.15793).
@@ -108,6 +119,7 @@
 - 마지막 단계는 항상 `구조 점검`으로 둔다. 커밋되지 않은 모든 작업 파일을 파일·함수·폴더 단위로 PROJECT_RULES 개발 규칙에 견줘 표로 남긴다. 기능 단위 통과로 갈음하지 않는다. 점검 항목은 PROJECT_RULES 개발 규칙의 구조 점검 항목을 따른다. 대상 목록을 표 앞에 적고, 파일마다 나열한 항목·책임 묶음·책임 개수·위반 여부를 한 줄로 채운다. 100줄 초과 파일은 SRP 검토 판단 근거를 남긴다.
 - Windows·Linux 동등: 지원 대상은 Windows와 Linux 동등이고 같은 커밋에서 서로 한 번씩 검증한다. Windows는 로컬 게이트 3종, Linux는 `wsl -d Ubuntu -- bash -lc`로 게이트 3종을 돌린다. `.rs`를 바꾼 작업은 양쪽 검증을 DoD에 둔다.
 - 공통 DoD: 그 세부 작업의 AC를 충족한다. 검증 명령이 통과한다. Windows·Linux 동등 검증을 마쳤다. `docs/RESEARCH.md` 적용 위치를 갱신했다. 코드 품질 리뷰(review-harness 체크리스트와 dev-principles 2~11절, 테스트 코드 포함)가 PASS했고 기록이 `docs/reviews/03/`에 있다. 구조 점검 표 산출물이 있고 위반 잔여를 같은 계획 잔여로 이관했다.
+- AC-코드 대조: 리뷰는 spec.md의 AC 한 줄과 그 AC를 검증하는 시험 코드의 단정을 한 줄씩 견줘 표로 남긴다. AC가 "거부"를 말하는데 시험이 "잘림"이나 "성공"을 단정하면 미달로 본다. AC에 없는 동작(경계·입력 차단·상한)은 spec에 AC로 적혀 있는지 먼저 확인하고, 없으면 계획 결함으로 같은 계획 잔여에 남긴다.
 
 ## AC
 1. 모의 서버 시나리오에서 도구 호출 → 결과 전달 → 최종 답 루프가 끝까지 돈다.

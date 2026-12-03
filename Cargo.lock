@@ -1448,6 +1448,7 @@ dependencies = [
  "ignore",
  "jsonc-parser",
  "reqwest",
+ "same-file",
  "serde",
  "serde_json",
  "tempfile",
