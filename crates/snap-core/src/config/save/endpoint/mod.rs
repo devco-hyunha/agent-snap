@@ -1,19 +1,25 @@
-//! `snap.jsonc`의 `endpoints`에 엔드포인트를 추가·수정·삭제함.
+//! `snap.jsonc`의 `endpoints`에 엔드포인트를 추가·수정함.
 //! 저장 검증은 `save_config`, 항목 선택은 `select`. 키 칸은 만들지 않음.
+//! 이름 변경·삭제의 자격 연동 준비는 `linked`.
+
+mod linked;
+
+use std::path::Path;
 
 use jsonc_parser::cst::CstInputValue;
-use std::path::Path;
 
 use crate::config::save::error::ConfigSaveError;
 use crate::config::save::keys::BASE_URL_KEY;
 use crate::config::save::keys::KIND_KEY;
 use crate::config::save::keys::NAME_KEY;
 use crate::config::save::select::endpoints_array;
-use crate::config::save::select::find_endpoint;
 use crate::config::save::select::find_endpoint_object;
 use crate::config::save::select::replace_fields;
 use crate::config::save::validated::save_config;
 use crate::config::snap_file_in;
+
+pub use linked::remove_endpoint;
+pub use linked::rename_endpoint;
 
 /// 이름·주소·`kind`로 `endpoints` 끝에 항목을 더함.
 pub fn add_endpoint(
@@ -45,18 +51,6 @@ pub fn update_endpoint(
         let array = endpoints_array(object, &error_path)?;
         let target = find_endpoint_object(&array, &target_name)?;
         replace_fields(&target, &fields);
-        Ok(())
-    })
-}
-
-/// 같은 이름 항목을 배열에서 제거함.
-pub fn remove_endpoint(config_dir: &Path, name: &str) -> Result<(), ConfigSaveError> {
-    let target_name = name.trim().to_owned();
-    let error_path = snap_file_in(config_dir);
-    save_config(config_dir, move |object| {
-        let array = endpoints_array(object, &error_path)?;
-        let target = find_endpoint(&array, &target_name)?;
-        target.remove();
         Ok(())
     })
 }

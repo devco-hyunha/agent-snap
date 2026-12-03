@@ -11,7 +11,10 @@ use crate::locale::save::CONFIG_SAVE_ENDPOINT_NOT_FOUND;
 use crate::locale::save::CONFIG_SAVE_ENDPOINTS_NOT_ARRAY;
 use crate::locale::save::CONFIG_SAVE_MODEL_NOT_FOUND;
 use crate::locale::save::CONFIG_SAVE_MODELS_NOT_ARRAY;
+use crate::locale::save::CONFIG_SAVE_PARTIAL_AFTER_CREDENTIALS;
 use crate::locale::save::CONFIG_SAVE_READ_FAILED;
+use crate::locale::save::CREDENTIALS_ACL_ASSEMBLE_FAILED;
+use crate::locale::save::CREDENTIALS_PERMISSION_FAILED;
 
 /// 설정 저장 실패 상태. 검증 거부는 기존 검증 오류를 그대로 씀.
 #[derive(Debug, Error)]
@@ -88,6 +91,30 @@ pub enum ConfigSaveError {
     #[error("{CONFIG_SAVE_API_KEYS_NOT_OBJECT}: {path}")]
     ApiKeysNotObject {
         /// 자격 파일 경로.
+        path: String,
+    },
+
+    /// 자격 파일은 바뀌었는데 설정 파일 저장에 실패함.
+    #[error("{CONFIG_SAVE_PARTIAL_AFTER_CREDENTIALS}: {source}")]
+    PartialAfterCredentials {
+        /// 설정 저장 실패 원인.
+        #[source]
+        source: Box<ConfigSaveError>,
+    },
+
+    /// 새 자격 파일 권한을 좁히지 못함. 경로와 도구 메시지를 밝힘.
+    #[error("{CREDENTIALS_PERMISSION_FAILED}: {path} ({detail})")]
+    CredentialsPermission {
+        /// 권한을 좁히지 못한 자격 파일 경로.
+        path: String,
+        /// 권한 도구가 낸 짧은 실패 메시지. 도구 이름과 종료 코드만 둠.
+        detail: String,
+    },
+
+    /// 새 자격 파일 접근목록을 조립하지 못함. 경로만 밝힘.
+    #[error("{CREDENTIALS_ACL_ASSEMBLE_FAILED}: {path}")]
+    CredentialsAclAssemble {
+        /// 접근목록 조립에 걸린 자격 파일 경로.
         path: String,
     },
 }

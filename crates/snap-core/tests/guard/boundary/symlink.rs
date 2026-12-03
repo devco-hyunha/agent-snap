@@ -1,6 +1,7 @@
-//! 심볼릭 링크 경계 시험. 링크 대상이 작업 폴더 밖이면 읽기·쓰기를 거부하는지 확인함.
+//! 심볼릭 링크 경계 시험. 작업 폴더 밖을 가리키는 링크만 확인함.
 //!
 //! 링크 만들기 권한이 없는 환경에서는 시험을 건너뜀.
+//! 작업 폴더 안 링크 열기 거부는 `open/inside`에 둠.
 
 use serde_json::json;
 
@@ -34,28 +35,6 @@ fn read_rejects_symlink_pointing_outside_working_folder() {
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),
         "symlink outside the working folder is rejected: {outcome}"
-    );
-}
-
-#[test]
-fn read_accepts_symlink_pointing_inside_working_folder() {
-    let workspace = crate::materials::Workspace::new();
-    let target = workspace.write_file("inside.txt", "안 본문");
-    if workspace
-        .link_in_working("inner-link.txt", &target)
-        .is_none()
-    {
-        return;
-    }
-    let config = config();
-    let approver = approver();
-    let context = context_of(&workspace, &config, &approver);
-
-    let outcome = ReadFile.execute(&context, &json!({"path": "inner-link.txt"}));
-
-    assert!(
-        !matches!(outcome, ToolOutcome::Failure { .. }),
-        "symlink inside the working folder is allowed: {outcome}"
     );
 }
 

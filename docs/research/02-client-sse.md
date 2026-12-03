@@ -36,7 +36,7 @@
 
 - 링크: [OpenRouter Streaming](https://openrouter.ai/docs/api/reference/streaming)
 - 핵심: 연결 유지를 위해 `: OPENROUTER PROCESSING` 같은 주석 줄을 보낸다. 헤더 이후 오류는 HTTP 200 안에서 최상위 `error` 객체와 `finish_reason: "error"`를 가진 data 청크로 오고, 그 뒤 스트림이 끝난다.
-- 신규(백업 조사에 없던 것): usage 청크가 빈 `delta`로 `finish_reason`을 되풀이해 보내고, 마지막 `finish_reason`이 두 번 나타난다(회계 프레임). usage는 마지막 청크에만 들어온다.
+- 신규(이전 조사에 없던 것): usage 청크가 빈 `delta`로 `finish_reason`을 되풀이해 보내고, 마지막 `finish_reason`이 두 번 나타난다(회계 프레임). usage는 마지막 청크에만 들어온다.
 - 적용: 02-3(주석 줄 무시, 최상위 `error` 청크는 스트림 오류로 종료, usage는 값으로 읽고 `finish_reason` 되풀이는 내용 중복 없이 사용량만 반영).
 - 관련 작업: 02-3
 

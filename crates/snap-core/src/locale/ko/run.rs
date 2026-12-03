@@ -3,9 +3,6 @@
 /// 승인 요청 동작 단위 문구. 명령 실행을 밝힘.
 pub const APPROVAL_ACTION_COMMAND: &str = "명령 실행";
 
-/// 승인 요청 동작 단위 문구. stdin 쓰기를 밝힘.
-pub const APPROVAL_ACTION_STDIN: &str = "표준 입력 쓰기";
-
 /// 승인자 거부 문구. 승인자가 승인을 거부했음을 밝힘.
 pub const APPROVAL_REJECTED: &str = "승인자가 거부했습니다";
 
@@ -23,9 +20,6 @@ pub const RUN_COMMAND_SCHEMA_COMMAND: &str = "작업 폴더에서 실행할 셸 
 
 /// `run_command` 스키마의 `working_dir` 설명.
 pub const RUN_COMMAND_SCHEMA_WORKING_DIR: &str = "명령 실행 기준 폴더(생략하면 작업 폴더)";
-
-/// `run_command` 스키마의 `stdin` 설명.
-pub const RUN_COMMAND_SCHEMA_STDIN: &str = "표준 입력을 여는 여부(기본 false)";
 
 /// `run_command` 실행 시작 실패 문구. 명령 문자열을 뒤에 붙임.
 pub const RUN_COMMAND_FAILED: &str = "명령을 시작할 수 없습니다";

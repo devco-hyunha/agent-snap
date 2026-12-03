@@ -8,3 +8,9 @@ pub const GUARD_OUTSIDE_WORKING: &str =
 
 /// 차단한 파일을 거부할 때 문구.
 pub const GUARD_SECRET_FILE: &str = "The file is not handled by file tools, so it was not handled";
+
+/// 링크·재파점·자리 불일치로 열기를 거부할 때 문구.
+pub const GUARD_OPEN_DENIED: &str = "The path could not be opened safely, so it was not handled";
+
+/// `.git` 경로 쓰기를 거부할 때 문구.
+pub const GUARD_GIT_WRITE: &str = "Writing under .git paths is not allowed";

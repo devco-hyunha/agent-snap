@@ -15,3 +15,6 @@ pub const LONG_COMMAND: &str = "sleep 10";
 pub fn long_output_command(lines: usize) -> String {
     format!("for i in $(seq 1 {lines}); do echo {LONG_LINE}; done")
 }
+
+/// 표준 입력을 읽는 짧은 표준 명령. 입력이 닫히면 바로 끝남.
+pub const STDIN_READ_COMMAND: &str = "cat";

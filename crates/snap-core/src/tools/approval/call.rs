@@ -8,19 +8,26 @@ use std::time::Duration;
 use serde_json::Value;
 
 use crate::consts::arguments::COMMAND_KEY;
-use crate::consts::arguments::STDIN_KEY;
 use crate::consts::arguments::WORKING_DIR_KEY;
+use crate::locale::run::APPROVAL_ACTION_COMMAND;
 use crate::locale::run::APPROVAL_CANCELLED;
 use crate::locale::run::APPROVAL_EXPIRED;
 use crate::locale::run::APPROVAL_MISSING;
 use crate::locale::run::APPROVAL_REJECTED;
-use crate::tools::approval::action::command_action;
 use crate::tools::approval::action_type::ApprovalAction;
 use crate::tools::approval::gate::await_approval;
 use crate::tools::approval::result::Approval;
 use crate::tools::context::ToolContext;
-use crate::tools::support::arguments::has_true_flag;
 use crate::tools::tool::Tool;
+
+/// 명령 실행 확인 요청 동작 단위. 명령 문자열과 작업 디렉터리를 그대로 밝힘.
+pub fn command_action(command: &str, working_dir: &str) -> ApprovalAction {
+    ApprovalAction {
+        description: APPROVAL_ACTION_COMMAND.to_owned(),
+        command: command.to_owned(),
+        working_dir: working_dir.to_owned(),
+    }
+}
 
 /// 쓰기·실행 도구의 승인 결과. 쓰기 외는 승인으로 돌려줌.
 /// 승인 표식이 있으면 소비하고 승인자를 거치지 않음(호출 단위).
@@ -68,7 +75,7 @@ fn approval_action(
     context: &ToolContext<'_>,
 ) -> ApprovalAction {
     let (command, working_dir) = command_fields(tool, arguments, context);
-    command_action(&command, &working_dir, has_true_flag(arguments, STDIN_KEY))
+    command_action(&command, &working_dir)
 }
 
 /// 명령 문자열·작업 디렉터리. 인자가 없으면 도구 설명과 컨텍스트 작업 폴더를 밝힘.

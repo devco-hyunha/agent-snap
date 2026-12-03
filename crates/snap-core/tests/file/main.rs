@@ -7,6 +7,7 @@ mod approver;
 mod shared;
 
 mod edit;
+mod git;
 mod materials;
 mod read;
 mod write;

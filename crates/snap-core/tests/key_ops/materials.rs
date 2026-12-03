@@ -6,6 +6,9 @@ use std::path::PathBuf;
 /// 자격 파일 이름.
 const CREDENTIALS_FILE: &str = "credentials.jsonc";
 
+/// 키가 둘 있는 자격 파일 텍스트.
+pub(crate) const TWO_KEYS: &str = "{\n  \"api_keys\": {\n    \"local\": \"local-value\",\n    \"studio\": \"studio-value\"\n  }\n}";
+
 /// 시험 폴더에 `snap` 설정 폴더를 만들고 자격 파일을 쓴 뒤 설정 폴더 경로를 돌려줌.
 #[allow(clippy::expect_used)]
 pub(crate) fn write_credentials(base: &Path, text: &str) -> PathBuf {

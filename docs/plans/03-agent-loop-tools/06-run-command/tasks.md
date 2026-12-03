@@ -1,6 +1,6 @@
 # 03-6 작업 계획
 
-- 상태: 완료 (T1 r5 PASS, T2 완료, T3 해소, 작업 단위 전체 리뷰 PASS. PR #24로 `feature/agent` 병합 완료 2026-12-02)
+- 상태: 완료 (T1 r5 PASS, T2 완료, T3 해소, 작업 단위 전체 리뷰 PASS. PR #24로 `feature/agent` 병합 완료 2026-12-02. 경계·stdin은 유지보수 `03-boundary-read-fix` T2·결정 40·단위 PASS·T11 PASS·`feature/agent` 병합 완료(2026-12-02))
 - 하네스 전달: T-파일 `읽을 파일`에 `harness/HARNESS.md`, `AGENTS.md`, `harness/PROJECT_RULES.md`, dev-principles 색인(`.claude/skills/dev-principles/SKILL.md`)을 넣는다.
 - 지정 잎(build·review): solid·dry·kiss-yagni·separation·naming·errors·security·testing·comments·workflow·constants-locale.
 - 작업 방식: 세부 작업 하나는 한 번 위임하고 한 번 코드 리뷰로 끝낸다.
@@ -46,4 +46,8 @@
 가짜 승인자를 주입하고 네트워크 없이 확인한다. 실제 명령 실행이 필요한 시험은 짧은 표준 명령만 쓰고 임시 스크립트를 만들지 않는다.
 
 ## DoD
-AC 1~9 충족, 게이트 3종 통과, Windows·Linux 동등 검증(Windows 로컬·WSL Ubuntu 게이트 3종), `docs/reviews/03/`에 리뷰 PASS 기록, 문서 연쇄 반영 목록 완료, 구조 점검 표 산출물·위반 잔여 같은 계획 이관.
+AC 1~11 충족, 게이트 3종 통과, Windows·Linux 동등 검증(Windows 로컬·WSL Ubuntu 게이트 3종), `docs/reviews/03/`에 리뷰 PASS 기록, 문서 연쇄 반영 목록 완료, 구조 점검 표 산출물·위반 잔여 같은 계획 이관.
+
+## 유지보수 연결
+- 경계·stdin 보정: `docs/plans/maintenance/03-boundary-read-fix/plan.md` T2, 결정 40.
+- 문서 정합: 같은 유지보수 T6.

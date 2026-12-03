@@ -1,16 +1,24 @@
 //! `write_file` 도구. 파일 본문을 통째로 쓰고 부모 폴더를 만듦.
 //! 부분 변경은 `edit_file`. 성공 안내에 그 사실을 붙임.
 
+use std::io::Write as _;
+
 use serde_json::Value;
 use serde_json::json;
 
 use crate::consts::arguments::CONTENT_KEY;
 use crate::locale::file::FILE_SCHEMA_CONTENT;
 use crate::locale::file::FILE_SCHEMA_PATH;
+use crate::locale::guard::GUARD_GIT_WRITE;
+use crate::locale::guard::GUARD_OPEN_DENIED;
+use crate::tools::OpenDenied;
 use crate::tools::Tool;
 use crate::tools::ToolContext;
 use crate::tools::ToolOutcome;
+use crate::tools::failure;
+use crate::tools::guard::OpenPath;
 use crate::tools::guard::guarded_path;
+use crate::tools::guard::is_git_path;
 use crate::tools::success;
 use crate::tools::support::texts::missing_argument_failure;
 use crate::tools::support::texts::write_failure;
@@ -48,13 +56,29 @@ impl Tool for WriteFile {
             Ok(path) => path,
             Err(outcome) => return outcome,
         };
+        if is_git_path(&path) {
+            return failure(GUARD_GIT_WRITE.to_owned());
+        }
         let Some(content) = arguments.get(CONTENT_KEY).and_then(Value::as_str) else {
             return missing_argument_failure(CONTENT_KEY);
         };
         let created = !path.exists();
-        match crate::jsonc::write_text_atomic(&path, content) {
+        if let Some(parent) = path.parent()
+            && std::fs::create_dir_all(parent).is_err()
+        {
+            return write_failure(&path);
+        }
+        let opened = OpenPath::from_guarded(context.working_dir, path.clone());
+        let write_result = if created {
+            opened
+                .create_exclusive()
+                .and_then(|mut file| file.write_all(content.as_bytes()).map_err(|_| OpenDenied))
+        } else {
+            opened.write_text(content)
+        };
+        match write_result {
             Ok(()) => success(write_success_text(&path, created)),
-            Err(_) => write_failure(&path),
+            Err(_) => failure(GUARD_OPEN_DENIED.to_owned()),
         }
     }
 }

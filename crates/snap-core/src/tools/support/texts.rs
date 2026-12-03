@@ -7,7 +7,6 @@ use crate::locale::file::FILE_EDIT_DONE;
 use crate::locale::file::FILE_EMPTY_ARGUMENT;
 use crate::locale::file::FILE_INVALID_NUMBER;
 use crate::locale::file::FILE_MISSING_ARGUMENT;
-use crate::locale::file::FILE_READ_FAILED;
 use crate::locale::file::FILE_WRITE_CREATED;
 use crate::locale::file::FILE_WRITE_FAILED;
 use crate::locale::file::FILE_WRITE_PARTIAL_HINT;
@@ -18,11 +17,6 @@ use crate::tools::failure;
 /// path 인자 결손 실패. 인자 이름만 밝힘.
 pub fn missing_path_failure() -> ToolOutcome {
     failure(format!("{FILE_MISSING_ARGUMENT}: {PATH_KEY}"))
-}
-
-/// 파일 읽기 실패. 경로 표시만 밝힘.
-pub fn read_failure(path: &Path) -> ToolOutcome {
-    failure(format!("{FILE_READ_FAILED}: {}", path.display()))
 }
 
 /// 파일 쓰기 실패. 경로 표시만 밝힘.

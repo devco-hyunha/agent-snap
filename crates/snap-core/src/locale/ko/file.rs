@@ -3,6 +3,10 @@
 /// 빈 파일 읽기 안내.
 pub const FILE_EMPTY: &str = "파일이 비어 있습니다";
 
+/// 기본 읽기 상한 초과 거부. 구간 읽기·검색 안내.
+pub const FILE_READ_OVER_LIMIT: &str =
+    "파일이 읽기 상한을 넘습니다. offset·limit으로 구간을 읽거나 grep으로 검색하세요";
+
 /// 마지막 줄 이후 구간 시작 안내. 파일 전체 줄 수를 뒤에 붙임.
 pub const FILE_RANGE_PAST_END: &str = "구간 시작 줄이 파일 마지막 줄보다 뒤입니다";
 

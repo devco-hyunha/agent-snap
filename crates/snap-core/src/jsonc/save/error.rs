@@ -6,6 +6,7 @@ use crate::locale::save::SAVE_CREATE_FOLDER_FAILED;
 use crate::locale::save::SAVE_CREATE_TEMP_FAILED;
 use crate::locale::save::SAVE_NO_FOLDER;
 use crate::locale::save::SAVE_REPLACE_FAILED;
+use crate::locale::save::SAVE_SYNC_TEMP_FAILED;
 use crate::locale::save::SAVE_WRITE_TEMP_FAILED;
 
 /// JSONC 저장 실패. 경로만 밝힘.
@@ -35,6 +36,13 @@ pub enum SaveError {
     /// 임시 파일에 쓰지 못함.
     #[error("{SAVE_WRITE_TEMP_FAILED}: {path}")]
     WriteTemp {
+        /// 임시 파일이 있던 폴더 경로.
+        path: String,
+    },
+
+    /// 임시 파일을 디스크에 반영하지 못함.
+    #[error("{SAVE_SYNC_TEMP_FAILED}: {path}")]
+    SyncTemp {
         /// 임시 파일이 있던 폴더 경로.
         path: String,
     },

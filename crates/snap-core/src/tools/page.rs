@@ -1,4 +1,4 @@
-//! 읽기 페이지 상한. 줄·바이트 상한과 잘림 글자 수 계산.
+//! 읽기 페이지 상한. 줄·바이트 상한·초과 판별과 잘림 글자 수 계산.
 
 use crate::consts::read::READ_MAX_BYTES;
 use crate::consts::read::READ_MAX_LINES;
@@ -7,6 +7,14 @@ use crate::locale::file::FILE_RANGE_PAST_END;
 use crate::tools::ToolOutcome;
 use crate::tools::failure;
 use crate::tools::success;
+
+/// 본문이 읽기 줄·바이트 상한 중 하나라도 넘는지 판별함.
+pub(crate) fn exceeds_read_limits(text: &str) -> bool {
+    if text.len() > READ_MAX_BYTES {
+        return true;
+    }
+    text.split('\n').count() > READ_MAX_LINES
+}
 
 /// 텍스트에서 `offset`줄부터 `limit`줄까지 읽고 두 축 상한을 적용함.
 ///

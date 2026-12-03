@@ -14,14 +14,13 @@ use crate::jsonc::edit_jsonc;
 use crate::jsonc::parse_jsonc;
 use crate::jsonc::write_text_atomic;
 
-/// 읽고 편집한 뒤 검사 통과 때만 원자 저장.
-/// 검사 실패·편집 실패면 파일을 건드리지 않음.
-pub(crate) fn save_validated(
+/// 읽고 편집·검사까지 마친 본문. 디스크는 건드리지 않음.
+pub(crate) fn prepare_validated(
     path: &Path,
     read: impl FnOnce(&Path) -> Result<String, ConfigSaveError>,
     edit: impl FnOnce(&CstObject) -> Result<(), ConfigSaveError>,
     check: impl FnOnce(&Value) -> Result<(), ConfigSaveError>,
-) -> Result<(), ConfigSaveError> {
+) -> Result<String, ConfigSaveError> {
     let text = read(path)?;
     let edit_failure = RefCell::new(None);
     let edited = edit_jsonc(&text, |object| {
@@ -37,6 +36,18 @@ pub(crate) fn save_validated(
     }
     let value = parse_jsonc(&edited).map_err(|e| ConfigSaveError::Jsonc(Box::new(e)))?;
     check(&value)?;
+    Ok(edited)
+}
+
+/// 읽고 편집한 뒤 검사 통과 때만 원자 저장.
+/// 검사 실패·편집 실패면 파일을 건드리지 않음.
+pub(crate) fn save_validated(
+    path: &Path,
+    read: impl FnOnce(&Path) -> Result<String, ConfigSaveError>,
+    edit: impl FnOnce(&CstObject) -> Result<(), ConfigSaveError>,
+    check: impl FnOnce(&Value) -> Result<(), ConfigSaveError>,
+) -> Result<(), ConfigSaveError> {
+    let edited = prepare_validated(path, read, edit, check)?;
     write_text_atomic(path, &edited).map_err(|e| ConfigSaveError::Save(Box::new(e)))
 }
 

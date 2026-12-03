@@ -32,6 +32,8 @@ pub use context::ToolContext;
 pub use edit::EditFile;
 pub use glob::GlobPaths;
 pub use grep::GrepText;
+pub use guard::OpenDenied;
+pub use guard::verify_opened_location;
 pub use list_dir::ListDir;
 pub use outcome::failure;
 pub use outcome::success;
