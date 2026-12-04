@@ -30,3 +30,9 @@ pub const RUN_COMMAND_STATUS_MARK: &str = "Exit code";
 
 /// `run_command` 실행 기한 초과 표시 문구. 백그라운드 전환 표시로 넘김.
 pub const RUN_COMMAND_EXPIRED: &str = "Run deadline passed, background transition";
+
+/// `run_command` 명령 중단 표시 문구. 루프 취소를 받아 트리를 끝냄.
+pub const RUN_COMMAND_CANCELLED: &str = "Command stopped";
+
+/// `run_command` 트리 종료 실패 문구. 트리를 끝내지 못했음을 밝힘.
+pub const RUN_COMMAND_KILL_FAILED: &str = "Failed to end the command process tree";

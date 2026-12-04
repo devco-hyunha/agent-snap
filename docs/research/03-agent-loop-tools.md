@@ -182,6 +182,41 @@
 - Job Object는 할당 이후의 하위 프로세스를 상속으로 담는다. 셸보다 먼저 Job Object를 만든다. 정리 범위는 셸과 그 하위 프로세스다.
 - 03-7에서는 정리 범위를 유지하기 위해 프로세스 그룹 이탈을 허용하는 옵션(`JOB_OBJECT_LIMIT_BREAKAWAY_OK`·`JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK`)을 적용하지 않는다. 실행 시간이 지난 명령의 백그라운드 전환은 03-9에서 다룬다.
 
+## 03-7 저수준 크레이트 비교
+
+확인: 2026-12-03. 수치는 crates.io API를 직접 열어 확인했다.
+
+- 후보 비교(직접 확인 수치):
+  - `windows-sys` 0.101.0: MIT OR Apache-2.0, MSRV 1.85, 의존 1개(`windows-link`), 패키지 2.52MB. features에 `Win32_System_JobObjects`·`Win32_Foundation`·`Win32_Security` 실재. 호출은 전부 `unsafe fn`이라 `unsafe` 블록 필요.
+  - `windows` 0.101.0: MIT OR Apache-2.0, MSRV 1.85, 의존 6개(`windows-core`·`windows-collections`·`windows-future`·`windows-numerics`·`windows-reference`·`windows-time`), 패키지 9.48MB. `Result` 래퍼를 주지만 `unsafe fn` 호출은 그대로 남는다.
+  - `libc` 0.2.191: MIT OR Apache-2.0. Linux 그룹 시그널(`killpg`·`setpgid`·`setsid`)을 부를 수 있다. Windows Job Object는 없다.
+  - `nix` 0.32.0: MIT, 의존 5개(`libc` 포함). `killpg`가 안전 API인 `Result<()>`로 나온다. Windows는 다룰 수 없다.
+- 채택: `windows-sys`(Windows Job Object) + `libc`(Linux 그룹 시그널). 기각: `windows`(무게·`unsafe` 이득 미미), `nix`(Linux는 `std`의 `process_group`으로 충분), `libc` 단독 + Windows 자체 FFI(FFI 선언 부담).
+- 사례 조사(직접 열어 확인한 파일만):
+  - Codex CLI: [win/job.rs](https://github.com/openai/codex/blob/main/codex-rs/utils/pty/src/win/job.rs) — `winapi`로 Job Object 날호출 직접 조립. `CreateJobObjectW` → `SetInformationJobObject` → `AssignProcessToJobObject` → `NtResumeProcess` 순서. 두 갈래를 둔다: `create()`는 `KILL_ON_JOB_CLOSE | BREAKAWAY_OK`(백그라운드 보존용), `create_without_breakaway()`는 `KILL_ON_JOB_CLOSE`만(이탈 차단용). snap 03-7은 후자와 같은 경로다. `assign_process` 주석이 "할당은 이미 만들어진 하위에 소급 적용되지 않는다"로 Job Object를 셸보다 먼저 만드는 근거를 밝힌다. `JobObject`을 소유 구조체로 두고 `Drop` 정리를 별도 타입(`TerminateOnDrop`)으로 둔다.
+  - Zed: [pty_info.rs](https://github.com/zed-industries/zed/blob/main/crates/terminal/src/pty_info.rs) — `windows` 크레이트(`GetProcessId`) + `libc::killpg`(SIGKILL·SIGTERM). Job Object는 안 쓴다. PTY foreground 그룹 기준.
+  - gptme: [shell.py](https://github.com/gptme/gptme/blob/main/gptme/tools/shell.py) — `start_new_session=True`(POSIX)로 새 그룹을 만들고 `os.killpg`로 SIGTERM → SIGKILL. 파일 앞머리에 "POSIX만 해당, Windows에는 프로세스 그룹 승격 경로 없음"을 명시.
+  - Amazon Q CLI: [execute/windows.rs](https://github.com/aws/amazon-q-developer-cli/blob/main/crates/chat-cli/src/cli/chat/tools/execute/windows.rs) — Job Object 없이 `tokio::process::Command`만. 트리 종료 코드 없음.
+  - Aider: [run_cmd.py](https://github.com/Aider-AI/aider/blob/main/aider/run_cmd.py) — `subprocess` + `psutil`(부모 이름 확인용). 트리 종료 구현 없음.
+  - Claude Code: [Interactive mode 문서](https://code.claude.com/docs/en/interactive-mode) — `setsid`로 빠진 자식까지 종료한다고 명시. 구현 코드는 비공개.
+  - OpenCode: 조사 서브가 제시한 `packages/core/src/shell.ts`·`packages/opencode/src/shell.ts` 두 경로를 직접 열었으나 404로 확인되지 않았다. 근거로 쓰지 않는다.
+- 교훈: Job Object를 쓰는 에이전트는 Codex뿐이고 그마저 날호출을 직접 조립한다. 안전 래퍼를 쓰는 에이전트는 사실상 없다. snap의 `unsafe_code = "forbid"`를 좁게 푸는 결정(결정 44)이 필요하다.
+- Codex에서 얻은 추가 설계 근거: Job Object는 소유 구조체로 만들고(`Drop`에서 정리), 할당은 하위에 소급 적용되지 않으므로 셸을 세운 뒤 즉시 할당한다. snap은 breakaway를 걸지 않는 쪽(`create_without_breakaway`와 같은 플래그)을 쓴다.
+
+## 03-7 Linux 종료 경로 조사 (PR_SET_PDEATHSIG)
+
+확인: 2026-12-03. man-pages·std 문서·저장소 원문을 직접 열어 확인했다.
+
+- 신호 대상: `PR_SET_PDEATHSIG`는 "부모 프로세스"가 아니라 그 자식을 만든 스레드 종료에 묶인다. 공식 매뉴얼 CAVEATS에 "the signal will be sent when that thread terminates ... rather than after all of the threads in the parent process terminate"로 명시. [PR_SET_PDEATHSIG(2const)](https://man7.org/linux/man-pages/man2/PR_SET_PDEATHSIG.2const.html) (Linux 2.1.57부터).
+- 설정 해제 조건: `fork`한 자식에게는 이어지지 않음, setuid·setgid 실행과 euid·gid 변경에서 풀림. 부모 스레드와 조상 subreaper가 이미 죽은 뒤 설정하면 신호가 오지 않음.
+- WSL: WSL2 커널 헤더에 `PR_SET_PDEATHSIG` 실재([WSL2-Linux-Kernel prctl.h](https://raw.githubusercontent.com/microsoft/WSL2-Linux-Kernel/427645e3/include/uapi/linux/prctl.h)). WSL1은 인사이더 빌드 15007에서 해결([microsoft/WSL#1037](https://github.com/Microsoft/BashOnWindows/issues/1037)).
+- CI: GitHub Actions `ubuntu-latest` 표준 러너는 VM이고 컨테이너가 아니다([러너 레퍼런스](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)). 취소 시 스테입 진입 프로세스에 SIGINT → 7500ms 후 SIGTERM → 트리 킬([취소 레퍼런스](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-cancellation)).
+- `pre_exec` 요건: `fork` 직후 자식 맥락에서 async-signal-safe만 허용. `Error::new`·`Error::other`는 할당이라 금지. [std `CommandExt`](https://doc.rust-lang.org/std/os/unix/process/trait.CommandExt.html). Codex는 `prctl` 성공 후 `getppid() != parent_pid`이면 `raise(SIGTERM)`로 스스로를 끝내는 가드를 둔다([process_group.rs](https://raw.githubusercontent.com/openai/codex/main/codex-rs/utils/pty/src/process_group.rs)).
+- 스레드 재활용 위험: 멀티스레드 런타임 워커가 죽는 동안 자식이 먼저 SIGTERM으로 죽는 장애가 실제 보고됨([goose#9332](https://github.com/aaif-goose/goose/issues/9332)). snap은 셸 스폰을 스폰 스레드에서 하고, 스폰 스레드는 런타임 수명과 함께 사는 워커라 이 경로를 피한다.
+- 경쟁 처리(Codex): `getpgid`→`killpg` 사이 번호 재사용을 막지 않고 `ESRCH`·`NotFound`만 조용히 삼킨다. `wait_for_process_group_exit(grace)`로 "재활용된 그룹 ID가 남는" 시간을 넘긴다(같은 파일).
+- 시험 패턴 실재: 테스트 바이너리를 역할로 재실행 → 자식 PID 보고 → 부모에 SIGKILL → 자식 소멸 폴링([rightkit-process parent_death.rs](https://docs.rs/crate/rightkit-process/latest/source/tests/parent_death.rs), [goose subprocess_cleanup.rs](https://raw.githubusercontent.com/aaif-goose/goose/main/crates/goose/tests/subprocess_cleanup.rs)).
+- 채택: 그룹 시그널(`killpg`)을 주 창구로 유지하고, `PR_SET_PDEATHSIG`는 보조 안전망으로만 더한다. 드롭에서는 신호를 보내지 않는다(번호 재사용 위험 제거).
+
 ## 03-8 rquickjs 실행 한도
 
 확인: 2026-11-29. docs.rs와 GitHub 원문을 직접 열어 확인했다.

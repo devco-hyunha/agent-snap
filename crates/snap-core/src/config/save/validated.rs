@@ -62,8 +62,8 @@ pub(crate) fn save_config(
     })
 }
 
-/// `snap.jsonc` 텍스트 읽기. 없으면 읽기 실패.
-fn read_config_text(path: &Path) -> Result<String, ConfigSaveError> {
+/// `snap.jsonc` 텍스트 읽기. 없으면 읽기 실패. 읽기 정본은 이 함수 한곳만.
+pub(crate) fn read_config_text(path: &Path) -> Result<String, ConfigSaveError> {
     read_to_string(path).map_err(|_| ConfigSaveError::Read {
         path: path.display().to_string(),
     })

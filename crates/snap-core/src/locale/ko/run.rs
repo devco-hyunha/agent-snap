@@ -29,3 +29,9 @@ pub const RUN_COMMAND_STATUS_MARK: &str = "종료 코드";
 
 /// `run_command` 실행 기한 초과 표시 문구. 백그라운드 전환 표시로 넘김.
 pub const RUN_COMMAND_EXPIRED: &str = "실행 기한을 넘겨 백그라운드 전환";
+
+/// `run_command` 명령 중단 표시 문구. 루프 취소를 받아 트리를 끝냄.
+pub const RUN_COMMAND_CANCELLED: &str = "명령을 중단함";
+
+/// `run_command` 트리 종료 실패 문구. 트리를 끝내지 못했음을 밝힘.
+pub const RUN_COMMAND_KILL_FAILED: &str = "명령 트리를 끝낼 수 없습니다";

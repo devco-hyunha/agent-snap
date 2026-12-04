@@ -1,52 +1,69 @@
 //! 셸 스폰 결과 읽기·대기 로직. pipe를 끝까지 읽고 기한까지 자식을 기다림.
 //!
-//! 읽기는 pipe가 닫힐 때 끝남. 기한까지 자식이 안 끝나면 자식을 끝내 pipe를 닫음 → 읽기 스레드가 풀림.
-//! 프로세스 트리 종료(Job Object)는 03-7 범위라 자식 하나만 끝냄.
+//! 읽기는 pipe가 닫힐 때 끝남. 기한 초과·중단으로 트리를 끝내 pipe를 닫음 → 읽기 스레드가 풀림.
 
 use std::io::Read;
-use std::process::Child;
 use std::time::Duration;
 use std::time::Instant;
 
+use tokio_util::sync::CancellationToken;
+
 use crate::consts::spawn::SPAWN_POLL_INTERVAL_MILLIS;
+use crate::tools::spawn::Spawned;
+use crate::tools::spawn::error::SpawnError;
 use crate::tools::spawn::report::PipedStreams;
 use crate::tools::spawn::report::RunReport;
+use crate::tools::spawn::report::WaitOutcome;
 
 /// 자식을 기한까지 기다리고 합친 출력을 읽음.
 ///
-/// 기한이 지나면 자식을 끝내고 읽은 만큼만 남김.
+/// 기한을 넘기거나 취소되면 트리를 끝내고 읽은 만큼만 남김. 트리는 이 함수가 다 끝날 때 드롭으로 닫힘.
 pub(crate) fn collect_output(
-    mut child: Child,
+    mut spawned: Spawned,
     streams: PipedStreams,
     deadline: Duration,
-) -> RunReport {
+    cancel: &CancellationToken,
+) -> Result<RunReport, SpawnError> {
     let started = Instant::now();
     let PipedStreams { stdout, stderr } = streams;
     let stdout_thread = std::thread::spawn(move || read_pipe(stdout));
     let stderr_thread = std::thread::spawn(move || read_pipe(stderr));
-    let has_expired = !wait_until_exit(&mut child, started, deadline);
+    let outcome = wait_until_exit(&mut spawned, started, deadline, cancel);
     let stdout_text = join_reader(stdout_thread);
     let stderr_text = join_reader(stderr_thread);
-    let exit_code = child.wait().ok().and_then(|status| status.code());
-    RunReport {
+    let exit_code = spawned.child.wait().ok().and_then(|status| status.code());
+    drop(spawned);
+    // 읽기 스레드를 먼저 합류시킨 뒤 종료 실패를 돌려줌.
+    let outcome = outcome?;
+    Ok(RunReport {
         output: format!("{stdout_text}{stderr_text}"),
         exit_code,
-        has_expired,
-    }
+        has_expired: outcome == WaitOutcome::Expired,
+        is_cancelled: outcome == WaitOutcome::Cancelled,
+    })
 }
 
-/// 기한까지 자식이 끝났는지 기다림. 끝났으면 참, 기한을 넘기면 자식을 끝내고 거짓.
-fn wait_until_exit(child: &mut Child, started: Instant, deadline: Duration) -> bool {
+/// 기한까지 자식이 끝났는지 기다림. 기한 초과·취소이면 트리를 끝내고 그 결과를 돌려줌.
+fn wait_until_exit(
+    spawned: &mut Spawned,
+    started: Instant,
+    deadline: Duration,
+    cancel: &CancellationToken,
+) -> Result<WaitOutcome, SpawnError> {
     let poll = Duration::from_millis(SPAWN_POLL_INTERVAL_MILLIS);
     loop {
-        match child.try_wait() {
-            Ok(Some(_)) => return true,
+        if cancel.is_cancelled() {
+            spawned.kill_tree()?;
+            return Ok(WaitOutcome::Cancelled);
+        }
+        match spawned.child.try_wait() {
+            Ok(Some(_)) => return Ok(WaitOutcome::Done),
             Ok(None) if started.elapsed() >= deadline => {
-                let _ = child.kill();
-                return false;
+                spawned.kill_tree()?;
+                return Ok(WaitOutcome::Expired);
             }
             Ok(None) => std::thread::sleep(poll),
-            Err(_) => return true,
+            Err(_) => return Ok(WaitOutcome::Done),
         }
     }
 }

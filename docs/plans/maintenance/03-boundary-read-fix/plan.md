@@ -135,9 +135,9 @@
 
 | 번호 | 잔여 | 근거 | 처리 시점 |
 |---|---|---|---|
-| 1 | Windows 675 / WSL 674 시험 수 차이: `crates/snap-core/tests/key_ops/permissions/reject.rs`의 `#[cfg(windows)]` 전용 시험 1종이 유닉스 빌드에서 빠진다. PROJECT_RULES의 "OS별 실경로 시험은 양쪽에 함께 둔다"에 걸리는 기존 항목 | `docs/reviews/03/03-boundary-t12-r4-r1.md` 잔여 메모 | 03-7 이후 OS 동등 시험 보강 계획 |
-| 2 | `crates/snap-core/src/config/save/endpoint/linked.rs`의 `prepare_config` 읽기 클레임이 `crates/snap-core/src/config/save/validated.rs`의 `read_config_text`와 중복 (레거시) | `docs/reviews/03/03-boundary-t12-r2-r1.md` 이전 메모 | 읽기 헬퍼 한곳 정본 잔여 |
-| 3 | 시험 재료 상수 `TWO_KEYS` 중복: `crates/snap-core/tests/key_ops/update.rs`·`remove.rs`가 자체 정의 (정본은 `key_ops/materials.rs`, `endpoint_ops/materials.rs`에도 정본 있음). R8이 만든 신규 중복은 아님 | `docs/reviews/03/03-boundary-t12-r8-r1.md` 지적 2 | 같은 계획 잔여 (R12 이후 재료 정본 하나로 묶기) |
+| 1 | Windows 675 / WSL 674 시험 수 차이: `crates/snap-core/tests/key_ops/permissions/reject.rs`의 `#[cfg(windows)]` 전용 시험 1종이 유닉스 빌드에서 빠진다. PROJECT_RULES의 "OS별 실경로 시험은 양쪽에 함께 둔다"에 걸리는 기존 항목 | `docs/reviews/03/03-boundary-t12-r4-r1.md` 잔여 메모 | 해소 (03-7 r6, 2026-12-04): `tests/key_ops/permissions/new/unix.rs`에 같은 책임 시험 `new_credentials_write_failure_leaves_no_file` 추가. Windows 680 / WSL 681 |
+| 2 | `crates/snap-core/src/config/save/endpoint/linked.rs`의 `prepare_config` 읽기 클레임이 `crates/snap-core/src/config/save/validated.rs`의 `read_config_text`와 중복 (레거시) | `docs/reviews/03/03-boundary-t12-r2-r1.md` 이전 메모 | 해소 (03-7 r6, 2026-12-04): `validated.rs`의 `read_config_text`를 `pub(crate)`로 열어 읽기 정본 한곳으로 만들고 `linked.rs`의 자체 클레임을 제거 |
+| 3 | 시험 재료 상수 `TWO_KEYS` 중복: `crates/snap-core/tests/key_ops/update.rs`·`remove.rs`가 자체 정의 (정본은 `key_ops/materials.rs`, `endpoint_ops/materials.rs`에도 정본 있음). R8이 만든 신규 중복은 아님 | `docs/reviews/03/03-boundary-t12-r8-r1.md` 지적 2 | 해소 (03-7 r6, 2026-12-04): `key_ops/update.rs`·`remove.rs`와 `endpoint_ops/link.rs`의 자체 정의를 지우고 재료 정본을 재사용 |
 | 4 | Windows CI runner에서 자격 파일 보존·복원이 실패한다. 원인은 PowerShell `Get-Acl` 모듈 로딩 실패 (CI 기본 셸이 PowerShell 7이라 그 셸이 만든 `PSModulePath`을 물려받은 `powershell.exe` 5.1이 보안 모듈을 못 읽음). 자식으로 나가는 PowerShell의 `PSModulePath`를 5.1 표준 경로로 지정해 원인을 없앤다. `icacls /restore`로 바꾸는 안은 시도했으나 `SeRestorePrivilege`(관리자 토큰) 요구로 일반 사용자 환경에서 성립하지 않아 폐기했다 | PR #25 Windows 게이트 실패 4종 (`link::*`, `order::partial::*`, `order::success::*`) 로그의 `detail` 메시지, `whoami /priv`에 `SeRestorePrivilege` 없음 | T13 (이 계획에서 처리) |
 
 ## 완료 정의

@@ -8,6 +8,8 @@ use snap_core::config::read_credentials;
 use snap_core::config::save::remove_endpoint;
 use snap_core::config::save::rename_endpoint;
 
+use crate::materials::TWO_ENDPOINTS;
+use crate::materials::TWO_KEYS;
 use crate::materials::write_config;
 
 /// 자격 파일 이름.
@@ -21,12 +23,6 @@ fn write_config_and_credentials(base: &Path, config: &str, credentials: &str) ->
         .expect("test writes credentials file");
     config_dir
 }
-
-/// 엔드포인트 두 개가 있는 설정 텍스트.
-const TWO_ENDPOINTS: &str = "{\n  \"language\": \"ko\",\n  \"endpoints\": [\n    {\n      \"name\": \"local\",\n      \"base_url\": \"http://127.0.0.1:11434/v1\",\n      \"kind\": \"ollama\"\n    },\n    {\n      \"name\": \"studio\",\n      \"base_url\": \"http://127.0.0.1:1234/v1\",\n      \"kind\": \"lmstudio\"\n    }\n  ]\n}";
-
-/// 키가 둘 있는 자격 파일 텍스트.
-const TWO_KEYS: &str = "{\n  \"api_keys\": {\n    \"local\": \"local-value\",\n    \"studio\": \"studio-value\"\n  }\n}";
 
 #[test]
 fn rename_changes_endpoint_and_credentials_key() {

@@ -3,10 +3,8 @@ use snap_core::config::find_api_key;
 use snap_core::config::read_credentials;
 use snap_core::config::save::update_key;
 
+use crate::materials::TWO_KEYS;
 use crate::materials::write_credentials;
-
-/// 키가 둘 있는 자격 파일 텍스트.
-const TWO_KEYS: &str = "{\n  \"api_keys\": {\n    \"local\": \"local-value\",\n    \"studio\": \"studio-value\"\n  }\n}";
 
 #[test]
 fn update_changes_only_named_value() {
