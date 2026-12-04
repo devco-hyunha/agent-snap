@@ -1,7 +1,6 @@
 //! 엔드포인트 이름 변경·삭제의 자격 연동 커밋.
 //! 검증 → 자격 교체 → 설정 교체. 검증 실패면 두 파일 그대로.
 
-use std::fs::read_to_string;
 use std::path::Path;
 
 use jsonc_parser::cst::CstInputValue;
@@ -18,6 +17,7 @@ use crate::config::save::select::find_endpoint;
 use crate::config::save::select::find_endpoint_object;
 use crate::config::save::select::replace_fields;
 use crate::config::save::validated::prepare_validated;
+use crate::config::save::validated::read_config_text;
 use crate::config::snap_file_in;
 use crate::config::validate::check_config;
 
@@ -89,20 +89,13 @@ fn prepare_remove_config(config_dir: &Path, name: &str) -> Result<String, Config
     })
 }
 
-/// 설정 파일을 읽어 편집·검사까지 마친 본문.
+/// 설정 파일을 읽어 편집·검사까지 마친 본문. 읽기는 정본 `read_config_text`를 쓴다.
 fn prepare_config(
     config_dir: &Path,
     edit: impl FnOnce(&CstObject) -> Result<(), ConfigSaveError>,
 ) -> Result<String, ConfigSaveError> {
     let path = snap_file_in(config_dir);
-    prepare_validated(
-        &path,
-        |path| {
-            read_to_string(path).map_err(|_| ConfigSaveError::Read {
-                path: path.display().to_string(),
-            })
-        },
-        edit,
-        |value| check_config(value).map_err(|e| ConfigSaveError::Validation(Box::new(e))),
-    )
+    prepare_validated(&path, read_config_text, edit, |value| {
+        check_config(value).map_err(|e| ConfigSaveError::Validation(Box::new(e)))
+    })
 }

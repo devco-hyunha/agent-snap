@@ -12,3 +12,4 @@ docs/tasks/
 docs/notes/
 __pycache__/
 .cursor/
+*.log

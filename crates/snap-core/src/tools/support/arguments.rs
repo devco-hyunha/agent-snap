@@ -1,12 +1,16 @@
-//! 파일 도구 인자를 읽고 작업 폴더 기준으로 경로를 품.
+//! 도구 인자를 읽고 작업 폴더 기준으로 경로를 품. 셸 명령 인자 읽기도 함께 둠.
 //! 경로 경계 확인은 다른 곳.
 
 use std::path::PathBuf;
 
 use serde_json::Value;
 
+use crate::consts::arguments::COMMAND_KEY;
 use crate::consts::arguments::PATH_KEY;
 use crate::tools::ToolContext;
+use crate::tools::ToolOutcome;
+use crate::tools::support::texts::empty_argument_failure;
+use crate::tools::support::texts::missing_argument_failure;
 
 /// `path` 인자를 작업 폴더 기준으로 풀어 절대 경로로 만듦. 인자가 없거나 문자열이 아니면 없음.
 pub(crate) fn resolve_path(context: &ToolContext<'_>, arguments: &Value) -> Option<PathBuf> {
@@ -43,4 +47,21 @@ pub(crate) fn positive_number(arguments: &Value, key: &str, default: usize) -> O
 /// 선택 문자열 인자 값. 키가 없으면 없음.
 pub(crate) fn optional_string<'a>(arguments: &'a Value, key: &str) -> Option<&'a str> {
     arguments.get(key)?.as_str()
+}
+
+/// `command` 인자 문자열. 없거나 비면 없음.
+pub(crate) fn read_command(arguments: &Value) -> Option<&str> {
+    arguments
+        .get(COMMAND_KEY)
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|command| !command.is_empty())
+}
+
+/// `command` 인자 실패 결과. 결손·빈 값을 구별함.
+pub(crate) fn read_command_failure(arguments: &Value) -> ToolOutcome {
+    if arguments.get(COMMAND_KEY).is_some() {
+        return empty_argument_failure(COMMAND_KEY);
+    }
+    missing_argument_failure(COMMAND_KEY)
 }
