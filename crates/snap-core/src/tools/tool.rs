@@ -7,7 +7,10 @@ use crate::tools::result::ToolOutcome;
 
 /// 도구 하나가 지켜야 할 계약. 구현 하나당 파일 하나.
 /// 등록 목록 조회 키는 `name`.
-pub trait Tool {
+///
+/// `Send + Sync` 초계: `execute` 브리지의 스크립트 실행을 워커 스레드로 넘길 때
+/// 등록 목록째로 옮기기 위한 요구(결정 49).
+pub trait Tool: Send + Sync {
     /// 화면 표시용 도구 이름. 등록 목록 조회 키.
     fn name(&self) -> &str;
 
@@ -22,4 +25,8 @@ pub trait Tool {
 
     /// 인자 JSON을 받아 도구 결과를 돌림. 승인 확인은 `tools::approval`.
     fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome;
+
+    /// 트레이트 객체를 자기 자신의 구체 형식으로 되돌리는 창구.
+    /// `execute`의 호출 기록처럼 등록 목록이 구체 형식을 알아야 하는 곳에서만 씀.
+    fn as_any(&self) -> &dyn std::any::Any;
 }

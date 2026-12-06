@@ -23,3 +23,6 @@ pub const DEFAULT_RUN_COMMAND_SECONDS: u64 = 600;
 
 /// 승인 응답 기한 기본값 초. 기한 내 응답 없으면 거부로 기록.
 pub const DEFAULT_APPROVAL_SECONDS: u64 = 300;
+
+/// `execute` 스크립트 실행 시간 상한 기본값 초. 결정 47의 설정 키 기본값.
+pub const DEFAULT_SCRIPT_TIMEOUT_SECONDS: u64 = 30;

@@ -11,7 +11,7 @@ pub use crate::shared::Workspace;
 pub use crate::shared::context_of;
 pub use crate::shared::context_of_with_cancel;
 
-// `config`은 Windows 드롭 시험만 쓴다. 유닉스 쪽은 범위 밖 표시라 기한 설정만 쓴다.
+// `config`은 Windows 드롭 시험만 사용. 유닉스는 범위 밖 표시라 기한 설정만 사용.
 #[cfg(windows)]
 pub use crate::shared::config;
 

@@ -5,6 +5,7 @@ use crate::agent::request::LoopRequest;
 use crate::agent::tool::run_call;
 use crate::agent::types::RecordedToolCall;
 use crate::llm::Delta;
+use crate::tools::ExecuteScript;
 use crate::tools::ToolContext;
 use crate::tools::ToolRegistry;
 
@@ -44,8 +45,19 @@ pub fn record_text_assistant(record: &mut MessageRecord, content: &str) {
     record.push_assistant(content, &[]);
 }
 
+/// 도구가 쌓은 `execute` 호출 기록을 요청 기록용 한 줄로 만듦. `execute` 외 도구는 없음.
+fn execute_record_line(registry: &ToolRegistry, name: &str) -> Option<String> {
+    let execute = registry
+        .find(name)?
+        .as_any()
+        .downcast_ref::<ExecuteScript>()?;
+    let lines = execute.call_lines();
+    (!lines.is_empty()).then(|| lines.join("\n"))
+}
+
 /// 도구 호출마다 실행 결과를 기록에 쌓음.
 /// `tools` 배열 형식은 `role: tool`, 글자 형식은 도구 결과를 `role: user` 글자로 붙임.
+/// `execute`의 호출 기록 줄은 요청 기록에만 남김(결정 33·47).
 pub async fn record_tool_results(
     record: &mut MessageRecord,
     calls: &[RecordedToolCall],
@@ -55,10 +67,17 @@ pub async fn record_tool_results(
 ) {
     for call in calls {
         let content = run_call(call, registry, context).await;
+        let execute_line = execute_record_line(registry, &call.name);
         if is_text {
             record.push_text_tool_result(&content);
+            if let Some(line) = execute_line {
+                record.push_text_tool_result(&line);
+            }
             continue;
         }
         record.push_tool_result(call, &content);
+        if let Some(line) = execute_line {
+            record.push_text_tool_result(&line);
+        }
     }
 }

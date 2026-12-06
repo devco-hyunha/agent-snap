@@ -74,6 +74,10 @@ impl Tool for RunCommand {
         true
     }
 
+    fn as_any(&self) -> &dyn std::any::Any {
+        self
+    }
+
     fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
         let Some(command) = read_command(arguments) else {
             return read_command_failure(arguments);

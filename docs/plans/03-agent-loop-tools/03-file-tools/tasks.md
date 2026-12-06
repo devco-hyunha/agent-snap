@@ -77,7 +77,7 @@ T5 구조 점검 표(`docs/tasks/03/03-file-tools/T5-structure-check-table.md`)�
 - 검증: 게이트 3종.
 
 ### R5 저장소 자리 정리 (minor 1)
-- 상태: 계획 (R5 저장소 전체 구조 점검에서 이관 2026-11-30)
+- 상태: 해소 (2026-12-04 확인. 대상 파일 `crates/snap-core/snap.jsonc`는 저장소에 존재하지 않는다. `Test-Path` False, `git ls-files`에도 없음. 03-3 잔여 R5~R14 처리 지시 반영 단계에서 정리됐고 문서 상태 줄만 "계획"으로 남아 있었다. 03-8 착수 전 점검에서 발견해 문서만 해소로 갱신. 코드 변경 없음)
 - 범위: `crates/snap-core/snap.jsonc` 미추적 빈 파일을 저장소에 둘 자리가 아니므로 정리 대상으로 본다. 삭제 시 대상·이유·근거를 사용자에게 밝히고 허락을 받는다.
 - 금지: 임의 삭제, 코드 변경.
 - 확인: 제품 소스에 설정 파일이 섞이지 않음.
@@ -100,7 +100,7 @@ T5 구조 점검 표(`docs/tasks/03/03-file-tools/T5-structure-check-table.md`)�
 - 결과 경로: 라운드 로그는 `docs/tasks/02/06/T3-retry-wrapper.md`, `docs/tasks/02/07/T2-fix-kind-fallback-test.md`, `docs/tasks/02/07/T4-discovery.md` 한 개씩에 모았다. 리뷰 기록 이름은 `docs/reviews/02/02-2-r1-1.md`·`02-2-r1-2.md`·`02-2-r2-1.md`·`02-2-r2-2.md`·`02-2-r3-1.md`·`02-2-r3-2.md`·`02-2-r3-3.md`·`02-2-r3-4.md`·`02-2-r3-5.md`·`02-2-r4-1.md`·`02-2-r4-2.md`로 정렬했다.
 
 ### R9 `tests/agent` 본문 조립 중복 정리 (major 1)
-- 상태: 구현 완료 (독립 리뷰 전. 게이트 3종 Windows·WSL Ubuntu 통과, 시험 565개 동수 2026-11-30)
+- 상태: 완료 (독립 리뷰 PASS `docs/reviews/03/03-3-r8-r14-r1.md`. 게이트 3종 Windows·WSL Ubuntu 통과, 시험 565개 동수 2026-11-30)
 - 범위: `crates/snap-core/tests/agent/broken_arguments.rs`의 시험 2종이 같은 추출 사슬(`requests().snapshot()` → 본문 JSON 해석 → `messages` 배열 → `role == "tool"` 메시지 → `content` 문자열)을 35줄씩 복제한 자리를 정리한다. `round_trip.rs`의 파일 지역 보조 `body_of`를 `loop_materials.rs`의 공용 보조로 옮겨 시험 2종과 `temperature.rs`가 함께 쓰게 한다. 두 시험은 결과를 받아 단정만 남긴다.
 - 금지: 시험 단정·통과 개수 변경, 제품 코드 변경.
 - 확인: 같은 사슬의 복제 0, `tests/agent` 트리의 본문 해석 보조 한곳, `broken_arguments.rs` 줄 수 감소.
@@ -108,29 +108,28 @@ T5 구조 점검 표(`docs/tasks/03/03-file-tools/T5-structure-check-table.md`)�
 - 검증: 게이트 3종 (Windows + WSL Ubuntu).
 
 ### R12 `tests` 100줄 초과 SRP 근거 기록 (minor 12)
-- 상태: 완료 (12종 전부를 Read로 열어 책임 하나씩으로 판단해 유지. 근거 표 `docs/tasks/03/03-file-tools/R12-srp-basis.md` 2026-11-30)
-- 상태: 계획 (R5d 02 계획 시험 트리 전수 점검에서 이관 2026-11-30)
+- 상태: 완료 (12종 전부를 Read로 열어 책임 하나씩으로 판단해 유지. 근거 표 `docs/tasks/03/03-file-tools/R12-srp-basis.md` 2026-11-30. 유지 12종·분리 이관 0건)
 - 범위: 100줄을 넘긴 시험 파일 12종의 SRP 검토 판단 근거를 기록한다. 대상: `tests/model_ops/reject.rs`(111줄), `tests/sse/lines.rs`(170줄), `tests/sse/delta/tool_calls.rs`(114줄), `tests/sse/delta/usage.rs`(105줄), `tests/sse/error/redact.rs`(180줄), `tests/retry/after/date.rs`(103줄), `tests/retry/decide/backoff.rs`(131줄), `tests/retry/decide/give_up.rs`(101줄), `tests/retry/decide/header.rs`(135줄), `tests/mock_server/connections.rs`(125줄), `tests/mock_server/fixtures.rs`(155줄), `tests/mock_server/checks/stream_stop.rs`(116줄). 파일마다 책임을 판단해 근거를 `docs/tasks/03/03-file-tools/R5d-tests-02-table.md`의 라운드 보고에 남긴다. 분리로 판단한 파일은 같은 계획 잔여로 별도 이관한다.
 - 금지: 코드 변경, 시험 단정 변경.
 - 확인: 12종 전부에 근거 한 줄씩 기록.
 - 검증: 문서 연쇄 확인.
 
 ### R13 `tests/model/status.rs` 요구 분리 (minor 1)
-- 상태: 구현 완료 (독립 리뷰 전. 게이트 3종 Windows·WSL Ubuntu 통과, 시험 565개 동수 2026-11-30)
+- 상태: 완료 (독립 리뷰 PASS `docs/reviews/03/03-3-r8-r14-r1.md`. 게이트 3종 Windows·WSL Ubuntu 통과, 시험 565개 동수 2026-11-30)
 - 범위: `crates/snap-core/tests/model/status.rs`의 머리 독스트링이 "02-6 재시도 규칙(재시도 후보만 재시도)과 오류 가리기를 함께 봄"으로 서로 다른 요구 두 개를 밝히고 있다. 재시도 규칙 시험과 오류 가리기 시험을 책임별 파일로 나눈다.
 - 금지: 시험 단정·통과 개수 변경.
 - 확인: 머리 독스트링에 변경 이유 하나, `cargo test` 통과.
 - 검증: 게이트 3종 (Windows + WSL Ubuntu).
 
 ### R14 `example/paths.rs` 함수 1개 전용 파일 정리 (minor 1)
-- 상태: 구현 완료 (독립 리뷰 전. 게이트 3종 Windows·WSL Ubuntu 통과, 시험 565개 동수 2026-11-30)
+- 상태: 완료 (독립 리뷰 PASS `docs/reviews/03/03-3-r8-r14-r1.md`. 게이트 3종 Windows·WSL Ubuntu 통과, 시험 565개 동수 2026-11-30)
 - 범위: `crates/snap-core/tests/example/paths.rs`의 `example_path` 함수 1개 전용 파일이다. 예시 시험 본문이 직접 쓰게 하거나 같은 묶음의 재료 파일에 합친다.
 - 금지: 시험 로직·단정 변경, 시험 통과 개수 변경.
 - 확인: 함수 1개 전용 파일 0, `cargo test` 통과.
 - 검증: 게이트 3종 (Windows + WSL Ubuntu).
 
 ### R10 `tests/agent` 접두·단일 파일 폴더 정리 (minor 2)
-- 상태: 구현 완료 (독립 리뷰 전. 게이트 3종 Windows·WSL Ubuntu 통과, 시험 565개 동수 2026-11-30)
+- 상태: 완료 (독립 리뷰 PASS `docs/reviews/03/03-3-r8-r14-r1.md`. 게이트 3종 Windows·WSL Ubuntu 통과, 시험 565개 동수 2026-11-30)
 - 범위: `crates/snap-core/tests/agent/unsupported_status.rs`·`unsupported_stop.rs`의 `unsupported` 접두 2종을 `agent/unsupported/` 하위 폴더로 묶는다. `crates/snap-core/tests/common/materials.rs`는 `tests/common`에 파일 한 종만 들어온 단일 파일 폴더이므로, 각 시험 트리가 이 재료를 직접 쓰게 배치 자리를 다시 본다.
 - 금지: 시험 로직·단정 변경, 시험 통과 개수 변경.
 - 확인: 같은 접두 파일이 한 폴더에 둘 이상 남지 않음, 파일 하나만 있는 폴더 0, `cargo test` 통과.
@@ -139,14 +138,14 @@ T5 구조 점검 표(`docs/tasks/03/03-file-tools/T5-structure-check-table.md`)�
 - 검증: 게이트 3종 (Windows + WSL Ubuntu).
 
 ### R11 `cancel/materials.rs` 함수 1개 전용 파일 정리 (minor 1)
-- 상태: 구현 완료 (독립 리뷰 전. 게이트 3종 Windows·WSL Ubuntu 통과, 시험 565개 동수 2026-11-30)
+- 상태: 완료 (독립 리뷰 PASS `docs/reviews/03/03-3-r8-r14-r1.md`. 게이트 3종 Windows·WSL Ubuntu 통과, 시험 565개 동수 2026-11-30)
 - 범위: `crates/snap-core/tests/client/cancel/materials.rs`의 `cancel_after` 함수가 함수 1개 전용 파일이다. 취소 시험 본문이 직접 쓰게 `cancel/stream.rs`로 합쳤다. 보정(사용자 승인 2026-11-30): 합친 뒤 `cancel/` 폴더가 파일 한 종만 담게 되어 "파일 하나를 폴더로 감싸지 않는다"에 걸렸다. `cancel/stream.rs`를 `tests/client/cancel_stream.rs`로 평면화하고 골격 파일 `cancel.rs`를 삭제했다. `main.rs`의 선언을 `mod cancel_stream;`으로, `retry_wrapper/cancel.rs`의 import를 `crate::cancel_stream::cancel_after`로 바꿨다.
 - 금지: 시험 로직·단정 변경, 시험 통과 개수 변경.
 - 확인: 함수 1개 전용 파일 0, `cargo test` 통과.
 - 검증: 게이트 3종 (Windows + WSL Ubuntu).
 
 ### R8 `tests/client` 접두 하위 폴더 묶기 (minor 6)
-- 상태: 구현 완료 (독립 리뷰 전. 게이트 3종 Windows·WSL Ubuntu 통과, 시험 565개 동수 2026-11-30)
+- 상태: 완료 (독립 리뷰 PASS `docs/reviews/03/03-3-r8-r14-r1.md`. 게이트 3종 Windows·WSL Ubuntu 통과, 시험 565개 동수 2026-11-30)
 - 범위: `crates/snap-core/tests/client/`의 접두 되풀 6개 묶음을 하위 폴더로 묶는다. `stream_contract`·`stream_echo`·`stream_open`·`stream_payload`·`stream_redact`·`stream_transport` 6종은 `client/stream/`로, `request.rs`·`request_body.rs`는 `client/request/`로, `restore.rs`·`restore_timings.rs`는 `client/restore/`로, `timeout.rs`·`timeout_connect.rs`는 `client/timeout/`로, `connect_kinds.rs`·`connect_redact.rs`는 `client/connect/`로, `retry_after.rs`는 `retry/` 폴더 안으로 옮긴다. 묶는 파일은 `mod.rs` 선언 골격으로 모이고, `main.rs`의 `mod` 선언과 `#[path]` 경로를 함께 갱신한다.
 - 금지: 시험 로직·단정 변경, 시험 통과 개수 변경.
 - 확인: 같은 접두 파일이 한 폴더에 둘 이상 남지 않음, `main.rs` 선언이 새 골격과 일치, `cargo test` 통과.

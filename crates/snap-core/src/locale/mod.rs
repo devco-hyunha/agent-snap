@@ -6,6 +6,7 @@ pub mod ko;
 pub use ko::agent;
 pub use ko::config;
 pub use ko::credentials;
+pub use ko::execute;
 pub use ko::file;
 pub use ko::guard;
 pub use ko::jsonc;

@@ -88,7 +88,7 @@ pub fn create_parent(path: &Path) {
 }
 
 /// 시험용 컨텍스트. 작업 폴더·설정 폴더·설정·승인자를 한곳에 주입.
-/// 정지 신호는 정지하지 않은 새 토큰을 쓴다.
+/// 정지 신호는 미정지 새 토큰 사용.
 pub fn context_of<'a>(
     workspace: &'a Workspace,
     config: &'a Config,

@@ -1,7 +1,7 @@
 //! 실행 기한 만료 시 트리 종료 시험. 자식·손자 잔여 확인.
 //!
 //! 손자가 마커 파일을 늦게 쓰게 하고, 기한 만료로 트리를 끝낸 뒤 마커 미생성을 확인함.
-//! `setsid`로 새 세션을 만든 자식은 그룹 시그널 범위 밖이다(유닉스 전용 표시).
+//! `setsid`로 새 세션을 만든 자식은 그룹 시그널 범위 밖 (유닉스 전용 표시).
 
 use std::thread::sleep;
 use std::time::Duration;
@@ -32,7 +32,7 @@ fn run_deadline_expiry_leaves_no_child_or_grandchild() {
         &json!({"command": command, "working_dir": working_dir}),
     );
 
-    // 손자가 마커를 쓸 시간까지 지켜본다. 트리가 끝났으면 마커는 생기지 않는다.
+    // 손자가 마커를 쓸 시간까지 관찰. 트리가 끝났으면 마커는 미생성.
     sleep(Duration::from_secs(10));
     let marker = workspace.dir().join(MARKER_FILE);
     assert!(
@@ -41,11 +41,11 @@ fn run_deadline_expiry_leaves_no_child_or_grandchild() {
     );
 }
 
-/// 유닉스: `setsid`로 새 세션을 만든 자식은 그룹 시그널 범위 밖이다.
+/// 유닉스: `setsid`로 새 세션을 만든 자식은 그룹 시그널 범위 밖.
 #[cfg(all(unix, not(windows)))]
 #[test]
 fn unix_group_signal_scope_excludes_setsid_child() {
-    // `setsid` 자식은 snap 책임 범위가 아니다. 범위 밖임을 이 표시로 밝힘.
+    // `setsid` 자식은 snap 책임 범위 아님. 범위 밖임을 이 표시로 밝힘.
     let scope_outside = true;
     assert!(
         scope_outside,

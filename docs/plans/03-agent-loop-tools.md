@@ -1,6 +1,6 @@
 # 03 에이전트 루프와 도구
 
-- 상태: 진행 (세부 계획 13종. 순서 1~7(03-1~03-7) 완료·PR #18·#20~#24 병합, 03-7은 `feature/agent` 병합 완료(2026-12-04). 유지보수 `03-boundary-read-fix` 완료·잔여 3건 03-7 r6에서 해소. 03-7 잔여 4(Linux 프로그램 종료 정리)는 03-9 `plan.md`의 `## 근거(선행 계획 잔여)`로 이관. 결정 23~26·44~46. 리뷰 기록 `docs/reviews/03/`)
+- 상태: 진행 (세부 계획 13종. 순서 1~8(03-1~03-8) 완료·PR #18·#20~#24 병합, 03-7은 `feature/agent` 병합 완료(2026-12-04), 03-8은 `feature/agent` 병합 완료(2026-12-06). 유지보수 `03-boundary-read-fix` 완료·잔여 3건 03-7 r6에서 해소. 03-7 잔여 4(Linux 프로그램 종료 정리)는 03-9 `plan.md`의 `## 근거(선행 계획 잔여)`로 이관. 03-8 잔여는 승인 게이트 결합·`Tool::execute` async화(결정 48). 결정 23~26·44~49. 리뷰 기록 `docs/reviews/03/`)
 
 ## 근거(선행 계획 잔여)
 - 02 `tasks.md`의 `## 잔여` 절을 포인터로 따라간다. 잔여 PASS 뒤에 착수한다.
@@ -57,10 +57,13 @@
 | 31 | 체크포인트 커밋 기준(승인 연동) | [../DECISIONS.md](../DECISIONS.md) · 03-11 |
 | 32 | 심볼 도구 7종 | [../DECISIONS.md](../DECISIONS.md) · 03-12 |
 | 33 | `execute` 스크립트 기록·한도·컨텍스트 요약 | [../DECISIONS.md](../DECISIONS.md) · 03-8 |
+| 47 | `execute` 스크립트 한도 상수 배치와 `agent.script_timeout_seconds` 설정 키 | [../DECISIONS.md](../DECISIONS.md) · 03-8 |
 | 34 | 백그라운드 상태 3구분 | [../DECISIONS.md](../DECISIONS.md) · 03-9 |
 | 35 | 스트림 델타 누적 단일 경로 | [../DECISIONS.md](../DECISIONS.md) |
 | 36~41 | 자격 권한·`.git` 쓰기·저장 순서·`sync_all`·stdin 차단·N1 미적용·N7 이관 | [../DECISIONS.md](../DECISIONS.md) · 유지보수 `03-boundary-read-fix`(T1~T11·단위 PASS·T11 PASS·`feature/agent` 병합 완료(2026-12-02)) |
 | 42~43 | 리뷰 확인 단위 표·착수 전 점검 게이트 | [../DECISIONS.md](../DECISIONS.md) · `harness/PROJECT_RULES.md` 반영 |
+| 48 | 03-8 1차 `execute`는 sync 실행, 승인 future 결합은 잔여 이관 | [../DECISIONS.md](../DECISIONS.md) · 03-8 |
+| 49 | 03-8 `parallel` 기능 켜기·`thread::scope` 워커 스레드 실행·`unsafe`는 `flow.rs` 한 파일만 | [../DECISIONS.md](../DECISIONS.md) · 03-8 |
 
 인덱스: [../DECISIONS.md](../DECISIONS.md). 결정 27~43 본문은 인덱스 표를 정본으로 본다.
 

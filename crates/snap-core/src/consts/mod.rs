@@ -2,6 +2,7 @@
 pub mod agent;
 pub mod arguments;
 pub mod defaults;
+pub mod execute;
 pub mod guard;
 pub mod limits;
 pub mod read;

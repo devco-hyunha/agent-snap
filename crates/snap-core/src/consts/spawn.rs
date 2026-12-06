@@ -21,8 +21,8 @@ pub const PROGRAM_FILES_FALLBACK: &str = r"C:\Program Files";
 /// `SystemRoot` 환경 변수가 없을 때 쓰는 폴백 폴더.
 pub const SYSTEM_ROOT_FALLBACK: &str = r"C:\WINDOWS";
 
-/// PowerShell 5.1 사용자 모듈 폴더 상대 경로. 폴백 폴더 뒤에 붙인다.
+/// PowerShell 5.1 사용자 모듈 폴더 상대 경로. 폴백 폴더 뒤 부착 대상.
 pub const POWERSHELL_MODULES_FOLDER: &str = r"WindowsPowerShell\Modules";
 
-/// PowerShell 5.1 시스템 모듈 폴더 상대 경로. 폴백 폴더 뒤에 붙인다.
+/// PowerShell 5.1 시스템 모듈 폴더 상대 경로. 폴백 폴더 뒤 부착 대상.
 pub const POWERSHELL_SYSTEM_MODULES_FOLDER: &str = r"system32\WindowsPowerShell\v1.0\Modules";
