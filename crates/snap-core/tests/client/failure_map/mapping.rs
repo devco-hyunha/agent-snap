@@ -90,7 +90,7 @@ fn stream_side_errors_map_to_none() {
     }
 }
 
-/// 매핑은 헤더 값을 쓰지 않음. 상태 코드가 같으면 옮긴 입력이 같다.
+/// 매핑은 헤더 값 미사용. 상태 코드가 같으면 옮긴 입력 일치.
 #[test]
 fn mapping_ignores_retry_after_header_value() {
     let with_header =

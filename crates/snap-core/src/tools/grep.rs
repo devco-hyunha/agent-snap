@@ -59,6 +59,10 @@ impl Tool for GrepText {
         false
     }
 
+    fn as_any(&self) -> &dyn std::any::Any {
+        self
+    }
+
     fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
         let Some(pattern) = arguments.get(PATTERN_KEY).and_then(Value::as_str) else {
             return missing_argument_failure(PATTERN_KEY);

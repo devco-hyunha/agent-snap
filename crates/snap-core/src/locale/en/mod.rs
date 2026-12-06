@@ -2,6 +2,7 @@
 pub mod agent;
 pub mod config;
 pub mod credentials;
+pub mod execute;
 pub mod file;
 pub mod guard;
 pub mod jsonc;

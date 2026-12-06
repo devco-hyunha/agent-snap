@@ -1,9 +1,7 @@
 //! 프로그램 종료 경로에서 트리 묶음 핸들 드롭 확인.
 //!
-//! 셸이 먼저 나간 뒤 `Spawned`가 드롭되면 Job Object가 닫히고 트리가 함께 끝난다.
-//! 손자가 늦게 쓰는 마커가 생기지 않음을 확인함.
-//! Linux는 드롭에서 그룹 시그널을 보내지 않는다(결정 46). Linux 프로그램 종료 정리는 잔여 4로 범위 밖이다.
-//! Windows 재료는 Windows 시험이 쓸 때만 붙인다.
+//! 셸이 먼저 나간 뒤 `Spawned` 드롭 시 Job Object 닫힘·트리 종료. 손자 마커 미생성 확인.
+//! Windows 재료는 Windows 시험에만 부착. 유닉스 드롭에서 그룹 시그널 미전달, Linux 프로그램 종료 정리는 별도 계획 이관.
 
 #[cfg(windows)]
 use std::thread::sleep;
@@ -46,7 +44,7 @@ fn spawned_drop_leaves_no_grandchild_behind() {
         &json!({"command": command, "working_dir": working_dir}),
     );
 
-    // 손자가 마커를 쓸 시간까지 지켜본다. 드롭으로 Job Object가 닫히면 마커는 없다.
+    // 손자가 마커를 쓸 시간까지 관찰. 드롭으로 Job Object가 닫히면 마커는 미생성.
     sleep(Duration::from_secs(10));
     let marker = workspace.dir().join(MARKER_FILE);
     assert!(
@@ -55,11 +53,11 @@ fn spawned_drop_leaves_no_grandchild_behind() {
     );
 }
 
-/// 유닉스: 드롭에서는 그룹 시그널을 보내지 않는다. Linux 프로그램 종료 정리는 잔여 4(03-9)로 범위 밖이다.
+/// 유닉스: 드롭에서 그룹 시그널 미전달. Linux 프로그램 종료 정리는 별도 계획 이관.
 #[test]
 #[cfg(all(unix, not(windows)))]
 fn unix_drop_path_is_out_of_scope() {
-    // 결정 46: 셸을 거둔 뒤 pid가 재사용될 수 있어 드롭에서 시그널을 보내지 않는다.
+    // 셸을 거둔 뒤 pid가 재사용될 수 있어 드롭에서 시그널 미전달.
     let scope_outside = true;
     assert!(
         scope_outside,

@@ -1,6 +1,6 @@
 //! 가짜 승인자 재료. 승인 동작을 정하는 골격과 받은 동작 단위를 기록하는 골격만 둠.
 
-use std::cell::RefCell;
+use std::sync::Mutex;
 
 use snap_core::tools::Approval;
 use snap_core::tools::ApprovalAction;
@@ -26,7 +26,7 @@ impl AsyncApprover for AlwaysReject {
     }
 }
 
-/// 응답을 보내지 않는 승인자. 승인 기한 시험이 쓴다.
+/// 응답을 보내지 않는 승인자. 승인 기한 확인용.
 pub struct NoReply;
 
 impl AsyncApprover for NoReply {
@@ -39,29 +39,37 @@ impl AsyncApprover for NoReply {
     }
 }
 
-/// 받은 동작 단위를 기록하는 승인자. 승인 요청 문구 시험이 쓴다.
+/// 받은 동작 단위를 기록하는 승인자. 승인 요청 기록 확인용.
 pub struct RecordingApprover {
-    /// 받은 동작 단위 목록.
-    records: RefCell<Vec<ApprovalAction>>,
+    /// 받은 동작 단위 목록. `AsyncApprover`의 `Sync` 초계에 맞춰 잠금 칸으로 받음.
+    records: Mutex<Vec<ApprovalAction>>,
 }
 
 impl RecordingApprover {
     /// 빈 기록으로 시작.
     pub fn new() -> Self {
         Self {
-            records: RefCell::new(Vec::new()),
+            records: Mutex::new(Vec::new()),
         }
     }
 
     /// 받은 동작 단위 목록.
     pub fn records(&self) -> Vec<ApprovalAction> {
-        self.records.borrow().clone()
+        #[allow(clippy::expect_used)]
+        {
+            self.records
+                .lock()
+                .expect("test lock stays uncontended")
+                .clone()
+        }
     }
 }
 
 impl AsyncApprover for RecordingApprover {
     fn request(&self, action: ApprovalAction) -> ApprovalFuture<'_> {
-        self.records.borrow_mut().push(action);
+        if let Ok(mut records) = self.records.lock() {
+            records.push(action);
+        }
         Box::pin(async { Approval::Approved })
     }
 }

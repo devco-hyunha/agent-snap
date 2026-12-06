@@ -89,7 +89,7 @@ fn prepare_remove_config(config_dir: &Path, name: &str) -> Result<String, Config
     })
 }
 
-/// 설정 파일을 읽어 편집·검사까지 마친 본문. 읽기는 정본 `read_config_text`를 쓴다.
+/// 설정 파일 읽기·편집·검사 완료 본문. 읽기는 정본 `read_config_text` 사용.
 fn prepare_config(
     config_dir: &Path,
     edit: impl FnOnce(&CstObject) -> Result<(), ConfigSaveError>,

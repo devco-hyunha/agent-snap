@@ -45,6 +45,10 @@ impl Tool for ListDir {
         false
     }
 
+    fn as_any(&self) -> &dyn std::any::Any {
+        self
+    }
+
     fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
         let root = match guarded_root(context, arguments) {
             Ok(root) => root,

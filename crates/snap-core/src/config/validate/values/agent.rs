@@ -1,4 +1,4 @@
-//! `agent` 값 검증. 키 2종과 1 이상 정수 확인.
+//! `agent` 값 검증. 키 3종과 1 이상 정수 확인.
 
 use serde_json::Map;
 use serde_json::Value;
@@ -9,7 +9,7 @@ use crate::consts::limits::AGENT_SECONDS_MIN;
 use crate::consts::limits::ALLOWED_AGENT_KEYS;
 use crate::locale::validate::AGENT_BLOCK;
 
-/// `agent` 키 2종과 값. 모르는 키는 `agent.<항목>` 이름으로 거부.
+/// `agent` 키 3종과 값. 모르는 키는 `agent.<항목>` 이름으로 거부.
 pub(super) fn check_agent(agent: Option<&Value>) -> Result<(), ValidationError> {
     let Some(agent) = agent.filter(|value| !value.is_null()) else {
         return Ok(());

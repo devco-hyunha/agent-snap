@@ -14,6 +14,7 @@ use crate::config::defaults::default_language;
 use crate::config::defaults::default_retries;
 use crate::config::defaults::default_retry_after_max;
 use crate::config::defaults::default_run_command_seconds;
+use crate::config::defaults::default_script_timeout_seconds;
 use crate::config::defaults::default_stream_idle_seconds;
 use crate::config::defaults::default_tool_call_form;
 use crate::config::secret_string::SecretString;
@@ -130,7 +131,7 @@ impl Default for HttpSettings {
     }
 }
 
-/// 에이전트 동작 값. 키 2종만 인정.
+/// 에이전트 동작 값. 키 3종만 인정.
 #[derive(Debug, Deserialize)]
 pub struct AgentSettings {
     /// `run_command` 실행 기한 초.
@@ -139,6 +140,9 @@ pub struct AgentSettings {
     /// 승인 응답 기한 초.
     #[serde(default = "default_approval_seconds")]
     pub approval_deadline: u64,
+    /// `execute` 스크립트 시간 상한 초. 결정 47.
+    #[serde(default = "default_script_timeout_seconds")]
+    pub script_timeout_seconds: u64,
 }
 
 impl Default for AgentSettings {
@@ -146,6 +150,7 @@ impl Default for AgentSettings {
         Self {
             run_command_deadline: default_run_command_seconds(),
             approval_deadline: default_approval_seconds(),
+            script_timeout_seconds: default_script_timeout_seconds(),
         }
     }
 }

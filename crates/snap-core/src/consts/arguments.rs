@@ -39,5 +39,8 @@ pub const MAX_BYTES_KEY: &str = "max_bytes";
 /// 셸 명령 문자열 인자 키.
 pub const COMMAND_KEY: &str = "command";
 
+/// `execute` 스크립트 문자열 인자 키.
+pub const SCRIPT_KEY: &str = "script";
+
 /// 명령 실행 기준 폴더 인자 키.
 pub const WORKING_DIR_KEY: &str = "working_dir";

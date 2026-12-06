@@ -71,7 +71,7 @@ fn ps_literal(path: &Path) -> String {
     format!("'{}'", text.replace('\'', "''"))
 }
 
-/// PowerShell 5.1 모듈 폴더 두 곳을 세미콜론으로 붙인 경로. 부모 셸이 물려준 경로를 덮어쓴다.
+/// PowerShell 5.1 모듈 폴더 두 곳을 세미콜론으로 붙인 경로. 부모 셸의 상속 경로 덮어쓰기.
 fn module_paths() -> String {
     let program_files =
         std::env::var("ProgramFiles").unwrap_or_else(|_| PROGRAM_FILES_FALLBACK.to_owned());

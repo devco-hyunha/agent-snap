@@ -47,6 +47,10 @@ impl Tool for FakeTool {
         self.writes
     }
 
+    fn as_any(&self) -> &dyn std::any::Any {
+        self
+    }
+
     fn execute(&self, _context: &ToolContext<'_>, _arguments: &Value) -> ToolOutcome {
         self.outcome.clone()
     }

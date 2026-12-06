@@ -27,6 +27,7 @@ pub use fallback::FallbackPoint;
 pub use format::FormatState;
 pub use format::FormatSwitch;
 pub use format::ToolCallFormat;
+pub use loop_record::record_tool_results;
 pub use loop_record::start_record;
 pub use outcome::LoopAnswer;
 pub use outcome::LoopOutcome;

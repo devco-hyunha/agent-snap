@@ -1,5 +1,5 @@
-//! Windows 셸 스폰. Job Object를 셸보다 먼저 만들고 스폰 직후에 할당한다.
-//! breakaway 확장 플래그는 걸지 않는다. 핸들 타입과 로직은 `job.rs`가 맡는다.
+//! Windows 셸 스폰. Job Object를 셸보다 먼저 만들고 스폰 직후에 할당함.
+//! breakaway 확장 플래그는 걸지 않음. 핸들 타입과 로직은 `job.rs`가 맡음.
 
 use std::path::Path;
 use std::process::Command;
@@ -11,7 +11,7 @@ use crate::tools::spawn::Tree;
 use crate::tools::spawn::error::SpawnError;
 use crate::tools::spawn::spawned::Spawned;
 
-/// 명령 문자열을 작업 폴더에서 셸로 실행하고, Job Object 트리에 묶는다.
+/// 명령 문자열을 작업 폴더에서 셸로 실행하고, Job Object 트리에 묶음.
 ///
 /// 실패는 자식을 시작하지 못했을 때만. 원인을 `SpawnError`로 밝힘.
 pub(crate) fn spawn_command(command: &str, working_dir: &Path) -> Result<Spawned, SpawnError> {

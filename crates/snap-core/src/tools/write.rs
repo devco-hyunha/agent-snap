@@ -51,6 +51,10 @@ impl Tool for WriteFile {
         true
     }
 
+    fn as_any(&self) -> &dyn std::any::Any {
+        self
+    }
+
     fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
         let path = match guarded_path(context, arguments) {
             Ok(path) => path,
