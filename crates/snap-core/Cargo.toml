@@ -13,13 +13,13 @@ ignore = "0.4.35"
 # cst 기능: 주석·공백을 살린 채 값만 고르는 편집 창구.
 jsonc-parser = { version = "0.34.0", features = ["serde", "cst"] }
 reqwest = { version = "0.13.5", features = ["json", "stream"] }
-# 결정 26·49: JavaScript 엔진. 기능은 `std`+`parallel`만 켠다(`futures`는 `async-lock`을 끌어와 켜지 않는다).
-# `parallel`은 Rust 래퍼가 Mutex로 감싸 스레드 넘김을 허락하는 기능이라 의존 추가가 없다(결정 49 실측).
+# JavaScript 엔진. 기능은 `std`+`parallel`만 켠다(`futures`는 `async-lock`을 끌어와 켜지 않는다).
+# `parallel`은 Rust 래퍼가 Mutex로 감싸 스레드 넘김을 허락하는 기능이라 의존 추가가 없다.
 # `bindgen`·`rust-alloc`·`allocator`·`full` 계열·`macro`·`loader`·`chrono`·`indexmap`·`either`는 켜지 않는다.
 rquickjs = { version = "0.15.0", default-features = false, features = ["std", "parallel"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
-# 원자 저장: 원본 폴더에 임시 파일을 쓰고 원본과 교체한다.
+# 원자 저장: 원본 폴더에 임시 파일을 쓰고 원본과 교체.
 tempfile = "3.23.0"
 thiserror = "2.0.21"
 # 전송 시간·마이크로 서비스의 골격 런타임. macros·time 기능만 사용.
@@ -28,7 +28,7 @@ tokio = { version = "1.54.1", default-features = false, features = ["macros", "t
 tokio-util = "0.7.20"
 
 [dev-dependencies]
-# 시험용 모의 서버와 스트림 본문 인터페이스. 제품 의존과 분리한다.
+# 시험용 모의 서버와 스트림 본문 인터페이스. 제품 의존과 분리.
 axum = "0.8.9"
 http-body = "1.1.0"
 serde_json = "1.0.154"
@@ -38,14 +38,14 @@ tokio = { version = "1.54.1", default-features = false, features = ["macros", "n
 [target.'cfg(windows)'.dependencies]
 # 연 핸들과 요청 자리의 파일 동일 여부. `unsafe`·불안정 API 없이 자리 표식을 비교함.
 same-file = "1.0.6"
-# 프로세스 트리 종료용 Job Object 날호출. 결정 44에서 지정한 저수준 크레이트.
+# 프로세스 트리 종료용 Job Object 날호출. 저수준 크레이트.
 windows-sys = { version = "0.101.0", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects", "Win32_System_Threading"] }
 
 [target.'cfg(unix)'.dependencies]
-# 프로세스 그룹 시그널 날호출. 결정 44에서 지정한 저수준 크레이트.
+# 프로세스 그룹 시그널 날호출. 저수준 크레이트.
 libc = "0.2.191"
 
-# 결정 44: Job Object 핸들 파일·Linux 시그널 파일만 모듈 단위 `allow`로 `unsafe`를 연다.
+# Job Object 핸들 파일·Linux 시그널 파일만 모듈 단위 `allow`로 `unsafe`를 연다.
 # 워크스페이스의 `forbid`는 모듈 단위 `allow`를 못 넘기므로 이 크레이트만 같은 규칙에 `deny`로 둔다.
 [lints.rust]
 unsafe_code = "deny"

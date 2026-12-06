@@ -57,7 +57,7 @@ fn execute_record_line(registry: &ToolRegistry, name: &str) -> Option<String> {
 
 /// 도구 호출마다 실행 결과를 기록에 쌓음.
 /// `tools` 배열 형식은 `role: tool`, 글자 형식은 도구 결과를 `role: user` 글자로 붙임.
-/// `execute`의 호출 기록 줄은 요청 기록에만 남김(결정 33·47).
+/// `execute`의 호출 기록 줄은 요청 기록에만 남김.
 pub async fn record_tool_results(
     record: &mut MessageRecord,
     calls: &[RecordedToolCall],
