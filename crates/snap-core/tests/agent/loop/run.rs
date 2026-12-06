@@ -10,6 +10,7 @@ use snap_core::llm::EndpointKind;
 use snap_core::llm::HttpTransport;
 use snap_core::tools::ToolContext;
 use snap_core::tools::ToolRegistry;
+use snap_core::tools::background::BackgroundList;
 use tokio_util::sync::CancellationToken;
 
 use crate::r#loop::materials::TEST_TIMINGS;
@@ -70,12 +71,14 @@ pub(crate) async fn run_with_candidate(
     let working_dir = test_dir();
     let config_dir = test_config_dir();
     let approver = approver();
+    let background = BackgroundList::new();
     let context = ToolContext::new(
         working_dir.as_path(),
         config_dir.as_path(),
         config,
         &approver,
         CancellationToken::new(),
+        &background,
     );
     let loop_ = AgentLoop::new(&transport, registry, context);
     loop_

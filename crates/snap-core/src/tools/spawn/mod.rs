@@ -1,6 +1,7 @@
 //! 셸 스폰 OS 분기 골격. 구현 본문은 `unix.rs`·`windows.rs`·`job.rs`·`group.rs`에만 둠.
 //! `mod.rs`는 OS별 파일 선언과 재수출 한 줄만 맡는 분리 골격.
 
+pub(crate) mod background;
 pub(crate) mod error;
 pub(crate) mod report;
 pub(crate) mod wait;

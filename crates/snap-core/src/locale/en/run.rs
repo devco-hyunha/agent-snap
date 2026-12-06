@@ -22,6 +22,10 @@ pub const RUN_COMMAND_SCHEMA_COMMAND: &str = "Shell command string to run in the
 pub const RUN_COMMAND_SCHEMA_WORKING_DIR: &str =
     "Folder to run in (defaults to the working folder)";
 
+/// `run_command` 스키마의 `background` 설명. 참이면 백그라운드 전환 조건 중 하나.
+pub const RUN_COMMAND_SCHEMA_BACKGROUND: &str =
+    "Ask for background transition. Only the three conditions can switch it";
+
 /// `run_command` 실행 시작 실패 문구. 명령 문자열을 뒤에 붙임.
 pub const RUN_COMMAND_FAILED: &str = "Failed to start the command";
 
@@ -31,8 +35,14 @@ pub const RUN_COMMAND_STATUS_MARK: &str = "Exit code";
 /// `run_command` 실행 기한 초과 표시 문구. 백그라운드 전환 표시로 넘김.
 pub const RUN_COMMAND_EXPIRED: &str = "Run deadline passed, background transition";
 
+/// `run_command` 백그라운드 전환 표시 문구. 식별자를 뒤에 붙임.
+pub const RUN_COMMAND_BACKGROUND_MARK: &str = "Moved to background";
+
 /// `run_command` 명령 중단 표시 문구. 루프 취소를 받아 트리를 끝냄.
 pub const RUN_COMMAND_CANCELLED: &str = "Command stopped";
 
 /// `run_command` 트리 종료 실패 문구. 트리를 끝내지 못했음을 밝힘.
 pub const RUN_COMMAND_KILL_FAILED: &str = "Failed to end the command process tree";
+
+/// 백그라운드 주기 점검 결과 표시 문구. 식별자·상태를 뒤에 붙임.
+pub const WAKE_CHECK_MARK: &str = "Background check";

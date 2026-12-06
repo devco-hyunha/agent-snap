@@ -51,8 +51,9 @@ pub const CONTEXT_WINDOW_MIN: u64 = 1;
 pub const AGENT_SECONDS_MIN: u64 = 1;
 
 /// 허용 `agent` 키. 이 목록 밖은 모르는 키로 거부.
-pub const ALLOWED_AGENT_KEYS: [&str; 3] = [
+pub const ALLOWED_AGENT_KEYS: [&str; 4] = [
     "run_command_deadline",
     "approval_deadline",
     "script_timeout_seconds",
+    "wake_interval_seconds",
 ];

@@ -1,5 +1,6 @@
 //! 도구 실행 모듈 선언과 재수출.
 mod approval;
+pub mod background;
 mod context;
 mod edit;
 pub(crate) mod execute;
@@ -29,6 +30,9 @@ pub(crate) use approval::approval_of;
 pub use approval::await_approval;
 pub use approval::command_action;
 pub(crate) use approval::reason_of;
+pub use background::BackgroundList;
+pub use background::BackgroundRequest;
+pub use background::BackgroundState;
 pub use context::ToolContext;
 pub use edit::EditFile;
 pub use execute::CallLog;

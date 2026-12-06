@@ -1,6 +1,6 @@
 # 03-1 작업 계획
 
-- 상태: T1 완료 (r2 PASS 2026-11-29). T2 구조 점검 표 채움 완료·r1 미달 3건 보정 → r2 미달(major 1·minor 4) → 문서 정본 보정 완료 (점검 서브 bd9c1ff7, r1 리뷰 서브 f23d8385, r2 리뷰 서브 78b2ee86). r3 재리뷰는 HARNESS 9절로 닫음. 잔여 R1·R2는 T3 구현 완료·게이트 3종 Windows·WSL 통과, T3 독립 리뷰 r1 미달 minor 3건(모두 `.md` 상태 정합) → 문서 보정·코드 확정. 리뷰 기록 `docs/reviews/03/03-1-t1-r2.md`·`03-1-t2-r1.md`·`03-1-t2-r2.md`·`03-1-t3-r1.md`, 점검 기록 `docs/tasks/03/01-tool-trait/T2-structure-check.md`, 잔여 기록 `docs/tasks/03/01-tool-trait/T3-structure-fix.md`
+- 상태: 완료 (r2 PASS 2026-11-29. 점검 서브 bd9c1ff7, r1 리뷰 서브 f23d8385, r2 리뷰 서브 78b2ee86. r3 재리뷰는 HARNESS 9절로 닫음. 잔여 R1·R2는 T3 구현 완료·게이트 3종 Windows·WSL 통과, T3 독립 리뷰 r1 미달 minor 3건(모두 `.md` 상태 정합) → 문서 보정·코드 확정. 리뷰 기록 `docs/reviews/03/03-1-t1-r2.md`·`03-1-t2-r1.md`·`03-1-t2-r2.md`·`03-1-t3-r1.md`, 점검 기록 `docs/tasks/03/01-tool-trait/T2-structure-check.md`, 잔여 기록 `docs/tasks/03/01-tool-trait/T3-structure-fix.md`)
 - 하네스 전달: T-파일 `읽을 파일`에 `harness/HARNESS.md`, `AGENTS.md`, `harness/PROJECT_RULES.md`, dev-principles 색인(`.claude/skills/dev-principles/SKILL.md`)을 넣는다.
 - 지정 잎(build·review): solid·dry·kiss-yagni·separation·naming·errors·security·testing·comments·workflow·constants-locale.
 - 작업 방식: 세부 작업 하나는 한 번 위임하고 한 번 코드 리뷰로 끝낸다.

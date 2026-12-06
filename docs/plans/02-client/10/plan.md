@@ -1,6 +1,6 @@
 # 02-10 작업 02 전체 리뷰: 상세 기획
 
-- 상태: 진행 (기획 승인 2026-11-28. `feature/client`에서 나눈 `feature/client-review`에서 착수)
+- 상태: 완료 (기획 승인 2026-11-28. `feature/client`에서 나눈 `feature/client-review`에서 착수. T1~T5 완료, T5 잔여 보정 리뷰 r1에서 지적 2건 해소, 작업 단위 전체 리뷰 r2 PASS `docs/reviews/02/02-10-unit-r2.md`, 02 기획 AC 4로 닫음)
 - 상위 문서: [02-client.md](../../02-client.md)
 - 선행 세부 작업: [02-9 설정 저장](../09/plan.md) 완료(PR #15로 `feature/client` 병합 2026-11-28). 02-1~02-9 모두 병합 완료.
 - 선행 결정: 4번(의존 라이선스 allow 목록), 6번(직렬화 다 볼 점), 19번(자동 발견 저장), 20번(`context_window` 규칙), 21번(CST 편집·원자 저장), 22번(locale 도메인 분리).
@@ -51,7 +51,7 @@
 | `docs/tasks/02/10/T2-harness-rules.md` | T2 | 완료 |
 | `docs/tasks/02/10/T3-code-review.md` | T3 | 완료 |
 | `docs/tasks/02/10/T4-plan-ac.md` | T4 | 완료 |
-| `docs/tasks/02/10/T5-residual-fixes.md` | T5 | 진행 (R5·R6·R7 완료, 재리뷰 잔여) |
+| `docs/tasks/02/10/T5-residual-fixes.md` | T5 | 완료 (R1~R7 해소, T5 잔여 보정 리뷰 r1에서 지적 2건 해소, 작업 단위 전체 리뷰 r2 PASS) |
 
 ## 리스크
 

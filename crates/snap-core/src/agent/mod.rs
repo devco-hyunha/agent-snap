@@ -17,6 +17,7 @@ mod support;
 mod text;
 pub mod tool;
 mod types;
+mod wake;
 
 pub use arguments::parse_tool_arguments;
 pub use chat_request::chat_request;
@@ -47,3 +48,4 @@ pub use tool::tools_spec;
 pub use types::RecordedMessage;
 pub use types::RecordedToolCall;
 pub use types::Role;
+pub use wake::tick;

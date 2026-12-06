@@ -52,7 +52,7 @@
 
 | 파일 | 작업 | 상태 |
 |---|---|---|
-| `docs/tasks/03/07-process-tree/T1-process-tree.md` | 트리 종료 (r5 잔여 R1 보정까지 담음) | 진행 (r5 독립 리뷰 대기) |
+| `docs/tasks/03/07-process-tree/T1-process-tree.md` | 트리 종료 (r5 잔여 R1 보정까지 담음) | 완료 (r1~r5 닫음, 작업 단위 종합 리뷰 PASS 2026-12-04, `feature/agent` 병합 완료 2026-12-04) |
 | `docs/reviews/03/03-7-t2-structure.md` | 미커밋 작업 파일 전수 구조 점검 (표 산출물) | 완료 (잔여 R1은 r5에서 해소, R2·R3은 기록만) |
 
 ## AC
@@ -71,7 +71,7 @@
 | 1 | Windows 675 / WSL 674 시험 수 차이: `tests/key_ops/permissions/reject.rs`의 `#[cfg(windows)]` 전용 시험 1종이 유닉스 빌드에서 빠짐. OS별 실경로 시험을 양쪽에 함께 두기 | `docs/reviews/03/03-boundary-t12-r4-r1.md` | 해소 (r6): `tests/key_ops/permissions/new/unix.rs`에 같은 책임(새 자격 쓰기 실패 시 자격 파일 잔여 없음) 확인 시험 `new_credentials_write_failure_leaves_no_file` 추가. Windows 680 / WSL 681 |
 | 2 | `config/save/endpoint/linked.rs`의 `prepare_config` 읽기 클레임이 `config/save/validated.rs`의 `read_config_text`와 중복 (레거시) | `docs/reviews/03/03-boundary-t12-r2-r1.md` | 해소 (r6): `validated.rs`의 `read_config_text`를 `pub(crate)`로 열어 읽기 정본 한곳으로 만들고, `linked.rs`의 자체 `read_to_string` 클레임을 제거 |
 | 3 | 시험 재료 상수 `TWO_KEYS` 중복: `tests/key_ops/update.rs`·`remove.rs`가 자체 정의 (정본은 `key_ops/materials.rs`) | `docs/reviews/03/03-boundary-t12-r8-r1.md` | 해소 (r6): `update.rs`·`remove.rs`의 자체 정의를 지우고 `crate::materials::TWO_KEYS` 재사용 |
-| 4 | Linux 프로그램 종료 정리(`PR_SET_PDEATHSIG` 포함): 신호가 "자식을 만든 스레드" 종료에 묶여 워커 스레드 재활용 시 조기 종료 위험이 있다. 03-9 백그라운드 기획과 함께 설계한다 | `docs/research/03-agent-loop-tools.md` '03-7 Linux 종료 경로 조사' 절 (2026-12-03 사용자 결정) | 03-9 착수 시 함께 설계 |
+| 4 | Linux 프로그램 종료 정리(`PR_SET_PDEATHSIG` 포함): 신호가 "자식을 만든 스레드" 종료에 묶여 워커 스레드 재활용 시 조기 종료 위험이 있다. 03-9 백그라운드 기획과 함께 설계한다 | `docs/research/03-agent-loop-tools.md` '03-7 Linux 종료 경로 조사' 절 (2026-12-03 사용자 결정) | 해소 (2026-12-06): 03-9에서 전용 감시 스레드 + `PR_SET_PDEATHSIG`로 설계 확정(결정 50) |
 
 ## DoD
 

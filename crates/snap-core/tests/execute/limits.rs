@@ -1,31 +1,12 @@
 //! `execute` 한도 시험. 시간·메모리·스택 한도 초과 멈춤 확인.
 
-use std::path::Path;
-
 use snap_core::locale::execute::EXECUTE_MEMORY_EXCEEDED;
 use snap_core::locale::execute::EXECUTE_STACK_EXCEEDED;
 use snap_core::locale::execute::EXECUTE_TIME_EXCEEDED;
 use snap_core::tools::ScriptLimits;
-use snap_core::tools::run_script;
 
 use crate::materials;
-use crate::materials::{run, run_with_timeout};
-
-/// 인자로 받은 한도로 스크립트를 돌려 멈춤 사유 한 줄을 만드는 창구.
-fn run_with_limits(
-    registry: snap_core::tools::ToolRegistry,
-    working_dir: &Path,
-    script: &str,
-    limits: ScriptLimits,
-) -> String {
-    let config = materials::config();
-    let approver = materials::ApproveAll;
-    let context = materials::context(working_dir, &config, &approver);
-    match run_script(&registry, &context, limits, script) {
-        (snap_core::tools::ScriptOutcome::Done { .. }, _) => String::new(),
-        (snap_core::tools::ScriptOutcome::Stopped { reason }, _) => reason,
-    }
-}
+use crate::materials::{run, run_with_limits, run_with_timeout};
 
 #[test]
 fn script_runs_until_time_limit_and_stops() {

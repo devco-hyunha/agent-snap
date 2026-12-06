@@ -5,6 +5,7 @@ use crate::agent::format::ToolCallFormat;
 use crate::consts::agent::DEFAULT_APPROVAL_SECONDS;
 use crate::consts::agent::DEFAULT_RUN_COMMAND_SECONDS;
 use crate::consts::agent::DEFAULT_SCRIPT_TIMEOUT_SECONDS;
+use crate::consts::agent::DEFAULT_WAKE_INTERVAL_SECONDS;
 use crate::consts::defaults::DEFAULT_BACKOFF_MAX_SECONDS;
 use crate::consts::defaults::DEFAULT_BACKOFF_MIN_SECONDS;
 use crate::consts::defaults::DEFAULT_CONNECT_SECONDS;
@@ -79,4 +80,9 @@ pub(crate) const fn default_approval_seconds() -> u64 {
 /// `execute` 스크립트 시간 상한 기본값.
 pub(crate) const fn default_script_timeout_seconds() -> u64 {
     DEFAULT_SCRIPT_TIMEOUT_SECONDS
+}
+
+/// 백그라운드 주기 점검 간격 기본값.
+pub(crate) const fn default_wake_interval_seconds() -> u64 {
+    DEFAULT_WAKE_INTERVAL_SECONDS
 }

@@ -65,9 +65,11 @@
     "stream_idle_seconds": 120
   },
 
-  // 에이전트 동작 값. 인정 키 3종과 기본값:
-  // run_command_deadline 600, approval_deadline 300, script_timeout_seconds 30.
-  // 값은 초 단위, 1 이상 정수만 인정.
+  // 에이전트 동작 값. 인정 키 4종과 기본값:
+  // run_command_deadline 600, approval_deadline 300, script_timeout_seconds 30,
+  // wake_interval_seconds 30(백그라운드 주기 점검 간격).
+  // 값은 초 단위, 1 이상 정수만 인정. 0·음수·무한대는 거부.
+  // 이 예시에는 wake_interval_seconds 값을 넣지 않음(결정 47 전례).
   "agent": {
     "run_command_deadline": 600,
     "approval_deadline": 300,

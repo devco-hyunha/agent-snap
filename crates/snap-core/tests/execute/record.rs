@@ -73,7 +73,8 @@ fn tool_records_script_calls_in_execute_format() {
     let tool = ExecuteScript::new(crate::tools::read_only_registry());
     let config = materials::config();
     let approver = materials::ApproveAll;
-    let context = materials::context(dir.as_path(), &config, &approver);
+    let kit = materials::Kit::new();
+    let context = kit.context(dir.as_path(), &config, &approver);
     let script =
         r#"call("list_dir", {path: ""}); call("glob", {pattern: "**/note.txt", path: ""}); "ok";"#;
 
@@ -111,7 +112,8 @@ async fn record_lines(script: &str, working_dir: &Path) -> Vec<String> {
     let registry = registry_with_execute();
     let config = materials::config();
     let approver = materials::ApproveAll;
-    let context = materials::context(working_dir, &config, &approver);
+    let kit = materials::Kit::new();
+    let context = kit.context(working_dir, &config, &approver);
     let call = RecordedToolCall::new(None, "execute", &json!({"script": script}).to_string());
     let mut record = MessageRecord::new();
     record.start("규범", None, "과제");

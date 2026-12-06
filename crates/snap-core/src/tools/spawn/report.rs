@@ -16,12 +16,15 @@ pub struct PipedStreams {
 }
 
 impl PipedStreams {
-    /// 스폰 결과 묶음에서 출력 pipe를 떼어옴.
+    /// 스폰 결과 묶음에서 출력 pipe를 떼어옴. 자식이 감시 스레드로 넘어간 묶음은 빈 pipe.
     pub fn take(spawned: &mut Spawned) -> Self {
-        Self {
-            stdout: spawned.child.stdout.take(),
-            stderr: spawned.child.stderr.take(),
+        let mut stdout = None;
+        let mut stderr = None;
+        if let Some(child) = spawned.child.as_mut() {
+            stdout = child.stdout.take();
+            stderr = child.stderr.take();
         }
+        Self { stdout, stderr }
     }
 }
 
@@ -38,6 +41,9 @@ pub struct RunReport {
 
     /// 명령 중단(루프 취소)으로 트리를 끝냈는지.
     pub is_cancelled: bool,
+
+    /// 기한을 넘길 때 살아 있는 자식 묶음. 백그라운드 전환이 이어 받음.
+    pub spawned: Option<Spawned>,
 }
 
 /// 대기 결과. 종료·기한 초과·중단.

@@ -1,6 +1,8 @@
 //! 도구 실행에 주입하는 컨텍스트.
 //!
 //! 승인 표식은 호출 단위 소비. 같은 판의 다음 호출은 표식 없이 다시 승인자를 탐.
+//! 백그라운드 전환 등록은 백그라운드 목록(`tools::background`) 한 곳을 함께 씀.
+//! 점검 시각 계산은 컨텍스트의 시계(`clock`) 한 곳을 함께 씀.
 
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
@@ -11,6 +13,9 @@ use tokio_util::sync::CancellationToken;
 use crate::config::types::Config;
 use crate::tools::approval::Approver;
 use crate::tools::approval::AsyncApprover;
+use crate::tools::background::BackgroundList;
+use crate::tools::background::clock::Clock;
+use crate::tools::background::clock::SystemClock;
 
 /// 도구 실행에 주입하는 값.
 /// 승인자는 `Approver` 트레이트로만 받음.
@@ -24,8 +29,8 @@ pub struct ToolContext<'a> {
     /// 설정값.
     pub config: &'a Config,
 
-    /// 실행 확인자. 생성자 계약 칸. 03-2~03-4 시험 컨텍스트가 주입으로 쓰고,
-    /// 03-6 run_command는 `async_approver`로 승인하므로 이 칸을 부르지 않음.
+    /// 실행 확인자. 생성자 계약 칸. 시험 컨텍스트가 주입으로 쓰고,
+    /// run_command는 `async_approver`로 승인하므로 이 칸을 부르지 않음.
     pub approver: &'a dyn Approver,
 
     /// 비동기 승인자. 없으면 승인 대기는 기다리지 않고 `Missing`.
@@ -34,18 +39,25 @@ pub struct ToolContext<'a> {
     /// 루프 취소 토큰. 승인 대기와 실행이 함께 듣음.
     pub cancel: CancellationToken,
 
+    /// 백그라운드 등록 목록. 상태 갱신 창구.
+    pub background: &'a BackgroundList,
+
+    /// 점검 시각 계산 시계. 시험은 트레이트 객체로 가짜 시계를 주입함.
+    pub clock: &'a dyn Clock,
+
     /// 호출 단위 승인 표식. 같은 판의 다음 호출은 다시 승인자를 타야 함.
     approval_mark: AtomicBool,
 }
 
 impl<'a> ToolContext<'a> {
     /// 주입 값으로 컨텍스트를 묶음. 비동기 승인자 없이 시작.
-    pub const fn new(
+    pub fn new(
         working_dir: &'a Path,
         config_dir: &'a Path,
         config: &'a Config,
         approver: &'a dyn Approver,
         cancel: CancellationToken,
+        background: &'a BackgroundList,
     ) -> Self {
         Self {
             working_dir,
@@ -54,18 +66,44 @@ impl<'a> ToolContext<'a> {
             approver,
             async_approver: None,
             cancel,
+            background,
+            clock: &SYSTEM_CLOCK,
+            approval_mark: AtomicBool::new(false),
+        }
+    }
+
+    /// 점검 시각 계정에 쓸 시계를 얹은 컨텍스트.
+    pub fn with_clock(
+        working_dir: &'a Path,
+        config_dir: &'a Path,
+        config: &'a Config,
+        approver: &'a dyn Approver,
+        cancel: CancellationToken,
+        background: &'a BackgroundList,
+        clock: &'a dyn Clock,
+    ) -> Self {
+        Self {
+            working_dir,
+            config_dir,
+            config,
+            approver,
+            async_approver: None,
+            cancel,
+            background,
+            clock,
             approval_mark: AtomicBool::new(false),
         }
     }
 
     /// 비동기 승인자를 얹은 컨텍스트.
-    pub const fn with_async_approver(
+    pub fn with_async_approver(
         working_dir: &'a Path,
         config_dir: &'a Path,
         config: &'a Config,
         approver: &'a dyn Approver,
         async_approver: &'a dyn AsyncApprover,
         cancel: CancellationToken,
+        background: &'a BackgroundList,
     ) -> Self {
         Self {
             working_dir,
@@ -74,6 +112,8 @@ impl<'a> ToolContext<'a> {
             approver,
             async_approver: Some(async_approver),
             cancel,
+            background,
+            clock: &SYSTEM_CLOCK,
             approval_mark: AtomicBool::new(false),
         }
     }
@@ -98,3 +138,6 @@ impl<'a> ToolContext<'a> {
         self.approval_mark.load(Ordering::SeqCst)
     }
 }
+
+/// 시계 미지정 시 쓰는 시스템 시계 상수 칸.
+static SYSTEM_CLOCK: SystemClock = SystemClock;
