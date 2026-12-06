@@ -9,7 +9,7 @@ use crate::tools::result::ToolOutcome;
 /// 등록 목록 조회 키는 `name`.
 ///
 /// `Send + Sync` 초계: `execute` 브리지의 스크립트 실행을 워커 스레드로 넘길 때
-/// 등록 목록째로 옮기기 위한 요구(결정 49).
+/// 등록 목록째로 옮기기 위한 요구.
 pub trait Tool: Send + Sync {
     /// 화면 표시용 도구 이름. 등록 목록 조회 키.
     fn name(&self) -> &str;

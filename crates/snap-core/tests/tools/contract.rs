@@ -6,6 +6,7 @@ use tokio_util::sync::CancellationToken;
 
 use snap_core::tools::Tool;
 use snap_core::tools::ToolContext;
+use snap_core::tools::background::BackgroundList;
 use snap_core::tools::success;
 
 use crate::fake_tool::FakeTool;
@@ -48,12 +49,14 @@ fn execute_returns_outcome_with_injected_context() {
     let config_dir = test_config_dir();
     let config = config();
     let approver = approver();
+    let background = BackgroundList::new();
     let context = ToolContext::new(
         working_dir.as_path(),
         config_dir.as_path(),
         &config,
         &approver,
         CancellationToken::new(),
+        &background,
     );
 
     let outcome = tool.execute(&context, &json!({"path": "a.txt"}));

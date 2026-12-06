@@ -1,6 +1,7 @@
 //! 셸 스폰 결과 읽기·대기 로직. pipe를 끝까지 읽고 기한까지 자식을 기다림.
 //!
 //! 읽기는 pipe가 닫힐 때 끝남. 기한 초과·중단으로 트리를 끝내 pipe를 닫음 → 읽기 스레드가 풀림.
+//! 만료는 자식을 살려 두고 넘김(백그라운드 전환 후보). 종료 정리는 호출부가 맡음.
 
 use std::io::Read;
 use std::time::Duration;
@@ -17,7 +18,7 @@ use crate::tools::spawn::report::WaitOutcome;
 
 /// 자식을 기한까지 기다리고 합친 출력을 읽음.
 ///
-/// 기한을 넘기거나 취소되면 트리를 끝내고 읽은 만큼만 남김. 트리는 이 함수가 다 끝날 때 드롭으로 닫힘.
+/// 기한을 넘기면 자식을 살려 두고 만료로 넘김(백그라운드 전환 경로). 취소·종료는 종전대로.
 pub(crate) fn collect_output(
     mut spawned: Spawned,
     streams: PipedStreams,
@@ -31,19 +32,25 @@ pub(crate) fn collect_output(
     let outcome = wait_until_exit(&mut spawned, started, deadline, cancel);
     let stdout_text = join_reader(stdout_thread);
     let stderr_text = join_reader(stderr_thread);
-    let exit_code = spawned.child.wait().ok().and_then(|status| status.code());
-    drop(spawned);
+    let exit_code = spawned
+        .child
+        .as_mut()
+        .and_then(|child| child.try_wait().ok().flatten())
+        .and_then(|status| status.code());
     // 읽기 스레드를 먼저 합류시킨 뒤 종료 실패를 돌려줌.
     let outcome = outcome?;
+    let kept = outcome == WaitOutcome::Expired;
     Ok(RunReport {
         output: format!("{stdout_text}{stderr_text}"),
         exit_code,
-        has_expired: outcome == WaitOutcome::Expired,
+        has_expired: kept,
         is_cancelled: outcome == WaitOutcome::Cancelled,
+        spawned: kept.then_some(spawned),
     })
 }
 
-/// 기한까지 자식이 끝났는지 기다림. 기한 초과·취소이면 트리를 끝내고 그 결과를 돌려줌.
+/// 기한까지 자식이 끝났는지 기다림. 기한 초과는 살려 두고, 취소이면 트리를 끝내고 결과를 돌려줌.
+/// 자식이 감시 스레드에 넘어간 묶음(없음)은 기한 감시 없이 만료 시점으로 넘김.
 fn wait_until_exit(
     spawned: &mut Spawned,
     started: Instant,
@@ -56,12 +63,16 @@ fn wait_until_exit(
             spawned.kill_tree()?;
             return Ok(WaitOutcome::Cancelled);
         }
-        match spawned.child.try_wait() {
-            Ok(Some(_)) => return Ok(WaitOutcome::Done),
-            Ok(None) if started.elapsed() >= deadline => {
-                spawned.kill_tree()?;
+        let Some(child) = spawned.child.as_mut() else {
+            if started.elapsed() >= deadline {
                 return Ok(WaitOutcome::Expired);
             }
+            std::thread::sleep(poll);
+            continue;
+        };
+        match child.try_wait() {
+            Ok(Some(_)) => return Ok(WaitOutcome::Done),
+            Ok(None) if started.elapsed() >= deadline => return Ok(WaitOutcome::Expired),
             Ok(None) => std::thread::sleep(poll),
             Err(_) => return Ok(WaitOutcome::Done),
         }

@@ -23,7 +23,7 @@ fn default_http_values_match_retry_defaults() {
             backoff_max: Duration::from_secs(30),
             retry_after_max: 60,
         },
-        "default http values convert to the 02-4 defaults"
+        "default http values convert to the default settings"
     );
 }
 

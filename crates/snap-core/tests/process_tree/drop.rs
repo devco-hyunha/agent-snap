@@ -61,6 +61,6 @@ fn unix_drop_path_is_out_of_scope() {
     let scope_outside = true;
     assert!(
         scope_outside,
-        "Linux program-exit tree cleanup is deferred to 03-9 with PR_SET_PDEATHSIG"
+        "Linux program-exit tree cleanup goes through the dedicated watcher thread with PR_SET_PDEATHSIG"
     );
 }

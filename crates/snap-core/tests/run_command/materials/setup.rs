@@ -14,6 +14,7 @@ use snap_core::tools::AsyncApprover;
 use snap_core::tools::RunCommand;
 use snap_core::tools::ToolContext;
 use snap_core::tools::ToolRegistry;
+use snap_core::tools::background::BackgroundList;
 
 use crate::materials::approver::AllowAll;
 
@@ -42,6 +43,9 @@ pub struct Workspace {
 
     /// 도구 실행에 주입하는 사용자 설정 폴더 경로.
     config_dir: PathBuf,
+
+    /// 컨텍스트에 주입하는 백그라운드 목록. 시험 동안 함께 살아 있음.
+    background: BackgroundList,
 }
 
 impl Workspace {
@@ -58,6 +62,7 @@ impl Workspace {
             _temp: temp,
             dir,
             config_dir,
+            background: BackgroundList::new(),
         }
     }
 
@@ -69,6 +74,11 @@ impl Workspace {
     /// 사용자 설정 폴더 경로.
     pub fn config_dir(&self) -> &Path {
         &self.config_dir
+    }
+
+    /// 백그라운드 목록 참조.
+    pub fn background(&self) -> &BackgroundList {
+        &self.background
     }
 }
 
@@ -85,6 +95,7 @@ pub fn context_with_approver<'a>(
         &AllowAll,
         async_approver,
         CancellationToken::new(),
+        workspace.background(),
     )
 }
 
@@ -99,6 +110,7 @@ pub fn context_without_approver<'a>(
         config,
         &AllowAll,
         CancellationToken::new(),
+        workspace.background(),
     )
 }
 
@@ -116,6 +128,7 @@ pub fn context_with_approver_and_cancel<'a>(
         &AllowAll,
         async_approver,
         cancel,
+        workspace.background(),
     )
 }
 

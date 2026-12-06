@@ -1,6 +1,6 @@
 # 03 에이전트 루프와 도구
 
-- 상태: 진행 (세부 계획 13종. 순서 1~8(03-1~03-8) 완료·PR #18·#20~#24 병합, 03-7은 `feature/agent` 병합 완료(2026-12-04), 03-8은 `feature/agent` 병합 완료(2026-12-06). 유지보수 `03-boundary-read-fix` 완료·잔여 3건 03-7 r6에서 해소. 03-7 잔여 4(Linux 프로그램 종료 정리)는 03-9 `plan.md`의 `## 근거(선행 계획 잔여)`로 이관. 03-8 잔여는 승인 게이트 결합·`Tool::execute` async화(결정 48). 결정 23~26·44~49. 리뷰 기록 `docs/reviews/03/`)
+- 상태: 진행 (세부 계획 13종. 순서 1~9(03-1~03-9) 완료·PR #18·#20~#24 병합, 03-7은 `feature/agent` 병합 완료(2026-12-04), 03-8은 `feature/agent` 병합 완료(2026-12-06). 유지보수 `03-boundary-read-fix` 완료·잔여 3건 03-7 r6에서 해소. 03-7 잔여 4(Linux 프로그램 종료 정리)는 03-9 `plan.md`의 `## 근거(선행 계획 잔여)`로 이관. 03-8 잔여는 승인 게이트 결합·`Tool::execute` async화(결정 48, 필요 시점은 03-13 착수 전으로 확정 2026-12-06). 03-9 점검 항목 표 확인·결정 50·51 채택(2026-12-06)·03-9 완료(작업 단위 종합 리뷰 PASS `docs/reviews/03/03-9-unit-r1.md`, `feature/agent-timeout-background` 병합 완료(2026-12-06)). 결정 23~26·44~51. 리뷰 기록 `docs/reviews/03/`)
 
 ## 근거(선행 계획 잔여)
 - 02 `tasks.md`의 `## 잔여` 절을 포인터로 따라간다. 잔여 PASS 뒤에 착수한다.
@@ -64,6 +64,8 @@
 | 42~43 | 리뷰 확인 단위 표·착수 전 점검 게이트 | [../DECISIONS.md](../DECISIONS.md) · `harness/PROJECT_RULES.md` 반영 |
 | 48 | 03-8 1차 `execute`는 sync 실행, 승인 future 결합은 잔여 이관 | [../DECISIONS.md](../DECISIONS.md) · 03-8 |
 | 49 | 03-8 `parallel` 기능 켜기·`thread::scope` 워커 스레드 실행·`unsafe`는 `flow.rs` 한 파일만 | [../DECISIONS.md](../DECISIONS.md) · 03-8 |
+| 50 | 03-9 Linux 부모 종료 정리: 전용 감시 스레드 + `PR_SET_PDEATHSIG` (결정 46 다시 볼 점 해소) | [../DECISIONS.md](../DECISIONS.md) · 03-9 |
+| 51 | 03-9 정지·재개 확장 없음, 만료 시 살아 있는 자식만 등록 (결정 45 다시 볼 점 해소) | [../DECISIONS.md](../DECISIONS.md) · 03-9 |
 
 인덱스: [../DECISIONS.md](../DECISIONS.md). 결정 27~43 본문은 인덱스 표를 정본으로 본다.
 
@@ -98,7 +100,7 @@
 | 10 | 03-10 | 배치 골격 1차(계획 모드·승인 규칙 골격(L1)·ask_user) | 03-2, 03-6 | [03-agent-loop-tools/10-run-once-smoke/plan.md](./03-agent-loop-tools/10-run-once-smoke/plan.md) |
 | 11 | 03-11 | 배치 골격 2차(웹 도구·체크포인트) | 03-10 | [03-agent-loop-tools/11-a-b-tools/plan.md](./03-agent-loop-tools/11-a-b-tools/plan.md) |
 | 12 | 03-12 | 배치 골격 3차(심볼 도구·훅·MCP) | 03-11 | [03-agent-loop-tools/12-a-b-tools-2/plan.md](./03-agent-loop-tools/12-a-b-tools-2/plan.md) |
-| 13 | 03-13 | 단발 run·작업 명세·검증 명령·스모크(3형식·배치 골격 최종 검증)과 잔여 인계 | 03-4, 03-8, 03-6, 03-10~12 | [03-agent-loop-tools/13-a-b-tools-3/plan.md](./03-agent-loop-tools/13-a-b-tools-3/plan.md) |
+| 13 | 03-13 | 단발 run·작업 명세·검증 명령·스모크(3형식·배치 골격 최종 검증)과 잔여 인계 | 03-4, 03-8, 03-6, 03-10~12, 03-8 잔여(async 창구) 별도 계획 | [03-agent-loop-tools/13-a-b-tools-3/plan.md](./03-agent-loop-tools/13-a-b-tools-3/plan.md) |
 
 순서 근거:
 - 03-1(트레이트 설계)가 루프·파일도구·execute의 재료이므로 맨 앞에 둔다.
@@ -108,6 +110,7 @@
 - AC 10(완료 시 인계)은 순서 13의 03-13 세부 작업이 `tasks.md`의 `## 잔여` 절을 채우는 작업으로 대응한다.
 
 배치 메모:
+- 03-8 잔여(승인 게이트 결합·`Tool::execute` async화)는 03-13 착수 전에 별도 세부 계획으로 세운다. 03-13이 쓰기·명령 스크립트 개방 여부를 함께 판단하므로, 개방을 열 계획이면 async 창구 작업을 03-13의 선행 작업으로 넣는다(결정 48 다시 볼 점, 2026-12-06 확정). 미루기로 닫지 않는다.
 - 병렬 호출(parallel_tool_calls, 한 응답의 여러 호출)은 03-2가 순차 실행만 처리하고, 한 응답의 여러 호출 파라미터는 06에서 측정한 뒤 판단한다. 2안 이상의 여러 호출 파싱은 03-4가 정한다.
 - `tool_call_form` 필드(`openai`·`text`·`auto`: 선언 우선, `auto`만 감지)와 검증 규칙은 03-4 모델 프로필이 만든다. 03-2는 미지원 감지 인터페이스와 4xx 판별만 만든다.
 - MCP 확장은 03-13에 배치한다.

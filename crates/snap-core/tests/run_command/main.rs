@@ -4,6 +4,7 @@ mod materials;
 
 mod approval;
 mod approval_deadline;
+mod background;
 mod boundary;
 mod config;
 mod locale;

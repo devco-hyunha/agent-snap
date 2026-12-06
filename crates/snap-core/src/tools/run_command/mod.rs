@@ -3,9 +3,11 @@
 //! 표준 출력·표준 오류는 합쳐서 읽고, 잘림 표시는 `truncate_outcome`을 씀.
 //! 승인은 `tools::approval`의 승인 판별이 먼저 처리하고, 이 도구는 실행만 맡음.
 //! `working_dir`은 `guarded_root` 정본으로 경계를 검사하고, 자식 표준 입력은 닫힌 채로 둠.
-//! 루프 취소는 실행 대기 중에도 들어와 트리 종료를 부름(결정 45·46).
+//! 루프 취소는 실행 대기 중에도 들어와 트리 종료를 부름.
+//! 백그라운드 전환은 조건 3종일 때만 `switch`가 등록.
 
 mod boundary;
+mod switch;
 
 use std::time::Duration;
 
@@ -17,12 +19,14 @@ use crate::locale::run::RUN_COMMAND_CANCELLED;
 use crate::locale::run::RUN_COMMAND_EXPIRED;
 use crate::locale::run::RUN_COMMAND_FAILED;
 use crate::locale::run::RUN_COMMAND_KILL_FAILED;
+use crate::locale::run::RUN_COMMAND_SCHEMA_BACKGROUND;
 use crate::locale::run::RUN_COMMAND_SCHEMA_COMMAND;
 use crate::locale::run::RUN_COMMAND_SCHEMA_WORKING_DIR;
 use crate::locale::run::RUN_COMMAND_STATUS_MARK;
 use crate::tools::Tool;
 use crate::tools::ToolContext;
 use crate::tools::ToolOutcome;
+use crate::tools::background::BackgroundRequest;
 use crate::tools::failure;
 use crate::tools::spawn::PipedStreams;
 use crate::tools::spawn::collect_output;
@@ -65,6 +69,7 @@ impl Tool for RunCommand {
             "properties": {
                 "command": {"type": "string", "description": RUN_COMMAND_SCHEMA_COMMAND},
                 "working_dir": {"type": "string", "description": RUN_COMMAND_SCHEMA_WORKING_DIR},
+                "background": {"type": "boolean", "description": RUN_COMMAND_SCHEMA_BACKGROUND},
             },
             "required": ["command"],
         })
@@ -94,6 +99,24 @@ impl Tool for RunCommand {
         let Ok(report) = collect_output(spawned, streams, deadline, &context.cancel) else {
             return failure(RUN_COMMAND_KILL_FAILED.to_owned());
         };
+        let background = switch::background_flag(arguments);
+        let request = BackgroundRequest {
+            predicted_over_deadline: report.has_expired,
+            explicit_background: background,
+            // 사용자 지시 칸은 도구 인자에는 없다. 지시 경로(다른 도구에서의 지시)가 채움.
+            user_directive: false,
+        };
+        // 목록에 넣을 명령 식별 재료는 위에서 읽은 `command` 인자.
+        if let Some(outcome) = switch::transition(
+            context,
+            report.spawned,
+            report.has_expired,
+            report.is_cancelled,
+            &request,
+            command,
+        ) {
+            return outcome;
+        }
         let status = status_text(report.exit_code, report.has_expired, report.is_cancelled);
         let content = format!("{}{status}", report.output);
         if report.has_expired || report.is_cancelled {

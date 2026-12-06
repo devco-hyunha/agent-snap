@@ -248,6 +248,16 @@
 - Prospero `job_timeout` 1800초 대조(`docs/windows.md`·`docs/usage.md` 요약): 03-6의 `run_limit` 600초와 크기가 다르다. 03-9는 값 자체를 바꾸지 않고, 같은 값에서 wake 경로를 더한다.
 - 미적용: Claude Code식 task id 목록·별도 조회 도구(`TaskOutput`·`KillShell`), Prospero식 `jobs`·`job_status`·`cancel_job` 모델 창구. (사람이 제어하는 UI로 04 배치)
 
+### 정지·재개 확장 검토 (2026-12-06, 읽기 전용 리서치 서브)
+
+결론: 03-9에 정지·재개 확장이 필요 없다(결정 51). 만료 시점에는 이미 살아 있는 자식만 상태 갱신으로 등록한다.
+
+- Windows: [Job Objects 문서](https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects) — 할당은 한 번이면 풀 수 없고 이후 만들어지는 자식은 기본 상속. snap은 스폰 직후 할당(결정 45)이라 만료 시점 새 등록 경쟁이 없다. `CREATE_SUSPENDED`+`NtResumeProcess`는 [Codex CLI `win/job.rs`](https://github.com/openai/codex/blob/main/codex-rs/utils/pty/src/win/job.rs)의 `spawn_background`(백그라운드 「신규 스폰」을 실행 전에 잡는 경로)에서만 쓰는 기법이다.
+- Linux: [pidfd_open(2)](https://man7.org/linux/man-pages/man2/pidfd_open.2.html)는 등록 경쟁을 파일 기술자(`EPOLLHUP` 종료 감지, pid 재사용 없음)로 풀지만 이 계획에 필요한 시퀀스가 없다. [PR_SET_PDEATHSIG](https://man7.org/linux/man-pages/man2/PR_SET_PDEATHSIG.2const.html)는 정지·재개가 아니라 부모 스레드 종료 신호이고, 전용 감시 스레드 방식(결정 50)으로 스레드 재활용 위험을 해소한다.
+- 사례: Prospero([nullprogram](https://nullprogram.com/blog/2026/10/31/), [docs/usage.md](https://raw.githubusercontent.com/skeeto/prospero/master/docs/usage.md))는 타임아웃에 닿은 셸 명령을 비동기 백그라운드 작업으로 전환하고 트리 전체가 함께 살고 죽는 것만 명시한다. Claude Code([Interactive mode](https://code.claude.com/docs/en/interactive-mode))도 타임아웃 시 정지 대신 자동으로 백그라운드로 옮기고 종료 시 `setsid`로 빠진 자식까지 정리한다. 둘 다 「살아 있는 채로 추적 대상만 바꾼다」 방식이고 정지·재개 절차가 없다.
+- 적용: 03-9 `plan.md` `## 리서치 및 설계 근거` 절, 결정 51. 기각: 정지·재개 확장(등록 순간 경쟁이 없어 불필요).
+- 다시 볼 점: 「만료 뒤에 새로 시작하는 실행」(신규 스폰을 백그라운드로 여는 경로)이 생기면 그때만 선할당 후보로 다시 연다(결정 51 다시 볼 점).
+
 ## 03-10 스모크 성공 판별 기준
 
 확인: 2026-11-29. 공식 문서와 시험 코드를 직접 열어 확인했다.

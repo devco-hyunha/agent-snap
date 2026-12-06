@@ -24,7 +24,7 @@
 
 ## 잔여
 
-- Linux 프로그램 종료 정리(`PR_SET_PDEATHSIG` 포함): 03-7은 드롭에서 그룹 시그널을 보내지 않는다(결정 46). 셸을 거둔 뒤에는 pid가 다른 프로세스에 재사용될 수 있어 드롭 시그널은 남의 프로세스를 죽일 수 있다. `PR_SET_PDEATHSIG`는 "자식을 만든 스레드" 종료에 묶여 워커 스레드 재활용 시 조기 종료 위험이 있다. 근거: `docs/research/03-agent-loop-tools.md` '03-7 Linux 종료 경로 조사' 절, `docs/reviews/03/03-7-t2-structure.md`. → 03-9 백그라운드 전환 기획에서 함께 설계한다. 03-9 `plan.md`의 `## 근거(선행 계획 잔여)` 절이 이 항목을 받는다.
+- Linux 프로그램 종료 정리(`PR_SET_PDEATHSIG` 포함): 03-7은 드롭에서 그룹 시그널을 보내지 않는다(결정 46). 셸을 거둔 뒤에는 pid가 다른 프로세스에 재사용될 수 있어 드롭 시그널은 남의 프로세스를 죽일 수 있다. `PR_SET_PDEATHSIG`는 "자식을 만든 스레드" 종료에 묶여 워커 스레드 재활용 시 조기 종료 위험이 있다. 근거: `docs/research/03-agent-loop-tools.md` '03-7 Linux 종료 경로 조사' 절, `docs/reviews/03/03-7-t2-structure.md`. → 03-9 백그라운드 전환 기획에서 함께 설계했다: 전용 감시 스레드 + `PR_SET_PDEATHSIG`(결정 50, 2026-12-06). 03-9 `plan.md`의 `## 근거(선행 계획 잔여)` 절이 이 항목을 받는다.
 - 03-7 T2 구조 점검의 유지 기록 2건: `crates/snap-core/src/tools/spawn/report.rs`의 데이터 타입 3종 동거(`PipedStreams`·`RunReport`·`WaitOutcome`)와 `crates/snap-core/src/tools/spawn/job.rs` 111줄(100줄 트리거). 책임 하나로 판단해 유지했고, 같은 파일을 다시 고칠 때 책임을 먼저 검토한다. 근거: `docs/reviews/03/03-7-t2-structure.md` 잔여 R2·R3.
 
 ## 테스트 계획

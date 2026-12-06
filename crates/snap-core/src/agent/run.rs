@@ -17,6 +17,7 @@ use crate::agent::record::MessageRecord;
 use crate::agent::request::LoopRequest;
 use crate::agent::round::openai_round;
 use crate::agent::round::text_round;
+use crate::agent::wake::tick;
 use crate::llm::LlmClient;
 use crate::llm::StreamOutcome;
 use crate::llm::StreamReceiver;
@@ -101,6 +102,8 @@ impl<'a, C: LlmClient> AgentLoop<'a, C> {
             if let Some(answer) = answer {
                 return answer;
             }
+            // 왕복 사이 점검: 종료 확인이 있으면 기록에 쌓고 다음 왕복으로 넘어감(순수 폴링 금지).
+            tick(&mut record, &self.context);
             rounds = rounds.saturating_add(1);
         }
     }

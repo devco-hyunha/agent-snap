@@ -11,6 +11,7 @@ use snap_core::config::Config;
 use snap_core::config::config_dir_in;
 use snap_core::config::config_from_str;
 use snap_core::tools::ToolContext;
+use snap_core::tools::background::BackgroundList;
 
 use crate::approver::AllowAll;
 
@@ -30,6 +31,9 @@ pub struct Workspace {
 
     /// 도구 실행에 주입하는 사용자 설정 폴더 경로.
     config_dir: PathBuf,
+
+    /// 컨텍스트에 주입하는 백그라운드 목록. 시험 동안 함께 살아 있음.
+    background: BackgroundList,
 }
 
 impl Workspace {
@@ -48,6 +52,7 @@ impl Workspace {
             _temp: temp,
             dir,
             config_dir,
+            background: BackgroundList::new(),
         }
     }
 
@@ -59,6 +64,11 @@ impl Workspace {
     /// 사용자 설정 폴더 경로.
     pub fn config_dir(&self) -> &Path {
         self.config_dir.as_path()
+    }
+
+    /// 백그라운드 목록 참조.
+    pub fn background(&self) -> &BackgroundList {
+        &self.background
     }
 
     /// 작업 폴더에 텍스트 파일을 쓰고 그 경로를 돌려줌. 부모 폴더가 없으면 함께 만듦.
@@ -110,5 +120,6 @@ pub fn context_of_with_cancel<'a>(
         config,
         approver,
         cancel,
+        workspace.background(),
     )
 }

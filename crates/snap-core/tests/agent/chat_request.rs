@@ -124,7 +124,10 @@ fn chat_request_leaves_reasoning_and_extra_empty() {
     );
     assert!(
         chat.reasoning.is_none(),
-        "reasoning is empty until 03-4 fills it"
+        "reasoning is empty until a later form fills it"
     );
-    assert!(chat.extra.is_none(), "extra is empty until 03-8 fills it");
+    assert!(
+        chat.extra.is_none(),
+        "extra is empty until a later form fills it"
+    );
 }
