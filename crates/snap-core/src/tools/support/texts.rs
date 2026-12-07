@@ -3,6 +3,8 @@
 use std::path::Path;
 
 use crate::consts::arguments::PATH_KEY;
+use crate::locale::checkpoint::CHECKPOINT_RESTORE_DONE;
+use crate::locale::checkpoint::CHECKPOINT_RESTORE_FAILED;
 use crate::locale::file::FILE_EDIT_DONE;
 use crate::locale::file::FILE_EMPTY_ARGUMENT;
 use crate::locale::file::FILE_INVALID_NUMBER;
@@ -52,4 +54,14 @@ pub fn write_success_text(path: &Path, created: bool) -> String {
 /// 편집 성공 안내. 파일 표시와 바꿨음을 밝힘.
 pub fn edit_success_text(path: &Path) -> String {
     format!("{}: {FILE_EDIT_DONE}", path.display())
+}
+
+/// 체크포인트 되돌리기 성공 문구.
+pub fn checkpoint_restore_done() -> String {
+    CHECKPOINT_RESTORE_DONE.to_owned()
+}
+
+/// 체크포인트 되돌리기 실패 문구.
+pub fn checkpoint_restore_failed() -> String {
+    CHECKPOINT_RESTORE_FAILED.to_owned()
 }

@@ -75,3 +75,21 @@ pub const ID_KEY: &str = "id";
 /// 도구 결과 메시지에 남기는 호출 id 표시 키.
 /// `ChatMessage`에 id 칸이 없어 본문 앞줄에 붙임.
 pub const TOOL_CALL_ID_KEY: &str = "tool_call_id:";
+
+/// 웹 검색 요청 본문 질의 키.
+pub const BODY_QUERY_KEY: &str = "q";
+
+/// 웹 검색 요청 본문 결과 개수 키.
+pub const BODY_LIMIT_KEY: &str = "limit";
+
+/// 셀프호스트 검색 응답 결과 목록 키.
+pub const SEARCH_RESULTS_KEY: &str = "results";
+
+/// 검색 결과 항목 제목 키.
+pub const SEARCH_TITLE_KEY: &str = "title";
+
+/// 검색 결과 항목 링크 키.
+pub const SEARCH_LINK_KEY: &str = "url";
+
+/// 검색 결과 항목 요약 키.
+pub const SEARCH_SNIPPET_KEY: &str = "snippet";

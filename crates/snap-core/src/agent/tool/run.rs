@@ -4,6 +4,7 @@
 //! 승인은 호출 단위 소비. 승인 표식을 받은 호출은 승인자를 거치지 않고 한 번만 실행되고,
 //! 표식은 그 호출이 끝나면 사라짐. 승인 판별·조립은 `tools::approval`의 `call`이 맡음.
 //! 확인(`Rejected`) 결과는 `ask_user` 호출 조립(`tools::support::question`)로 이어 묻는다.
+//! 승인 통과 뒤 쓰기 도구는 실행 전에 이전 상태를 체크포인트로 기록함(결정 31).
 
 use crate::agent::arguments::parse_tool_arguments;
 use crate::agent::types::RecordedToolCall;
@@ -17,6 +18,7 @@ use crate::tools::ApprovalOutcome;
 use crate::tools::ToolContext;
 use crate::tools::ToolRegistry;
 use crate::tools::approval_of;
+use crate::tools::checkpoint::record_before_write;
 use crate::tools::plan_mode::is_blocked;
 use crate::tools::reason_of;
 use crate::tools::support::question::ask_user_call_arguments;
@@ -41,6 +43,9 @@ pub async fn run_call(
     let outcome = approval_of(tool, &arguments, context).await;
     if !outcome.approval.is_allowed() {
         return confirmation_body(outcome, &call.name);
+    }
+    if tool.executes_writes() {
+        record_before_write(context, &format!("snap checkpoint: {}", call.name));
     }
     let result = tool.execute(context, &arguments).to_string();
     context.clear_approval_mark();

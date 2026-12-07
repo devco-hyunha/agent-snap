@@ -62,6 +62,7 @@ pub(crate) fn config_with_kind(server: &MockServer, kind: &str) -> Config {
         sampling: None,
         http: http_settings(),
         agent: AgentSettings::default(),
+        search: None,
     }
 }
 

@@ -2,6 +2,7 @@
 pub mod agent;
 pub mod approval;
 pub mod ask_user;
+pub mod checkpoint;
 pub mod config;
 pub mod credentials;
 pub mod execute;
@@ -18,3 +19,4 @@ pub mod sse;
 pub mod tools;
 pub mod transport;
 pub mod validate;
+pub mod web;

@@ -49,6 +49,7 @@ pub fn config() -> Config {
         sampling: None,
         http: HttpSettings::default(),
         agent: AgentSettings::default(),
+        search: None,
     }
 }
 

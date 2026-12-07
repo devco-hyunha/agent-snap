@@ -12,3 +12,4 @@ pub(crate) use git::is_git_path;
 pub use open::OpenDenied;
 pub(crate) use open::OpenPath;
 pub use open::verify_opened_location;
+pub use secret::is_blocked_file;

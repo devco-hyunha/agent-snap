@@ -38,6 +38,27 @@ pub struct Config {
     /// 에이전트 동작 값. 생략하면 기본값.
     #[serde(default)]
     pub agent: AgentSettings,
+    /// 웹 검색 백엔드 설정. 생략하면 없음(웹 검색을 쓸 수 없음).
+    #[serde(default)]
+    pub search: Option<SearchSettings>,
+}
+
+/// 웹 검색 백엔드 설정. 주소는 전부 설정으로 받고 기본 값은 없다.
+/// `url`이 있으면 셀프호스트, `service_url`과 `key`가 함께 있으면 외부 서비스.
+#[derive(Debug, Deserialize)]
+pub struct SearchSettings {
+    /// 셀프호스트 검색 주소. 생략하면 없음. Debug에 값이 나오지 않음.
+    #[serde(default)]
+    pub url: Option<SecretString>,
+
+    /// 외부 검색 서비스 주소. 생략하면 없음. Debug에 값이 나오지 않음.
+    #[serde(default)]
+    pub service_url: Option<SecretString>,
+
+    /// 외부 검색 서비스 키. 서비스 주소와 함께 있을 때만 씀.
+    /// Debug에 값이 나오지 않음.
+    #[serde(default)]
+    pub key: Option<SecretString>,
 }
 
 /// 엔드포인트 하나. 키 칸은 자격 파일에만 둠.

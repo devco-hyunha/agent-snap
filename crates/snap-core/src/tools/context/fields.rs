@@ -12,6 +12,7 @@ use crate::tools::approval::AsyncApprover;
 use crate::tools::ask_user::QuestionList;
 use crate::tools::background::BackgroundList;
 use crate::tools::background::clock::Clock;
+use crate::tools::checkpoint::CheckpointStore;
 
 /// 도구 실행에 주입하는 값.
 /// 승인자는 `Approver` 트레이트로만 받음.
@@ -49,4 +50,7 @@ pub struct ToolContext<'a> {
 
     /// 배치(비대화형) 질문 대기 목록. `ask_user`가 질문을 기록하는 한곳 정본.
     pub(crate) questions: &'a QuestionList,
+
+    /// 체크포인트 커밋 목록. 파일 변화 전에 이전 상태를 기록하는 한곳 정본.
+    pub(crate) checkpoints: &'a CheckpointStore,
 }
