@@ -1,7 +1,7 @@
-# 03-13 배치 골격 3차: 심볼 도구·훅·MCP: 상세 기획
+# 03-12 배치 골격 3차: 심볼 도구·훅·MCP: 상세 기획
 
 - 상태: 계획
-- 상위 문서: [../../03-agent-loop-tools.md](../../03-agent-loop-tools.md), 선행: [11](../11-a-b-tools/plan.md)(03-12)
+- 상위 문서: [../../03-agent-loop-tools.md](../../03-agent-loop-tools.md), 선행: [11](../11-a-b-tools/plan.md)(03-11)
 
 ## 목적
 
@@ -17,7 +17,7 @@
   - `replace_symbol`: 심볼 단위로 코드를 교체한다(승인 게이트 통과, 체크포인트(03-11)와 연동).
   - `rename_symbol`: 심볼 이름을 바꾼다(교체와 같은 승인 게이트).
   - `file_diagnostics`: 파일의 진단 목록(컴파일·정적 진단)을 낸다.
-- 훅: 도구 실행 전·후에 끼우는 지점. 훅은 승인 규칙(03-11)과 같은 게이트를 지난다. 훅 설정은 프로젝트 규칙 파일(AGENTS.md 자리)에 둔다.
+- 훅: 도구 실행 전·후에 끼우는 지점. 훅은 승인 규칙(03-10)과 같은 게이트를 지난다. 훅 설정은 프로젝트 규칙 파일(AGENTS.md 자리)에 둔다.
 - MCP 확장: 외부 도구 서버의 도구를 `Tool` 트레이트(03-1) 등록으로 붙인다. MCP 도구는 이름·설명·인자 스키마를 등록하고, 쓰기·명령 동작은 승인 규칙을 지난다.
 
 ## 비범위(Out)
@@ -29,19 +29,19 @@
 ## 설계 근거
 
 - opencode·Codex 도구 설계 참고: [research/03-agent-loop-tools.md](../../../research/03-agent-loop-tools.md) '03-1 도구 인터페이스와 작은 모델 논문' 절의 '에이전트 도구 설계 참고' 항목.
-- 훅·MCP 확장 지점: [research/03-agent-loop-tools.md](../../../research/03-agent-loop-tools.md) '03-13 훅·MCP 확장 지점' 절. 훅은 이벤트→필터→핸들러 3중 구조와 최소 이벤트 5종, MCP는 stdio·remote 선언과 서버별 승인 모드를 근거로 쓴다.
+- 훅·MCP 확장 지점: [research/03-agent-loop-tools.md](../../../research/03-agent-loop-tools.md) '03-12 훅·MCP 확장 지점' 절. 훅은 이벤트→필터→핸들러 3중 구조와 최소 이벤트 5종, MCP는 stdio·remote 선언과 서버별 승인 모드를 근거로 쓴다.
 - 결정 24: MCP 도구도 동작 단위 승인 대상.
 - 결정 25: MCP 도구는 형식 1안 등록 경로와 같은 등록 구조를 쓴다.
-- 심볼 탐색 라이브러리(tree-sitter 0.27.2 MIT·MSRV 1.90, 언어별 파서 23종. 하이라트 전용·Rust 전용 후보는 기각): [research/03-agent-loop-tools.md](../../../research/03-agent-loop-tools.md) '03-13 심볼 탐색 라이브러리' 절.
+- 심볼 탐색 라이브러리(tree-sitter 0.27.2 MIT·MSRV 1.90, 언어별 파서 23종. 하이라트 전용·Rust 전용 후보는 기각): [research/03-agent-loop-tools.md](../../../research/03-agent-loop-tools.md) '03-12 심볼 탐색 라이브러리' 절.
 
 ## 작업계획
 
 | 작업 | 범위 | 금지 | 산출물 | 검증 명령 | 선행 작업 |
 |---|---|---|---|---|---|
 | T1 심볼 도구 | 기호 위치 탐색 도구, 경계·크기 규칙 | 자체 파서 개발 | 심볼 도구 + 시험 | cargo fmt/clippy/test | 03-3 |
-| T2 훅 | 실행 전·후 지점, 승인 게이트 결합 | 무승인 훅 실행 | 훅 지점 + 시험 | cargo fmt/clippy/test | 03-11 |
-| T3 MCP 확장 | 외부 도구 등록, 승인 규칙 결합 | 서버 구현 | MCP 등록 + 시험 | cargo fmt/clippy/test | 03-1·03-11 |
-| T4 구조 점검 (미커밋 작업 파일 전수) | 03-13이 만든 파일 전수를 PROJECT_RULES 개발 규칙에 견줘 표로 남긴다 | 코드 변경·커밋·파일 삭제 | 구조 점검 표 산출물, 위반 잔여 이관 | 주석 전용 경량 게이트 | T1~T3 |
+| T2 훅 | 실행 전·후 지점, 승인 게이트 결합 | 무승인 훅 실행 | 훅 지점 + 시험 | cargo fmt/clippy/test | 03-10 |
+| T3 MCP 확장 | 외부 도구 등록, 승인 규칙 결합 | 서버 구현 | MCP 등록 + 시험 | cargo fmt/clippy/test | 03-1·03-10 |
+| T4 구조 점검 (미커밋 작업 파일 전수) | 03-12가 만든 파일 전수를 PROJECT_RULES 개발 규칙에 견줘 표로 남긴다 | 코드 변경·커밋·파일 삭제 | 구조 점검 표 산출물, 위반 잔여 이관 | 주석 전용 경량 게이트 | T1~T3 |
 
 ## 작업 파일
 
