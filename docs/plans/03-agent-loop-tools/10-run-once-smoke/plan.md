@@ -1,7 +1,12 @@
 # 03-10 배치 골격 1차: 계획 모드·3단계 승인 규칙·ask_user: 상세 기획
 
-- 상태: 계획
+- 상태: 완료 (`feature/agent` 병합 완료(2026-12-07). 착수 전 점검 항목 표 확인 완료 2026-12-06, 착수 승인 2026-12-07. 브랜치 `feature/agent-batch-skeleton`. T1·T2·T3·T4 완료(리뷰 PASS), 잔여 1 완료(2026-12-07). 플랜 전체 완료.)
 - 상위 문서: [../../03-agent-loop-tools.md](../../03-agent-loop-tools.md), 선행: [03-2](../02-agent-loop/plan.md), [03-6](../06-run-command/plan.md)
+
+## 착수 전 점검 항목 표
+
+- 표 정본: [../../../tasks/03/10-plan-mode/prep-check.md](../../../tasks/03/10-plan-mode/prep-check.md) (결정 43 점검 게이트). 표가 채워지고 사용자 확인·결정 번호를 받기 전에는 승인 요청을 하지 않는다.
+- 리서치 게이트: 조건 ②에 해당하지 않아 생략한다(근거는 prep-check.md 「판단」 절).
 
 ## 목적
 
@@ -45,10 +50,10 @@
 
 | 파일 | 작업 | 상태 |
 |---|---|---|
-| `docs/tasks/03/10-plan-mode/T1-plan-mode.md` | 계획 모드 | 계획 |
-| `docs/tasks/03/10-plan-mode/T2-approval-rules.md` | 승인 규칙 골격(L1) | 계획 |
-| `docs/tasks/03/10-plan-mode/T3-ask-user.md` | ask_user | 계획 |
-| `docs/tasks/03/10-plan-mode/T4-structure-check.md` | 미커밋 작업 파일 전수 구조 점검 | 계획 |
+| `docs/tasks/03/10-plan-mode/T1-plan-mode.md` | 계획 모드 | 완료(리뷰 PASS) |
+| `docs/tasks/03/10-plan-mode/T2-approval-rules.md` | 승인 규칙 골격(L1) | 완료(리뷰 PASS) |
+| `docs/tasks/03/10-plan-mode/T3-ask-user.md` | ask_user | 완료(리뷰 PASS) |
+| `docs/tasks/03/10-plan-mode/T4-structure-check.md` | 미커밋 작업 파일 전수 구조 점검 | 완료 |
 
 ## AC
 

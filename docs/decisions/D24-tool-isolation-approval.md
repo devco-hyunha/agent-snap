@@ -24,9 +24,9 @@
 ## 근거
 
 - 근거: snap은 가능한 한 경량을 목표로 한다. Docker, WSL, 별도 프로그램 설치, Windows Pro 이상 기능처럼 사용 제약과 불편을 늘리는 방식은 맞지 않는다. snap에 넣는 것은 라이선스를 확인해야 한다(2026-10-30 사용자 결정). 주요 코딩 에이전트도 파일 쓰기 승인 여부가 갈리고, 승인을 받지 않는 쪽은 되돌리기나 샌드박스로 보완한다([RESEARCH.md 03 절 비교 항목](../research/03-agent-loop-tools.md)).
-- 승인 규칙 골격(2026-11-29 조사): 규칙은 3열(`action`·`resource`·`effect`)로 쪼개고, 판정 순서는 `deny → ask → allow` 첫 매칭을 따른다. Claude Code "Rules are evaluated in order: deny, then ask, then allow. The first match in that order determines the outcome", "An allow rule can't carve an exception out of a deny rule." 규칙 표(effect)와 권한 경표(쓰기 가능 경로·네트워크)를 분리한다. 예외는 규칙 순서가 아니라 레이어(기본 → 전역 → 작업자 → 하드 디니)로만 허용한다. OpenCode식 마지막 규칙 우선, Codex `granular` 5분할은 기각. 상세: '03-11 승인 규칙 테이블 설계' 절.
+- 승인 규칙 골격(2026-11-29 조사): 규칙은 3열(`action`·`resource`·`effect`)로 쪼개고, 판정 순서는 `deny → ask → allow` 첫 매칭을 따른다. Claude Code "Rules are evaluated in order: deny, then ask, then allow. The first match in that order determines the outcome", "An allow rule can't carve an exception out of a deny rule." 규칙 표(effect)와 권한 경표(쓰기 가능 경로·네트워크)를 분리한다. 예외는 규칙 순서가 아니라 레이어(기본 → 전역 → 작업자 → 하드 디니)로만 허용한다. OpenCode식 마지막 규칙 우선, Codex `granular` 5분할은 기각. 상세: '03-10 승인 규칙 테이블 설계' 절.
 - 승인 화면 골격(2026-11-29 조사): 표시 항목은 3종(실행 대상 원문, 승인 필요 이유 한 줄, 선택지 4지: 한 번만·이번 세션은·이 패턴은 영속·거부하고 지시). 승인 화면이 저장 규칙 문자열을 미리 보여주고 그 문자열을 그대로 설정에 쓴다(OpenCode "Tools choose the proposed saved pattern"). 승인 화면에서 모드를 통째로 바꾸는 선택지는 기각. 상세: '03-6 승인 화면 표시' 절.
-- 체크포인트 골격(2026-11-29 조사): 저장 단위는 프롬프트(턴) 단위, 저장 내용은 파일 스냅샷 + 대화 + 트리거한 도구 호출 3종, 그림자 git 저장소로 프로젝트 git과 분리, 되돌리기는 3범위(코드+대화 / 대화만 / 코드만). Aider식 프로젝트 git 커밋은 하네스 6원칙 3번과 충돌해 기각. 상세: '03-12 체크포인트 저장 구조' 절.
+- 체크포인트 골격(2026-11-29 조사): 저장 단위는 프롬프트(턴) 단위, 저장 내용은 파일 스냅샷 + 대화 + 트리거한 도구 호출 3종, 그림자 git 저장소로 프로젝트 git과 분리, 되돌리기는 3범위(코드+대화 / 대화만 / 코드만). Aider식 프로젝트 git 커밋은 하네스 6원칙 3번과 충돌해 기각. 상세: '03-11 체크포인트 저장 구조' 절.
 
 ## 다시 볼 점
 

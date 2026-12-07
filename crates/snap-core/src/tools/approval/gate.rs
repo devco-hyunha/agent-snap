@@ -14,9 +14,19 @@ use crate::tools::approval::action_type::ApprovalAction;
 use crate::tools::approval::async_contract::AsyncApprover;
 use crate::tools::approval::result::Approval;
 
+/// 승인 대기 한 번의 결과. 응답 값과 확인에 쓰인 동작 단위를 함께 받음.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ApprovalOutcome {
+    /// 승인자 응답 값.
+    pub approval: Approval,
+
+    /// 확인에 쓰인 동작 단위.
+    pub action: ApprovalAction,
+}
+
 /// 승인 대기 한 번. 승인자 응답·승인 기한(`sleep`)·취소를 함께 듣음.
 ///
-/// `approver`가 없으면 future를 만들지 않고 즉시 `Missing`을 돌려줌.
+/// `approver`가 없으면 future를 만들지 않고 즉시 `Missing`(동작 단위는 그대로)을 돌려줌.
 pub async fn await_approval(
     approver: Option<&dyn AsyncApprover>,
     action: ApprovalAction,

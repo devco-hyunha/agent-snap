@@ -1,5 +1,7 @@
 //! 영어 문구. 도메인별 파일로 나눔.
 pub mod agent;
+pub mod approval;
+pub mod ask_user;
 pub mod config;
 pub mod credentials;
 pub mod execute;
@@ -7,6 +9,7 @@ pub mod file;
 pub mod guard;
 pub mod jsonc;
 pub mod models;
+pub mod plan_mode;
 pub mod run;
 pub mod save;
 pub mod search;

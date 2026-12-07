@@ -72,7 +72,7 @@
 - 도구 미지원 서버·모델
   - 링크: [llama.cpp 함수 호출](https://github.com/ggml-org/llama.cpp/blob/master/docs/function-calling.md), [OpenRouter 도구 호출](https://openrouter.ai/docs/guides/features/tool-calling)
   - 핵심: llama.cpp 서버는 `--jinja`와 도구를 아는 채팅 템플릿이 있어야 하고, 템플릿을 모르면 Generic 처리로 떨어져 토큰이 더 들고 효율이 낮다. `/props`의 `chat_template`, `chat_template_tool_use`로 확인할 수 있다. 극단적인 KV 캐시 양자화는 도구 호출을 해칠 수 있다. OpenRouter는 `supported_parameters=tools`로 모델을 거를 수 있다고 한다. 도구를 못 쓰는 모델이 오류를 내는지 무시하는지는 열어 본 문서 어디에도 적혀 있지 않아 확인하지 못했다.
-  - 적용 위치: 4xx 응답은 루프가 도구 미지원 오류로 알린다. 03-2 T2 적용: 코드 표는 `crates/snap-core/src/consts/agent.rs`의 `TOOL_UNSUPPORTED_STATUS_CODES`(결정 25 다시 볼 점 표), 감지 로직은 `crates/snap-core/src/agent/detect.rs`. 본문 글자·`type` 판별은 쓰지 않는다. 스모크(03-10)에서 표 실측을 다시 본다.
+  - 적용 위치: 4xx 응답은 루프가 도구 미지원 오류로 알린다. 03-2 T2 적용: 코드 표는 `crates/snap-core/src/consts/agent.rs`의 `TOOL_UNSUPPORTED_STATUS_CODES`(결정 25 다시 볼 점 표), 감지 로직은 `crates/snap-core/src/agent/detect.rs`. 본문 글자·`type` 판별은 쓰지 않는다. 스모크(03-13)에서 표 실측을 다시 본다.
   - 미적용: 모델 목록 메타데이터(`supported_parameters`)로 사전 판별(서버마다 없어서 공통 근거가 안 됨).
 - 작은 모델의 도구 호출 신뢰성
   - 링크: [arXiv 2609.07370](https://arxiv.org/abs/2609.07370)
@@ -258,7 +258,7 @@
 - 적용: 03-9 `plan.md` `## 리서치 및 설계 근거` 절, 결정 51. 기각: 정지·재개 확장(등록 순간 경쟁이 없어 불필요).
 - 다시 볼 점: 「만료 뒤에 새로 시작하는 실행」(신규 스폰을 백그라운드로 여는 경로)이 생기면 그때만 선할당 후보로 다시 연다(결정 51 다시 볼 점).
 
-## 03-10 스모크 성공 판별 기준
+## 03-13 스모크 성공 판별 기준
 
 확인: 2026-11-29. 공식 문서와 시험 코드를 직접 열어 확인했다.
 
@@ -268,10 +268,10 @@
   - 생성 성공 필드: `"content"`, `"tokens_predicted": 8`, `"stop_type": "limit"`, chat은 `"finish_reason": "length"`.
   - Ollama: `POST /api/chat`, `GET /api/tags`, `GET /api/version`. 성공 시 통계 필드 `total_duration`·`load_duration`·`prompt_eval_count`·`eval_count`. 응답은 `done: true`, `done_reason: stop`.
   - 확인 못 함: "smoke test"라는 이름의 전용 절차·용어 정의는 공식 문서에 없다.
-- 적용 위치: 03-10 스모크. 2단계로 가른다. (1) 준비: `/health`가 200 `{"status":"ok"}`일 때까지 타임아웃 루드로 대기(503은 실패 아님). (2) 생성: 짧은 고정 프롬프트로 1발 생성하고 content가 비지 않고 `tokens_predicted > 0`이며 `finish_reason`(또는 `done_reason`)이 `stop`이면 성공.
+- 적용 위치: 03-13 스모크. 2단계로 가른다. (1) 준비: `/health`가 200 `{"status":"ok"}`일 때까지 타임아웃 루드로 대기(503은 실패 아님). (2) 생성: 짧은 고정 프롬프트로 1발 생성하고 content가 비지 않고 `tokens_predicted > 0`이며 `finish_reason`(또는 `done_reason`)이 `stop`이면 성공.
 - 미적용: `stop_type: "limit"`·`finish_reason: "length"`(토큰 상한 도달이라 성공 판별에서 제외), 성능 수치(`total_duration` 등).
 
-## 03-11 승인 규칙 테이블 설계
+## 03-10 승인 규칙 테이블 설계
 
 확인: 2026-11-29. 공식 문서를 직접 열어 확인했다.
 
@@ -280,10 +280,10 @@
   - Claude Code: "Rules are evaluated in order: deny, then ask, then allow. The first match in that order determines the outcome, and rule specificity doesn't change the order." "An allow rule can't carve an exception out of a deny rule." 규칙 형태는 `Tool` 또는 `Tool(specifier)`. "Permission rules are enforced by Claude Code, not by the model."
   - OpenCode: "OpenCode combines rules in order and uses the last match." "Any `deny` denies the operation; otherwise any `ask` asks; otherwise the operation is allowed." 규칙에 없으면 기본 `ask`. 하드 디니는 "turns `allow` or `ask` into `deny` and never grants access".
   - Codex: "Sandbox mode: What Codex can do technically / Approval policy: When Codex must ask you before it executes an action"으로 2축. 조합 예는 `danger-full-access` + `never`, `workspace-write` + `on-request`. `approval_policy`에 `granular` 5분할(sandbox_approval·rules·mcp_elicitations·request_permissions·skill_approval). `<writable_root>/.git`은 재귀 읽기 전용.
-- 적용 위치: 03-11 규칙 테이블. 3열 구조, 판정 순서는 `deny → ask → allow` 첫 매칭. 규칙 표(effect)와 권한 경표(쓰기 가능 경로·네트워크)를 분리한다. 예외는 규칙 순서가 아니라 레이어(기본 → 전역 → 작업자 → 하드 디니)로만 허용한다.
+- 적용 위치: 03-10 규칙 테이블. 3열 구조, 판정 순서는 `deny → ask → allow` 첫 매칭. 규칙 표(effect)와 권한 경표(쓰기 가능 경로·네트워크)를 분리한다. 예외는 규칙 순서가 아니라 레이어(기본 → 전역 → 작업자 → 하드 디니)로만 허용한다.
 - 미적용: OpenCode식 마지막 규칙 우선, Claude Code식 `Tool(param:value)` 파라미터 매칭, Codex `granular` 5분할(snap에 MCP·skill이 없음).
 
-## 03-12 웹 도구와 네트워크 승인
+## 03-11 웹 도구와 네트워크 승인
 
 확인: 2026-11-29. 아래 링크를 직접 열어 확인했다.
 
@@ -294,10 +294,10 @@
   - 링크: [승인과 보안](https://learn.chatgpt.com/docs/agent-approvals-security.md), [권한](https://learn.chatgpt.com/docs/permissions.md)
   - 핵심: 기본은 네트워크 접근이 꺼져 있다. `sandbox_mode = "read-only"`·`workspace-write`, `approval_policy = "on-request"`. 작업 폴더 밖 편집·네트워크 필요 명령은 승인을 요청한다. `network_access = true`(기본 `workspace-write`에서는 꺼짐). `web_search = "cached"`(기본)·`"disabled"`·`"live"`. 도메인 규칙은 네트워크 프록시가 활성일 때만 강제. `permissions..network.enabled` 기본 `false`.
   - 404 기록: `learn.chatgpt.com/docs/configure-network-access.md` → 404. 대안 `agent-approvals-security.md`로 확인.
-- 적용 위치: 03-12 웹 도구. (1) 기본 네트워크 차단, (2) 웹 읽기 `markdown` 변환·큰 출력 잘라쓰기, (3) URL 단위 승인(기본 `ask`), (4) 웹 검색 캐시·라이브·비활성 3단.
+- 적용 위치: 03-11 웹 도구. (1) 기본 네트워크 차단, (2) 웹 읽기 `markdown` 변환·큰 출력 잘라쓰기, (3) URL 단위 승인(기본 `ask`), (4) 웹 검색 캐시·라이브·비활성 3단.
 - 미적용: Codex `network_proxy` 도메인 프록시 자체(소켓·SOCKS5·업스트림 프록시)는 로컬 단일 사용자용이라 범위 과다로 기각.
 
-## 03-12 체크포인트 저장 구조
+## 03-11 체크포인트 저장 구조
 
 확인: 2026-11-29. 공식 문서와 저장소 원문을 직접 열어 확인했다.
 
@@ -306,10 +306,10 @@
   - Claude Code: 단위 "Every prompt you send that starts a turn creates a new checkpoint". 보존 "the 100 most recent checkpoints in a session". 정리 "by default about 30 days after the session last saved one ... set `cleanupPeriodDays`". 위치 `~/.claude/file-history/<session-id>/`. 되돌리기 3범위: "Restore code and conversation / Restore conversation / Restore code". 한계: "A file that only Bash commands changed isn't tracked and stays as it is."
   - Gemini CLI: 단위 "When you approve a tool that modifies the file system (like `write_file` or `replace`), the CLI automatically creates a 'checkpoint.'" 구성 3종: 그림자 git 저장소 `~/.gemini/history/<project_hash>`, 대화 기록, 트리거한 도구 호출. JSON 위치 `~/.gemini/tmp/<project_hash>/checkpoints`. 파일명 형식 `2025-06-22T10-00-00_000Z-my-file.txt-write_file`.
   - Aider: "Whenever aider edits a file, it commits those changes with a descriptive commit message." `/undo` = "Undo the last git commit if it was done by aider". 구현은 `git checkout "HEAD~1", file_path` + `git reset --soft HEAD~1`. 가드: "The last commit has already been pushed to the origin. Undoing is not possible."
-- 적용 위치: 03-12 체크포인트. 저장 단위는 프롬프트(턴) 단위. 저장 내용은 파일 스냅샷 + 대화 + 트리거한 도구 호출 3종. 그림자 git 저장소로 프로젝트 git과 분리한다. 되돌리기는 3범위(코드+대화 / 대화만 / 코드만).
+- 적용 위치: 03-11 체크포인트. 저장 단위는 프롬프트(턴) 단위. 저장 내용은 파일 스냅샷 + 대화 + 트리거한 도구 호출 3종. 그림자 git 저장소로 프로젝트 git과 분리한다. 되돌리기는 3범위(코드+대화 / 대화만 / 코드만).
 - 미적용: Aider식 프로젝트 git 커밋(하네스 6원칙 3번과 충돌), Claude Code식 편집 도구 파일만 추적(Bash 변경 누락 → 트리 전체 스냅샷으로 대체).
 
-## 03-13 훅·MCP 확장 지점
+## 03-12 훅·MCP 확장 지점
 
 확인: 2026-11-29. 아래 링크를 직접 열어 확인했다.
 
@@ -323,10 +323,10 @@
 - MCP 서버 선언
   - 링크: [Claude Code MCP](https://code.claude.com/docs/en/mcp), [OpenCode MCP](https://opencode.ai/docs/mcp-servers/), [Codex MCP](https://learn.chatgpt.com/docs/extend/mcp.md), [MCP 규격](https://modelcontextprotocol.io/specification/2025-06-18)
   - 핵심: Claude Code는 프로젝트 루트 `.mcp.json`의 `mcpServers`, 스코프 `local`·`project`·`user`. OpenCode는 `opencode.jsonc`의 `mcp.servers.<name>`, `type` `local`(command)·`remote`(url), `timeout`(실행 12시간). Codex는 `config.toml`의 `[mcp_servers.<name>]`(`command`·`args`·`url`), `tool_timeout_sec` 기본 60, `default_tools_approval_mode` = `auto`·`prompt`·`writes`·`approve`. 규격은 클라이언트가 stdio 서버를 서브프로세스로 실행, Streamable HTTP는 엔드포인트 하나.
-- 적용 위치: 03-13 훅·MCP. 훅은 "이름 있는 이벤트 → 필터 → 핸들러" 3중 구조, 선언 파일은 프로젝트 설정 파일 하나, 최소 이벤트 5종(`SessionStart`·`UserPromptSubmit`·`PreToolUse`·`PostToolUse`·`Stop`). MCP는 stdio(`command`·`args`·`env`)·원격(`url`) 두 형태, 서버별 도구 승인 모드 4종.
+- 적용 위치: 03-12 훅·MCP. 훅은 "이름 있는 이벤트 → 필터 → 핸들러" 3중 구조, 선언 파일은 프로젝트 설정 파일 하나, 최소 이벤트 5종(`SessionStart`·`UserPromptSubmit`·`PreToolUse`·`PostToolUse`·`Stop`). MCP는 stdio(`command`·`args`·`env`)·원격(`url`) 두 형태, 서버별 도구 승인 모드 4종.
 - 미적용: Claude Code HTTP·프롬프트·서브에이전트 훅 핸들러, Codex `requirements.toml` 관리 정책, OpenCode Code Mode 전용 MCP 노출(03 범위 밖).
 
-## 03-13 심볼 탐색 라이브러리
+## 03-12 심볼 탐색 라이브러리
 
 확인: 2026-11-29. crates.io API와 GitHub API를 직접 열어 확인했다.
 
@@ -338,7 +338,7 @@
   - rust-analyzer: 본체는 Apache-2.0, "A Rust compiler front-end for IDEs", 17,021 스타, 저장소 크기 127,450 KB. crates.io 자리는 0.0.1·설명 "TBD"·코드 7줄(자리표시). Rust 단일 언어.
   - codeindex: MIT, 0.2.5, MSRV 1.96, 최근 다운로드 44, 11 스타, 생성 2026-11-21. "Local code and Markdown search for coding agents", 키워드 bm25·code-search.
   - 확인 못 함: `synt`·`tree-sitter-sitter`·`swissscout`는 crates.io 404·GitHub 검색 0건.
-- 적용 위치: 03-13 심볼 도구. tree-sitter 0.27.2를 1순위로 두고 언어별 파서 크레이트(`tree-sitter-rust`, `tree-sitter-javascript` 등)를 추가하는 구조.
+- 적용 위치: 03-12 심볼 도구. tree-sitter 0.27.2를 1순위로 두고 언어별 파서 크레이트(`tree-sitter-rust`, `tree-sitter-javascript` 등)를 추가하는 구조.
 - 미적용: tree-sitter-highlight(하이라트 전용), syntect(하이라트 전용), rust-analyzer(Rust 전용 + crates.io 라이브러리 없음 → LSP 경유 옵션만), codeindex(생성 2026-11-21·11 스타·MSRV 1.96 → 채택 보류, BM25 인덱스는 심볼 탐색과 목적 다름).
 
 ## 결정 23 근거: 자동화 단계·체크포인트·무인 옵션 검토
