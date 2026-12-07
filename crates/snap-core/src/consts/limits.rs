@@ -1,5 +1,7 @@
 //! 한도·상한. 검증이 쓰는 값만 둠.
 
+use crate::consts::read::READ_MAX_BYTES;
+
 /// 허용 `http` 키. 이 목록 밖은 모르는 키로 거부.
 pub const ALLOWED_HTTP_KEYS: [&str; 7] = [
     "retries",
@@ -49,6 +51,12 @@ pub const CONTEXT_WINDOW_MIN: u64 = 1;
 
 /// 에이전트 기한 값 최소. 0은 허용하지 않음.
 pub const AGENT_SECONDS_MIN: u64 = 1;
+
+/// 웹 읽기 기본 결과 바이트 상한. 03-3 읽기 한 번의 바이트 상한과 같은 값.
+pub const WEB_MAX_BYTES: usize = READ_MAX_BYTES;
+
+/// 허용 `search` 키. 이 목록 밖은 모르는 키로 거부.
+pub const ALLOWED_SEARCH_KEYS: [&str; 3] = ["url", "service_url", "key"];
 
 /// 허용 `agent` 키. 이 목록 밖은 모르는 키로 거부.
 pub const ALLOWED_AGENT_KEYS: [&str; 4] = [

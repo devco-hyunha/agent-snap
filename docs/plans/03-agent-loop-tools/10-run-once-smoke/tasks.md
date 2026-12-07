@@ -38,7 +38,7 @@
 - 상태: 완료 (2026-12-07, 대상 59개 전수 표 산출물 `docs/tasks/03/10-plan-mode/T4-structure-check.md`, 위반 1건은 아래 `## 잔여` 이관).
 
 ## 잔여
-없음. (잔여 1 `tests/plan_mode/reject.rs` 분리는 2026-12-07 완료. «상태 왕복»을 `state_round_trip.rs`로 분리, «거부·통과»는 `reject.rs`에 그대로.)
+없음. (잔여 1 `tests/plan_mode/reject.rs` 분리는 2026-12-07 완료. "상태 왕복"을 `state_round_trip.rs`로 분리, "거부·통과"는 `reject.rs`에 그대로.)
 
 ## 테스트 계획
 가짜 승인자·가짜 입력으로 네트워크 없이 확인한다.

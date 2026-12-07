@@ -45,7 +45,7 @@ T3 표 잔여 M-1~M-4를 T4(`docs/tasks/03/09-background/T4-residual-fixes.md`)�
 - 구조 점검 재실시(r2, 2026-12-06): T5 분리 후 현재 구조로 미커밋 82건 전수 재점검. 점검 항목 10종 위반 0건, 100줄 트리거 13종 전부 분리 판단 근거 표에 기록. 새 잔여 2건은 판단 기록만 남김(코드 수정 없음):
   - R-1(minor): `src/tools/run_command/mod.rs`의 「결과 표시」(`status_text`) 분리 여부 재검토 — r1에서도 「근거 약함」으로 표기됨.
   - R-2(minor): `src/tools/background/list/update.rs`의 「재확인 창구」(`with_session_mut`) 분리 여부 — `read.rs`로 옮기면 잠금 사용 창구가 파일 둘로 갈려 지금은 유지가 합리적.
-  - 표: `docs/tasks/03/09-background/T3-structure-check.md` «구조 점검 표 (r2)».
+  - 표: `docs/tasks/03/09-background/T3-structure-check.md` "구조 점검 표 (r2)".
 
 ## 테스트 계획
 가짜 시간·가짜 출력으로 네트워크 없이 확인한다. 실제 오래 도는 명령을 쓰지 않는다.
@@ -54,7 +54,7 @@ T3 표 잔여 M-1~M-4를 T4(`docs/tasks/03/09-background/T4-residual-fixes.md`)�
 
 - `docs/PLAN.md`: 03 행에 03-9 완료 문구 반영(2026-12-06).
 - `docs/plans/03-agent-loop-tools.md`: 상태 줄에 03-9 완료·작업 단위 종합 리뷰 PASS 반영.
-- `docs/DECISIONS.md`: 결정 50·51 행(채택 2026-12-06)과 결정 45·46의 «다시 볼 점» 해소 표시.
+- `docs/DECISIONS.md`: 결정 50·51 행(채택 2026-12-06)과 결정 45·46의 "다시 볼 점" 해소 표시.
 - `docs/RESEARCH.md`: 03-9 정지·재개 확장 검토 행(적용 위치·결정 50·51).
 - `docs/research/03-agent-loop-tools.md`: 03-9 절 「정지·재개 확장 검토」 기록.
 - `docs/plans/03-agent-loop-tools/09-timeout-background/`: plan·spec·tasks 상태 갱신, `## 잔여` 절에 T3 잔여·T5 분리·구조 점검 재실시(r2) 반영.

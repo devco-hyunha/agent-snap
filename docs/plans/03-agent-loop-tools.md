@@ -1,6 +1,6 @@
 # 03 에이전트 루프와 도구
 
-- 상태: 진행 (세부 계획 13종. 순서 1~9(03-1~03-9) 완료·PR #18·#20~#24 병합, 03-7은 `feature/agent` 병합 완료(2026-12-04), 03-8은 `feature/agent` 병합 완료(2026-12-06), 03-9는 `feature/agent-timeout-background` 병합 완료(2026-12-06), 03-10은 `feature/agent-batch-skeleton` 병합 완료(2026-12-07). 유지보수 `03-boundary-read-fix` 완료·잔여 3건 03-7 r6에서 해소. 03-7 잔여 4(Linux 프로그램 종료 정리)는 03-9 `plan.md`의 `## 근거(선행 계획 잔여)`로 이관. 03-8 잔여는 승인 게이트 결합·`Tool::execute` async화(결정 48, 필요 시점은 03-13 착수 전으로 확정 2026-12-06). 03-9 점검 항목 표 확인·결정 50·51 채택(2026-12-06)·03-9 완료(작업 단위 종합 리뷰 PASS `docs/reviews/03/03-9-unit-r1.md`, `feature/agent-timeout-background` 병합 완료(2026-12-06)). 결정 23~26·44~51. 리뷰 기록 `docs/reviews/03/`)
+- 상태: 진행 (세부 계획 13종. 순서 1~9(03-1~03-9) 완료·PR #18·#20~#24 병합, 03-7은 `feature/agent` 병합 완료(2026-12-04), 03-8은 `feature/agent` 병합 완료(2026-12-06), 03-9는 `feature/agent-timeout-background` 병합 완료(2026-12-06), 03-10은 `feature/agent-batch-skeleton` 병합 완료(2026-12-07). 03-11은 `feature/agent-web-checkpoint` 구현 완료·리뷰 PASS·`feature/agent` 병합 완료(PR #30, 2026-12-07). 유지보수 `03-boundary-read-fix` 완료·잔여 3건 03-7 r6에서 해소. 03-7 잔여 4(Linux 프로그램 종료 정리)는 03-9 `plan.md`의 `## 근거(선행 계획 잔여)`로 이관. 03-8 잔여는 승인 게이트 결합·`Tool::execute` async화(결정 48, 필요 시점은 03-13 착수 전으로 확정 2026-12-06). 03-9 점검 항목 표 확인·결정 50·51 채택(2026-12-06)·03-9 완료(작업 단위 종합 리뷰 PASS `docs/reviews/03/03-9-unit-r1.md`, `feature/agent-timeout-background` 병합 완료(2026-12-06)). 03-11 결정 52·53 채택(2026-12-07). 결정 23~26·44~53. 리뷰 기록 `docs/reviews/03/`)
 
 ## 근거(선행 계획 잔여)
 - 02 `tasks.md`의 `## 잔여` 절을 포인터로 따라간다. 잔여 PASS 뒤에 착수한다.
@@ -66,6 +66,8 @@
 | 49 | 03-8 `parallel` 기능 켜기·`thread::scope` 워커 스레드 실행·`unsafe`는 `flow.rs` 한 파일만 | [../DECISIONS.md](../DECISIONS.md) · 03-8 |
 | 50 | 03-9 Linux 부모 종료 정리: 전용 감시 스레드 + `PR_SET_PDEATHSIG` (결정 46 다시 볼 점 해소) | [../DECISIONS.md](../DECISIONS.md) · 03-9 |
 | 51 | 03-9 정지·재개 확장 없음, 만료 시 살아 있는 자식만 등록 (결정 45 다시 볼 점 해소) | [../DECISIONS.md](../DECISIONS.md) · 03-9 |
+| 52 | 체크포인트 저장 위치(작업 폴더 밖 전역 경로) | [../DECISIONS.md](../DECISIONS.md) · 03-11 |
+| 53 | 웹 검색 백엔드(기본 없음, 사용자가 설정으로 고름) | [../DECISIONS.md](../DECISIONS.md) · 03-11 |
 
 인덱스: [../DECISIONS.md](../DECISIONS.md). 결정 27~43 본문은 인덱스 표를 정본으로 본다.
 

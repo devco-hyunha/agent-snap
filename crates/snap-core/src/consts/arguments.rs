@@ -36,8 +36,17 @@ pub const MAX_COLUMNS_KEY: &str = "max_columns";
 /// 파일당 읽는 바이트 상한 인자 키.
 pub const MAX_BYTES_KEY: &str = "max_bytes";
 
+/// 읽을 주소 인자 키.
+pub const URL_KEY: &str = "url";
+
 /// 셸 명령 문자열 인자 키.
 pub const COMMAND_KEY: &str = "command";
+
+/// 웹 검색 질의 인자 키.
+pub const QUERY_KEY: &str = "query";
+
+/// 웹 검색 결과 개수 상한 인자 키.
+pub const MAX_RESULTS_KEY: &str = "max_results";
 
 /// `execute` 스크립트 문자열 인자 키.
 pub const SCRIPT_KEY: &str = "script";

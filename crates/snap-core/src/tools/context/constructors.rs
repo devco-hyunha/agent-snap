@@ -1,7 +1,8 @@
-//! 도구 실행 컨텍스트 생성자 조합.
+﻿//! 도구 실행 컨텍스트 생성자 조합.
 //! 주입 값 조합마다 생성자를 따로 둔다.
 
 use std::path::Path;
+use std::sync::LazyLock;
 use std::sync::atomic::AtomicBool;
 use std::sync::atomic::AtomicU8;
 
@@ -15,6 +16,7 @@ use crate::tools::ask_user::QuestionList;
 use crate::tools::background::BackgroundList;
 use crate::tools::background::clock::Clock;
 use crate::tools::background::clock::SystemClock;
+use crate::tools::checkpoint::CheckpointStore;
 
 use super::fields::ToolContext;
 use super::state::plan_mode_code;
@@ -24,6 +26,10 @@ pub(super) static SYSTEM_CLOCK: SystemClock = SystemClock;
 
 /// 질문 목록 미지정 시 쓰는 기본 대기 목록 상수 칸.
 pub(super) static DEFAULT_QUESTIONS: QuestionList = QuestionList::new();
+
+/// 체크포인트 목록 미지정 시 쓰는 기본 저장소 상수 칸.
+pub(super) static DEFAULT_CHECKPOINTS: LazyLock<CheckpointStore> =
+    LazyLock::new(CheckpointStore::new);
 
 impl<'a> ToolContext<'a> {
     /// 주입 값으로 컨텍스트를 묶음. 비동기 승인자 없이 시작.
@@ -48,6 +54,7 @@ impl<'a> ToolContext<'a> {
             approval_mark: AtomicBool::new(false),
             plan_mode: AtomicU8::new(plan_mode_code(PlanMode::Off)),
             questions: &DEFAULT_QUESTIONS,
+            checkpoints: &DEFAULT_CHECKPOINTS,
         }
     }
 
@@ -73,6 +80,7 @@ impl<'a> ToolContext<'a> {
             approval_mark: AtomicBool::new(false),
             plan_mode: AtomicU8::new(plan_mode_code(PlanMode::Off)),
             questions: &DEFAULT_QUESTIONS,
+            checkpoints: &DEFAULT_CHECKPOINTS,
         }
     }
 
@@ -98,6 +106,7 @@ impl<'a> ToolContext<'a> {
             approval_mark: AtomicBool::new(false),
             plan_mode: AtomicU8::new(plan_mode_code(PlanMode::Off)),
             questions: &DEFAULT_QUESTIONS,
+            checkpoints: &DEFAULT_CHECKPOINTS,
         }
     }
 
@@ -124,6 +133,62 @@ impl<'a> ToolContext<'a> {
             approval_mark: AtomicBool::new(false),
             plan_mode: AtomicU8::new(plan_mode_code(PlanMode::Off)),
             questions,
+            checkpoints: &DEFAULT_CHECKPOINTS,
+        }
+    }
+
+    /// 체크포인트 목록을 정해 얹은 컨텍스트. 시험이 목록을 정할 때 씀.
+    #[allow(clippy::too_many_arguments)]
+    pub fn with_checkpoints(
+        working_dir: &'a Path,
+        config_dir: &'a Path,
+        config: &'a Config,
+        approver: &'a dyn Approver,
+        cancel: CancellationToken,
+        background: &'a BackgroundList,
+        checkpoints: &'a CheckpointStore,
+    ) -> Self {
+        Self {
+            working_dir,
+            config_dir,
+            config,
+            approver,
+            async_approver: None,
+            cancel,
+            background,
+            clock: &SYSTEM_CLOCK,
+            approval_mark: AtomicBool::new(false),
+            plan_mode: AtomicU8::new(plan_mode_code(PlanMode::Off)),
+            questions: &DEFAULT_QUESTIONS,
+            checkpoints,
+        }
+    }
+
+    /// 체크포인트 목록과 비동기 승인자를 함께 정해 얹은 컨텍스트.
+    #[allow(clippy::too_many_arguments)]
+    pub fn with_async_approver_and_checkpoints(
+        working_dir: &'a Path,
+        config_dir: &'a Path,
+        config: &'a Config,
+        approver: &'a dyn Approver,
+        async_approver: &'a dyn AsyncApprover,
+        cancel: CancellationToken,
+        background: &'a BackgroundList,
+        checkpoints: &'a CheckpointStore,
+    ) -> Self {
+        Self {
+            working_dir,
+            config_dir,
+            config,
+            approver,
+            async_approver: Some(async_approver),
+            cancel,
+            background,
+            clock: &SYSTEM_CLOCK,
+            approval_mark: AtomicBool::new(false),
+            plan_mode: AtomicU8::new(plan_mode_code(PlanMode::Off)),
+            questions: &DEFAULT_QUESTIONS,
+            checkpoints,
         }
     }
 
@@ -151,6 +216,7 @@ impl<'a> ToolContext<'a> {
             approval_mark: AtomicBool::new(false),
             plan_mode: AtomicU8::new(plan_mode_code(PlanMode::Off)),
             questions,
+            checkpoints: &DEFAULT_CHECKPOINTS,
         }
     }
 }

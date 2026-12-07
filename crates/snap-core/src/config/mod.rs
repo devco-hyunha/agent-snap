@@ -1,5 +1,6 @@
 //! 설정 읽기·저장 모듈 선언과 재수출.
 //! OS별 파일은 cfg 한 줄로만 염.
+pub mod checkpoint_paths;
 pub mod credentials;
 mod defaults;
 mod error;
@@ -28,6 +29,7 @@ pub use types::EndpointConfig;
 pub use types::HttpSettings;
 pub use types::ModelConfig;
 pub use types::Sampling;
+pub use types::SearchSettings;
 pub use validate::ValidationError;
 
 #[cfg(windows)]
