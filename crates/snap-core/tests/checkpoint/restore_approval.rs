@@ -1,5 +1,5 @@
-//! 체크포인트 되돌리기 승인 시험. 승인 통과 시 되돌리기, 거부 시 미실행을 확인한다.
-//! 승인 판별은 루프의 승인 계약(`run_call`)이 맡으므로 시험도 `run_call` 경로를 쓴다.
+//! 체크포인트 되돌리기 승인 시험. 승인 통과 시 되돌리기, 거부 시 미실행을 확인.
+//! 승인 판별은 루프의 승인 계약(`run_call`)이 맡으므로 시험도 `run_call` 경로를 씀.
 
 use snap_core::agent::run_call;
 use snap_core::locale::agent::TOOL_APPROVAL_REJECTED;
@@ -14,18 +14,18 @@ use crate::materials::CheckpointMaterials;
 use crate::materials::registry_with_checkpoint;
 use crate::materials::restore_call;
 
-/// 승인 통과 시 직전 체크포인트로 파일이 되돌아간다.
+/// 승인 통과 시 직전 체크포인트로 파일이 되돌아감.
 ///
 /// `run_call`의 기록 후킹은 "실행 직전 현재 상태"를 담으므로, 되돌리기 대상이
-/// 되돌림과 같은 상태가 된다(파일 변화가 없음). 되돌리기 동작 자체는
-/// 승인 통과 뒤 실행되는 `restore_now` 경로로 확인한다.
+/// 되돌림과 같은 상태가 됨(파일 변화가 없음). 되돌리기 동작 자체는
+/// 승인 통과 뒤 실행되는 `restore_now` 경로로 확인.
 #[tokio::test]
 async fn approved_restore_rolls_back_files() {
     let materials = CheckpointMaterials::new();
     materials.write("note.txt", "v1");
     let store = CheckpointStore::new();
     let context = materials.context_with_async(&store, &AllowAll);
-    // 첫 기록은 "v1" 파일을 담는다.
+    // 첫 기록은 "v1" 파일을 담음.
     record_before_write(&context, "snap checkpoint: write_file");
     materials.write("note.txt", "v2");
 
@@ -42,7 +42,7 @@ async fn approved_restore_rolls_back_files() {
     );
 }
 
-/// 승인 거부 시 되돌리기가 실행되지 않는다(체크포인트 커밋도 남기지 않음, 결정 31).
+/// 승인 거부 시 되돌리기가 실행되지 않음(체크포인트 커밋도 남기지 않음).
 #[tokio::test]
 async fn rejected_restore_does_not_rollback() {
     let materials = CheckpointMaterials::new();

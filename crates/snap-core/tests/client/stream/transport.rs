@@ -34,7 +34,7 @@ fn completions_path(server: &MockServer) -> String {
 }
 
 #[tokio::test]
-async fn mock_sse_stream_restores_like_02_3() {
+async fn mock_sse_stream_restores_all_parts() {
     #[allow(clippy::unwrap_used)]
     let server = MockServer::start().await.unwrap();
     server.enqueue(MockScript::ok().with_body(sse_steps(&mixed_stream())));

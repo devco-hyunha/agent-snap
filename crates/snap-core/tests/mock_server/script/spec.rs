@@ -62,7 +62,7 @@ pub struct MockScript {
     /// 응답 헤더 지연 규칙.
     pub header: HeaderMode,
 
-    /// 응답에 실는 추가 헤더. 이름·값을 그대로 보냄.
+    /// 응답에 실을 추가 헤더. 이름·값을 그대로 보냄.
     pub headers: Vec<(String, String)>,
 
     /// 응답 본문 규칙.

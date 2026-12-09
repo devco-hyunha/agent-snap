@@ -1,5 +1,5 @@
 //! 체크포인트 시험 재료. 임시 "작업 폴더"·"전역 저장소 기준 폴더"·컨텍스트 조립을 맡음.
-//! 그림자 저장소 생성은 코드가 전역 경로에 맡고, 시험은 임시 기준 폴더만 주입한다.
+//! 그림자 저장소 생성은 코드가 전역 경로에 맡고, 시험은 임시 기준 폴더만 주입함.
 
 use snap_core::config::Config;
 use snap_core::config::config_dir_in;
@@ -13,7 +13,7 @@ use snap_core::tools::background::BackgroundList;
 use tokio_util::sync::CancellationToken;
 
 /// 시험용 설정·승인자·백그라운드 목록·기준 폴더를 한곳에 모은 재료.
-/// 컨텍스트 생성자가 모두 이 재료의 빌림을 향하므로 수명이 재료와 같아야 한다.
+/// 컨텍스트 생성자가 모두 이 재료의 빌림을 향하므로 수명이 재료와 같아야 함.
 pub struct CheckpointMaterials {
     /// 임시 폴더를 들고 있는 값. 드롭으로 지워짐.
     _temp: tempfile::TempDir,
@@ -36,7 +36,7 @@ pub struct CheckpointMaterials {
 
 impl CheckpointMaterials {
     /// 빈 임시 작업 폴더와 설정·기준 폴더를 만듦.
-    /// 실제 사용자 홈에는 손대지 않고 임시 폴더만 쓴다.
+    /// 실제 사용자 홈에는 손대지 않고 임시 폴더만 씀.
     #[allow(clippy::expect_used)]
     pub fn new() -> Self {
         let temp = tempfile::tempdir().expect("test creates temp folder");
@@ -46,7 +46,7 @@ impl CheckpointMaterials {
         std::fs::create_dir_all(&dir).expect("test creates working folder");
         std::fs::create_dir_all(&config_dir).expect("test creates config folder");
         // 제품 코드는 작업 폴더 경로를 정규화해서 해시를 정하므로,
-        // 시험도 같은 정규화 경로를 써야 "코드가 계산한 저장소 폴더"와 일치한다.
+        // 시험도 같은 정규화 경로를 써야 "코드가 계산한 저장소 폴더"와 일치함.
         let dir = dir
             .canonicalize()
             .expect("test canonicalizes working folder");
@@ -85,8 +85,8 @@ impl CheckpointMaterials {
         snap_core::config::checkpoint_paths::project_store_dir_in(&self.global_root(), &self.dir)
     }
 
-    /// 작업 폴더 안에 "프로젝트 `git` 저장소" 모의를 만든다.
-    /// 무접촉 회귀 시험이 프로젝트 저장소가 있어도 코드가 만지지 않는지 확인하는 데 쓴다.
+    /// 작업 폴더 안에 "프로젝트 `git` 저장소" 모의를 만듦.
+    /// 무접촉 회귀 시험이 프로젝트 저장소가 있어도 코드가 만지지 않는지 확인하는 데 씀.
     #[allow(clippy::expect_used)]
     pub fn init_project_repo(&self) {
         let output = std::process::Command::new("git")

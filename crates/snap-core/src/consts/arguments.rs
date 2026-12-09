@@ -53,3 +53,21 @@ pub const SCRIPT_KEY: &str = "script";
 
 /// 명령 실행 기준 폴더 인자 키.
 pub const WORKING_DIR_KEY: &str = "working_dir";
+
+/// 심볼 이름 인자 키. `find_symbol`·`find_refs`·`find_declaration`·`replace_symbol`·`rename_symbol`이 씀.
+pub const SYMBOL_KEY: &str = "symbol";
+
+/// 새 심볼 이름 인자 키. `rename_symbol`이 씀.
+pub const NEW_NAME_KEY: &str = "new_name";
+
+/// 새 코드 본문 인자 키. `replace_symbol`이 씀.
+pub const REPLACEMENT_KEY: &str = "replacement";
+
+/// 최소 심각도 인자 키. `file_diagnostics`가 씀.
+pub const MIN_SEVERITY_KEY: &str = "min_severity";
+
+/// 표시 항목 수 상한 인자 키. `file_symbols`·`file_diagnostics`가 씀.
+pub const MAX_ITEMS_KEY: &str = "max_items";
+
+/// 심볼 종류 이름 인자 키. `find_symbol`이 걸러낼 때 씀.
+pub const SYMBOL_KIND_KEY: &str = "kind";

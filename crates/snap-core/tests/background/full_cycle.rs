@@ -20,7 +20,7 @@ use crate::materials::config_for_full_cycle;
 
 /// 점검 시각 도달 전에는 확인하지 않고, 도달 후 「판정→wake」까지 한 번에 이어지는지.
 ///
-/// 등록은 제품 경로와 같다: 기한(1초)을 넘긴 명령은 만료 전환으로 세션 있는 항목이 되고,
+/// 등록은 제품 경로와 같음: 기한(1초)을 넘긴 명령은 만료 전환으로 세션 있는 항목이 되고,
 /// 점검 시각은 고정 시계(등록 시각 + 주기)에 정해짐. 가짜 시간을 너머로 옮기면
 /// 점검 경로가 세션을 재확인하고 종료 결과 한 줄을 기록에 쌓음.
 #[test]
@@ -48,7 +48,7 @@ fn full_cycle_reaches_judgment_and_wakes_at_check_time() {
     // 점검 시각은 제품 등록과 같이 고정 시계(등록 시각 + 주기)에 정해짐.
     let registered_at = workspace.clock().now_seconds();
 
-    // 도달 전: 가짜 시간이 점검 시각 전이면 확인하지 않는다(wake 0개).
+    // 도달 전: 가짜 시간이 점검 시각 전이면 확인하지 않음(wake 0개).
     let mut record = MessageRecord::new();
     let wakes = tick(&mut record, &context);
     assert_eq!(wakes, 0, "before the check time nothing wakes");

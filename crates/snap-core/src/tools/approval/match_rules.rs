@@ -2,7 +2,7 @@
 
 use crate::tools::approval::rule_type::RuleRow;
 
-/// 규칙 한 행이 주어진 동작에 걸리는지 확인.
+/// 규칙 한 행이 주어진 동작에 걸리는지.
 /// `action`은 완전 일치, `resource`는 접두 매칭(빈 문자열이면 모두 걸림).
 pub fn matches_rule(rule: &RuleRow, action: &str, target: &str) -> bool {
     let action_matches = rule.action == action;
@@ -10,8 +10,8 @@ pub fn matches_rule(rule: &RuleRow, action: &str, target: &str) -> bool {
     action_matches && resource_matches
 }
 
-/// 문자열 접두 확인. 첫 글자부터 하나씩 비교한다.
-const fn starts_with(pattern: &str, target: &str) -> bool {
+/// 문자열 접두. 첫 글자부터 하나씩 비교.
+pub(crate) const fn starts_with(pattern: &str, target: &str) -> bool {
     let pattern_bytes = pattern.as_bytes();
     let target_bytes = target.as_bytes();
     if pattern_bytes.len() > target_bytes.len() {

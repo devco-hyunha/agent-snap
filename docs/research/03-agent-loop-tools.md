@@ -51,7 +51,7 @@
   - 링크: [Agents](https://opencode.ai/docs/agents/)
   - 핵심: 예시에 `steps: 8`이 있다.
 - Pi
-  - 링크: [agent-loop.ts 원문](https://raw.githubusercontent.com/badlogic/pi-mono/main/packages/agent/src/agent-loop.ts), [durable spec](https://raw.githubusercontent.com/badlogic/pi-mono/main/packages/durable/docs/spec.md)
+  - 링크: [agent-loop다. 원문](https://raw.githubusercontent.com/badlogic/pi-mono/main/packages/agent/src/agent-loop다.), [durable spec](https://raw.githubusercontent.com/badlogic/pi-mono/main/packages/durable/docs/spec.md)
   - 핵심: 핵심 루프 파일 953줄에 상한이 없다. `packages/durable`의 `AgentState.maxTurns`만 상한을 만든다. "Tool rounds one run takes at most (section 8.5); an integer, `1` or more; unset, no limit." 도달 시 종료 이유를 `turn_limit`으로 남긴다. "Stored on the conversation, like its model: children and forks inherit it."
   - 확인 못 함: `packages/agent/README.md`는 본문 0줄이라 열어도 내용이 없다.
 - Codex CLI
@@ -146,7 +146,7 @@
 
 확인: 2026-11-29. 공식 문서와 저장소 원문을 직접 열어 확인했다.
 
-- 링크: [OpenCode Permissions](https://opencode.ai/docs/permissions/), [Claude Code Permissions](https://code.claude.com/docs/en/permissions), [Codex sandboxing](https://learn.chatgpt.com/docs/sandboxing.md?surface=cli), [Gemini CLI ToolConfirmationMessage.tsx](https://github.com/google-gemini/gemini-cli/blob/f8541cf7/packages/cli/src/ui/components/messages/ToolConfirmationMessage.tsx), [Gemini CLI settings](https://geminicli.com/docs/cli/settings/)
+- 링크: [OpenCode Permissions](https://opencode.ai/docs/permissions/), [Claude Code Permissions](https://code.claude.com/docs/en/permissions), [Codex sandboxing](https://learn.chatgpt.com/docs/sandboxing.md?surface=cli), [Gemini CLI ToolConfirmationMessage다.x](https://github.com/google-gemini/gemini-cli/blob/f8541cf7/packages/cli/src/ui/components/messages/ToolConfirmationMessage다.x), [Gemini CLI settings](https://geminicli.com/docs/cli/settings/)
 - 핵심:
   - OpenCode 선택지 3지: "Allow once | `once` | Approve only the pending request", "Allow always | `always` | Approve it and save the tool's proposed patterns for the project", "Reject | `reject` | Reject it and every other pending permission request in that session". `resource`는 "Value being used, such as a path, command, URL, query, skill ID, or agent ID". "Tools choose the proposed saved pattern: some propose `*`, shell proposes command prefixes, web fetches propose the URL's site (such as `https://opencode.ai/*`), and skills and subagents propose their IDs."
   - Claude Code: "A permission prompt shows what Claude is about to do, followed by your options." 거절 시 "Claude Code sends your comment to Claude as the reason for the denial, and Claude continues working." 영속 저장은 `.claude/settings.local.json`.
@@ -199,7 +199,7 @@
   - Amazon Q CLI: [execute/windows.rs](https://github.com/aws/amazon-q-developer-cli/blob/main/crates/chat-cli/src/cli/chat/tools/execute/windows.rs) — Job Object 없이 `tokio::process::Command`만. 트리 종료 코드 없음.
   - Aider: [run_cmd.py](https://github.com/Aider-AI/aider/blob/main/aider/run_cmd.py) — `subprocess` + `psutil`(부모 이름 확인용). 트리 종료 구현 없음.
   - Claude Code: [Interactive mode 문서](https://code.claude.com/docs/en/interactive-mode) — `setsid`로 빠진 자식까지 종료한다고 명시. 구현 코드는 비공개.
-  - OpenCode: 조사 서브가 제시한 `packages/core/src/shell.ts`·`packages/opencode/src/shell.ts` 두 경로를 직접 열었으나 404로 확인되지 않았다. 근거로 쓰지 않는다.
+  - OpenCode: 조사 서브가 제시한 `packages/core/src/shell다.`·`packages/opencode/src/shell다.` 두 경로를 직접 열었으나 404로 확인되지 않았다. 근거로 쓰지 않는다.
 - 교훈: Job Object를 쓰는 에이전트는 Codex뿐이고 그마저 날호출을 직접 조립한다. 안전 래퍼를 쓰는 에이전트는 사실상 없다. snap의 `unsafe_code = "forbid"`를 좁게 푸는 결정(결정 44)이 필요하다.
 - Codex에서 얻은 추가 설계 근거: Job Object는 소유 구조체로 만들고(`Drop`에서 정리), 할당은 하위에 소급 적용되지 않으므로 셸을 세운 뒤 즉시 할당한다. snap은 breakaway를 걸지 않는 쪽(`create_without_breakaway`와 같은 플래그)을 쓴다.
 
@@ -347,7 +347,7 @@
 - MCP 서버 선언
   - 링크: [Claude Code MCP](https://code.claude.com/docs/en/mcp), [OpenCode MCP](https://opencode.ai/docs/mcp-servers/), [Codex MCP](https://learn.chatgpt.com/docs/extend/mcp.md), [MCP 규격](https://modelcontextprotocol.io/specification/2025-06-18)
   - 핵심: Claude Code는 프로젝트 루트 `.mcp.json`의 `mcpServers`, 스코프 `local`·`project`·`user`. OpenCode는 `opencode.jsonc`의 `mcp.servers.<name>`, `type` `local`(command)·`remote`(url), `timeout`(실행 12시간). Codex는 `config.toml`의 `[mcp_servers.<name>]`(`command`·`args`·`url`), `tool_timeout_sec` 기본 60, `default_tools_approval_mode` = `auto`·`prompt`·`writes`·`approve`. 규격은 클라이언트가 stdio 서버를 서브프로세스로 실행, Streamable HTTP는 엔드포인트 하나.
-- 적용 위치: 03-12 훅·MCP. 훅은 "이름 있는 이벤트 → 필터 → 핸들러" 3중 구조, 선언 파일은 프로젝트 설정 파일 하나, 최소 이벤트 5종(`SessionStart`·`UserPromptSubmit`·`PreToolUse`·`PostToolUse`·`Stop`). MCP는 stdio(`command`·`args`·`env`)·원격(`url`) 두 형태, 서버별 도구 승인 모드 4종.
+- 적용 위치: 03-12 T2 훅은 `crates/snap-core/src/tools/hooks/`(`table`·`load`·`runner`·`verdict` 등, 이벤트 필터·승인 게이트·타임아웃 거부)에 반영(결정 55). 03-12 T3 MCP는 `crates/snap-core/src/tools/mcp/`(`register`·`session`·`approval_mode` 등)에 반영(결정 56·62~65, 실측은 아래 '03-12 MCP 확장 실측' 절).
 - 미적용: Claude Code HTTP·프롬프트·서브에이전트 훅 핸들러, Codex `requirements.toml` 관리 정책, OpenCode Code Mode 전용 MCP 노출(03 범위 밖).
 
 ## 03-12 심볼 탐색 라이브러리
@@ -364,6 +364,127 @@
   - 확인 못 함: `synt`·`tree-sitter-sitter`·`swissscout`는 crates.io 404·GitHub 검색 0건.
 - 적용 위치: 03-12 심볼 도구. tree-sitter 0.27.2를 1순위로 두고 언어별 파서 크레이트(`tree-sitter-rust`, `tree-sitter-javascript` 등)를 추가하는 구조.
 - 미적용: tree-sitter-highlight(하이라트 전용), syntect(하이라트 전용), rust-analyzer(Rust 전용 + crates.io 라이브러리 없음 → LSP 경유 옵션만), codeindex(생성 2026-11-21·11 스타·MSRV 1.96 → 채택 보류, BM25 인덱스는 심볼 탐색과 목적 다름).
+
+## 03-12 심볼 탐색 (2026-12-08 신규 리서치)
+
+확인: 2026-12-08. 아래 링크를 직접 열어 확인했다.
+
+- 링크: [tree-sitter crates.io](https://crates.io/api/v1/crates/tree-sitter), [ABI 버전 표](https://tree-sitter.github.io/tree-sitter/using-parsers/7-abi-versions.html), [docs.rs bindings](https://docs.rs/tree-sitter/latest/src/tree_sitter/lib.rs.html), [arXiv 2604.18413](https://arxiv.org/abs/2604.18413), [arXiv 2603.27277](https://arxiv.org/abs/2603.27277), [arXiv 2512.20957](https://arxiv.org/html/2512.20957v5), [arXiv 사전본 2510.0924](https://doi.org/10.20944/preprints202510.0924.v1)
+- 핵심:
+  - tree-sitter 최신이 0.27.2 그대로(2026-11-07 이후 신규 버전 없음). 기존 조사와 동일, 변화 없음 → 채택 유지.
+  - 0.25 이상 런타임은 ABI 13~15 파서를 모두 로드. 0.27.2 채택 시 언어별 파서 크레이트는 구버전 파서 크레이트와도 호환됨 → 채택(호환성 근거).
+  - arXiv 2604.18413(abcoder-ts-parser): "심볼마다 LSP JSON-RPC 호출은 대형 저장소에서 병목" → tree-sitter로 구문 스캔 후 의미 해석만 보강하는 2단 구조 근거 → 추가 확인(구현 세부에서 반영 검토).
+  - arXiv 2603.27277(Codebase-Memory): tree-sitter 지식그래프 + MCP 경로가 그립/파일 탐색 대비 토큰 10배·호출 2.1배 절감. 단 매크로가 많은 C 등 구문 트리에 안 잡히는 구조는 취약(0.58 vs 1.00) → "트리 밖 구조는 텍스트 검색 폴백"이 필요하다는 근거 → 추가 확인.
+  - arXiv 2512.20957(RepoNavigator): "정의 이동" 도구 1개만 LSP로 제공해도 저장소 탐색 최상위 성능 → 도구 7종 분리 설계와 방향이 다르지만 학습 기반 가정이라 로컬 LLM에 그대로 옮길 수 없음 → 기각(참고만).
+  - arXiv 사전본 2510.0924(코드 검색 기법 비교): 실측 트레이스에서 "LSP는 미공개 심볼·전역 참조 해석에 실패했고, 에이전트가 결국 그립으로 폴백했다"(LSP 성공 1/3, 토큰 117k vs 108k) → 스크립트 기반 그립 폴백의 정당화 근거 → 채택(`find_refs` 한계 보완 설계 참고).
+- 적용 위치: 03-12 심볼 도구. `find_refs` 트리 한계 보완(그립 폴백)은 결정 54로 기록.
+- 미적용: arXiv 2512.20957(학습 기반, 로컬 LLM에 옮길 수 없음).
+
+## 03-12 파일 진단 (2026-12-08 신규 리서치)
+
+확인: 2026-12-08. 아래 링크를 직접 열어 확인했다.
+
+- 링크: [Claude Code Code intelligence plugins](https://code.claude.com/docs/en/plugins/code-intelligence), [Plugin manifest reference](https://code.claude.com/docs/en/plugins/manifest-reference), [Codex CLI 공식 문서](https://learn.chatgpt.com/docs/codex/cli), [Best practices](https://learn.chatgpt.com/guides/best-practices), [openai/codex 저장소](https://github.com/openai/codex/), [OpenCode LSP 문서(V1)](https://opencode.ai/docs/lsp/), [OpenCode 도구 문서(V2)](https://opencode.ai/docs/tools/), [OpenCode 이식 추적 이슈 #38528](https://github.com/anomalyco/opencode/issues/38528), [Cursor Agent 개요](https://cursor.com/docs/agent/overview.md), [Cursor Terminal 도구 문서](https://docs.grok.com/build/agents-window/agent/tools/terminal), [Cursor 포럼 lint 스레드](https://forum.cursor.com/t/does-agents-iterate-on-lint-errors-work-with-custom-third-party-lsp-servers-or-only-built-in-linters/168705), [Serena 공식 도구 문서](https://oraios.github.io/serena/01-about/035_tools.html), [Serena 공식 저장소 README](https://github.com/oraios/serena/)
+- 핵심:
+  - Claude Code: 외부 LSP 서버(공식 플러그인 13종, `rust-analyzer`·`clangd` 등)를 붙이고, 편집·쓰기마다 서버가 보고한 진단을 자동 컨텍스트 주입(`diagnostics` 설정 기본 `true`). `LSP` 도구는 심볼 이동 전용이며 "진단 작업은 없다"(이점 분리 요청 이슈 #64238에서 공식 답변 확인) → "편집 직후 진단 자동 확인" 패턴은 snap의 도구형 `file_diagnostics`와 같은 목적. 단, 주입이 아니라 에이전트가 명시 호출하는 형태라 1차 소스 후보로 남김.
+  - Codex CLI: 진단·컴파일 전용 도구는 없다. 내장 도구는 `shell`/`exec_command`이고, `AGENTS.md`에 "build·test·lint 명령을 적어라"라고 문서를 직접 권고하며 "검사는 명령 실행 루프"로 처리 → 진단 도구가 없는 최소 설계도 성립한다는 근거. snap은 이미 `run_command` 도구가 있어 `file_diagnostics`가 없어도 동작 가능함을 보여준다.
+  - OpenCode: V1은 언어별 내장 LSP 서버 30여 종(typescript·rust-analyzer·clangd·pyright 등)으로 편집 후 오류를 편집 결과에 자동 첨부하되 기본 비활성이고, 공식 문서가 "서버가 무겁고 어긋나기 쉬우므로 대신 `AGENTS.md`에 lint·typecheck 명령을 적어 에이전트가 직접 돌리는 편이 나을 때가 많다"고 명시. V2는 LSP 런타임이 빠져 도구 목록에서 진단 도구가 사라졌고, 공식 안내가 프로젝트의 lint·typecheck·컴파일 명령 실행으로 대체하라고 한다 → 공식 문서가 직접 "도구보다 명령이 나은 경우가 많다"는 근거를 적고 있어, 1차 소스 결정의 핵심 쟁점.
+  - Cursor: 에디터 내장 진단 저장소(문제의 창과 같은 곳, 표준 `publishDiagnostics` 전부, Error·Warning만)를 읽는 진단 읽기 도구를 갖고, 편집 후 자동 확인은 보장되지 않는 모델 행동이다. IDE 밖에서는 확장 호스트가 없어 셸 명령 검증만 가능하다고 공식 답변이 적혀 있다 → 진단 도구가 IDE 백엔드 의존일 때와 아닐 때의 한계(열린 문서만 진단, 경고 누락)를 그대로 snap 설계 경고로 쓸 수 있다.
+  - Serena(참고): `get_diagnostics_for_file`·`get_diagnostics_for_symbol`을 LSP 서버(기본) 또는 JetBrains 플러그인 백엔드로 제공하고, 심볼 단위 묶음·심각도 필터(`min_severity`)·길이 제한을 지원 → 03-12의 `file_symbols`·`rename_symbol`과 같은 심볼 계열 도구에서 진단을 심볼로 묶어 내는 형태가 검증된 설계.
+- 공통 관행: 다섯 도구 모두 진단을 "도구"와 "명령 실행" 두 경로로 나누며, 공통점은 진단의 원본은 언어 서버·컴파일러·린터라는 점과, 편집 직후 자동 피드백이 핵심 가치라는 점. 차이는 자동 주입형(Claude Code의 편집 후 자동 push, OpenCode V1의 편집 결과 첨부, Cursor의 Problems 저장소)과 호출형(Serena의 명시적 `get_diagnostics_for_file`)이며, 명령 실행형(Codex, OpenCode V2 권장)은 도구 없이 `AGENTS.md`에 적힌 명령으로 메운다. 자동 주입형은 무거움·지연·열린 문서 한계로 공식 문서 자체가 "항상 나은 것은 아니다"라고 적고, Serena처럼 MCP 계열은 어긋남 위험에도 호출형 도구를 유지한다.
+- 적용 위치: 03-12 `file_diagnostics`. LSP 서버 연결·온디맨드 구동·호출형은 결정 57로 기록.
+- 미적용: 자동 주입형(편집 후 자동 push)은 03-12 범위 밖(훅 03-12 T2와 묶는 2차 확장 후보). 명령 실행형 단독은 `run_command`가 이미 맡는 영역이라 도구 존재 이유가 약해짐.
+
+## 03-12 MCP 규격 시대 (2026-12-08 신규 리서치)
+
+확인: 2026-12-08. 아래 링크를 직접 열어 확인했다.
+
+- 링크: [MCP 버전 정책 페이지](https://modelcontextprotocol.io/specification/versioning), [2025-11-25 changelog](https://modelcontextprotocol.io/specification/2025-11-25/changelog), [2026-07-28 changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog), [호환 규칙 페이지](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning.md), [rust-sdk README](https://github.com/modelcontextprotocol/rust-sdk), [crates.io rmcp](https://crates.io/api/v1/crates/rmcp), [crates.io rig](https://crates.io/api/v1/crates/rig), [Gemini CLI Policy engine](https://geminicli.com/docs/reference/policy-engine/), [OpenCode MCP 문서](https://opencode.ai/docs/mcp-servers/)
+- 핵심:
+  - 현재 규격 버전이 2026-07-28으로 진행됨(기존 조사는 2025-06-18 기준). 2025-06-18 이후 두 차례 큰 개정: 2025-11-25 changelog와 2026-07-28 changelog. 2026-07-28의 핵심: 세션·`Mcp-Session-Id` 헤더 제거, `initialize` 핸드셰이크 제거(요청마다 `_meta`로 버전·능력 전달), `server/discover` 필수 RPC, `ping`·`logging/setLevel` 제거, Sampling·Roots·Logging 폐기 예정 → 추가 확인(설계에 영향 큼).
+  - 2025-11-25 이하는 "레거시"로 분류. 클라이언트는 stdio에서 `server/discover` 프로브 후 실패 시 `initialize`로 폴백하는 이중 시대가 공식 관행. 현 생태계 서버 대부분이 레거시일 가능성이 큼 → 채택(snap 클라이언트는 폴백 포함 설계 검토 필요).
+  - 공식 `rmcp` 3.12.1(2026-12-02). `preferred_versions` + `legacy_version` 파라미터로 이중 시대를 한 클라이언트에서 지원되는 예시 코드가 존재 → 채택(rmcp 1순위 근거 보강).
+  - rig 0.47.2, 다운로드 308,893(rmcp는 60,973,413). rig은 에이전트 프레임워크라 클라이언트 전용 목적과 무거움 → 기각 유지(근거 수치 추가).
+  - Gemini CLI Policy engine: `mcpName` 필드로 서버 단위 규칙(`allow`·`deny`·`ask_user`), 서버 설정의 `trust` 불리언(서버 전체 승인 생략), 승인 선택지 4지(한 번·도구별 영구·서버별 영구·취소) → 03-12의 "서버별 승인 모드" 설계에 직접 대응 → 채택.
+  - OpenCode MCP: 서버 전용 승인 모드가 아니라 도구 이름 와일드카드(`context7_*`) 권한 규칙으로 제어한다는 대안 관행 → 추가 확인(03-10 규칙 테이블과 결합 방식 결정 시).
+- 적용 위치: 03-12 MCP 확장. 이중 시대·승인 결합은 결정 56으로 기록.
+- 미적용: rig(에이전트 프레임워크, 클라이언트 전용 목적과 무거움).
+
+## 03-12 MCP 확장 실측 (2026-12-08 신규 리서치, 결정 62~65)
+
+확인: 2026-12-08. 아래 링크를 직접 열어 확인했다.
+
+- 링크: [crates.io API rmcp](https://crates.io/api/v1/crates/rmcp), [rust-sdk Cargo.toml](https://raw.githubusercontent.com/modelcontextprotocol/rust-sdk/main/crates/rmcp/Cargo.toml), [rust-sdk README](https://raw.githubusercontent.com/modelcontextprotocol/rust-sdk/main/README.md), [버전 정책](https://modelcontextprotocol.io/specification/versioning), [transports 개요](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports), [stdio 바인딩](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio), [Streamable HTTP 바인딩](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http), [Claude Code MCP 문서](https://code.claude.com/docs/en/mcp), [OpenCode MCP 문서](https://opencode.ai/docs/mcp-servers/), [Codex MCP 문서](https://learn.chatgpt.com/docs/extend/mcp.md), [OpenCode permissions 문서](https://opencode.ai/docs/permissions/), [Gemini CLI Policy engine 문서](https://geminicli.com/docs/reference/policy-engine/), [Claude Code permissions 문서](https://code.claude.com/docs/en/permissions)
+- 핵심:
+  - rmcp 3.12.1(2026-12-02, Apache-2.0, MSRV 1.88, 다운로드 61,248,540). 이중 시대 API: `ClientLifecycleMode::Auto { preferred_versions, legacy_version }`로 프로브 실패 시 레거시 폴백. 전송 3종은 feature 플래그로 분리(`transport-io`·`transport-child-process`·`transport-streamable-http-client`). 확인한 직접 의존 25종 전부 allow 목록과 겹침, 전이 의존 전체는 게이트 4종에서 최종 확인(확인 못 함 항목).
+  - 폴백 방식: stdio는 `server/discover` 프로브가 신시대면 신시대, 알려진 신시대 오류면 버전 재시도, 그 외 오류·시간 초과면 `initialize` 폴백. HTTP는 신시대 요청 후 400 바디에 알려진 신시대 오류가 없으면 폴백. 폴백은 특정 오류 코드에 묶으면 안 됨(규격 명시). 판정 결과는 서버(process/origin) 단위, 캐시 권장.
+  - 선언 자리 관행: Claude Code는 프로젝트 루트 `.mcp.json` + 사용자 스코프(`local`·`project`·`user`), OpenCode는 설정 파일 + `{env:}` 참조, Codex는 `config.toml` + `bearer_token_env_var`(비밀 값은 파일에 안 넣음, 문서가 직접 경고). 셋 다 "선언과 값 분리"와 프로젝트 공유를 지원 → snap은 훅 선언과 같은 관례(프로젝트 규칙 파일 블록)로 값은 자격 파일로 받는 방향이 결이 맞음.
+  - 승인 모드 관행: OpenCode는 규칙 테이블(`effect` allow·deny·ask, 마지막 매칭 우선) + 도구 이름 와일드카드, Gemini는 `mcpName` 서버 단위 규칙(`allow`·`deny`·`ask_user` + 우선순위), Claude Code는 거부→물어봄→허용 첫 매칭(03-10 테이블과 같은 순서) + `mcp__서버__도구` 이름 매칭, Codex는 서버별 `default_tools_approval_mode`(auto·prompt·writes·approve) + 도구별 덮어쓰기.
+- 적용 위치: 03-12 T3. 클라이언트 경로는 결정 62(rmcp 채택), 연결 방식은 결정 63(stdio+원격 둘 다), 선언 자리는 결정 64(사용자 설정 폴더 기본 + 공유 서버만 export), 승인 모드는 결정 65(서버 단위 3종 + 도구 단위 와일드카드).
+- 미적용: 자체 최소 클라이언트(이중 시대 프로브·폴백·SSE·OAuth 자체 코드, 규격 변경 유지 비용 큼), Gemini `trust` 불리언(문서 페이지에서 확인 못 함).
+
+## 03-12 파일 진단 LSP 연동 (2026-12-08 신규 리서치)
+
+확인: 2026-12-08. 아래 링크를 직접 열어 확인했다.
+
+- 링크: [crates.io tokio-lsp-client](https://crates.io/api/v1/crates/tokio-lsp-client), [tokio-lsp-client 저장소](https://github.com/ryanmab/tokio-lsp-client), [crates.io async-lsp](https://crates.io/crates/async-lsp), [crates.io async-lsp 0.2.4 의존](https://crates.io/api/v1/crates/async-lsp/0.2.4/dependencies), [crates.io tower-lsp-server](https://crates.io/crates/tower-lsp-server), [crates.io lspower 비교](https://rustio.net/compare?crates=lspower%2Ctower-lsp-server%2Casync-lsp), [crates.io lsp-types](https://crates.io/crates/lsp-types), [gluon-lang/lsp-types 저장소](https://github.com/gluon-lang/lsp-types), [tower-lsp 대체 이슈](https://github.com/0x2a-42/lelwel/issues/30), [docs.rs kopitiam-semantic lsp_client](https://docs.rs/kopitiam-semantic/latest/src/kopitiam_semantic/lsp_client.rs.html), [docs.rs smolcode lsp](https://docs.rs/smolcode/latest/src/smolcode/lsp.rs.html), [docs.rs whycodes-lsp client](https://docs.rs/whycodes-lsp/latest/src/whycodes_lsp/client.rs.html)
+- 핵심(클라이언트 크레이트 실측):
+  - `tokio-lsp-client` 0.0.1: 2026-10-23 생성, 버전 1개, 다운로드 23, 저장소 스타 0·포크 0. 제품 의존에 `tokio`(features `full`)·`uuid`·`log`·`tokio-stream`. "LSP 3.18 전부 준수"를 내세우나 검증 사례가 없다.
+  - `async-lsp` 0.2.4: 2026-04-24 업데이트(활발). 제품 의존 `futures`·`lsp-types`·`pin-project-lite`·`serde`·`serde_json`·`thiserror` 6개 + 옵션 `async-io`·`rustix`·`tokio`·`tracing` 4개. 저장소가 "서버·클라이언트가 대칭"이라고 적어 클라이언트 쪽 문서·검증은 얇다.
+  - `tower-lsp-server` 0.23.0: `LanguageServer`·`LspService`·`Server` 모델이라 **서버 전용**. snap 용도(남의 서버에 붙기)와 다름.
+  - `lspower` 1.5.0: 비교 사이트가 "1년 이상 미업데이트"로 표시. 기각.
+  - `lsp-types` 0.97.0: 2024-06-04 이후 미업데이트, LSP 3.16 기준. 저장소 조회 결과 스타 0·포크 0.
+  - 선례: `kopitiam-semantic` 소스가 직접 "의도적으로 `lsp-types`에 의존하지 않는다. `initialize`/`initialized`/`workspace/symbol`/`shutdown`/`exit`만 필요하고 필요한 필드는 `serde_json`으로 읽으면 의존이 작아진다"고 적음.
+  - 진단만 할 때 필요한 메서드: `initialize` → `initialized` → `textDocument/didOpen` → `textDocument/publishDiagnostics` 대기 → `shutdown`/`exit`. 프레임은 `Content-Length: <bytes>\r\n\r\n<UTF-8 JSON>`. 심볼을 더 쓰면 `textDocument/documentSymbol`(문서를 먼저 열어 두어야 함)과 `findReferences`/`definition`.
+  - 대안 경로 확인: `textDocument/diagnostic`(LSP 3.17 풀 요청)은 서버가 받쳐줄 때만 되고, 없는 서버는 `publishDiagnostics` 대기로 돌려야 한다(`whycodes-lsp` 소스가 두 경로를 함께 처리).
+- 비교(성능·자원, 진단·심볼 용도):
+  - 자체 최소 클라이언트: 신규 의존 0개, 이진 크기 영향 거의 없음, 폴링 없음(알림 수신 대기), 위험은 "규격 확장을 내가 확장".
+  - `async-lsp`: 의존 6~10개, 타입 트리 전체가 들어오고 레이어 중첩 오버헤드, 클라이언트 경로 미검증.
+  - `tokio-lsp-client`: `tokio` `full`+`uuid` 추가, 스트림 파이프라인, 성숙도 확인 불가.
+- 적용 위치: 03-12 `file_diagnostics` LSP 연동. 자체 최소 클라이언트는 결정 59로 기록.
+- 미적용: `async-lsp`(클라이언트 경로 검증이 얇고 의존이 크다), `tokio-lsp-client`(3주 전 신규·검증 불가), `tower-lsp-server`(서버 전용), `lspower`(미업데이트), `lsp-types`(미업데이트, 타입 전용이라 이득이 작다).
+
+## 03-12 파서 범위와 Claude Code 13종 대조 (2026-12-08 신규 리서치)
+
+확인: 2026-12-08. 아래 링크를 직접 열어 확인했다.
+
+- 링크: [Claude Code Code intelligence plugins](https://code.claude.com/docs/en/plugins/code-intelligence), [crates.io tree-sitter-kotlin](https://crates.io/api/v1/crates/tree-sitter-kotlin), [crates.io tree-sitter-swift](https://crates.io/api/v1/crates/tree-sitter-swift), [crates.io tree-sitter-lua](https://crates.io/api/v1/crates/tree-sitter-lua), [tree-sitter 파서 목록 위키](https://github.com/tree-sitter/tree-sitter/wiki/List-of-parsers), [hankthetank27/tree-sitter-liquid](https://github.com/hankthetank27/tree-sitter-liquid), [crates.io lumis](https://crates.io/crates/lumis)
+- 핵심:
+  - Claude Code 공식 LSP 플러그인은 13종이고 언어는 14개다(C/C++ 한 플러그인, TypeScript·JavaScript 한 플러그인): C/C++ `clangd-lsp`, C# `csharp-lsp`, Go `gopls-lsp`, Java `jdtls-lsp`, Kotlin `kotlin-lsp`, Liquid `liquid-lsp`(Shopify 유지), Lua `lua-lsp`, PHP `php-lsp`, Python `pyright-lsp`, Ruby `ruby-lsp`, Rust `rust-analyzer-lsp`, Swift `swift-lsp`, TypeScript·JavaScript `typescript-lsp`. 플러그인은 서버를 담지 않고 확장자→명령 배선만 맡으며, 서버 바이너리는 사용자가 따로 설치해야 `PATH`에서 잡힌다.
+  - 이 13종과 tree-sitter 파서 크레이트를 겹치면 100%가 안 된다. 파서 크레이트가 있는 언어는 11종.
+  - `tree-sitter-kotlin` 0.3.8(MIT): 최종 업데이트 2024-08-03, 최근 다운로드 51,917. 2년 4개월 이상 방치.
+  - `tree-sitter-swift` 0.7.4(MIT): 2026-10-04 업데이트, 최근 다운로드 3,170,593. 활발.
+  - `tree-sitter-lua`: 크레이트 존재 확인.
+  - **Liquid은 공식 크레이트가 없음.** `hankthetank27/tree-sitter-liquid`(MIT, 스타 15)에 "crates.io에 Rust 바인딩 공개" 이슈가 2025-07-08부터 열려 있고, `lumis`(하이라이트 전용, 110+ 언어)가 벤더 사본으로만 제공한다.
+  - 기존 조사(2026-11-29)의 tree-sitter 23종 목록과 13종을 교집합하면 11종. 13종에 있고 기존 23종 목록에 없는 언어는 Kotlin·Liquid·Lua·Swift 4종.
+- 적용 위치: 03-12 tree-sitter 파서 범위. "24개월 이내 13종"은 결정 60, 파싱 실패 시 그립 폴백 전체 확대는 결정 61로 기록.
+- 미적용: `lumis`(하이라이트 전용, 심볼 탐색 목적과 다름). 벤더 사본 파서 직접 컴파일은 1차 범위 밖.
+
+## 03-12 파서 범위 표 (2026-12-08 실측)
+
+확인: 2026-12-08. 아래 표는 crates.io API(`https://crates.io/api/v1/crates/<이름>`)를 직접 열어 `max_version`·`license`·`updated_at`·`recent_downloads`를 읽은 값이다.
+
+| 언어 | 크레이트 | 버전 | 라이선스 | 최종 업데이트 | 최근 다운로드 | 판정 |
+|---|---|---|---|---|---|---|
+| PHP | `tree-sitter-php` | 0.25.2 | MIT | 2026-11-19 | 3,056,164 | 채택 (3주, 활발) |
+| C# | `tree-sitter-c-sharp` | 0.24.0 | MIT | 2026-11-18 | 3,488,337 | 채택 (3주, 활발) |
+| Swift | `tree-sitter-swift` | 0.7.4 | MIT | 2026-10-04 | 3,170,593 | 채택 (2개월, 활발) |
+| C | `tree-sitter-c` | 0.24.2 | MIT | 2026-04-22 | 4,259,814 | 채택 (7.5개월, 활발) |
+| Rust | `tree-sitter-rust` | 0.24.2 | MIT | 2026-03-27 | 9,419,863 | 채택 (8개월, 활발) |
+| Lua | `tree-sitter-lua` | 0.5.0 | MIT | 2026-02-26 | 2,574,032 | 채택 (9.5개월, 활발) |
+| Python | `tree-sitter-python` | 0.25.0 | MIT | 2025-09-11 | 8,706,291 | 채택 (15개월, 경계) |
+| JavaScript | `tree-sitter-javascript` | 0.25.0 | MIT | 2025-09-01 | 7,116,315 | 채택 (15개월, 경계) |
+| Go | `tree-sitter-go` | 0.25.0 | MIT | 2025-08-29 | 6,230,498 | 채택 (15.5개월, 정체) |
+| Java | `tree-sitter-java` | 0.23.5 | MIT | 2024-12-21 | 4,829,853 | 채택 (24개월, 정체) |
+| C++ | `tree-sitter-cpp` | 0.23.4 | MIT | 2024-11-11 | 4,461,663 | 채택 (25개월, 정체) |
+| TypeScript | `tree-sitter-typescript` | 0.23.2 | MIT | 2024-11-11 | 8,766,225 | 채택 (25개월, 정체) |
+| Ruby | `tree-sitter-ruby` | 0.23.1 | MIT | 2024-11-11 | 3,471,141 | 채택 (25개월, 정체) |
+| Kotlin | `tree-sitter-kotlin` | 0.3.8 | MIT | 2024-08-03 | 51,917 | 기각 (28개월, 다운로드 5만으로 미검증) |
+| Liquid | 없음 | - | - | - | - | 기각 (공식 크레이트 없음, `lumis` 벤더 사본만) |
+
+- 런타임: `tree-sitter` 0.27.2(MIT, 2026-11-07). 0.25+ 런타임은 ABI 13~15 파서를 모두 로드하므로 위 파서 버전이 낮아도 로드 실패 사유가 아니다(기존 리서치 '03-12 심볼 탐색' 절).
+- 해석: 정체 5종(Go·Java·C++·TypeScript·Ruby)은 파서가 언어 문법이라 잘 바뀌지 않고 다운로드가 400만~800만으로 실사용을 보여준다는 점에서 채택했다. 대신 파싱 실패 시 그립 폴백을 심볼 도구 전체에 적용한다(결정 61).
+- 적용 위치: 03-12 T1 심볼 도구의 파서 크레이트 목록.
 
 ## 결정 23 근거: 자동화 단계·체크포인트·무인 옵션 검토
 

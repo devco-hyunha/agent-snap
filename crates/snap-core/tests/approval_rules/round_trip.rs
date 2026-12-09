@@ -1,4 +1,4 @@
-//! 규칙 저장 기본 시험. 패턴 단위 저장과 왕복을 확인한다.
+//! 규칙 저장 기본 시험. 패턴 단위 저장과 왕복 확인.
 
 use super::materials::Store;
 use super::materials::row;
@@ -6,7 +6,7 @@ use snap_core::tools::RuleStoreError;
 use snap_core::tools::load_rules;
 use snap_core::tools::save_rules;
 
-/// 패턴 단위 규칙은 저장된다.
+/// 패턴 단위 규칙 저장됨.
 #[test]
 fn pattern_rules_are_saved() {
     let store = Store::new();
@@ -18,7 +18,7 @@ fn pattern_rules_are_saved() {
     assert!(text.contains("실행|git|deny"), "rule text is written");
 }
 
-/// 빈 폴더에서 읽으면 규칙이 없는 것으로 본다.
+/// 빈 폴더에서 읽으면 규칙 없음.
 #[test]
 fn missing_file_loads_empty() {
     let store = Store::new();
@@ -26,7 +26,7 @@ fn missing_file_loads_empty() {
     assert_eq!(rules, Ok(Vec::new()), "missing file is empty rules");
 }
 
-/// 저장한 규칙을 다시 읽어 같은 행 목록으로 되돌린다.
+/// 저장한 규칙을 다시 읽어 같은 행 목록으로 되돌림.
 #[test]
 fn saved_rules_round_trip() {
     let store = Store::new();
@@ -41,7 +41,7 @@ fn saved_rules_round_trip() {
     assert_eq!(load_rules(&store.dir), Ok(rules), "round trip returns rows");
 }
 
-/// `#` 주석 줄과 빈 줄은 건너뛰고 규칙 행만 읽는다.
+/// `#` 주석 줄과 빈 줄은 건너뛰고 규칙 행만 읽음.
 #[test]
 fn comment_and_blank_lines_are_skipped() {
     let store = Store::new();
@@ -58,7 +58,7 @@ fn comment_and_blank_lines_are_skipped() {
     );
 }
 
-/// 열이 세 개가 아니면 형식 오류로 거부한다.
+/// 열이 세 개가 아니면 형식 오류로 거부함.
 #[test]
 fn bad_column_count_is_rejected() {
     let store = Store::new();
@@ -71,7 +71,7 @@ fn bad_column_count_is_rejected() {
     );
 }
 
-/// 필수 값이 비면 형식 오류로 거부한다.
+/// 필수 값이 비면 형식 오류로 거부함.
 #[test]
 fn empty_required_value_is_rejected() {
     let store = Store::new();

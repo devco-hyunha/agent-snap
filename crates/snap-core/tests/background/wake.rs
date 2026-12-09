@@ -144,7 +144,7 @@ fn check_materials_stay_wired() {
     );
 }
 
-/// 종료 확인이 있을 때만 wake가 기록에 한 줄로 쌓인다(순수 폴링 아님).
+/// 종료 확인이 있을 때만 wake가 기록에 한 줄로 쌓임(순수 폴링 아님).
 #[test]
 fn terminated_entry_writes_one_wake_line() {
     let workspace = CheckWorkspace::new();

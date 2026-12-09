@@ -1,4 +1,4 @@
-//! 도구 등록 참여 시험. `ToolRegistry` 관례대로 등록·이름 조회가 되는 것을 확인한다.
+//! 도구 등록 참여 시험. `ToolRegistry` 관례대로의 등록·이름 조회 확인.
 
 use snap_core::tools::AskUser;
 use snap_core::tools::ToolRegistry;

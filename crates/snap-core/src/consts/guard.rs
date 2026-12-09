@@ -7,7 +7,7 @@ use crate::consts::rules::APPROVAL_RULES_FILE_NAME;
 /// 파일 도구가 읽기·쓰기·목록·검색에서 다루지 않는 파일 이름.
 ///
 /// 사용자 설정 폴더와 작업 폴더(하위 포함) 둘 다에서 같은 이름 규칙으로 막음.
-/// 승인 규칙 파일은 결정 30에 따라 함께 차단한다.
+/// 승인 규칙 파일은 함께 차단함.
 pub const BLOCKED_FILE_NAMES: [&str; 3] = [
     SNAP_FILE_NAME,
     CREDENTIALS_FILE_NAME,

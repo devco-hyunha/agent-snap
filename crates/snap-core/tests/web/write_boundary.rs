@@ -1,4 +1,4 @@
-//! 웹 쓰기 도구 경계 시험. 작업 폴더 밖 경로·차단 파일을 업로드 전에 거부한다.
+//! 웹 쓰기 도구 경계 시험. 작업 폴더 밖 경로·차단 파일을 업로드 전에 거부.
 
 use serde_json::json;
 
@@ -13,7 +13,7 @@ use crate::context::server_with_sync;
 use crate::materials::Workspace;
 use crate::materials::config;
 
-/// 작업 폴더 밖 경로는 업로드 전에 거부한다.
+/// 작업 폴더 밖 경로는 업로드 전에 거부.
 #[test]
 fn write_rejects_path_outside_working_dir() {
     let server = server_with_sync(b"ok".to_vec(), Some("text/plain".into()));
@@ -41,7 +41,7 @@ fn write_rejects_path_outside_working_dir() {
     server.stop();
 }
 
-/// 차단 파일(`.env` 계열)은 업로드 전에 거부한다.
+/// 차단 파일(`.env` 계열)은 업로드 전에 거부.
 #[test]
 fn write_rejects_blocked_secret_file() {
     let server = server_with_sync(b"ok".to_vec(), Some("text/plain".into()));
@@ -70,7 +70,7 @@ fn write_rejects_blocked_secret_file() {
     server.stop();
 }
 
-/// 업로드할 파일이 없으면 거부한다.
+/// 업로드할 파일이 없으면 거부.
 #[test]
 fn write_rejects_missing_file() {
     let server = server_with_sync(b"ok".to_vec(), Some("text/plain".into()));

@@ -2,7 +2,7 @@
 pub mod en;
 pub mod ko;
 
-// 언어 전환 지점. 도메인별 재수출 줄의 ko를 en으로 바꾸면 문구가 바뀜.
+// 아래 재수출이 고르는 언어가 문구의 정본. 다른 언어로 바꾸면 전체 문구가 바뀜.
 pub use ko::agent;
 pub use ko::approval;
 pub use ko::ask_user;
@@ -12,7 +12,9 @@ pub use ko::credentials;
 pub use ko::execute;
 pub use ko::file;
 pub use ko::guard;
+pub use ko::hooks;
 pub use ko::jsonc;
+pub use ko::mcp;
 pub use ko::models;
 pub use ko::plan_mode;
 pub use ko::run;
@@ -20,6 +22,7 @@ pub use ko::save;
 pub use ko::search;
 pub use ko::selection;
 pub use ko::sse;
+pub use ko::symbol;
 pub use ko::tools;
 pub use ko::transport;
 pub use ko::validate;

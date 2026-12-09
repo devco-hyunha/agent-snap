@@ -3,6 +3,9 @@
 /// 승인 요청 동작 단위 문구. 명령 실행을 밝힘.
 pub const APPROVAL_ACTION_COMMAND: &str = "명령 실행";
 
+/// 승인 통과 문구. 승인자가 승인을 주었음을 밝힘.
+pub const APPROVAL_APPROVED: &str = "승인자가 승인했습니다";
+
 /// 승인자 거부 문구. 승인자가 승인을 거부했음을 밝힘.
 pub const APPROVAL_REJECTED: &str = "승인자가 거부했습니다";
 

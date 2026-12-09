@@ -22,7 +22,7 @@ fn restore_once(stream: &str) -> String {
 }
 
 #[test]
-fn mixed_stream_restores_content_like_02_3() {
+fn mixed_stream_restores_content_in_order() {
     let stream = mixed_stream();
 
     let content = restore_once(&stream);

@@ -142,7 +142,8 @@
 - `docs/plans/**/tasks.md`는 단계·테스트·DoD, 단계마다 "확인:".
 - 리뷰 기록은 `docs/reviews/<기획 순번>/` 계층에 메인이 쓴다. 리뷰 세션(읽기 전용)이 리뷰 기록 파일을 직접 만들거나 고치지 않는다 (더 엄격한 선언: HARNESS 7절·review-harness의 "수정 금지"를 이 절로 적용). 리뷰 좌표·동일 지적·문서 앵커는 HARNESS 7절과 review-harness 정본(경로·식별자·원문, 줄 번호 금지)을 따른다. 기록 앞에 리뷰 시점 브랜치·작업 트리를 한 줄로 밝힌다.
 - 게이트 기록: 이름, 종료 코드, 로그 경로, 대상 SHA256, 시작·끝 시각. SHA가 같으면 결과 재활용.
-- `.local/` 허용: 검증 로그(PASS 확정 후 삭제), `.local/research/`(상주), 문서 정리 백업(정리 후 삭제). 그 외 금지.
+- `.local/` 허용: 검증 로그(PASS 확정 후 삭제), `.local/research/`(상주), `.local/reports/`(스모크·평가 측정 기록, 상주), 문서 정리 백업(정리 후 삭제). 그 외 금지.
+- `docs/` 하위 폴더는 이 절에 있는 경로(`decisions/`·`notes/`·`plans/`·`research/`·`reviews/`·`tasks/`)만 쓴다. 새 문서는 결정으로 자리를 정한 뒤 만든다.
 - 경로 이동 뒤 `docs/INDEX.md`·`docs/DECISIONS.md`·`docs/RESEARCH.md` 연결을 함께 고친다.
 
 ## 주석 전용 경량 게이트

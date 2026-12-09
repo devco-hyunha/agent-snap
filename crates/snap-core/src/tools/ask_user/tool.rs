@@ -1,4 +1,4 @@
-//! `ask_user` 도구. 확인 규칙이 걸린 지점의 질문을 만들어 묻고, 배치에서는 기록하고 대기함.
+//! `ask_user` 도구. 확인 규칙이 걸린 지점의 질문을 만들어 묻고, 배치에서는 기록하고 대기.
 //! 쓰기·실행 도구가 아니므로 계획 모드에서도 통과함(읽기·검색 성질).
 //! 임의 진행은 없음: 배치(비대화형)는 질문 기록 + 대기 표시로 끝냄.
 
@@ -50,12 +50,12 @@ impl Tool for AskUser {
         let Some(question) = read_question(arguments) else {
             return missing_argument_failure(QUESTION_KEY);
         };
-        // 배치(비대화형) 판정: 비동기 승인자가 없으면 질문을 기록하고 대기함. 임의 진행 없음.
+        // 배치(비대화형) 판정: 비동기 승인자가 없으면 질문 기록 후 대기. 임의 진행 없음.
         if context.async_approver.is_none() {
             context.record_question(question.clone());
             return failure(ASK_USER_BATCH_WAIT.to_owned());
         }
-        // 대화형: 질문을 남기고 대기. 응답 경로는 승인 경로(03-6)가 맡음.
+        // 대화형: 질문을 남기고 대기. 응답 경로는 승인 경로가 맡음.
         success(question)
     }
 }

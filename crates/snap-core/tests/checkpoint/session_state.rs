@@ -1,10 +1,10 @@
-//! 배치 상태 저장 구조 확장 시험. `SessionState`에 체크포인트 요약(개수·최근 커밋)이 실린다.
+//! 배치 상태 저장 구조 확장 시험. `SessionState`에 체크포인트 요약(개수·최근 커밋)이 실림.
 
 use snap_core::consts::checkpoint::{CHECKPOINT_COMMIT_NAME, CHECKPOINT_KEEP_LIMIT};
 use snap_core::tools::CheckpointStore;
 use snap_core::tools::SessionState;
 
-/// 기본 상태는 체크포인트가 0개이고 최근 커밋이 없다.
+/// 기본 상태는 체크포인트가 0개이고 최근 커밋이 없음.
 #[test]
 fn default_state_has_empty_checkpoint_summary() {
     let state = SessionState::default();
@@ -13,7 +13,7 @@ fn default_state_has_empty_checkpoint_summary() {
     assert!(state.checkpoints.latest.is_none(), "기본 최근 커밋은 없음");
 }
 
-/// `refresh_checkpoints`는 저장소 목록을 요약으로 옮긴다.
+/// `refresh_checkpoints`는 저장소 목록을 요약으로 옮김.
 #[test]
 fn refresh_copies_store_summary() {
     let store = CheckpointStore::new();
@@ -28,7 +28,7 @@ fn refresh_copies_store_summary() {
     );
 }
 
-/// 저장소에 커밋을 넣으면 요약 개수·최근 커밋이 함께 갱신된다.
+/// 저장소에 커밋을 넣으면 요약 개수·최근 커밋이 함께 갱신됨.
 #[test]
 fn refresh_reports_count_and_latest() {
     let store = CheckpointStore::new();
@@ -46,7 +46,7 @@ fn refresh_reports_count_and_latest() {
     );
 }
 
-/// 상한을 넘기면 오래된 것부터 버리고 요약도 같은 개수를 본다.
+/// 상한을 넘기면 오래된 것부터 버리고 요약도 같은 개수를 봄.
 #[test]
 fn refresh_reflects_dropped_oldest() {
     let store = CheckpointStore::new();
@@ -68,7 +68,7 @@ fn refresh_reflects_dropped_oldest() {
     );
 }
 
-/// 저장소 커밋 이름은 고정 값(`snap`)을 쓴다.
+/// 저장소 커밋 이름은 고정 값(`snap`)을 씀.
 #[test]
 fn commit_name_is_fixed() {
     assert_eq!(CHECKPOINT_COMMIT_NAME, "snap", "커밋 이름 고정");

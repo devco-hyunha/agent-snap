@@ -1,4 +1,5 @@
 //! 도구 호출 모듈 선언과 재수출.
+mod hooks;
 mod run;
 mod spec;
 

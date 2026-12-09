@@ -1,5 +1,5 @@
 ﻿//! 도구 실행 컨텍스트 생성자 조합.
-//! 주입 값 조합마다 생성자를 따로 둔다.
+//! 주입 값 조합마다 생성자를 따로 둠.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -52,6 +52,7 @@ impl<'a> ToolContext<'a> {
             background,
             clock: &SYSTEM_CLOCK,
             approval_mark: AtomicBool::new(false),
+            hook_approval_mark: AtomicBool::new(false),
             plan_mode: AtomicU8::new(plan_mode_code(PlanMode::Off)),
             questions: &DEFAULT_QUESTIONS,
             checkpoints: &DEFAULT_CHECKPOINTS,
@@ -78,6 +79,7 @@ impl<'a> ToolContext<'a> {
             background,
             clock,
             approval_mark: AtomicBool::new(false),
+            hook_approval_mark: AtomicBool::new(false),
             plan_mode: AtomicU8::new(plan_mode_code(PlanMode::Off)),
             questions: &DEFAULT_QUESTIONS,
             checkpoints: &DEFAULT_CHECKPOINTS,
@@ -104,6 +106,7 @@ impl<'a> ToolContext<'a> {
             background,
             clock: &SYSTEM_CLOCK,
             approval_mark: AtomicBool::new(false),
+            hook_approval_mark: AtomicBool::new(false),
             plan_mode: AtomicU8::new(plan_mode_code(PlanMode::Off)),
             questions: &DEFAULT_QUESTIONS,
             checkpoints: &DEFAULT_CHECKPOINTS,
@@ -131,6 +134,7 @@ impl<'a> ToolContext<'a> {
             background,
             clock: &SYSTEM_CLOCK,
             approval_mark: AtomicBool::new(false),
+            hook_approval_mark: AtomicBool::new(false),
             plan_mode: AtomicU8::new(plan_mode_code(PlanMode::Off)),
             questions,
             checkpoints: &DEFAULT_CHECKPOINTS,
@@ -158,6 +162,7 @@ impl<'a> ToolContext<'a> {
             background,
             clock: &SYSTEM_CLOCK,
             approval_mark: AtomicBool::new(false),
+            hook_approval_mark: AtomicBool::new(false),
             plan_mode: AtomicU8::new(plan_mode_code(PlanMode::Off)),
             questions: &DEFAULT_QUESTIONS,
             checkpoints,
@@ -186,6 +191,7 @@ impl<'a> ToolContext<'a> {
             background,
             clock: &SYSTEM_CLOCK,
             approval_mark: AtomicBool::new(false),
+            hook_approval_mark: AtomicBool::new(false),
             plan_mode: AtomicU8::new(plan_mode_code(PlanMode::Off)),
             questions: &DEFAULT_QUESTIONS,
             checkpoints,
@@ -214,6 +220,7 @@ impl<'a> ToolContext<'a> {
             background,
             clock: &SYSTEM_CLOCK,
             approval_mark: AtomicBool::new(false),
+            hook_approval_mark: AtomicBool::new(false),
             plan_mode: AtomicU8::new(plan_mode_code(PlanMode::Off)),
             questions,
             checkpoints: &DEFAULT_CHECKPOINTS,

@@ -1,4 +1,4 @@
-//! 계획 모드 시험 재료. 임시 폴더·가짜 도구 목록·가짜 승인자·컨텍스트 조립만 둔다.
+//! 계획 모드 시험 재료. 임시 폴더·가짜 도구 목록·가짜 승인자·컨텍스트 조립만 둠.
 
 use std::path::Path;
 
@@ -43,7 +43,7 @@ impl AsyncApprover for AlwaysApproveAsync {
     }
 }
 
-/// 시험용 임시 작업 폴더와 설정 폴더. 드롭으로 지워짐.
+/// 시험용 임시 작업 폴더와 설정 폴더. 드롭 시 삭제됨.
 pub struct Workspace {
     /// 임시 폴더를 들고 있는 값.
     _temp: tempfile::TempDir,
