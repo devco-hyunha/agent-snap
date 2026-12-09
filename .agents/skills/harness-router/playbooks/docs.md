@@ -1,23 +1,19 @@
 # 플레이북: 문서
 
-결론: 문서·색인·포인터를 고치면 연결을 같은 턴(또는 즉시 후속)에 맞춘다.  
-경로: `.agents/skills/` 기준. Claude Code는 `.claude/skills/`로 치환.
+결론: 문서·색인·포인터·사본을 고치면 연결 문서를 같은 턴에 함께 맞춥니다. 규칙은 `workspace-ops`가 정본이고, 이 파일은 순서만 적습니다.
+경로: `.agents/skills/` 기준입니다. 도구별 스킬 경로가 다르면 하네스 문서 2절 표로 바꿉니다.
+시작 읽기: `harness-router` "읽을 목록"을 따릅니다. 아래 강제 Read는 그 목록과 별도입니다.
 
-## 강제 Read (≤4)
+## 강제 Read (4개 이하)
 
-1. `harness/HARNESS.md` (1절 문서 연쇄)
-2. `AGENTS.md`의 `## 프로젝트 오버레이`
-3. 고칠 문서·연결 후보(검색으로 확정)
-4. `.agents/skills/dev-principles/SKILL.md` (색인) — 호출 표 docs 지정 잎만 추가 Read. 문장 교정 요청이면 `.agents/skills/proofread-harness/SKILL.md`도.
-
-## 지정 잎
-
-색인 호출 표의 docs 행(comments · workflow). 보고: 지정 잎 목록 + 각 1줄.
+1. `.agents/skills/workspace-ops/SKILL.md`
+2. 고칠 문서와 그 문서를 가리키는 연결 문서 전체
+3. `.agents/skills/dev-principles/SKILL.md` 색인(호출 표 docs 행의 지정 잎은 그 뒤에 더 읽습니다)
+4. 문장 교정 요청이면 `.agents/skills/proofread-harness/SKILL.md`
 
 ## 단계
 
-1. 연결 표·포인터·사본을 검색한다. 한쪽만 고치고 끝내지 않는다.
-2. 추가·수정·삭제를 같은 턴에 한다. 못 끝내면 즉시 후속(같은 번호·다음 턴 전).
-3. 보고에 반영 경로 목록을 남긴다. 후속 미완이면 DoD(완료 기준)·PASS 금지.
-4. `.md`만 변경은 문서 연쇄 + 문서·언어 리뷰(주석만 분기 아님).
-5. C(실행 증명): 반영 목록·후속 유무·지정 잎 보고.
+1. 고칠 문서와 연결 문서를 처음부터 끝까지 읽고 수정 범위를 정합니다(`workspace-ops` "정본 전체 읽기와 이름 위생").
+2. 추가·수정·삭제를 같은 턴에 마칩니다(`workspace-ops` "문서 연쇄").
+3. 리뷰는 작업 성격을 따릅니다. 승인된 작업은 `build.md`·`review.md`, 소규모는 `fast-track.md` 조건을 봅니다. `.md`만 바뀐 경우는 `review-harness/leaves/review-scope.md` "주석만 변경"을 따릅니다.
+4. 보고: 반영 경로 목록, 즉시 후속 유무, 지정 잎 보고를 남깁니다.
