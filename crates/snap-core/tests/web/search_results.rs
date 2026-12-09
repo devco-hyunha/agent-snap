@@ -77,7 +77,7 @@ fn search_reports_no_results() {
 }
 
 /// 결과 목록이 상한을 넘으면 잘린 뒤 잘림 글자 수를 붙임.
-/// 요약이 충분히 길어서 한 줄 형식 전체가 상한을 넘는 경우를 확인한다.
+/// 요약이 충분히 길어서 한 줄 형식 전체가 상한을 넘는 경우 확인.
 #[test]
 fn search_truncates_over_limit() {
     let long_snippet = "가".repeat(WEB_MAX_BYTES + 20);
@@ -94,8 +94,8 @@ fn search_truncates_over_limit() {
         &json!({"query": "hello"}),
     );
 
-    // 기대 전체 텍스트를 직접 만들어 같은 잘림 창구를 돌린 결과와 비교한다.
-    // 잘린 글자 수는 원문 전체 - 상한이므로 창구 정본과 자동으로 같다.
+    // 기대 전체 텍스트를 직접 만들어 같은 잘림 창구 결과와 비교.
+    // 잘린 글자 수는 원문 전체 - 상한이므로 창구 정본과 자동으로 같음.
     let full_text = format!("타이틀: t | 링크: http://a | 요약: {long_snippet}",);
     let expected = snap_core::tools::truncate_outcome(&full_text, WEB_MAX_BYTES);
     assert!(

@@ -28,7 +28,7 @@ fn idle_wait() -> Duration {
 }
 
 /// 주소를 열어 본문과 콘텐츠 타입을 받음. 실패·취소·시간 초과는 거부 결과를 냄.
-/// 비텍스트 판정(`is_text_response`)은 호출자가 상한 확인 전에 맡는다.
+/// 비텍스트 판정(`is_text_response`)은 호출자가 상한 확인 전에 맡음.
 pub(super) async fn fetch(
     url: &str,
     cancel: &CancellationToken,

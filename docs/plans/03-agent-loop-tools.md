@@ -1,6 +1,6 @@
 # 03 에이전트 루프와 도구
 
-- 상태: 진행 (세부 계획 13종. 순서 1~9(03-1~03-9) 완료·PR #18·#20~#24 병합, 03-7은 `feature/agent` 병합 완료(2026-12-04), 03-8은 `feature/agent` 병합 완료(2026-12-06), 03-9는 `feature/agent-timeout-background` 병합 완료(2026-12-06), 03-10은 `feature/agent-batch-skeleton` 병합 완료(2026-12-07). 03-11은 `feature/agent-web-checkpoint` 구현 완료·리뷰 PASS·`feature/agent` 병합 완료(PR #30, 2026-12-07). 유지보수 `03-boundary-read-fix` 완료·잔여 3건 03-7 r6에서 해소. 03-7 잔여 4(Linux 프로그램 종료 정리)는 03-9 `plan.md`의 `## 근거(선행 계획 잔여)`로 이관. 03-8 잔여는 승인 게이트 결합·`Tool::execute` async화(결정 48, 필요 시점은 03-13 착수 전으로 확정 2026-12-06). 03-9 점검 항목 표 확인·결정 50·51 채택(2026-12-06)·03-9 완료(작업 단위 종합 리뷰 PASS `docs/reviews/03/03-9-unit-r1.md`, `feature/agent-timeout-background` 병합 완료(2026-12-06)). 03-11 결정 52·53 채택(2026-12-07). 결정 23~26·44~53. 리뷰 기록 `docs/reviews/03/`)
+- 상태: 진행 (세부 계획 13종. 03-1~03-12 완료·`feature/agent` 순차 병합(PR #18·#20~#25, 03-7 2026-12-04, 03-8·03-9 2026-12-06, 03-10·03-11 2026-12-07 PR #30, 03-12 심볼 도구·훅·MCP는 `feature/agent-symbol-hooks` 2026-12-09). 각 단계는 T·구조 점검·잔여 해소·작업 단위 종합 리뷰 PASS로 닫음. 유지보수 `03-boundary-read-fix` 완료. 03-8 잔여(승인 게이트 결합·`Tool::execute` async화, 결정 48)는 03-13 착수 전 별도 계획으로 세운다. 남은 세부 계획은 03-13(단발 run·스모크) 하나. 결정 23~26·44~65. 리뷰 기록 `docs/reviews/03/`)
 
 ## 근거(선행 계획 잔여)
 - 02 `tasks.md`의 `## 잔여` 절을 포인터로 따라간다. 잔여 PASS 뒤에 착수한다.
@@ -68,6 +68,18 @@
 | 51 | 03-9 정지·재개 확장 없음, 만료 시 살아 있는 자식만 등록 (결정 45 다시 볼 점 해소) | [../DECISIONS.md](../DECISIONS.md) · 03-9 |
 | 52 | 체크포인트 저장 위치(작업 폴더 밖 전역 경로) | [../DECISIONS.md](../DECISIONS.md) · 03-11 |
 | 53 | 웹 검색 백엔드(기본 없음, 사용자가 설정으로 고름) | [../DECISIONS.md](../DECISIONS.md) · 03-11 |
+| 54 | `find_refs` 트리 한계 보완(그립 폴백) | [../DECISIONS.md](../DECISIONS.md) · 03-12 |
+| 55 | 훅 실행 전·후·승인 게이트·타임아웃 거부·재귀 방지 플래그 | [../DECISIONS.md](../DECISIONS.md) · 03-12 |
+| 56 | MCP 이중 시대·서버별+도구 단위 승인 병행 | [../DECISIONS.md](../DECISIONS.md) · 03-12 |
+| 57 | `file_diagnostics` LSP 온디맨드 구동 | [../DECISIONS.md](../DECISIONS.md) · 03-12 |
+| 58 | `rename_symbol`·`replace_symbol` 안전 순서 권고 | [../DECISIONS.md](../DECISIONS.md) · 03-12 |
+| 59 | `file_diagnostics` LSP 연동은 자체 최소 클라이언트 | [../DECISIONS.md](../DECISIONS.md) · 03-12 |
+| 60 | tree-sitter 파서 범위 24개월 이내 13종 + 그립 폴백 전체 확대 | [../DECISIONS.md](../DECISIONS.md) · 03-12 |
+| 61 | `find_refs` 그립 폴백을 심볼 도구 전체에 적용 | [../DECISIONS.md](../DECISIONS.md) · 03-12 |
+| 62 | MCP 클라이언트는 `rmcp` 3.12.1 채택 | [../DECISIONS.md](../DECISIONS.md) · 03-12 |
+| 63 | MCP 연결 방식 1차 범위는 stdio + 원격(Streamable HTTP) 둘 다 | [../DECISIONS.md](../DECISIONS.md) · 03-12 |
+| 64 | MCP 서버 선언 자리는 사용자 설정 폴더 기본 + 공유 서버만 export | [../DECISIONS.md](../DECISIONS.md) · 03-12 |
+| 65 | MCP 서버별 승인 모드 3종 + 도구 단위 규칙 병행 | [../DECISIONS.md](../DECISIONS.md) · 03-12 |
 
 인덱스: [../DECISIONS.md](../DECISIONS.md). 결정 27~43 본문은 인덱스 표를 정본으로 본다.
 
@@ -132,7 +144,7 @@
 ## AC
 1. 모의 서버 시나리오에서 도구 호출 → 결과 전달 → 최종 답 루프가 끝까지 돈다.
 2. 작업 폴더 밖 쓰기 거부, run_command 미승인 시 미실행, edit_file 다중 일치 실패를 테스트로 확인한다. 사용자 설정 폴더와 작업 폴더의 `snap.jsonc`, `credentials.jsonc` 파일을 파일 도구가 다루지 않음을 테스트로 확인한다.
-3. 실제 엔드포인트로 과제 3개(파일 만들기, 수정, 테스트 실행)를 수행한 기록이 `docs/reports/03-smoke.md`에 있다.
+3. 실제 엔드포인트로 과제 3개(파일 만들기, 수정, 테스트 실행)를 수행한 기록이 `.local/reports/03-smoke.md`에 있다.
 4. 도구 호출을 지원하지 않는 모델이면 이유가 담긴 오류를 낸다. 모델을 지정하지 않으면 목록에서 고른 모델로 실행하고, 입력을 받을 수 없으면 모델 이름 목록을 담은 오류를 낸다. 설정 폴더 위치가 정해진다(테스트, 폴더 환경 정보는 주입).
 5. RESEARCH.md에 조사 항목과 적용 위치가 있다. 검증 명령을 통과한다.
 6. 단발 호출 작업 명세에 사용자 원문이 보존되고 목표·입력·완료 조건만 담김을 테스트로 확인한다.
@@ -157,7 +169,7 @@
 
 ## DoD
 AC 충족, 검증 통과, 리뷰 PASS.
-- 추가: 03 완료 시 "코딩 한 바퀴" 기본 도구가 전부 갖춰진 상태여 한다. 기능 목록과 대조한 결과를 `docs/reports/03-smoke.md`에 남긴다. 목록의 후보 중 04 배치 항목을 04 기획에 넘기는지 확인한다.
+- 추가: 03 완료 시 "코딩 한 바퀴" 기본 도구가 전부 갖춰진 상태여 한다. 기능 목록과 대조한 결과를 `.local/reports/03-smoke.md`에 남긴다. 목록의 후보 중 04 배치 항목을 04 기획에 넘기는지 확인한다.
 - Windows·Linux 동등: 세부 작업마다 Windows 로컬 게이트 3종과 WSL(Ubuntu) 게이트 3종을 같은 커밋에서 한 번씩 검증한다.
 - 구조 점검: 세부 작업마다 마지막 단계로 구조 점검 표를 남기고, 위반 잔여를 같은 계획 잔여로 이관한다.
 - 인계: 03 잔여(미완료 세부 작업·미리뷰 항목)를 `tasks.md`에 남긴다. 04에 넘길 규칙 계층·세션 상태 관리를 04 계획의 근거 절이 가리키게 한다.

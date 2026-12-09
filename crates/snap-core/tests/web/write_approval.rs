@@ -1,6 +1,6 @@
 //! 웹 쓰기 도구 승인 규칙 시험. 승인 통과 시 업로드, 거부 시 미전송을 확인.
 //!
-//! 도구는 동기 실행이라 모의 서버는 별도 스레드 런타임에서 띄운다.
+//! 도구는 동기 실행이라 모의 서버는 별도 스레드 런타임에서 띄움.
 //! 승인 판별은 루프의 승인 계약(`run_call`)이 맡으므로 시험도 `run_call` 경로를 쓴다.
 
 use snap_core::agent::run_call;
@@ -40,7 +40,7 @@ async fn approved_write_uploads_body() {
     server.stop();
 }
 
-/// 승인자가 거부하면 업로드가 나가지 않는다.
+/// 승인자가 거부하면 업로드가 나가지 않음.
 #[tokio::test]
 async fn rejected_write_does_not_upload() {
     let server = server_with_sync(b"ok".to_vec(), Some("text/plain".into()));

@@ -1,4 +1,4 @@
-//! 규칙 저장 비밀 조각 검사 시험. 저장 거부와 조각 판별을 확인한다.
+//! 규칙 저장 비밀 조각 검사 시험. 저장 거부와 조각 판별 확인.
 
 use super::materials::Store;
 use super::materials::row;
@@ -6,7 +6,7 @@ use snap_core::tools::RuleStoreError;
 use snap_core::tools::has_secret_fragment;
 use snap_core::tools::save_rules;
 
-/// 비밀 조각이 든 규칙은 저장을 거부하고 아무것도 쓰지 않는다.
+/// 비밀 조각이 든 규칙은 저장을 거부하고 아무것도 쓰지 않음.
 #[test]
 fn secret_fragment_rule_is_rejected() {
     let store = Store::new();
@@ -22,7 +22,7 @@ fn secret_fragment_rule_is_rejected() {
     assert!(store.read().is_empty(), "nothing is written on rejection");
 }
 
-/// 긴 무작위 조각(글자 16 이상 + 숫자·영문 혼입)도 거부한다.
+/// 긴 무작위 조각(글자 16 이상 + 숫자·영문 혼입)도 거부함.
 #[test]
 fn long_mixed_token_is_rejected() {
     assert!(
@@ -35,7 +35,7 @@ fn long_mixed_token_is_rejected() {
     );
 }
 
-/// `sk-`·`Bearer`·`PGPASSWORD=`·`sshpass -p` 계열 접두를 거부한다.
+/// `sk-`·`Bearer`·`PGPASSWORD=`·`sshpass -p` 계열 접두를 거부함.
 #[test]
 fn secret_markers_are_detected() {
     assert!(has_secret_fragment("sk-live-000"), "sk- prefix is a secret");
@@ -53,7 +53,7 @@ fn secret_markers_are_detected() {
     );
 }
 
-/// 짧은 숫자만 섞인 조각과 짧은 접두는 비밀이 아니다.
+/// 짧은 숫자만 섞인 조각과 짧은 접두는 비밀이 아님.
 #[test]
 fn short_or_digit_only_chunks_pass() {
     assert!(

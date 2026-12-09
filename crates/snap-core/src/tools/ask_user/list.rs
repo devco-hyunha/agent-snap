@@ -1,5 +1,5 @@
 //! 배치(비대화형) 질문 대기 목록. 잠금 칸으로 감싼 목록 한곳 정본.
-//! 관례는 백그라운드 목록(`tools::background::list`)을 따른다.
+//! 관례는 백그라운드 목록(`tools::background::list`)을 따름.
 
 use std::sync::Mutex;
 

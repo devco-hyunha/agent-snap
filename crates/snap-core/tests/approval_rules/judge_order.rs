@@ -1,4 +1,4 @@
-//! 규칙 테이블 판정 순서 시험. `deny → ask → allow` 첫 매칭과 동작 단위 판별을 확인한다.
+//! 규칙 테이블 판정 순서 시험. `deny → ask → allow` 첫 매칭과 동작 단위 판별을 확인.
 
 use snap_core::tools::RuleRow;
 use snap_core::tools::RuleVerdict;
@@ -14,7 +14,7 @@ fn row(action: &str, resource: &str, effect: &str) -> RuleRow {
     }
 }
 
-/// `deny` 규칙이 `allow`보다 먼저 이긴다(행 순서가 반대여도 결과 순서가 우선).
+/// `deny` 규칙이 `allow`보다 먼저 이김(행 순서가 반대여도 결과 순서가 우선).
 #[test]
 fn deny_wins_over_allow_regardless_of_row_order() {
     let table = vec![row("실행", "git", "allow"), row("실행", "git", "deny")];
@@ -24,7 +24,7 @@ fn deny_wins_over_allow_regardless_of_row_order() {
     assert_eq!(outcome.verdict, RuleVerdict::Deny, "deny rule wins first");
 }
 
-/// `ask` 규칙이 `allow`보다 먼저 이긴다.
+/// `ask` 규칙이 `allow`보다 먼저 이김.
 #[test]
 fn ask_wins_over_allow() {
     let table = vec![row("실행", "docker", "allow"), row("실행", "docker", "ask")];
@@ -38,7 +38,7 @@ fn ask_wins_over_allow() {
     );
 }
 
-/// `deny` 규칙이 `ask` 규칙보다 먼저 이긴다.
+/// `deny` 규칙이 `ask` 규칙보다 먼저 이김.
 #[test]
 fn deny_wins_over_ask() {
     let table = vec![row("실행", "rm", "ask"), row("실행", "rm", "deny")];
@@ -48,7 +48,7 @@ fn deny_wins_over_ask() {
     assert_eq!(outcome.verdict, RuleVerdict::Deny, "deny wins before ask");
 }
 
-/// 어디에도 안 걸리면 확인(`ask`)으로 둔다.
+/// 어디에도 안 걸리면 확인(`ask`)으로.
 #[test]
 fn no_match_falls_back_to_ask() {
     let table = vec![row("읽기", "", "allow")];
@@ -63,7 +63,7 @@ fn no_match_falls_back_to_ask() {
     assert!(outcome.matched.is_none(), "no matched row is reported");
 }
 
-/// 판정을 정한 행이 결과에 함께 실린다.
+/// 판정을 정한 행이 결과에 함께 실림.
 #[test]
 fn matched_row_is_reported() {
     let table = vec![row("쓰기", "src", "deny")];
@@ -78,7 +78,7 @@ fn matched_row_is_reported() {
     );
 }
 
-/// 규칙이 도구 이름이 아니라 동작 단위로 걸린다(같은 도구라도 동작이 다르면 다른 결과).
+/// 규칙이 도구 이름이 아니라 동작 단위로 걸림(같은 도구라도 동작이 다르면 다른 결과).
 #[test]
 fn rules_match_action_not_tool_name() {
     let table = vec![row("실행", "git", "deny"), row("읽기", "git", "allow")];
@@ -90,7 +90,7 @@ fn rules_match_action_not_tool_name() {
     assert_eq!(read.verdict, RuleVerdict::Allow, "읽기 동작은 허락된다");
 }
 
-/// 빈 `resource`는 모든 대상에 걸린다.
+/// 빈 `resource`: 모든 대상에 걸림.
 #[test]
 fn empty_resource_matches_everything() {
     let table = vec![row("실행", "", "deny")];
@@ -104,7 +104,7 @@ fn empty_resource_matches_everything() {
     );
 }
 
-/// `resource`는 접두 매칭이다. 접두가 같으면 걸리고 다르면 안 걸린다.
+/// `resource`는 접두 매칭. 접두가 같으면 걸리고 다르면 안 걸림.
 #[test]
 fn resource_matches_by_prefix() {
     let table = [row("실행", "git ", "deny")];

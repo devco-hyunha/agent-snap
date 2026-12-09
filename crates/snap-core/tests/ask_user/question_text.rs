@@ -1,8 +1,8 @@
-//! 질문 문구 조립 시험. 확인 규칙이 걸린 동작이 질문 문구로 바뀌는 것을 확인한다.
+//! 질문 문구 조립 시험. 확인 규칙이 걸린 동작의 질문 문구 변화 확인.
 
 use snap_core::tools::ask_question_text;
 
-/// 확인이 걸린 동작은 도구 이름과 동작 설명이 든 질문 문구가 된다.
+/// 확인이 걸린 동작은 도구 이름과 동작 설명이 든 질문 문구임.
 #[test]
 fn action_becomes_question_text() {
     let text = ask_question_text("run_command", "명령 실행 (git push)");

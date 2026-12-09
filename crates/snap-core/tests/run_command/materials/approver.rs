@@ -74,7 +74,7 @@ impl AsyncApprover for RecordingApprover {
     }
 }
 
-/// 항상 승인으로 답하는 동부 승인자.
+/// 항상 승인으로 답하는 동기 승인자.
 pub struct AllowAll;
 
 impl Approver for AllowAll {

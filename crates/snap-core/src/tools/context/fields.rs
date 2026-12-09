@@ -45,6 +45,10 @@ pub struct ToolContext<'a> {
     /// 호출 단위 승인 표식. 같은 판의 다음 호출은 다시 승인자를 타야 함.
     pub(crate) approval_mark: AtomicBool,
 
+    /// 훅 호출 단위 승인 표식. 콘솔 승인은 도구 쪽 표식만 소비하고,
+    /// 훅 승인 여부는 이 칸이 따로 맡음(도구 승인과 훅 승인 표식 분리).
+    pub(crate) hook_approval_mark: AtomicBool,
+
     /// 계획 모드 단계. 열려 있으면 쓰기·명령 도구 거부. 진입·해제는 `swap_plan_mode`.
     pub(crate) plan_mode: AtomicU8,
 

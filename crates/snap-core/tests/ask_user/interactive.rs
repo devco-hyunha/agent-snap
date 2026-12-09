@@ -1,4 +1,4 @@
-//! 대화형 대기 시험. 비동기 승인자가 있으면 질문을 결과로 남기고, 배치 기록 목록은 건드리지 않음을 확인한다.
+//! 대화형 대기 시험. 비동기 승인자가 있으면 질문을 결과로 남기고 배치 기록 목록은 건드리지 않음.
 
 use serde_json::json;
 
@@ -14,7 +14,7 @@ use crate::fake_approver::AlwaysApproveAsync;
 use crate::materials::Workspace;
 use crate::materials::config;
 
-/// 대화형에서는 질문을 결과로 남기고 대기. 기록 목록은 비어 있다.
+/// 대화형에서는 질문을 결과로 남기고 대기. 기록 목록은 비어 있음.
 #[test]
 fn interactive_returns_question_without_recording() {
     let workspace = Workspace::new();
@@ -37,7 +37,7 @@ fn interactive_returns_question_without_recording() {
     );
 }
 
-/// 대화형과 배치 결과가 다르다(판정이 비동기 승인자 유무 하나임을 확인).
+/// 대화형과 배치 결과 차이(판정은 비동기 승인자 유무 하나).
 #[test]
 fn interactive_and_batch_outcomes_differ() {
     let workspace = Workspace::new();

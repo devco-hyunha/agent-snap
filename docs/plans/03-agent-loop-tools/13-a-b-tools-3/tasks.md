@@ -1,6 +1,6 @@
 # 03-13 작업 계획 (단발 run·스모크)
 
-- 상태: 계획 (착수 승인 대기)
+- 상태: 계획 (착수 승인 대기. 선행 03-1~03-12는 `feature/agent` 병합 완료(03-12는 2026-12-09). 선행 작업: 03-8 잔여 async 창구 별도 계획(결정 48, 03-13 착수 전))
 - 하네스 전달: T-파일 `읽을 파일`에 `harness/HARNESS.md`, `AGENTS.md`, `harness/PROJECT_RULES.md`, dev-principles 색인(`.claude/skills/dev-principles/SKILL.md`)을 넣는다.
 - 지정 잎(build·review): solid·dry·kiss-yagni·separation·naming·errors·security·testing·comments·workflow·constants-locale.
 - 작업 방식: 세부 작업 하나는 한 번 위임하고 한 번 코드 리뷰로 끝낸다.
@@ -28,7 +28,7 @@
 
 ### T4 스모크·보고
 - 근거: 연구 기록 '03-13 스모크 성공 판별 기준' 절.
-- 범위: 실제 엔드포인트 과제 3개, 3형식·배치 골격 확인, 엔진 기동 시간·바이너리 크기 실측, `docs/reports/03-smoke.md`.
+- 범위: 실제 엔드포인트 과제 3개, 3형식·배치 골격 확인, 엔진 기동 시간·바이너리 크기 실측, `.local/reports/03-smoke.md`.
 - 금지: 임의 PASS.
 - 확인: 기록 파일에 3개 과제·3형식·골격 확인이 모두 담겼는지.
 - 검증: 스모크 기록 확인.

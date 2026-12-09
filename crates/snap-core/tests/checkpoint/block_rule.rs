@@ -1,7 +1,7 @@
 //! 체크포인트 저장 위치 규정 시험.
 //! 그림자 저장소는 "작업 폴더 밖" 전역 경로에 생기고, 프로젝트 `git` 저장소가
-//! 있는 폴더에서도 프로젝트의 인덱스·`HEAD`·브랜치는 움직이지 않는다(무접촉).
-//! 차단 목록 회피 규칙과 "전역 경로는 임시 폴더 주입" 원칙을 함께 확인한다.
+//! 있는 폴더에서도 프로젝트의 인덱스·`HEAD`·브랜치는 움직이지 않음(무접촉).
+//! 차단 목록 회피 규칙과 "전역 경로는 임시 폴더 주입" 원칙을 함께 확인.
 
 use snap_core::tools::CheckpointStore;
 use snap_core::tools::is_blocked_file;
@@ -10,7 +10,7 @@ use snap_core::tools::restore_now;
 
 use crate::materials::CheckpointMaterials;
 
-/// 기록 뒤 작업 폴더 안에는 저장소 흔적(`.git`)이 남지 않는다.
+/// 기록 뒤 작업 폴더 안에는 저장소 흔적(`.git`)이 남지 않음.
 #[test]
 fn record_leaves_no_repo_in_working_dir() {
     let materials = CheckpointMaterials::new();
@@ -32,13 +32,13 @@ fn record_leaves_no_repo_in_working_dir() {
     );
 }
 
-/// 프로젝트 `git` 저장소 모의가 있어도 기록·되돌리기가 프로젝트 저장소를 만지지 않는다.
+/// 프로젝트 `git` 저장소 모의가 있어도 기록·되돌리기가 프로젝트 저장소를 만지지 않음.
 #[test]
 fn project_repo_is_untouched() {
     let materials = CheckpointMaterials::new();
     materials.init_project_repo();
     // 빈 저장소에는 인덱스 파일이 없으므로, 프로젝트 쪽에서 파일 하나를
-    // 스테이징해 인덱스를 만든 뒤 그 사본을 비교 기준으로 삼는다.
+    // 스테이징해 인덱스를 만든 뒤 그 사본을 비교 기준으로 삼음.
     materials.write("tracked.txt", "p1");
     let status = std::process::Command::new("git")
         .args(["add", "tracked.txt"])
@@ -77,7 +77,7 @@ fn project_repo_is_untouched() {
     );
 }
 
-/// 그림자 저장소 위치는 "임시 기준 폴더 주입"을 따르므로 실제 사용자 홈에 쓰지 않는다.
+/// 그림자 저장소 위치는 "임시 기준 폴더 주입"을 따르므로 실제 사용자 홈에 쓰지 않음.
 #[test]
 fn store_uses_injected_global_root_not_real_home() {
     let materials = CheckpointMaterials::new();
@@ -96,7 +96,7 @@ fn store_uses_injected_global_root_not_real_home() {
     );
 }
 
-/// `.env` 계열 파일 이름은 그대로 차단된다(차단 규칙 자체는 유지).
+/// `.env` 계열 파일 이름은 그대로 차단됨(차단 규칙 자체는 유지).
 #[test]
 fn env_files_remain_blocked() {
     assert!(

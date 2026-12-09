@@ -1,9 +1,9 @@
-//! 체크포인트 목록 상태 시험. 기록·상한 초과 버림을 확인한다.
+//! 체크포인트 목록 상태 시험. 기록·상한 초과 버림을 확인.
 
 use snap_core::consts::checkpoint::CHECKPOINT_KEEP_LIMIT;
 use snap_core::tools::CheckpointStore;
 
-/// 커밋 하나를 기록하면 목록 끝에 쌓인다.
+/// 커밋 하나를 기록하면 목록 끝에 쌓임.
 #[test]
 fn record_appends_commits_in_order() {
     let store = CheckpointStore::new();
@@ -19,7 +19,7 @@ fn record_appends_commits_in_order() {
     );
 }
 
-/// 보존 개수 상한을 넘기면 오래된 것부터 버린다.
+/// 보존 개수 상한을 넘기면 오래된 것부터 버림.
 #[test]
 fn record_drops_oldest_over_limit() {
     let store = CheckpointStore::new();
@@ -47,7 +47,7 @@ fn record_drops_oldest_over_limit() {
     );
 }
 
-/// 상한 이하에서는 아무것도 버리지 않는다.
+/// 상한 이하에서는 아무것도 버리지 않음.
 #[test]
 fn record_keeps_all_within_limit() {
     let store = CheckpointStore::new();

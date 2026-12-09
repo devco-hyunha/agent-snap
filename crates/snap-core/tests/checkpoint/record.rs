@@ -1,5 +1,5 @@
 //! 파일 변화 전 체크포인트 기록 시험. 임시 "전역 저장소 기준 폴더"에 그림자
-//! 저장소가 생기는지, 프로젝트 저장소 모의가 만쳐지지 않는지 함께 확인한다.
+//! 저장소가 생기는지, 프로젝트 저장소 모의가 만쳐지지 않는지 함께 확인.
 
 use snap_core::tools::CheckpointStore;
 use snap_core::tools::ToolOutcome;
@@ -7,7 +7,7 @@ use snap_core::tools::record_before_write;
 
 use crate::materials::CheckpointMaterials;
 
-/// 쓰기 전에 기록하면 목록에 커밋이 하나 늘고 작업 파일은 그대로다.
+/// 쓰기 전에 기록하면 목록에 커밋이 하나 늘고 작업 파일은 그대로.
 #[test]
 fn record_keeps_previous_state_before_change() {
     let materials = CheckpointMaterials::new();
@@ -26,7 +26,7 @@ fn record_keeps_previous_state_before_change() {
     );
 }
 
-/// 저장소가 없어도 첫 기록이 "전역 경로"에 저장소를 만들어 기록에 성공한다.
+/// 저장소가 없어도 첫 기록이 "전역 경로"에 저장소를 만들어 기록에 성공함.
 #[test]
 fn record_creates_shadow_repo_on_first_write() {
     let materials = CheckpointMaterials::new();
@@ -46,7 +46,7 @@ fn record_creates_shadow_repo_on_first_write() {
     );
 }
 
-/// 기록은 저장소 생성까지 맡으므로 실패 경로가 별도 없이도 도구 결과를 막지 않는다.
+/// 기록은 저장소 생성까지 맡으므로 실패 경로가 별도 없이도 도구 결과를 막지 않음.
 #[test]
 fn record_failure_does_not_block_tool_outcome() {
     let materials = CheckpointMaterials::new();
@@ -65,7 +65,7 @@ fn record_failure_does_not_block_tool_outcome() {
     );
 }
 
-/// 기록은 "전역 그림자 저장소"를 쓰므로 작업 폴더에는 저장 흔적이 남지 않는다.
+/// 기록은 "전역 그림자 저장소"를 쓰므로 작업 폴더에는 저장 흔적이 남지 않음.
 #[test]
 fn record_writes_only_to_global_store() {
     let materials = CheckpointMaterials::new();

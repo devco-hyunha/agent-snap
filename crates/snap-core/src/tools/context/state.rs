@@ -1,5 +1,5 @@
 //! 도구 실행 컨텍스트 상태 전이 메서드.
-//! 승인 표식·계획 모드·질문 기록 창구를 맡는다.
+//! 승인 표식·계획 모드·질문 기록 창구를 맡음.
 
 use std::sync::atomic::Ordering;
 
@@ -26,7 +26,7 @@ impl<'a> ToolContext<'a> {
         self.approval_mark.swap(false, Ordering::SeqCst)
     }
 
-    /// 승인 표식을 참으로 세움. 확인 창구(04 콘솔)가 다음 호출 하나를 승인할 때 씀.
+    /// 승인 표식을 참으로 세움. 확인 창구(콘솔)가 다음 호출 하나를 승인할 때 씀.
     pub fn set_approval_mark(&self) {
         self.approval_mark.store(true, Ordering::SeqCst);
     }
@@ -39,6 +39,16 @@ impl<'a> ToolContext<'a> {
     /// 승인 표식이 살아 있는지만 봄.
     pub fn has_approval_mark(&self) -> bool {
         self.approval_mark.load(Ordering::SeqCst)
+    }
+
+    /// 훅 승인 표식을 소비해 참이면 참을 돌려줌. 표식은 이 훅 실행에서 사라짐.
+    pub(crate) fn take_hook_approval_mark(&self) -> bool {
+        self.hook_approval_mark.swap(false, Ordering::SeqCst)
+    }
+
+    /// 훅 승인 표식을 참으로 세움. 콘솔 승인이 다음 훅 실행 하나를 승인할 때 씀(콘솔 창구).
+    pub fn set_hook_approval_mark(&self) {
+        self.hook_approval_mark.store(true, Ordering::SeqCst);
     }
 
     /// 질문 하나를 배치 대기 목록에 기록함. `ask_user` 배치 창구가 씀.
