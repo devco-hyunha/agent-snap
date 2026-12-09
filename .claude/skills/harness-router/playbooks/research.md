@@ -1,18 +1,18 @@
 # 플레이북: 조사
 
-결론: 조사만 한다. 코드·승인 전 구현은 하지 않는다.  
-경로: `.agents/skills/` 기준. Claude Code는 `.claude/skills/`로 치환.
+결론: 조사만 하고 구현하지 않습니다. 규칙은 `research-harness`가 정본이고, 이 파일은 순서만 적습니다.
+경로: `.agents/skills/` 기준입니다. 도구별 스킬 경로가 다르면 하네스 문서 2절 표로 바꿉니다.
+시작 읽기: `harness-router` "읽을 목록"을 따릅니다. 아래 강제 Read는 그 목록과 별도입니다.
 
-## 강제 Read (≤4)
+## 강제 Read (4개 이하)
 
-1. `.agents/skills/plan-harness/SKILL.md` (조건부 리서치 절)
-2. `harness/HARNESS.md` (3절 Research Gate)
-3. `AGENTS.md`의 `## 프로젝트 오버레이` (또는 docs/PROJECT_RULES.md)
-4. (선택) 작업 문서가 있으면 그 경로의 `## 리서치 및 설계 근거`
+1. `.agents/skills/research-harness/SKILL.md`
+2. `.agents/skills/delegation-brief/SKILL.md`
+3. `.agents/skills/delegation-brief/leaves/brief-template.md`
 
 ## 단계
 
-1. Research Gate 조건(사용자 요청·학술 근거·오버레이 필수)을 확인한다. 해당 없으면 이 플레이북을 쓰지 않는다.
-2. 메인이 직접 검색하지 않는다. 읽기 전용 리서치 서브(표준 모델)에 맡긴다. 동시 둘 이상 서브 금지.
-3. 보고는 출처 링크·핵심 수치·교훈·채택/기각만. 작업 문서 리서치 절에 남긴다.
-4. C(실행 증명): Research Gate 확인·위임·기록 완료.
+1. `research-harness` "실행 조건"을 확인합니다. 해당하지 않으면 이 플레이북을 쓰지 않습니다.
+2. 리서치 위임 파일을 쓰고 리서치 서브 하나를 엽니다(`research-harness` "상한과 위임").
+3. 보고를 받아 검증된 결과만 작업 문서 `## 리서치 및 설계 근거`에 남깁니다("보고와 기록").
+4. 기획으로 돌아갈 때는 `harness-router`로 돌아가 `plan.md`를 고릅니다.
