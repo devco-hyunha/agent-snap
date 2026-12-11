@@ -7,7 +7,7 @@ use snap_core::tools::Tool;
 
 #[test]
 fn approval_action_description_comes_from_locale_key() {
-    let action = snap_core::tools::command_action("echo a", "dir");
+    let action = snap_core::tools::command_action("run_command", "command-run", "echo a", "dir");
 
     assert_eq!(
         action.description, APPROVAL_ACTION_COMMAND,
@@ -44,7 +44,8 @@ fn approval_request_shows_command_and_working_dir_verbatim() {
     let command = "echo 한·글자 100% & dir";
     let working_dir = "C:\\Workspace\\agent-snap";
 
-    let action = snap_core::tools::command_action(command, working_dir);
+    let action =
+        snap_core::tools::command_action("run_command", "command-run", command, working_dir);
 
     assert_eq!(action.command, command, "command string stays verbatim");
     assert_eq!(

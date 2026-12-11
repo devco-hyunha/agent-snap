@@ -11,8 +11,8 @@ use crate::materials::approver;
 use crate::materials::config;
 use crate::materials::context_of;
 
-#[test]
-fn edit_replaces_single_match() {
+#[tokio::test]
+async fn edit_replaces_single_match() {
     let workspace = Workspace::new();
     workspace.write_file("once.txt", "alpha\nbeta\ngamma");
     let config = config();
@@ -24,6 +24,7 @@ fn edit_replaces_single_match() {
             &context,
             &json!({"path": "once.txt", "old_string": "beta", "new_string": "BETA"}),
         )
+        .await
         .to_string();
 
     assert_eq!(
@@ -33,18 +34,20 @@ fn edit_replaces_single_match() {
     );
 }
 
-#[test]
-fn edit_zero_match_fails_with_reason() {
+#[tokio::test]
+async fn edit_zero_match_fails_with_reason() {
     let workspace = Workspace::new();
     workspace.write_file("none.txt", "alpha");
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = EditFile.execute(
-        &context,
-        &json!({"path": "none.txt", "old_string": "zzz", "new_string": "x"}),
-    );
+    let outcome = EditFile
+        .execute(
+            &context,
+            &json!({"path": "none.txt", "old_string": "zzz", "new_string": "x"}),
+        )
+        .await;
 
     let ToolOutcome::Failure { reason } = &outcome else {
         panic!("test fails on zero match");
@@ -60,18 +63,20 @@ fn edit_zero_match_fails_with_reason() {
     );
 }
 
-#[test]
-fn edit_multiple_match_fails_without_candidate_positions() {
+#[tokio::test]
+async fn edit_multiple_match_fails_without_candidate_positions() {
     let workspace = Workspace::new();
     workspace.write_file("twice.txt", "dup\nmiddle\ndup");
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = EditFile.execute(
-        &context,
-        &json!({"path": "twice.txt", "old_string": "dup", "new_string": "x"}),
-    );
+    let outcome = EditFile
+        .execute(
+            &context,
+            &json!({"path": "twice.txt", "old_string": "dup", "new_string": "x"}),
+        )
+        .await;
 
     let ToolOutcome::Failure { reason } = &outcome else {
         panic!("test fails on multiple match");

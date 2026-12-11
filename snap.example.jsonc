@@ -51,10 +51,12 @@
   // 샘플링 기본값. temperature 0~2, top_p 0(제외)~1, max_tokens 1 이상.
   "sampling": { "temperature": 0.5, "top_p": 0.9, "max_tokens": 2048 },
 
-  // 시간·재시도 값. 인정 키 7종과 기본값:
+  // 시간·재시도 값. 인정 키 9종과 기본값:
   // retries 3, backoff_min 1, backoff_max 30, retry_after_max 60,
-  // connect_seconds 10, header_wait_seconds 300, stream_idle_seconds 120.
+  // connect_seconds 10, header_wait_seconds 300, stream_idle_seconds 120,
+  // health_wait_seconds 120, health_poll_seconds 2.
   // 값은 초 단위, 0 초과. retries만 0 이상 정수.
+  // 헬스 키 2종은 루프 시작 전 엔드포인트 준비 대기 시간.
   "http": {
     "retries": 3,
     "backoff_min": 1,
@@ -62,14 +64,16 @@
     "retry_after_max": 60,
     "connect_seconds": 10,
     "header_wait_seconds": 300,
-    "stream_idle_seconds": 120
+    "stream_idle_seconds": 120,
+    "health_wait_seconds": 120,
+    "health_poll_seconds": 2
   },
 
   // 에이전트 동작 값. 인정 키 4종과 기본값:
   // run_command_deadline 600, approval_deadline 300, script_timeout_seconds 30,
   // wake_interval_seconds 30(백그라운드 주기 점검 간격).
   // 값은 초 단위, 1 이상 정수만 인정. 0·음수·무한대는 거부.
-  // 이 예시에는 wake_interval_seconds 값을 넣지 않음(결정 47 전례).
+  // 이 예시에는 wake_interval_seconds 값을 넣지 않음.
   "agent": {
     "run_command_deadline": 600,
     "approval_deadline": 300,

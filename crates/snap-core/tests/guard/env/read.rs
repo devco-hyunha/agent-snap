@@ -10,15 +10,15 @@ use crate::materials::approver;
 use crate::materials::config;
 use crate::materials::context_of;
 
-#[test]
-fn read_rejects_env_file_in_working_folder() {
+#[tokio::test]
+async fn read_rejects_env_file_in_working_folder() {
     let workspace = crate::materials::Workspace::new();
     workspace.write_file(".env", "SECRET=1");
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = ReadFile.execute(&context, &json!({"path": ".env"}));
+    let outcome = ReadFile.execute(&context, &json!({"path": ".env"})).await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),
@@ -26,15 +26,17 @@ fn read_rejects_env_file_in_working_folder() {
     );
 }
 
-#[test]
-fn read_rejects_env_prefix_variant_in_working_folder() {
+#[tokio::test]
+async fn read_rejects_env_prefix_variant_in_working_folder() {
     let workspace = crate::materials::Workspace::new();
     workspace.write_file(".env.local", "SECRET=1");
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = ReadFile.execute(&context, &json!({"path": ".env.local"}));
+    let outcome = ReadFile
+        .execute(&context, &json!({"path": ".env.local"}))
+        .await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),
@@ -42,15 +44,17 @@ fn read_rejects_env_prefix_variant_in_working_folder() {
     );
 }
 
-#[test]
-fn read_rejects_env_example_file() {
+#[tokio::test]
+async fn read_rejects_env_example_file() {
     let workspace = crate::materials::Workspace::new();
     workspace.write_file(".env.example", "SECRET=");
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = ReadFile.execute(&context, &json!({"path": ".env.example"}));
+    let outcome = ReadFile
+        .execute(&context, &json!({"path": ".env.example"}))
+        .await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),
@@ -58,15 +62,17 @@ fn read_rejects_env_example_file() {
     );
 }
 
-#[test]
-fn read_rejects_env_file_in_working_subfolder() {
+#[tokio::test]
+async fn read_rejects_env_file_in_working_subfolder() {
     let workspace = crate::materials::Workspace::new();
     workspace.write_file("nested/.env.production", "SECRET=1");
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = ReadFile.execute(&context, &json!({"path": "nested/.env.production"}));
+    let outcome = ReadFile
+        .execute(&context, &json!({"path": "nested/.env.production"}))
+        .await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),

@@ -31,6 +31,7 @@ use replace::replace_once;
 /// `edit_file` 도구. 트레이트 구현 하나당 파일 하나 규칙을 따름.
 pub struct EditFile;
 
+#[async_trait::async_trait]
 impl Tool for EditFile {
     fn name(&self) -> &str {
         "edit_file"
@@ -60,7 +61,7 @@ impl Tool for EditFile {
         self
     }
 
-    fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
+    async fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
         let path = match guarded_path(context, arguments) {
             Ok(path) => path,
             Err(outcome) => return outcome,

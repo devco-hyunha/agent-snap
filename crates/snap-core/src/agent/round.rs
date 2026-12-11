@@ -27,7 +27,7 @@ pub(super) async fn openai_round(
     let calls = record_assistant(record, delta);
     if calls.is_empty() {
         state.mark_text_candidate(round);
-        return Some(answer(record, &delta.content, state));
+        return Some(answer(record, delta, state));
     }
     state.mark_tool_call();
     record_tool_results(record, &calls, registry, context, false).await;
@@ -45,7 +45,7 @@ pub(super) async fn text_round(
 ) -> Option<LoopOutcome> {
     record_text_assistant(record, &delta.content);
     match restore_text_call(&delta.content, registry) {
-        TextRestore::NoCall => Some(answer(record, &delta.content, state)),
+        TextRestore::NoCall => Some(answer(record, delta, state)),
         TextRestore::Rejected { reason } => {
             record.push_text_tool_result(&reason);
             None
@@ -58,12 +58,17 @@ pub(super) async fn text_round(
     }
 }
 
-/// 최종 답 결과.
-fn answer(record: &MessageRecord, content: &str, state: &FormatState) -> LoopOutcome {
+/// 최종 답 결과. 마지막 델타의 종료 이유·생성 토큰 수를 함께 담음.
+fn answer(record: &MessageRecord, delta: &Delta, state: &FormatState) -> LoopOutcome {
     LoopOutcome::Answered(LoopAnswer {
-        content: content.to_owned(),
+        content: delta.content.clone(),
         fallback: Some(FallbackPoint::NoToolCallText),
         record: record.clone(),
         switches: state.switches().to_vec(),
+        finish_reason: delta.finish_reason.clone(),
+        tokens_predicted: delta
+            .usage
+            .as_ref()
+            .and_then(|usage| usage.completion_tokens),
     })
 }

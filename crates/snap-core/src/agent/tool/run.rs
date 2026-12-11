@@ -47,7 +47,7 @@ pub async fn run_call(
     if tool.executes_writes() {
         record_before_write(context, &format!("snap checkpoint: {}", call.name));
     }
-    let result = tool.execute(context, &arguments).to_string();
+    let result = tool.execute(context, &arguments).await.to_string();
     let post_lines = post_hook_body(&call.name, &arguments, context).await;
     context.clear_approval_mark();
     if post_lines.is_empty() {

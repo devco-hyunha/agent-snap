@@ -1,4 +1,4 @@
-//! `http` 값 검증. 키 7종과 backoff 범위 확인.
+//! `http` 값 검증. 키 9종과 backoff 범위 확인.
 
 use serde_json::Map;
 use serde_json::Value;
@@ -10,7 +10,7 @@ use crate::consts::limits::ALLOWED_HTTP_KEYS;
 use crate::consts::limits::RETRIES_MIN;
 use crate::locale::validate::HTTP_BLOCK;
 
-/// `http` 키 7종과 값. 모르는 키는 `http.<항목>` 이름으로 거부.
+/// `http` 키 9종과 값. 모르는 키는 `http.<항목>` 이름으로 거부.
 pub(super) fn check_http(http: Option<&Value>) -> Result<(), ValidationError> {
     let Some(http) = http.filter(|value| !value.is_null()) else {
         return Ok(());

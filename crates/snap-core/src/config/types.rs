@@ -10,6 +10,8 @@ use crate::config::defaults::default_backoff_min;
 use crate::config::defaults::default_connect_seconds;
 use crate::config::defaults::default_context_window;
 use crate::config::defaults::default_header_wait_seconds;
+use crate::config::defaults::default_health_poll_seconds;
+use crate::config::defaults::default_health_wait_seconds;
 use crate::config::defaults::default_language;
 use crate::config::defaults::default_retries;
 use crate::config::defaults::default_retry_after_max;
@@ -43,8 +45,8 @@ pub struct Config {
     pub search: Option<SearchSettings>,
 }
 
-/// 웹 검색 백엔드 설정. 주소는 전부 설정으로 받고 기본 값은 없다.
-/// `url`이 있으면 셀프호스트, `service_url`과 `key`가 함께 있으면 외부 서비스.
+/// 웹 검색 백엔드 설정. 주소는 전부 설정으로 받고 기본 값 없음.
+/// `url`은 셀프호스트, `service_url`과 `key`가 함께 있으면 외부 서비스.
 #[derive(Debug, Deserialize)]
 pub struct SearchSettings {
     /// 셀프호스트 검색 주소. 생략하면 없음. Debug에 값이 나오지 않음.
@@ -113,7 +115,7 @@ pub struct Sampling {
     pub max_tokens: Option<u64>,
 }
 
-/// 시간·재시도 값. 키 7종만 인정.
+/// 시간·재시도 값. 키 9종만 인정.
 #[derive(Debug, Deserialize)]
 pub struct HttpSettings {
     /// 재시도 횟수.
@@ -137,6 +139,12 @@ pub struct HttpSettings {
     /// 응답 스트림 대기 최대 초.
     #[serde(default = "default_stream_idle_seconds")]
     pub stream_idle_seconds: f64,
+    /// 헬스 대기 최대 초. 루프 시작 전 `/health` 200 대기.
+    #[serde(default = "default_health_wait_seconds")]
+    pub health_wait_seconds: f64,
+    /// 헬스 폴링 간격 초.
+    #[serde(default = "default_health_poll_seconds")]
+    pub health_poll_seconds: f64,
 }
 
 impl Default for HttpSettings {
@@ -149,6 +157,8 @@ impl Default for HttpSettings {
             connect_seconds: default_connect_seconds(),
             header_wait_seconds: default_header_wait_seconds(),
             stream_idle_seconds: default_stream_idle_seconds(),
+            health_wait_seconds: default_health_wait_seconds(),
+            health_poll_seconds: default_health_poll_seconds(),
         }
     }
 }

@@ -11,8 +11,8 @@ use crate::materials::approver;
 use crate::materials::config;
 use crate::materials::context_of;
 
-#[test]
-fn glob_returns_matching_relative_paths() {
+#[tokio::test]
+async fn glob_returns_matching_relative_paths() {
     let workspace = Workspace::new();
     workspace.write_file("src/main.rs", "본문");
     workspace.write_file("src/notes.txt", "본문");
@@ -20,7 +20,9 @@ fn glob_returns_matching_relative_paths() {
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = GlobPaths.execute(&context, &json!({"pattern": "**/*.rs"}));
+    let outcome = GlobPaths
+        .execute(&context, &json!({"pattern": "**/*.rs"}))
+        .await;
 
     let ToolOutcome::Success { content } = &outcome else {
         panic!("test matches pattern");
@@ -32,15 +34,17 @@ fn glob_returns_matching_relative_paths() {
     assert!(content.contains("경로 수: 1"), "path count is stated");
 }
 
-#[test]
-fn glob_answers_failure_for_no_match() {
+#[tokio::test]
+async fn glob_answers_failure_for_no_match() {
     let workspace = Workspace::new();
     workspace.write_file("keep.txt", "본문");
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = GlobPaths.execute(&context, &json!({"pattern": "**/*.rs"}));
+    let outcome = GlobPaths
+        .execute(&context, &json!({"pattern": "**/*.rs"}))
+        .await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),
@@ -48,14 +52,14 @@ fn glob_answers_failure_for_no_match() {
     );
 }
 
-#[test]
-fn glob_answers_failure_for_missing_pattern() {
+#[tokio::test]
+async fn glob_answers_failure_for_missing_pattern() {
     let workspace = Workspace::new();
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = GlobPaths.execute(&context, &json!({}));
+    let outcome = GlobPaths.execute(&context, &json!({})).await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),

@@ -13,14 +13,16 @@ use crate::materials::approver;
 use crate::materials::config;
 use crate::materials::context_of;
 
-#[test]
-fn write_rejects_git_path() {
+#[tokio::test]
+async fn write_rejects_git_path() {
     let workspace = Workspace::new();
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = WriteFile.execute(&context, &json!({"path": ".git/config", "content": "본문"}));
+    let outcome = WriteFile
+        .execute(&context, &json!({"path": ".git/config", "content": "본문"}))
+        .await;
 
     let ToolOutcome::Failure { reason } = outcome else {
         panic!("test expects write git rejection");
@@ -32,18 +34,20 @@ fn write_rejects_git_path() {
     );
 }
 
-#[test]
-fn edit_rejects_git_path() {
+#[tokio::test]
+async fn edit_rejects_git_path() {
     let workspace = Workspace::new();
     workspace.write_file(".git/config", "원문");
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = EditFile.execute(
-        &context,
-        &json!({"path": ".git/config", "old_string": "원문", "new_string": "바꿈"}),
-    );
+    let outcome = EditFile
+        .execute(
+            &context,
+            &json!({"path": ".git/config", "old_string": "원문", "new_string": "바꿈"}),
+        )
+        .await;
 
     let ToolOutcome::Failure { reason } = outcome else {
         panic!("test expects edit git rejection");
@@ -52,14 +56,16 @@ fn edit_rejects_git_path() {
     assert_eq!(workspace.read_file(".git/config"), "원문");
 }
 
-#[test]
-fn write_rejects_git_path_ignore_case() {
+#[tokio::test]
+async fn write_rejects_git_path_ignore_case() {
     let workspace = Workspace::new();
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = WriteFile.execute(&context, &json!({"path": ".GIT/config", "content": "본문"}));
+    let outcome = WriteFile
+        .execute(&context, &json!({"path": ".GIT/config", "content": "본문"}))
+        .await;
 
     let ToolOutcome::Failure { reason } = outcome else {
         panic!("test expects write .GIT rejection");
@@ -71,18 +77,20 @@ fn write_rejects_git_path_ignore_case() {
     );
 }
 
-#[test]
-fn edit_rejects_git_path_ignore_case() {
+#[tokio::test]
+async fn edit_rejects_git_path_ignore_case() {
     let workspace = Workspace::new();
     workspace.write_file(".GIT/config", "원문");
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = EditFile.execute(
-        &context,
-        &json!({"path": ".GIT/config", "old_string": "원문", "new_string": "바꿈"}),
-    );
+    let outcome = EditFile
+        .execute(
+            &context,
+            &json!({"path": ".GIT/config", "old_string": "원문", "new_string": "바꿈"}),
+        )
+        .await;
 
     let ToolOutcome::Failure { reason } = outcome else {
         panic!("test expects edit .GIT rejection");

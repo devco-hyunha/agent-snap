@@ -11,8 +11,8 @@ use crate::materials::approver;
 use crate::materials::config;
 use crate::materials::context_of;
 
-#[test]
-fn grep_skips_fixed_excluded_folders() {
+#[tokio::test]
+async fn grep_skips_fixed_excluded_folders() {
     let workspace = Workspace::new();
     workspace.write_file("src/a.txt", "alpha\n");
     workspace.write_file(".git/a.txt", "alpha\n");
@@ -21,7 +21,9 @@ fn grep_skips_fixed_excluded_folders() {
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = GrepText.execute(&context, &json!({"pattern": "alpha"}));
+    let outcome = GrepText
+        .execute(&context, &json!({"pattern": "alpha"}))
+        .await;
 
     let ToolOutcome::Success { content } = &outcome else {
         panic!("test searches folder");

@@ -18,6 +18,7 @@ use crate::tools::web::upload;
 /// `web_write` 도구. 트레이트 구현 하나당 파일 하나 규칙을 따름.
 pub struct WebWrite;
 
+#[async_trait::async_trait]
 impl Tool for WebWrite {
     fn name(&self) -> &str {
         WEB_WRITE_TOOL_NAME
@@ -46,7 +47,7 @@ impl Tool for WebWrite {
         self
     }
 
-    fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
+    async fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
         let Some(url) = arguments.get(URL_KEY).and_then(Value::as_str) else {
             return missing_argument_failure(URL_KEY);
         };
@@ -57,6 +58,6 @@ impl Tool for WebWrite {
         let Ok(body) = std::fs::read(&path) else {
             return upload::failed();
         };
-        upload::blocking_upload(context, url.trim(), body)
+        upload::upload_outcome(context, url.trim(), body).await
     }
 }

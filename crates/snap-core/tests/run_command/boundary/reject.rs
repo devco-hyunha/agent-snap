@@ -11,15 +11,17 @@ use crate::materials::Workspace;
 use crate::materials::config;
 use crate::materials::context_without_approver;
 
-#[test]
-fn rejects_parent_working_dir_without_running() {
+#[tokio::test]
+async fn rejects_parent_working_dir_without_running() {
     let workspace = Workspace::new();
     let config = config();
     let context = context_without_approver(&workspace, &config);
     let marker = workspace.dir().join("boundary-parent.txt");
     let command = format!("echo ran > {}", marker.display());
 
-    let outcome = RunCommand.execute(&context, &json!({"command": command, "working_dir": ".."}));
+    let outcome = RunCommand
+        .execute(&context, &json!({"command": command, "working_dir": ".."}))
+        .await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),
@@ -32,8 +34,8 @@ fn rejects_parent_working_dir_without_running() {
     assert!(!marker.exists(), "rejected call must not create the marker");
 }
 
-#[test]
-fn rejects_absolute_working_dir_outside_without_running() {
+#[tokio::test]
+async fn rejects_absolute_working_dir_outside_without_running() {
     let workspace = Workspace::new();
     let config = config();
     let context = context_without_approver(&workspace, &config);
@@ -46,13 +48,15 @@ fn rejects_absolute_working_dir_outside_without_running() {
     let marker = outside.join("boundary-absolute.txt");
     let command = format!("echo ran > {}", marker.display());
 
-    let outcome = RunCommand.execute(
-        &context,
-        &json!({
-            "command": command,
-            "working_dir": outside.display().to_string(),
-        }),
-    );
+    let outcome = RunCommand
+        .execute(
+            &context,
+            &json!({
+                "command": command,
+                "working_dir": outside.display().to_string(),
+            }),
+        )
+        .await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),

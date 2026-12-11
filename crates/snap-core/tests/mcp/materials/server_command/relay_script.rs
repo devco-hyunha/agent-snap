@@ -15,7 +15,7 @@ def send(value):
     sys.stdout.buffer.write(b"\n")
     sys.stdout.buffer.flush()
 
-# 첫 줄: 프로브(`server/discover`). 레거시 서버는 이 메서드를 몰라 오류로 답한다.
+# 첫 줄: 프로브(`server/discover`). 레거시 서버는 이 메서드를 몰라 오류로 답함.
 line = read_line()
 if line is None:
     sys.exit(0)
@@ -28,7 +28,7 @@ send(json.dumps({
     "error": {"code": -32601, "message": "method not found"}
 }).encode("utf-8"))
 
-# 폴백 핸드셰이크: initialize 요청을 읽고 레거시 버전으로 답는다.
+# 폴백 핸드셰이크: initialize 요청을 읽고 레거시 버전으로 답함.
 line = read_line()
 if line is None:
     sys.exit(0)
@@ -45,7 +45,7 @@ send(json.dumps({
     }
 }).encode("utf-8"))
 
-# initialized 알림을 읽고 넘긴다(응답은 없다).
+# initialized 알림을 읽고 넘김(응답은 없음).
 read_line()
 
 # 도구 목록 요청 → 쓰기 힌트가 없는 도구 하나.

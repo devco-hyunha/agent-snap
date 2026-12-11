@@ -75,6 +75,8 @@ pub struct ApprovalOutcome {
 fn empty_action() -> ApprovalAction {
     ApprovalAction {
         description: String::new(),
+        action_key: String::new(),
+        tool_name: String::new(),
         command: String::new(),
         working_dir: String::new(),
     }

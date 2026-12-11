@@ -16,6 +16,7 @@ use crate::tools::symbol::find_refs::run::find_refs_outcome;
 /// `find_refs` 도구. 트레이트 구현 하나당 파일 하나 규칙을 따름.
 pub struct FindRefs;
 
+#[async_trait::async_trait]
 impl Tool for FindRefs {
     fn name(&self) -> &str {
         "find_refs"
@@ -44,7 +45,7 @@ impl Tool for FindRefs {
         self
     }
 
-    fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
+    async fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
         find_refs_outcome(context, arguments)
     }
 }

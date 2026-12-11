@@ -18,7 +18,7 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
-      # rust-toolchain.toml의 고정 버전을 rustup이 설치·사용하도록 그대로 둔다.
+      # rust-toolchain.toml의 고정 버전을 rustup이 설치·사용하도록 그대로 둠.
       - name: Toolchain
         run: rustup show
       - name: Cache

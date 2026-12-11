@@ -6,10 +6,12 @@ use std::sync::Arc;
 
 use serde_json::Value;
 
+use crate::locale::mcp::MCP_CALL_FAILED;
 use crate::tools::RuleRow;
 use crate::tools::Tool;
 use crate::tools::ToolContext;
 use crate::tools::ToolOutcome;
+use crate::tools::failure;
 use crate::tools::mcp::approval_mode::mode_of_name;
 use crate::tools::mcp::mode_rules::approval_required;
 use crate::tools::mcp::session_bridge::BridgeSession;
@@ -52,6 +54,7 @@ impl McpTool {
     }
 }
 
+#[async_trait::async_trait]
 impl Tool for McpTool {
     fn name(&self) -> &str {
         &self.name
@@ -74,8 +77,14 @@ impl Tool for McpTool {
     }
 
     /// 도구 실행 한 번. 호출은 브리지 스레드의 세션 런타임으로 가고,
-    /// 이 스레드는 시간 상한(웹 업로드 보내기와 같은 120초 관례) 안에서 결과를 기다림.
-    fn execute(&self, _context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
-        self.bridge.call_tool(&self.name, arguments)
+    /// 이 경로는 시간 상한(웹 업로드 보내기와 같은 120초 관례) 안에서 결과를 기다림.
+    /// 채널 대기는 블록킹이라 워커 스레드로 넘겨 실행함.
+    async fn execute(&self, _context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
+        let bridge = Arc::clone(&self.bridge);
+        let name = self.name.clone();
+        let arguments = arguments.clone();
+        tokio::task::spawn_blocking(move || bridge.call_tool(&name, &arguments))
+            .await
+            .unwrap_or_else(|_| failure(MCP_CALL_FAILED.to_owned()))
     }
 }

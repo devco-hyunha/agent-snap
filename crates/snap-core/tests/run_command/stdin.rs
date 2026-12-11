@@ -12,14 +12,16 @@ use crate::materials::Workspace;
 use crate::materials::config;
 use crate::materials::context_without_approver;
 
-#[test]
-fn stdin_read_command_finishes_without_waiting() {
+#[tokio::test]
+async fn stdin_read_command_finishes_without_waiting() {
     let workspace = Workspace::new();
     let config = config();
     let context = context_without_approver(&workspace, &config);
     let started = Instant::now();
 
-    let outcome = RunCommand.execute(&context, &json!({"command": STDIN_READ_COMMAND}));
+    let outcome = RunCommand
+        .execute(&context, &json!({"command": STDIN_READ_COMMAND}))
+        .await;
 
     let elapsed = started.elapsed();
     assert!(

@@ -31,7 +31,7 @@ pub struct McpSession {
 }
 
 impl McpSession {
-    /// 선언 하나로 세션을 연다. 실패하면 연결 실패 한 줄.
+    /// 선언 하나로 세션을 열음. 실패하면 연결 실패 한 줄.
     pub async fn connect(decl: &McpServerDecl) -> Result<Self, String> {
         match decl.transport.as_str() {
             MCP_TRANSPORT_STDIO => Self::connect_stdio(decl).await,

@@ -10,7 +10,7 @@ use crate::tools::symbol::parser::scan::parse_tree;
 
 /// 심볼 정의 블록 하나를 새 본문으로 바꾼 텍스트. 못 찾으면 없음.
 ///
-/// 교체는 정의 시작줄부터 끝줄까지 통째 교체다. 블록 밖 코드는 건드리지 않음.
+/// 교체는 정의 시작줄부터 끝줄까지 통째 교체. 블록 밖 코드는 건드리지 않음.
 #[must_use]
 pub fn replace_definition(
     path: &Path,

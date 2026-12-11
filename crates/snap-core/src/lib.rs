@@ -7,6 +7,7 @@ pub mod jsonc;
 pub mod llm;
 pub mod locale;
 pub mod monitor;
+pub mod run;
 pub mod server;
 pub mod session;
 pub mod tools;

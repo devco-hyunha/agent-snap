@@ -84,7 +84,7 @@ async fn registered_tools_join_loop_and_run() {
 #[allow(clippy::expect_used)]
 #[tokio::test]
 async fn mcp_tool_carries_server_values() {
-    // 직접 만든 도구는 실행 확인에 쓰지 않는다. 브리지는 실제 연결 하나로 채움.
+    // 직접 만든 도구는 실행 확인에 쓰지 않음. 브리지는 실제 연결 하나로 채움.
     let temp = tempfile::tempdir().expect("test creates temp folder");
     let command = legacy_server_command(temp.path());
     let decl = McpServerDecl {

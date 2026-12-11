@@ -11,6 +11,8 @@ use snap_core::tools::ask_user_call_arguments;
 fn confirmation_action_becomes_ask_user_call() {
     let action = ApprovalAction {
         description: "명령 실행".to_owned(),
+        action_key: "command-run".to_owned(),
+        tool_name: "run_command".to_owned(),
         command: "git push".to_owned(),
         working_dir: "dir".to_owned(),
     };

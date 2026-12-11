@@ -13,4 +13,4 @@ pub(super) fn failed() -> ToolOutcome {
 }
 
 pub(super) use boundary::guarded_upload_path;
-pub(super) use bridge::blocking_upload;
+pub(super) use bridge::upload_outcome;

@@ -16,6 +16,7 @@ use crate::tools::symbol::file_symbols::run::file_symbols_outcome;
 /// `file_symbols` 도구. 트레이트 구현 하나당 파일 하나 규칙을 따름.
 pub struct FileSymbols;
 
+#[async_trait::async_trait]
 impl Tool for FileSymbols {
     fn name(&self) -> &str {
         "file_symbols"
@@ -44,7 +45,7 @@ impl Tool for FileSymbols {
         self
     }
 
-    fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
+    async fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
         file_symbols_outcome(context, arguments)
     }
 }

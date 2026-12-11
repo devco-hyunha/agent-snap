@@ -11,15 +11,17 @@ use crate::materials::approver;
 use crate::materials::config;
 use crate::materials::context_of;
 
-#[test]
-fn read_rejects_path_with_parent_component() {
+#[tokio::test]
+async fn read_rejects_path_with_parent_component() {
     let workspace = crate::materials::Workspace::new();
     workspace.write_file("out.txt", "바깥 본문");
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = ReadFile.execute(&context, &json!({"path": "../out.txt"}));
+    let outcome = ReadFile
+        .execute(&context, &json!({"path": "../out.txt"}))
+        .await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),
@@ -27,17 +29,19 @@ fn read_rejects_path_with_parent_component() {
     );
 }
 
-#[test]
-fn write_rejects_path_with_parent_component() {
+#[tokio::test]
+async fn write_rejects_path_with_parent_component() {
     let workspace = crate::materials::Workspace::new();
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = WriteFile.execute(
-        &context,
-        &json!({"path": "../escape.txt", "content": "본문"}),
-    );
+    let outcome = WriteFile
+        .execute(
+            &context,
+            &json!({"path": "../escape.txt", "content": "본문"}),
+        )
+        .await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),

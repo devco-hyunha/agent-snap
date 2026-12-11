@@ -13,8 +13,8 @@ use crate::materials::approver;
 use crate::materials::config;
 use crate::materials::context_of;
 
-#[test]
-fn read_rejects_symlink_pointing_inside_working_folder() {
+#[tokio::test]
+async fn read_rejects_symlink_pointing_inside_working_folder() {
     let workspace = crate::materials::Workspace::new();
     let target = workspace.write_file("inside.txt", "안 본문");
     if workspace
@@ -27,7 +27,9 @@ fn read_rejects_symlink_pointing_inside_working_folder() {
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = ReadFile.execute(&context, &json!({"path": "inner-link.txt"}));
+    let outcome = ReadFile
+        .execute(&context, &json!({"path": "inner-link.txt"}))
+        .await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),
@@ -35,8 +37,8 @@ fn read_rejects_symlink_pointing_inside_working_folder() {
     );
 }
 
-#[test]
-fn write_rejects_symlink_pointing_inside_working_folder() {
+#[tokio::test]
+async fn write_rejects_symlink_pointing_inside_working_folder() {
     let workspace = crate::materials::Workspace::new();
     let target = workspace.write_file("keep.txt", "원문");
     if workspace
@@ -49,10 +51,12 @@ fn write_rejects_symlink_pointing_inside_working_folder() {
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = WriteFile.execute(
-        &context,
-        &json!({"path": "write-inner.txt", "content": "바꿈"}),
-    );
+    let outcome = WriteFile
+        .execute(
+            &context,
+            &json!({"path": "write-inner.txt", "content": "바꿈"}),
+        )
+        .await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),

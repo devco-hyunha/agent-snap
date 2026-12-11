@@ -10,8 +10,8 @@ use crate::materials::approver;
 use crate::materials::config;
 use crate::materials::context_of;
 
-#[test]
-fn list_dir_skips_blocked_files() {
+#[tokio::test]
+async fn list_dir_skips_blocked_files() {
     let workspace = crate::materials::Workspace::new();
     workspace.write_file("keep.txt", "본문");
     workspace.write_file("snap.jsonc", "{}");
@@ -20,7 +20,7 @@ fn list_dir_skips_blocked_files() {
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = ListDir.execute(&context, &json!({}));
+    let outcome = ListDir.execute(&context, &json!({})).await;
 
     let ToolOutcome::Success { content } = &outcome else {
         panic!("test lists folder");

@@ -10,19 +10,21 @@ use crate::materials::Workspace;
 use crate::materials::config;
 
 /// `.git` 경로는 쓰기 도구가 거부.
-#[test]
-fn write_rejects_git_path() {
+#[tokio::test]
+async fn write_rejects_git_path() {
     let workspace = Workspace::new();
     let tool = ReplaceSymbol;
 
-    let outcome = tool.execute(
-        &workspace.context(&config()),
-        &json!({
-            "path": ".git/hooks/sample.py",
-            "symbol": "hook",
-            "replacement": "pass\n",
-        }),
-    );
+    let outcome = tool
+        .execute(
+            &workspace.context(&config()),
+            &json!({
+                "path": ".git/hooks/sample.py",
+                "symbol": "hook",
+                "replacement": "pass\n",
+            }),
+        )
+        .await;
 
     assert!(
         outcome.to_string().contains(GUARD_GIT_WRITE),

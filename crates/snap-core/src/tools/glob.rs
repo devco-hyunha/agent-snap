@@ -31,6 +31,7 @@ use crate::tools::walk::walker;
 /// `glob` 도구. 트레이트 구현 하나당 파일 하나 규칙을 따름.
 pub struct GlobPaths;
 
+#[async_trait::async_trait]
 impl Tool for GlobPaths {
     fn name(&self) -> &str {
         "glob"
@@ -59,7 +60,7 @@ impl Tool for GlobPaths {
         self
     }
 
-    fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
+    async fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
         let Some(pattern) = arguments.get(PATTERN_KEY).and_then(Value::as_str) else {
             return missing_argument_failure(PATTERN_KEY);
         };

@@ -1,6 +1,6 @@
 //! `checkpoint` 도구 선언. 되돌리기 동작만 맡고 쓰기 판별은 참(승인 대상).
 //!
-//! 실행은 승인 통과 뒤에만 일어나므로 도구 안에는 거부 경로가 없다.
+//! 실행은 승인 통과 뒤에만 일어나므로 도구 안에는 거부 경로 없음.
 
 use serde_json::Value;
 use serde_json::json;
@@ -16,6 +16,7 @@ use crate::tools::checkpoint::restore_now;
 /// `checkpoint` 도구. 트레이트 구현 하나당 파일 하나 규칙을 따름.
 pub struct CheckpointTool;
 
+#[async_trait::async_trait]
 impl Tool for CheckpointTool {
     fn name(&self) -> &str {
         "checkpoint"
@@ -43,7 +44,7 @@ impl Tool for CheckpointTool {
         self
     }
 
-    fn execute(&self, context: &ToolContext<'_>, _arguments: &Value) -> ToolOutcome {
+    async fn execute(&self, context: &ToolContext<'_>, _arguments: &Value) -> ToolOutcome {
         restore_now(context)
     }
 }

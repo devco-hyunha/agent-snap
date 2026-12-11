@@ -15,8 +15,8 @@ use crate::materials::Workspace;
 use crate::materials::config;
 
 /// 대화형에서는 질문을 결과로 남기고 대기. 기록 목록은 비어 있음.
-#[test]
-fn interactive_returns_question_without_recording() {
+#[tokio::test]
+async fn interactive_returns_question_without_recording() {
     let workspace = Workspace::new();
     let config = config();
     let async_approver = AlwaysApproveAsync;
@@ -24,7 +24,7 @@ fn interactive_returns_question_without_recording() {
     let context = interactive_context(&workspace, &config, &AllowAll, &async_approver, &questions);
     let arguments = json!({"question": "계속할까요?"});
 
-    let outcome = AskUser.execute(&context, &arguments);
+    let outcome = AskUser.execute(&context, &arguments).await;
 
     assert_eq!(
         outcome,
@@ -38,8 +38,8 @@ fn interactive_returns_question_without_recording() {
 }
 
 /// 대화형과 배치 결과 차이(판정은 비동기 승인자 유무 하나).
-#[test]
-fn interactive_and_batch_outcomes_differ() {
+#[tokio::test]
+async fn interactive_and_batch_outcomes_differ() {
     let workspace = Workspace::new();
     let config = config();
     let async_approver = AlwaysApproveAsync;
@@ -47,20 +47,24 @@ fn interactive_and_batch_outcomes_differ() {
     let batch_questions = QuestionList::new();
     let arguments = json!({"question": "진행할까요?"});
 
-    let interactive = AskUser.execute(
-        &interactive_context(
-            &workspace,
-            &config,
-            &AllowAll,
-            &async_approver,
-            &interactive_questions,
-        ),
-        &arguments,
-    );
-    let batch = AskUser.execute(
-        &batch_context(&workspace, &config, &AllowAll, &batch_questions),
-        &arguments,
-    );
+    let interactive = AskUser
+        .execute(
+            &interactive_context(
+                &workspace,
+                &config,
+                &AllowAll,
+                &async_approver,
+                &interactive_questions,
+            ),
+            &arguments,
+        )
+        .await;
+    let batch = AskUser
+        .execute(
+            &batch_context(&workspace, &config, &AllowAll, &batch_questions),
+            &arguments,
+        )
+        .await;
 
     assert_ne!(
         interactive, batch,

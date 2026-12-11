@@ -42,8 +42,8 @@ fn executes_writes_flag_separates_read_and_write_tools() {
     );
 }
 
-#[test]
-fn execute_returns_outcome_with_injected_context() {
+#[tokio::test]
+async fn execute_returns_outcome_with_injected_context() {
     let tool = FakeTool::new("read_file", false, success("본문".to_owned()));
     let working_dir = test_dir();
     let config_dir = test_config_dir();
@@ -59,7 +59,7 @@ fn execute_returns_outcome_with_injected_context() {
         &background,
     );
 
-    let outcome = tool.execute(&context, &json!({"path": "a.txt"}));
+    let outcome = tool.execute(&context, &json!({"path": "a.txt"})).await;
 
     assert_eq!(
         outcome,

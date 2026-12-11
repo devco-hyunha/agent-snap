@@ -11,15 +11,17 @@ use crate::materials::approver;
 use crate::materials::config;
 use crate::materials::context_of;
 
-#[test]
-fn read_returns_whole_file_under_limits() {
+#[tokio::test]
+async fn read_returns_whole_file_under_limits() {
     let workspace = Workspace::new();
     workspace.write_file("short.txt", "첫 줄\n둘째 줄");
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = ReadFile.execute(&context, &json!({"path": "short.txt"}));
+    let outcome = ReadFile
+        .execute(&context, &json!({"path": "short.txt"}))
+        .await;
 
     assert_eq!(
         outcome,

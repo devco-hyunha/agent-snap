@@ -14,3 +14,12 @@ pub const RULE_EFFECT_KEY: &str = "effect";
 
 /// 판정 순서. `deny → ask → allow` 순서대로 첫 매칭이 결과를 정함.
 pub const RULE_EVALUATION_ORDER: [&str; 3] = ["deny", "ask", "allow"];
+
+/// 규칙 `action` 열에 쓰는 셸 명령 실행 동작 단위 키(영문 고정).
+pub const RULE_ACTION_COMMAND: &str = "command-run";
+
+/// 규칙 `action` 열에 쓰는 파일 쓰기 동작 단위 키(영문 고정).
+pub const RULE_ACTION_WRITE: &str = "file-write";
+
+/// 규칙 `action` 열에 쓰는 파일 수정 동작 단위 키(영문 고정).
+pub const RULE_ACTION_EDIT: &str = "file-edit";

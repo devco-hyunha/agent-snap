@@ -11,6 +11,8 @@ use crate::consts::defaults::DEFAULT_BACKOFF_MIN_SECONDS;
 use crate::consts::defaults::DEFAULT_CONNECT_SECONDS;
 use crate::consts::defaults::DEFAULT_CONTEXT_WINDOW;
 use crate::consts::defaults::DEFAULT_HEADER_WAIT_SECONDS;
+use crate::consts::defaults::DEFAULT_HEALTH_POLL_SECONDS;
+use crate::consts::defaults::DEFAULT_HEALTH_WAIT_SECONDS;
 use crate::consts::defaults::DEFAULT_LANGUAGE;
 use crate::consts::defaults::DEFAULT_RETRIES;
 use crate::consts::defaults::DEFAULT_RETRY_AFTER_MAX_SECONDS;
@@ -55,6 +57,16 @@ pub(crate) const fn default_header_wait_seconds() -> f64 {
 /// 스트림 대기 기본값.
 pub(crate) const fn default_stream_idle_seconds() -> f64 {
     DEFAULT_STREAM_IDLE_SECONDS
+}
+
+/// 헬스 대기 기본값.
+pub(crate) const fn default_health_wait_seconds() -> f64 {
+    DEFAULT_HEALTH_WAIT_SECONDS
+}
+
+/// 헬스 폴링 간격 기본값.
+pub(crate) const fn default_health_poll_seconds() -> f64 {
+    DEFAULT_HEALTH_POLL_SECONDS
 }
 
 /// 맥락 토큰 한도 기본값.

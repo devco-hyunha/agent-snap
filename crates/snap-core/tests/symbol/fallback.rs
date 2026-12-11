@@ -11,16 +11,18 @@ use crate::materials::Workspace;
 use crate::materials::config;
 
 /// 파서 없는 언어 파일: 텍스트 검색 기반 문구와 파싱 실패 쪽 문구 확인.
-#[test]
-fn unsupported_language_uses_text_fallback_marker() {
+#[tokio::test]
+async fn unsupported_language_uses_text_fallback_marker() {
     let workspace = Workspace::new();
     let file = workspace.file("notes.md", "# title\nneedle_text\n");
     let tool = FindRefs;
 
-    let outcome = tool.execute(
-        &workspace.context(&config()),
-        &json!({"path": file.display().to_string(), "symbol": "needle_text"}),
-    );
+    let outcome = tool
+        .execute(
+            &workspace.context(&config()),
+            &json!({"path": file.display().to_string(), "symbol": "needle_text"}),
+        )
+        .await;
 
     let text = outcome.to_string();
     let marked = text.contains(SYMBOL_FALLBACK_TEXT)
@@ -35,16 +37,18 @@ fn unsupported_language_uses_text_fallback_marker() {
 /// 트리에서는 못 잡는 이름도 텍스트 검색으로 찾음.
 ///
 /// 파이썬에서 함수 밖 대입 이름은 참조 노드로 잡지 않아 폴백으로 흐를 수 있음.
-#[test]
-fn plain_assignment_name_is_found_by_text_search() {
+#[tokio::test]
+async fn plain_assignment_name_is_found_by_text_search() {
     let workspace = Workspace::new();
     let file = workspace.file("lonely.py", "x = 1\nlonely_name = 2\n");
     let tool = FindRefs;
 
-    let outcome = tool.execute(
-        &workspace.context(&config()),
-        &json!({"path": file.display().to_string(), "symbol": "lonely_name"}),
-    );
+    let outcome = tool
+        .execute(
+            &workspace.context(&config()),
+            &json!({"path": file.display().to_string(), "symbol": "lonely_name"}),
+        )
+        .await;
 
     let text = outcome.to_string();
     let shows = text.contains("lonely_name");
@@ -55,16 +59,18 @@ fn plain_assignment_name_is_found_by_text_search() {
 }
 
 /// 파서 없는 언어의 파일 개요: 폴백 표시와 파싱 실패 쪽 문구 확인.
-#[test]
-fn file_symbols_without_parser_reports_fallback() {
+#[tokio::test]
+async fn file_symbols_without_parser_reports_fallback() {
     let workspace = Workspace::new();
     let file = workspace.file("notes.txt", "hello world\n");
     let tool = FileSymbols;
 
-    let outcome = tool.execute(
-        &workspace.context(&config()),
-        &json!({"path": file.display().to_string()}),
-    );
+    let outcome = tool
+        .execute(
+            &workspace.context(&config()),
+            &json!({"path": file.display().to_string()}),
+        )
+        .await;
 
     let text = outcome.to_string();
     let marked = text.contains(SYMBOL_FALLBACK_TEXT)
@@ -73,16 +79,18 @@ fn file_symbols_without_parser_reports_fallback() {
 }
 
 /// 없는 이름은 폴백을 거친 뒤에도 미검출 안내.
-#[test]
-fn unknown_name_reports_not_found_after_fallback() {
+#[tokio::test]
+async fn unknown_name_reports_not_found_after_fallback() {
     let workspace = Workspace::new();
     let file = workspace.file("notes.md", "plain text only\n");
     let tool = FindRefs;
 
-    let outcome = tool.execute(
-        &workspace.context(&config()),
-        &json!({"path": file.display().to_string(), "symbol": "zzz-absent-42"}),
-    );
+    let outcome = tool
+        .execute(
+            &workspace.context(&config()),
+            &json!({"path": file.display().to_string(), "symbol": "zzz-absent-42"}),
+        )
+        .await;
 
     assert!(
         outcome

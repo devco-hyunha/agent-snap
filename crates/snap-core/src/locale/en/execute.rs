@@ -3,6 +3,18 @@
 /// 허용 목록 밖 도구 호출 거부 문구.
 pub const EXECUTE_TOOL_DENIED: &str = "This tool call is not allowed in the script";
 
+/// 승인 게이트를 통과하지 못한 스크립트 안 호출 거부 문구. 도구 이름과 승인 사유를 뒤에 붙임.
+pub const EXECUTE_APPROVAL_REJECTED: &str = "The script tool call was not approved";
+
+/// 실행 창구용 스레드를 띄우지 못한 문구.
+pub const EXECUTE_RUNNER_THREAD_FAILED: &str = "The runner worker thread failed to start";
+
+/// 실행 창구 스레드의 결과를 회수하지 못한 문구.
+pub const EXECUTE_RUNNER_REPLY_FAILED: &str = "The runner result could not be collected";
+
+/// 승인할 도구를 등록 목록에서 찾지 못한 문구.
+pub const EXECUTE_APPROVAL_TOOL_MISSING: &str = "The tool to approve is not in the registry";
+
 /// 스크립트 인자 결손·빈 값 문구.
 pub const EXECUTE_EMPTY_SCRIPT: &str = "The script string is missing";
 

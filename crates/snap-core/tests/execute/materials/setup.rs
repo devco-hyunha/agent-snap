@@ -7,6 +7,7 @@ use snap_core::config::Config;
 use snap_core::config::config_from_str;
 use snap_core::tools::Approval;
 use snap_core::tools::Approver;
+use snap_core::tools::AsyncApprover;
 use snap_core::tools::ToolContext;
 use snap_core::tools::background::BackgroundList;
 use tokio_util::sync::CancellationToken;
@@ -75,6 +76,25 @@ impl Kit {
             working_dir,
             config,
             approver,
+            CancellationToken::new(),
+            &self.background,
+        )
+    }
+
+    /// 비동기 승인자를 얹은 컨텍스트. 승인 게이트 경로를 보는 시험이 씀.
+    pub fn context_with_async<'a>(
+        &'a self,
+        working_dir: &'a Path,
+        config: &'a Config,
+        approver: &'a ApproveAll,
+        async_approver: &'a dyn AsyncApprover,
+    ) -> ToolContext<'a> {
+        ToolContext::with_async_approver(
+            working_dir,
+            working_dir,
+            config,
+            approver,
+            async_approver,
             CancellationToken::new(),
             &self.background,
         )

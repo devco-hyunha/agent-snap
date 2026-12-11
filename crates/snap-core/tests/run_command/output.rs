@@ -15,14 +15,16 @@ use crate::materials::Workspace;
 use crate::materials::config;
 use crate::materials::context_without_approver;
 
-#[test]
-fn captures_stdout_and_exit_code() {
+#[tokio::test]
+async fn captures_stdout_and_exit_code() {
     let workspace = Workspace::new();
     let config = config();
     let context = context_without_approver(&workspace, &config);
     let tool = RunCommand;
 
-    let outcome = tool.execute(&context, &serde_json::json!({"command": STDOUT_COMMAND}));
+    let outcome = tool
+        .execute(&context, &serde_json::json!({"command": STDOUT_COMMAND}))
+        .await;
     let text = outcome.to_string();
 
     assert!(
@@ -39,14 +41,16 @@ fn captures_stdout_and_exit_code() {
     );
 }
 
-#[test]
-fn captures_stderr() {
+#[tokio::test]
+async fn captures_stderr() {
     let workspace = Workspace::new();
     let config = config();
     let context = context_without_approver(&workspace, &config);
     let tool = RunCommand;
 
-    let outcome = tool.execute(&context, &serde_json::json!({"command": STDERR_COMMAND}));
+    let outcome = tool
+        .execute(&context, &serde_json::json!({"command": STDERR_COMMAND}))
+        .await;
     let text = outcome.to_string();
 
     assert!(
@@ -55,14 +59,16 @@ fn captures_stderr() {
     );
 }
 
-#[test]
-fn nonzero_exit_code_is_failure() {
+#[tokio::test]
+async fn nonzero_exit_code_is_failure() {
     let workspace = Workspace::new();
     let config = config();
     let context = context_without_approver(&workspace, &config);
     let tool = RunCommand;
 
-    let outcome = tool.execute(&context, &serde_json::json!({"command": FAILURE_COMMAND}));
+    let outcome = tool
+        .execute(&context, &serde_json::json!({"command": FAILURE_COMMAND}))
+        .await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),
@@ -74,8 +80,8 @@ fn nonzero_exit_code_is_failure() {
     );
 }
 
-#[test]
-fn long_output_is_truncated() {
+#[tokio::test]
+async fn long_output_is_truncated() {
     let workspace = Workspace::new();
     let config = config();
     let context = context_without_approver(&workspace, &config);
@@ -83,7 +89,9 @@ fn long_output_is_truncated() {
     let lines = (SEARCH_MAX_OUTPUT_CHARS / LONG_LINE.chars().count()) + 20;
     let command = long_output_command(lines);
 
-    let outcome = tool.execute(&context, &serde_json::json!({"command": command}));
+    let outcome = tool
+        .execute(&context, &serde_json::json!({"command": command}))
+        .await;
 
     assert!(
         matches!(outcome, ToolOutcome::Truncated { .. }),
@@ -91,14 +99,16 @@ fn long_output_is_truncated() {
     );
 }
 
-#[test]
-fn short_output_is_not_truncated() {
+#[tokio::test]
+async fn short_output_is_not_truncated() {
     let workspace = Workspace::new();
     let config = config();
     let context = context_without_approver(&workspace, &config);
     let tool = RunCommand;
 
-    let outcome = tool.execute(&context, &serde_json::json!({"command": STDOUT_COMMAND}));
+    let outcome = tool
+        .execute(&context, &serde_json::json!({"command": STDOUT_COMMAND}))
+        .await;
 
     assert!(
         matches!(outcome, ToolOutcome::Success { .. }),
@@ -106,14 +116,14 @@ fn short_output_is_not_truncated() {
     );
 }
 
-#[test]
-fn missing_command_is_failure() {
+#[tokio::test]
+async fn missing_command_is_failure() {
     let workspace = Workspace::new();
     let config = config();
     let context = context_without_approver(&workspace, &config);
     let tool = RunCommand;
 
-    let outcome = tool.execute(&context, &serde_json::json!({}));
+    let outcome = tool.execute(&context, &serde_json::json!({})).await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),

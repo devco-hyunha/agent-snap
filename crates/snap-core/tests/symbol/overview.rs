@@ -13,16 +13,18 @@ use crate::materials::config;
 const RUST_SOURCE: &str = "fn helper() -> i32 {\n    1\n}\n\nstruct Box2 {\n    value: i32,\n}\n\nfn main() {\n    helper();\n}\n";
 
 /// `file_symbols`는 파일 전체 정의 목록을 돌려줌.
-#[test]
-fn file_symbols_lists_all_definitions() {
+#[tokio::test]
+async fn file_symbols_lists_all_definitions() {
     let workspace = Workspace::new();
     let file = workspace.file("sample.rs", RUST_SOURCE);
     let tool = FileSymbols;
 
-    let outcome = tool.execute(
-        &workspace.context(&config()),
-        &json!({"path": file.display().to_string()}),
-    );
+    let outcome = tool
+        .execute(
+            &workspace.context(&config()),
+            &json!({"path": file.display().to_string()}),
+        )
+        .await;
 
     let text = outcome.to_string();
     assert!(
@@ -35,16 +37,18 @@ fn file_symbols_lists_all_definitions() {
 }
 
 /// `find_declaration`은 선언 위치를 정의 목록과 같은 형태로 돌려줌.
-#[test]
-fn declaration_reports_definition_position() {
+#[tokio::test]
+async fn declaration_reports_definition_position() {
     let workspace = Workspace::new();
     let file = workspace.file("sample.rs", RUST_SOURCE);
     let tool = FindDeclaration;
 
-    let outcome = tool.execute(
-        &workspace.context(&config()),
-        &json!({"path": file.display().to_string(), "symbol": "Box2"}),
-    );
+    let outcome = tool
+        .execute(
+            &workspace.context(&config()),
+            &json!({"path": file.display().to_string(), "symbol": "Box2"}),
+        )
+        .await;
 
     let text = outcome.to_string();
     assert!(

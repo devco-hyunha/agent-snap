@@ -9,7 +9,7 @@ rust-version = "1.99"
 license = "Apache-2.0"
 publish = false
 
-# 워크스페이스 공통 린트 기준. 크레이트가 같은 규칙을 따라 쓴다.
+# 워크스페이스 공통 린트 기준. 크레이트가 같은 규칙을 따라 씀.
 [workspace.lints.rust]
 unsafe_code = "forbid"
 missing_docs = "warn"

@@ -1,0 +1,30 @@
+//! 단발 실행 모듈 선언과 재수출.
+mod cancel;
+mod context;
+mod health;
+mod health_error;
+mod input;
+mod once;
+mod once_error;
+mod request;
+mod select;
+mod select_error;
+mod target;
+mod verdict;
+mod verify;
+
+pub use context::AsyncApproveAll;
+pub use context::AsyncRuleApprover;
+pub use context::RejectAll;
+pub use health::wait_until_healthy;
+pub use health_error::HealthError;
+pub use input::RunInput;
+pub use input::run_with_input;
+pub use once::run_once;
+pub use once_error::RunOnceError;
+pub use request::build_request;
+pub use select::select_model;
+pub use select_error::SelectError;
+pub use target::select_first_target;
+pub use verdict::VerifyOutcome;
+pub use verify::run_verify;

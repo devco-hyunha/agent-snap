@@ -25,7 +25,12 @@ async fn cancel_during_approval_wait_is_cancelled() {
 
     let approval = await_approval(
         context.async_approver,
-        command_action(LONG_COMMAND, &workspace.dir().display().to_string()),
+        command_action(
+            "run_command",
+            "command-run",
+            LONG_COMMAND,
+            &workspace.dir().display().to_string(),
+        ),
         Duration::from_secs(config.agent.approval_deadline),
         cancel,
     )

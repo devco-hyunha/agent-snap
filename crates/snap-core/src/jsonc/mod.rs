@@ -1,9 +1,14 @@
-//! JSONC 창구. 해석·편집·저장·저장 오류를 파일로 나눔.
+//! JSONC 창구. 해석·편집·저장·저장 오류·인코딩 감지를 파일로 나눔.
+mod decode;
 mod edit;
 mod error;
 mod parse;
 mod save;
 
+pub use decode::Encoding;
+pub use decode::UnsupportedEncoding;
+pub use decode::decode_bytes;
+pub use decode::detect_encoding;
 pub use edit::edit_jsonc;
 pub use error::JsoncError;
 pub use parse::parse_jsonc;

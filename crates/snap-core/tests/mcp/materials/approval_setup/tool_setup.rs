@@ -12,6 +12,7 @@ struct FakeWriteTool {
     writes: bool,
 }
 
+#[async_trait::async_trait]
 impl Tool for FakeWriteTool {
     fn name(&self) -> &str {
         "fake_write"
@@ -29,7 +30,11 @@ impl Tool for FakeWriteTool {
         self.writes
     }
 
-    fn execute(&self, _context: &ToolContext<'_>, _arguments: &serde_json::Value) -> ToolOutcome {
+    async fn execute(
+        &self,
+        _context: &ToolContext<'_>,
+        _arguments: &serde_json::Value,
+    ) -> ToolOutcome {
         ToolOutcome::Success {
             content: "ran".into(),
         }

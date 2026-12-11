@@ -18,7 +18,7 @@ pub struct BridgeSession {
     /// 연결 때 브리지 런타임에서 받아 둔 도구 목록. 등록 목록 조립에 씀.
     tools: Vec<Tool>,
     /// 목록 조회·호출을 보내는 창구. 브리지 스레드가 결과를 돌려줌.
-    /// 드롭에서 닫으므로 감싸 둔다.
+    /// 드롭에서 닫으므로 감싸 둔 값.
     sender: Option<mpsc::Sender<JobRequest>>,
     /// 브리지 스레드 손. 드롭으로 함께 끝냄.
     _worker: std::thread::JoinHandle<()>,
@@ -83,7 +83,7 @@ impl BridgeSession {
         if sender.send(job).is_err() {
             return None;
         }
-        // 대기 스레드는 런타임 밖이므로 시간 상한은 표준 대기 상한으로 건다.
+        // 대기 스레드는 런타임 밖이므로 시간 상한은 표준 대기 상한으로 감.
         reply_receiver
             .recv_timeout(Duration::from_secs(MCP_CALL_TIMEOUT_SECONDS))
             .ok()

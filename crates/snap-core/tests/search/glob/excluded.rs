@@ -11,8 +11,8 @@ use crate::materials::approver;
 use crate::materials::config;
 use crate::materials::context_of;
 
-#[test]
-fn glob_skips_fixed_excluded_folders() {
+#[tokio::test]
+async fn glob_skips_fixed_excluded_folders() {
     let workspace = Workspace::new();
     workspace.write_file("src/main.rs", "본문");
     workspace.write_file(".git/main.rs", "본문");
@@ -21,7 +21,9 @@ fn glob_skips_fixed_excluded_folders() {
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = GlobPaths.execute(&context, &json!({"pattern": "**/*.rs"}));
+    let outcome = GlobPaths
+        .execute(&context, &json!({"pattern": "**/*.rs"}))
+        .await;
 
     let ToolOutcome::Success { content } = &outcome else {
         panic!("test matches pattern");

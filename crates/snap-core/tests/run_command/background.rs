@@ -15,15 +15,17 @@ use crate::materials::config_with_deadlines;
 use crate::materials::context_with_approver;
 use crate::materials::context_without_approver;
 
-#[test]
-fn deadline_expiry_registers_pending_entry() {
+#[tokio::test]
+async fn deadline_expiry_registers_pending_entry() {
     let workspace = Workspace::new();
     let config = config_with_deadlines(1, 300);
     let approver = crate::materials::AlwaysApprove;
     let context = context_with_approver(&workspace, &config, &approver);
     let tool = snap_core::tools::RunCommand;
 
-    let outcome = tool.execute(&context, &serde_json::json!({"command": LONG_COMMAND}));
+    let outcome = tool
+        .execute(&context, &serde_json::json!({"command": LONG_COMMAND}))
+        .await;
     let text = outcome.to_string();
 
     assert!(
@@ -47,8 +49,8 @@ fn deadline_expiry_registers_pending_entry() {
     );
 }
 
-#[test]
-fn explicit_background_flag_registers_entry() {
+#[tokio::test]
+async fn explicit_background_flag_registers_entry() {
     let workspace = Workspace::new();
     // 기한을 1초로 두어 명시 조건이 만료 시점과 함께 등록되는 경로를 확인.
     let config = config_with_deadlines(1, 300);
@@ -58,10 +60,12 @@ fn explicit_background_flag_registers_entry() {
 
     // `background: true`는 전환 조건 중 하나(명시). 조건이 있으면 기한 만료와 함께 등록.
     // 등록 표시는 만료 시점에만 붙고, 기한 안에 끝난 명령은 정상 결과로 끝남.
-    let outcome = tool.execute(
-        &context,
-        &serde_json::json!({"command": LONG_COMMAND, BACKGROUND_KEY: true}),
-    );
+    let outcome = tool
+        .execute(
+            &context,
+            &serde_json::json!({"command": LONG_COMMAND, BACKGROUND_KEY: true}),
+        )
+        .await;
     let text = outcome.to_string();
 
     assert!(
@@ -75,17 +79,19 @@ fn explicit_background_flag_registers_entry() {
     );
 }
 
-#[test]
-fn normal_command_without_condition_does_not_register() {
+#[tokio::test]
+async fn normal_command_without_condition_does_not_register() {
     let workspace = Workspace::new();
     let config = config();
     let context = context_without_approver(&workspace, &config);
     let tool = snap_core::tools::RunCommand;
 
-    let outcome = tool.execute(
-        &context,
-        &serde_json::json!({"command": STDOUT_COMMAND, BACKGROUND_KEY: false}),
-    );
+    let outcome = tool
+        .execute(
+            &context,
+            &serde_json::json!({"command": STDOUT_COMMAND, BACKGROUND_KEY: false}),
+        )
+        .await;
 
     assert!(
         matches!(outcome, ToolOutcome::Success { .. }),
@@ -101,17 +107,19 @@ fn normal_command_without_condition_does_not_register() {
     );
 }
 
-#[test]
-fn false_background_flag_alone_does_not_transition() {
+#[tokio::test]
+async fn false_background_flag_alone_does_not_transition() {
     let workspace = Workspace::new();
     let config = config();
     let context = context_without_approver(&workspace, &config);
     let tool = snap_core::tools::RunCommand;
 
-    let outcome = tool.execute(
-        &context,
-        &serde_json::json!({"command": STDOUT_COMMAND, BACKGROUND_KEY: false}),
-    );
+    let outcome = tool
+        .execute(
+            &context,
+            &serde_json::json!({"command": STDOUT_COMMAND, BACKGROUND_KEY: false}),
+        )
+        .await;
 
     assert!(
         workspace.background().is_empty(),
@@ -119,16 +127,20 @@ fn false_background_flag_alone_does_not_transition() {
     );
 }
 
-#[test]
-fn repeated_registration_keeps_entries_in_order() {
+#[tokio::test]
+async fn repeated_registration_keeps_entries_in_order() {
     let workspace = Workspace::new();
     let config = config_with_deadlines(1, 300);
     let approver = crate::materials::AlwaysApprove;
     let context = context_with_approver(&workspace, &config, &approver);
     let tool = snap_core::tools::RunCommand;
 
-    let first = tool.execute(&context, &serde_json::json!({"command": LONG_COMMAND}));
-    let second = tool.execute(&context, &serde_json::json!({"command": LONG_COMMAND}));
+    let first = tool
+        .execute(&context, &serde_json::json!({"command": LONG_COMMAND}))
+        .await;
+    let second = tool
+        .execute(&context, &serde_json::json!({"command": LONG_COMMAND}))
+        .await;
 
     assert!(
         first.to_string().contains(RUN_COMMAND_EXPIRED),

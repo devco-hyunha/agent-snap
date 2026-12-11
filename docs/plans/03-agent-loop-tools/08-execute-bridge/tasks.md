@@ -1,6 +1,6 @@
 # 03-8 작업 계획
 
-- 상태: 완료 (착수 승인 2026-12-04. 결정 47·48·49 반영. `parallel` 워커 스레드 구조로 r3·r4 구현, Windows·WSL 게이트 3종 통과. 독립 리뷰 r1 미달→지적 해소→r2 새 지적 3건→r3 PASS, 리뷰 기록 `docs/reviews/03/03-8-t2-r1-r3.md`. T3 구조 점검 표 산출→T4 잔여 R1~R6 해소 (R5 r1 정합 3건 Fast-track 해소). 작업 단위 종합 리뷰 PASS `docs/reviews/03/03-8-unit-r1.md`, 게이트 4종 Windows·WSL 통과. `feature/agent` 병합 완료 (2026-12-06))
+- 상태: 완료 (착수 승인 2026-12-04. 결정 47·48·49 반영. `parallel` 워커 스레드 구조로 r3·r4 구현, Windows·WSL 게이트 3종 통과. 독립 리뷰 r1 미달→지적 해소→r2 새 지적 3건→r3 PASS, 리뷰 기록 `docs/reviews/03/03-8-t2-r1-r3.md`. T3 구조 점검 표 산출→T4 잔여 R1~R6 해소 (R5 r1 정합 3건 Fast-track 해소). 작업 단위 종합 리뷰 PASS `docs/reviews/03/03-8-unit-r1.md`, 게이트 4종 Windows·WSL 통과. `feature/agent` 병합 완료 (2026-12-06). 잔여(승인 결합·`Tool::execute` async화)는 03-13의 T0으로 편입(결정 66))
 - 하네스 전달: T-파일 `읽을 파일`에 `harness/HARNESS.md`, `AGENTS.md`, `harness/PROJECT_RULES.md`, dev-principles 색인(`.claude/skills/dev-principles/SKILL.md`)을 넣는다.
 - 지정 잎(build·review): solid·dry·kiss-yagni·separation·naming·errors·security·testing·comments·workflow·constants-locale.
 - 작업 방식: 세부 작업 하나는 한 번 위임하고 한 번 코드 리뷰로 끝낸다.

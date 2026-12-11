@@ -23,6 +23,7 @@ use crate::tools::walk::walker;
 /// `list_dir` 도구. 트레이트 구현 하나당 파일 하나 규칙을 따름.
 pub struct ListDir;
 
+#[async_trait::async_trait]
 impl Tool for ListDir {
     fn name(&self) -> &str {
         "list_dir"
@@ -49,7 +50,7 @@ impl Tool for ListDir {
         self
     }
 
-    fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
+    async fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
         let root = match guarded_root(context, arguments) {
             Ok(root) => root,
             Err(outcome) => return outcome,

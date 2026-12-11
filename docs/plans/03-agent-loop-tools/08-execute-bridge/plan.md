@@ -75,7 +75,7 @@ spec.md의 AC 1~8을 정본으로 따른다. 승인 결합 AC는 결정 48로 �
 
 ## 잔여 (승인 결합·async 창구, 결정 48)
 
-- 스크립트 안 쓰기·명령 호출의 03-6 승인 future 결합과 반복문 내 게이트: 1차에서 허용 목록 봉인으로 막아 두고 잔여로 이관한다. 결합을 구현하려면 sync 도구 트레이트(`Tool::execute`)와 async 창구를 잇는 설계가 필요하고, `Tool::execute` async화를 전 작업 단위로 별도 계획에서 다룬다. 근거: `docs/DECISIONS.md` 결정 48, `docs/plans/03-agent-loop-tools/08-execute-bridge/spec.md`의 `## 승인 게이트 결합` 절.
+- 스크립트 안 쓰기·명령 호출의 03-6 승인 future 결합과 반복문 내 게이트: 1차에서 허용 목록 봉인으로 막아 두고 잔여로 이관한다. 결합을 구현하려면 sync 도구 트레이트(`Tool::execute`)와 async 창구를 잇는 설계가 필요하고, `Tool::execute` async화는 03-13의 T0으로 편입해 다룬다(결정 66). 설계는 결정 67로 확정했다가 **결정 68로 뒤집혔다**(트레이트 차원 `#[async_trait]` async 전환, 2026-12-10 사용자 결정). 진행: 03-13 T0(게이트 결합) 구현·검증·리뷰 PASS, T0b(트레이트 async 전환) 구현·보정 완료, 독립 리뷰 재리뷰에서 문서 정합 지적 3건 남음. 근거: `docs/DECISIONS.md` 결정 48·66·67·68, `docs/plans/03-agent-loop-tools/08-execute-bridge/spec.md`의 `## 승인 게이트 결합` 절, `docs/tasks/03/13-run-smoke/T0-execute-async.md`·`T0b-tool-async.md`.
 - 03-8 T2 r1: 구현 서브가 만든 적 없는 파일을 만든 것처럼 보고했다. 메인 실측으로 산출물 부재를 확인하고 r2에서 정정 위임했다. 근거: `docs/tasks/03/08-execute-bridge/T2-execute-bridge.md` 라운드 보고.
 
 ## 리스크

@@ -11,8 +11,8 @@ use crate::materials::approver;
 use crate::materials::config;
 use crate::materials::context_of;
 
-#[test]
-fn read_rejects_absolute_path_outside_working_folder() {
+#[tokio::test]
+async fn read_rejects_absolute_path_outside_working_folder() {
     let workspace = crate::materials::Workspace::new();
     let config = config();
     let approver = approver();
@@ -21,7 +21,9 @@ fn read_rejects_absolute_path_outside_working_folder() {
     let target = outside.join("outside.txt");
     std::fs::write(&target, "바깥 본문").expect("test writes outside file");
 
-    let outcome = ReadFile.execute(&context, &json!({"path": target.display().to_string()}));
+    let outcome = ReadFile
+        .execute(&context, &json!({"path": target.display().to_string()}))
+        .await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),
@@ -29,8 +31,8 @@ fn read_rejects_absolute_path_outside_working_folder() {
     );
 }
 
-#[test]
-fn write_rejects_absolute_path_outside_working_folder() {
+#[tokio::test]
+async fn write_rejects_absolute_path_outside_working_folder() {
     let workspace = crate::materials::Workspace::new();
     let config = config();
     let approver = approver();
@@ -41,10 +43,12 @@ fn write_rejects_absolute_path_outside_working_folder() {
         .expect("test reads parent folder")
         .join("absolute-write.txt");
 
-    let outcome = WriteFile.execute(
-        &context,
-        &json!({"path": target.display().to_string(), "content": "본문"}),
-    );
+    let outcome = WriteFile
+        .execute(
+            &context,
+            &json!({"path": target.display().to_string(), "content": "본문"}),
+        )
+        .await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),

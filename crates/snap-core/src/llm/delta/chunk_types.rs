@@ -23,6 +23,9 @@ pub struct ChunkDelta {
 
     /// 청크 최상위 `usage`에서 읽은 사용량. 없으면 없음.
     pub usage: Option<Usage>,
+
+    /// `choices[0].finish_reason` 문자열. 없으면 없음.
+    pub finish_reason: Option<String>,
 }
 
 /// 델타 필드의 문자열 값 상태.

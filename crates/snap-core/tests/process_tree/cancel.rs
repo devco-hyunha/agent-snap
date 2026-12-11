@@ -19,8 +19,8 @@ use crate::materials::Workspace;
 use crate::materials::config_with_deadline;
 use crate::materials::context_of_with_cancel;
 
-#[test]
-fn cancelled_run_leaves_no_child_or_grandchild() {
+#[tokio::test]
+async fn cancelled_run_leaves_no_child_or_grandchild() {
     let workspace = Workspace::new();
     let config = config_with_deadline(10);
     let approver = approver();
@@ -30,10 +30,12 @@ fn cancelled_run_leaves_no_child_or_grandchild() {
     let command = tree_command();
     let working_dir = workspace.dir().display().to_string();
 
-    let outcome = RunCommand.execute(
-        &context,
-        &json!({"command": command, "working_dir": working_dir}),
-    );
+    let outcome = RunCommand
+        .execute(
+            &context,
+            &json!({"command": command, "working_dir": working_dir}),
+        )
+        .await;
 
     // 손자가 마커를 쓸 시간까지 지켜봄. 취소로 트리가 끝났으면 마커는 생기지 않음.
     sleep(Duration::from_secs(10));

@@ -18,7 +18,12 @@ async fn approval_deadline_expiry_is_rejected() {
     let config = config_with_deadlines(600, 1);
     let approver = NoReply;
     let context = context_with_approver(&workspace, &config, &approver);
-    let action = command_action(LONG_COMMAND, &workspace.dir().display().to_string());
+    let action = command_action(
+        "run_command",
+        "command-run",
+        LONG_COMMAND,
+        &workspace.dir().display().to_string(),
+    );
 
     let approval = await_approval(
         context.async_approver,

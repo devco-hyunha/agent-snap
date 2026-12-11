@@ -14,8 +14,8 @@ use crate::materials::approver;
 use crate::materials::config;
 use crate::materials::context_of;
 
-#[test]
-fn read_rejects_symlink_pointing_outside_working_folder() {
+#[tokio::test]
+async fn read_rejects_symlink_pointing_outside_working_folder() {
     let workspace = crate::materials::Workspace::new();
     let outside = workspace
         .dir()
@@ -30,7 +30,9 @@ fn read_rejects_symlink_pointing_outside_working_folder() {
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = ReadFile.execute(&context, &json!({"path": "link.txt"}));
+    let outcome = ReadFile
+        .execute(&context, &json!({"path": "link.txt"}))
+        .await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),
@@ -38,8 +40,8 @@ fn read_rejects_symlink_pointing_outside_working_folder() {
     );
 }
 
-#[test]
-fn write_rejects_symlink_pointing_outside_working_folder() {
+#[tokio::test]
+async fn write_rejects_symlink_pointing_outside_working_folder() {
     let workspace = crate::materials::Workspace::new();
     let outside = workspace
         .dir()
@@ -57,10 +59,12 @@ fn write_rejects_symlink_pointing_outside_working_folder() {
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = WriteFile.execute(
-        &context,
-        &json!({"path": "write-link.txt", "content": "추가를 시도한 본문"}),
-    );
+    let outcome = WriteFile
+        .execute(
+            &context,
+            &json!({"path": "write-link.txt", "content": "추가를 시도한 본문"}),
+        )
+        .await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),

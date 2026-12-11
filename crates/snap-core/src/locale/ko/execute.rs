@@ -3,6 +3,18 @@
 /// 허용 목록 밖 도구 호출 거부 문구.
 pub const EXECUTE_TOOL_DENIED: &str = "허용되지 않은 도구 호출입니다";
 
+/// 승인 게이트를 통과하지 못한 스크립트 안 호출 거부 문구. 도구 이름과 승인 사유를 뒤에 붙임.
+pub const EXECUTE_APPROVAL_REJECTED: &str = "스크립트 안 도구 호출이 승인되지 않았습니다";
+
+/// 실행 창구용 스레드를 띄우지 못한 문구.
+pub const EXECUTE_RUNNER_THREAD_FAILED: &str = "실행용 스레드를 시작할 수 없습니다";
+
+/// 실행 창구 스레드의 결과를 회수하지 못한 문구.
+pub const EXECUTE_RUNNER_REPLY_FAILED: &str = "실행 결과를 회수할 수 없습니다";
+
+/// 승인할 도구를 등록 목록에서 찾지 못한 문구.
+pub const EXECUTE_APPROVAL_TOOL_MISSING: &str = "승인할 도구를 등록 목록에서 찾을 수 없습니다";
+
 /// 스크립트 인자 결손·빈 값 문구.
 pub const EXECUTE_EMPTY_SCRIPT: &str = "스크립트 문자열이 없습니다";
 
