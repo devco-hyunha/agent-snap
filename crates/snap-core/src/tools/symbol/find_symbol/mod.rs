@@ -17,6 +17,7 @@ use crate::tools::symbol::find_symbol::run::find_symbol_outcome;
 /// `find_symbol` 도구. 트레이트 구현 하나당 파일 하나 규칙을 따름.
 pub struct FindSymbol;
 
+#[async_trait::async_trait]
 impl Tool for FindSymbol {
     fn name(&self) -> &str {
         "find_symbol"
@@ -46,7 +47,7 @@ impl Tool for FindSymbol {
         self
     }
 
-    fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
+    async fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
         find_symbol_outcome(context, arguments)
     }
 }

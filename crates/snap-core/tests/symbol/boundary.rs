@@ -14,15 +14,17 @@ use crate::materials::Workspace;
 use crate::materials::config;
 
 /// 작업 폴더 밖 경로는 읽기 도구도 거부.
-#[test]
-fn read_rejects_path_outside_working_dir() {
+#[tokio::test]
+async fn read_rejects_path_outside_working_dir() {
     let workspace = Workspace::new();
     let tool = FindSymbol;
 
-    let outcome = tool.execute(
-        &workspace.context(&config()),
-        &json!({"path": "../outside.rs", "symbol": "helper"}),
-    );
+    let outcome = tool
+        .execute(
+            &workspace.context(&config()),
+            &json!({"path": "../outside.rs", "symbol": "helper"}),
+        )
+        .await;
 
     assert!(
         outcome.to_string().contains(GUARD_OUTSIDE_WORKING),
@@ -31,16 +33,18 @@ fn read_rejects_path_outside_working_dir() {
 }
 
 /// 차단 파일(`.env` 계열)은 읽기 도구도 거부.
-#[test]
-fn read_rejects_blocked_secret_file() {
+#[tokio::test]
+async fn read_rejects_blocked_secret_file() {
     let workspace = Workspace::new();
     let secret = workspace.file(".env", "TOKEN=value");
     let tool = FindSymbol;
 
-    let outcome = tool.execute(
-        &workspace.context(&config()),
-        &json!({"path": secret.display().to_string(), "symbol": "TOKEN"}),
-    );
+    let outcome = tool
+        .execute(
+            &workspace.context(&config()),
+            &json!({"path": secret.display().to_string(), "symbol": "TOKEN"}),
+        )
+        .await;
 
     assert!(
         outcome.to_string().contains(GUARD_SECRET_FILE),
@@ -49,15 +53,17 @@ fn read_rejects_blocked_secret_file() {
 }
 
 /// 쓰기 도구는 작업 폴더 밖 경로도 거부.
-#[test]
-fn write_rejects_path_outside_working_dir() {
+#[tokio::test]
+async fn write_rejects_path_outside_working_dir() {
     let workspace = Workspace::new();
     let tool = snap_core::tools::RenameSymbol;
 
-    let outcome = tool.execute(
-        &workspace.context(&config()),
-        &json!({"path": "../outside.py", "symbol": "old", "new_name": "new"}),
-    );
+    let outcome = tool
+        .execute(
+            &workspace.context(&config()),
+            &json!({"path": "../outside.py", "symbol": "old", "new_name": "new"}),
+        )
+        .await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),
@@ -70,20 +76,22 @@ fn write_rejects_path_outside_working_dir() {
 }
 
 /// 쓰기 도구는 차단 파일도 거부.
-#[test]
-fn write_rejects_blocked_secret_file() {
+#[tokio::test]
+async fn write_rejects_blocked_secret_file() {
     let workspace = Workspace::new();
     let secret = workspace.file(".env", "TOKEN=value");
     let tool = ReplaceSymbol;
 
-    let outcome = tool.execute(
-        &workspace.context(&config()),
-        &json!({
-            "path": secret.display().to_string(),
-            "symbol": "TOKEN",
-            "replacement": "other",
-        }),
-    );
+    let outcome = tool
+        .execute(
+            &workspace.context(&config()),
+            &json!({
+                "path": secret.display().to_string(),
+                "symbol": "TOKEN",
+                "replacement": "other",
+            }),
+        )
+        .await;
 
     assert!(
         outcome.to_string().contains(GUARD_SECRET_FILE),

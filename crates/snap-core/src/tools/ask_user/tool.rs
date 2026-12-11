@@ -19,6 +19,7 @@ use crate::tools::support::texts::missing_argument_failure;
 /// `ask_user` 도구. 트레이트 구현 하나당 파일 하나 규칙을 따름.
 pub struct AskUser;
 
+#[async_trait::async_trait]
 impl Tool for AskUser {
     fn name(&self) -> &str {
         ASK_USER_TOOL_NAME
@@ -46,7 +47,7 @@ impl Tool for AskUser {
         self
     }
 
-    fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
+    async fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
         let Some(question) = read_question(arguments) else {
             return missing_argument_failure(QUESTION_KEY);
         };

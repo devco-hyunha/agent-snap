@@ -1,6 +1,6 @@
 //! 자격 파일을 읽고 해석함.
 
-use std::fs::read_to_string;
+use std::fs::read;
 use std::path::Path;
 
 use serde_json::Map;
@@ -9,18 +9,23 @@ use serde_json::Value;
 use crate::config::credentials::error::CredentialsError;
 use crate::config::credentials::shape::api_keys_from_value;
 use crate::consts::defaults::CREDENTIALS_FILE_NAME;
+use crate::jsonc::decode_bytes;
 use crate::jsonc::parse_jsonc;
 
-/// 자격 파일을 읽음. 없으면 `MissingFile`.
+/// 자격 파일을 바이트로 읽어 인코딩별로 연 뒤 해석. 없으면 `MissingFile`.
 pub fn read_credentials(config_dir: &Path) -> Result<Map<String, Value>, CredentialsError> {
     let path = credentials_path(config_dir);
-    let text = read_to_string(&path).map_err(|e| match e.kind() {
+    let bytes = read(&path).map_err(|e| match e.kind() {
         std::io::ErrorKind::NotFound => CredentialsError::MissingFile {
             path: path.display().to_string(),
         },
         _ => CredentialsError::ReadFailed {
             path: path.display().to_string(),
         },
+    })?;
+    let text = decode_bytes(&bytes).map_err(|e| CredentialsError::EncodingFailed {
+        path: path.display().to_string(),
+        encoding: e.encoding.label(),
     })?;
     credentials_from_str(&text, &path)
 }

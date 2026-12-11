@@ -2,7 +2,7 @@
 
 /// 시스템 프롬프트 규범 본문. AGENTS.md 원문 앞에 붙임.
 pub const SYSTEM_NORMS: &str =
-    "너는 코딩 과제 수행 에이전트다. 주어진 도구만 쓰고, 마지막에는 최종 답을 한 문장으로 남긴다.";
+    "너는 코딩 과제 수행 에이전트야. 주어진 도구만 써라. 마지막에 최종 답을 한 문장으로 남겨라.";
 
 /// AGENTS.md 원문을 붙일 때 쓰는 구분 문구.
 pub const SYSTEM_PROJECT_RULES_MARK: &str = "프로젝트 지시";
@@ -29,7 +29,7 @@ pub const TOOL_APPROVAL_REJECTED: &str = "도구 실행이 승인되지 않았�
 pub const TOOL_UNSUPPORTED: &str = "이 서버는 도구를 지원하지 않습니다";
 
 /// 글자 형식 지시문 앞머리. "JSON" 글자를 명시함.
-pub const TEXT_PROTOCOL_GUIDE: &str = "도구를 쓰려면 아래 목록에서 골라 호출 JSON 한 개만 답하세요. 다른 글자나 설명은 붙이지 않습니다. 형식은 {\"tool\": 도구이름, \"params\": {인자}}입니다";
+pub const TEXT_PROTOCOL_GUIDE: &str = "도구를 쓰려면 아래 목록에서 골라. 호출 JSON 한 개만 답해. 다른 글자나 설명은 붙이지 마. 형식은 {\"tool\": 도구이름, \"params\": {인자}}";
 
 /// 글자 형식 지시문의 호출 예시 안내 줄.
 pub const TEXT_PROTOCOL_EXAMPLE_MARK: &str = "호출 예시 JSON";

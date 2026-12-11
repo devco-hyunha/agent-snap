@@ -11,21 +11,23 @@ use crate::materials::Workspace;
 use crate::materials::config;
 use crate::materials::context_without_approver;
 
-#[test]
-fn allows_working_dir_inside_working_folder() {
+#[tokio::test]
+async fn allows_working_dir_inside_working_folder() {
     let workspace = Workspace::new();
     let config = config();
     let context = context_without_approver(&workspace, &config);
     let nested = workspace.dir().join("nested");
     std::fs::create_dir_all(&nested).expect("test creates nested folder");
 
-    let outcome = RunCommand.execute(
-        &context,
-        &json!({
-            "command": STDOUT_COMMAND,
-            "working_dir": "nested",
-        }),
-    );
+    let outcome = RunCommand
+        .execute(
+            &context,
+            &json!({
+                "command": STDOUT_COMMAND,
+                "working_dir": "nested",
+            }),
+        )
+        .await;
 
     assert!(
         matches!(outcome, ToolOutcome::Success { .. }),

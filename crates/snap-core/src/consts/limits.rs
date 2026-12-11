@@ -3,7 +3,7 @@
 use crate::consts::read::READ_MAX_BYTES;
 
 /// 허용 `http` 키. 이 목록 밖은 모르는 키로 거부.
-pub const ALLOWED_HTTP_KEYS: [&str; 7] = [
+pub const ALLOWED_HTTP_KEYS: [&str; 9] = [
     "retries",
     "backoff_min",
     "backoff_max",
@@ -11,6 +11,8 @@ pub const ALLOWED_HTTP_KEYS: [&str; 7] = [
     "connect_seconds",
     "header_wait_seconds",
     "stream_idle_seconds",
+    "health_wait_seconds",
+    "health_poll_seconds",
 ];
 
 /// `extra`에 둘 수 없는 예약 키. 요청 본문이 정하는 칸.

@@ -19,16 +19,28 @@ pub fn parse_chunk(payload: &str) -> Result<ChunkDelta, ChunkError> {
     Ok(chunk_delta_of(&value))
 }
 
-/// `delta` 객체와 최상위 `usage`를 함께 뽑은 필드 묶음.
+/// `choices[0]` 객체에서 `delta`·`finish_reason`을 뽑고 최상위 `usage`를 함께 읽음.
 pub fn chunk_delta_of(value: &Value) -> ChunkDelta {
     let usage = usage_of(value);
-    let Some(delta) = delta_object(value) else {
+    let Some(choice) = choice_object(value) else {
         return ChunkDelta {
             content: FieldText::Missing,
             reasoning: Vec::new(),
             tool_calls: Vec::new(),
             unknown_fields: BTreeMap::new(),
             usage,
+            finish_reason: None,
+        };
+    };
+    let finish_reason = finish_reason(choice);
+    let Some(delta) = delta_of(choice) else {
+        return ChunkDelta {
+            content: FieldText::Missing,
+            reasoning: Vec::new(),
+            tool_calls: Vec::new(),
+            unknown_fields: BTreeMap::new(),
+            usage,
+            finish_reason,
         };
     };
     let content = field_text(delta, "content");
@@ -44,13 +56,23 @@ pub fn chunk_delta_of(value: &Value) -> ChunkDelta {
         tool_calls,
         unknown_fields,
         usage,
+        finish_reason,
     }
 }
 
-/// 최상위 객체의 `choices[0].delta` 객체.
-fn delta_object(value: &Value) -> Option<&serde_json::Map<String, Value>> {
-    let choice = value.get("choices")?.as_array()?.first()?;
+/// 최상위 객체의 `choices[0]` 객체.
+fn choice_object(value: &Value) -> Option<&serde_json::Map<String, Value>> {
+    value.get("choices")?.as_array()?.first()?.as_object()
+}
+
+/// 선택 객체의 `delta` 객체.
+fn delta_of(choice: &serde_json::Map<String, Value>) -> Option<&serde_json::Map<String, Value>> {
     choice.get("delta")?.as_object()
+}
+
+/// 선택 객체의 `finish_reason` 문자열. 없으면 없음.
+fn finish_reason(choice: &serde_json::Map<String, Value>) -> Option<String> {
+    choice.get("finish_reason")?.as_str().map(str::to_owned)
 }
 
 /// 필드 하나를 문자열 값 상태로 읽음.

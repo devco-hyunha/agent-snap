@@ -10,8 +10,8 @@ use crate::materials::approver;
 use crate::materials::config;
 use crate::materials::context_of;
 
-#[test]
-fn glob_skips_blocked_files() {
+#[tokio::test]
+async fn glob_skips_blocked_files() {
     let workspace = crate::materials::Workspace::new();
     workspace.write_file("keep.jsonc", "{}");
     workspace.write_file("snap.jsonc", "{}");
@@ -20,7 +20,9 @@ fn glob_skips_blocked_files() {
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = GlobPaths.execute(&context, &json!({"pattern": "*.jsonc"}));
+    let outcome = GlobPaths
+        .execute(&context, &json!({"pattern": "*.jsonc"}))
+        .await;
 
     let ToolOutcome::Success { content } = &outcome else {
         panic!("test matches pattern: {outcome}");

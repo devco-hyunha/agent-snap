@@ -19,15 +19,17 @@ fn notice_has_no_path(reason: &str, path_name: &str) -> bool {
     !reason.contains(path_name)
 }
 
-#[test]
-fn read_block_notice_omits_path_for_secret_file() {
+#[tokio::test]
+async fn read_block_notice_omits_path_for_secret_file() {
     let workspace = crate::materials::Workspace::new();
     workspace.write_file("nested/credentials.jsonc", r#"{ "api_keys": {} }"#);
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = ReadFile.execute(&context, &json!({"path": "nested/credentials.jsonc"}));
+    let outcome = ReadFile
+        .execute(&context, &json!({"path": "nested/credentials.jsonc"}))
+        .await;
 
     let ToolOutcome::Failure { reason } = &outcome else {
         panic!("test rejects blocked file: {outcome}");
@@ -42,8 +44,8 @@ fn read_block_notice_omits_path_for_secret_file() {
     );
 }
 
-#[test]
-fn write_block_notice_omits_path_for_outside_folder() {
+#[tokio::test]
+async fn write_block_notice_omits_path_for_outside_folder() {
     let workspace = crate::materials::Workspace::new();
     let outside = workspace
         .dir()
@@ -54,10 +56,12 @@ fn write_block_notice_omits_path_for_outside_folder() {
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = WriteFile.execute(
-        &context,
-        &json!({"path": outside.display().to_string(), "content": "{}"}),
-    );
+    let outcome = WriteFile
+        .execute(
+            &context,
+            &json!({"path": outside.display().to_string(), "content": "{}"}),
+        )
+        .await;
 
     let ToolOutcome::Failure { reason } = &outcome else {
         panic!("test rejects outside path: {outcome}");
@@ -72,8 +76,8 @@ fn write_block_notice_omits_path_for_outside_folder() {
     );
 }
 
-#[test]
-fn list_block_notice_omits_path_for_outside_folder() {
+#[tokio::test]
+async fn list_block_notice_omits_path_for_outside_folder() {
     let workspace = crate::materials::Workspace::new();
     let outside = workspace
         .dir()
@@ -84,7 +88,9 @@ fn list_block_notice_omits_path_for_outside_folder() {
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = ListDir.execute(&context, &json!({"path": outside.display().to_string()}));
+    let outcome = ListDir
+        .execute(&context, &json!({"path": outside.display().to_string()}))
+        .await;
 
     let ToolOutcome::Failure { reason } = &outcome else {
         panic!("test rejects outside root: {outcome}");

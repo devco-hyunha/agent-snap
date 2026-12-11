@@ -12,7 +12,7 @@ use snap_core::tools::command_action;
 async fn missing_approver_is_missing() {
     let approval = await_approval(
         None,
-        command_action("echo none", "dir"),
+        command_action("run_command", "command-run", "echo none", "dir"),
         Duration::from_secs(300),
         CancellationToken::new(),
     )

@@ -10,8 +10,8 @@ use crate::materials::approver;
 use crate::materials::config;
 use crate::materials::context_of;
 
-#[test]
-fn read_rejects_credentials_file_in_config_folder() {
+#[tokio::test]
+async fn read_rejects_credentials_file_in_config_folder() {
     let workspace = crate::materials::Workspace::new();
     workspace.write_config_file("credentials.jsonc", r#"{ "api_keys": {} }"#);
     let config = config();
@@ -21,7 +21,7 @@ fn read_rejects_credentials_file_in_config_folder() {
     let outcome = ReadFile.execute(
         &context,
         &json!({"path": workspace.config_dir().join("credentials.jsonc").display().to_string()}),
-    );
+    ).await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),
@@ -29,15 +29,17 @@ fn read_rejects_credentials_file_in_config_folder() {
     );
 }
 
-#[test]
-fn read_rejects_snap_file_in_working_folder() {
+#[tokio::test]
+async fn read_rejects_snap_file_in_working_folder() {
     let workspace = crate::materials::Workspace::new();
     workspace.write_file("snap.jsonc", "{}");
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = ReadFile.execute(&context, &json!({"path": "snap.jsonc"}));
+    let outcome = ReadFile
+        .execute(&context, &json!({"path": "snap.jsonc"}))
+        .await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),
@@ -45,15 +47,17 @@ fn read_rejects_snap_file_in_working_folder() {
     );
 }
 
-#[test]
-fn read_rejects_credentials_file_in_working_subfolder() {
+#[tokio::test]
+async fn read_rejects_credentials_file_in_working_subfolder() {
     let workspace = crate::materials::Workspace::new();
     workspace.write_file("nested/credentials.jsonc", r#"{ "api_keys": {} }"#);
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = ReadFile.execute(&context, &json!({"path": "nested/credentials.jsonc"}));
+    let outcome = ReadFile
+        .execute(&context, &json!({"path": "nested/credentials.jsonc"}))
+        .await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),

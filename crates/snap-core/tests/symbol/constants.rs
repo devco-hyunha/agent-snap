@@ -11,8 +11,8 @@ use crate::materials::Workspace;
 use crate::materials::config;
 
 /// 기본 최소 심각도 1(오류): 가장 강한 진단을 놓치지 않음 확인.
-#[test]
-fn default_min_severity_is_the_strongest_level() {
+#[tokio::test]
+async fn default_min_severity_is_the_strongest_level() {
     assert_eq!(
         SYMBOL_DEFAULT_MIN_SEVERITY, 1,
         "default min severity is the strongest level"
@@ -20,16 +20,18 @@ fn default_min_severity_is_the_strongest_level() {
 }
 
 /// 정규식 특수 문자만 있는 이름: 조용한 빈 결과가 아니라 실패로 표시됨.
-#[test]
-fn metacharacter_name_fails_loudly_instead_of_empty_result() {
+#[tokio::test]
+async fn metacharacter_name_fails_loudly_instead_of_empty_result() {
     let workspace = Workspace::new();
     let file = workspace.file("notes.md", "plain text only\n");
     let tool = FindRefs;
 
-    let outcome = tool.execute(
-        &workspace.context(&config()),
-        &json!({"path": file.display().to_string(), "symbol": "..."}),
-    );
+    let outcome = tool
+        .execute(
+            &workspace.context(&config()),
+            &json!({"path": file.display().to_string(), "symbol": "..."}),
+        )
+        .await;
 
     let text = outcome.to_string();
     assert!(

@@ -20,4 +20,5 @@ pub mod search_web;
 pub mod spawn;
 pub mod status;
 pub mod symbol;
+pub mod tools;
 pub mod web;

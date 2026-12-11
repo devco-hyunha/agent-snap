@@ -29,9 +29,9 @@ use crate::materials::config;
 #[cfg(windows)]
 use crate::materials::context_of;
 
-#[test]
+#[tokio::test]
 #[cfg(windows)]
-fn spawned_drop_leaves_no_grandchild_behind() {
+async fn spawned_drop_leaves_no_grandchild_behind() {
     let workspace = Workspace::new();
     let config = config();
     let approver = approver();
@@ -39,10 +39,12 @@ fn spawned_drop_leaves_no_grandchild_behind() {
     let command = child_command();
     let working_dir = workspace.dir().display().to_string();
 
-    let outcome = RunCommand.execute(
-        &context,
-        &json!({"command": command, "working_dir": working_dir}),
-    );
+    let outcome = RunCommand
+        .execute(
+            &context,
+            &json!({"command": command, "working_dir": working_dir}),
+        )
+        .await;
 
     // 손자가 마커를 쓸 시간까지 관찰. 드롭으로 Job Object가 닫히면 마커는 미생성.
     sleep(Duration::from_secs(10));
@@ -54,9 +56,9 @@ fn spawned_drop_leaves_no_grandchild_behind() {
 }
 
 /// 유닉스: 드롭에서 그룹 시그널 미전달. Linux 프로그램 종료 정리는 별도 계획 이관.
-#[test]
 #[cfg(all(unix, not(windows)))]
-fn unix_drop_path_is_out_of_scope() {
+#[tokio::test]
+async fn unix_drop_path_is_out_of_scope() {
     // 셸을 거둔 뒤 pid가 재사용될 수 있어 드롭에서 시그널 미전달.
     let scope_outside = true;
     assert!(

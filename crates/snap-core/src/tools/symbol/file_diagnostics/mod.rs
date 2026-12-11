@@ -18,6 +18,7 @@ use crate::tools::symbol::file_diagnostics::run::file_diagnostics_outcome;
 /// `file_diagnostics` 도구. 트레이트 구현 하나당 파일 하나 규칙을 따름.
 pub struct FileDiagnostics;
 
+#[async_trait::async_trait]
 impl Tool for FileDiagnostics {
     fn name(&self) -> &str {
         "file_diagnostics"
@@ -47,7 +48,7 @@ impl Tool for FileDiagnostics {
         self
     }
 
-    fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
+    async fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
         file_diagnostics_outcome(context, arguments)
     }
 }

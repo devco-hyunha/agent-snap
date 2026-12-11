@@ -10,19 +10,21 @@ use crate::materials::Workspace;
 use crate::materials::config;
 
 /// `ts` 파일은 TypeScript 파서로 심볼을 잡음.
-#[test]
-fn ts_file_is_parsed_with_typescript_parser() {
+#[tokio::test]
+async fn ts_file_is_parsed_with_typescript_parser() {
     let workspace = Workspace::new();
     let file = workspace.file(
-        "sample다.",
+        "sample.ts",
         "function helperFn(): number {\n    return 1;\n}\n",
     );
     let tool = FindRefs;
 
-    let outcome = tool.execute(
-        &workspace.context(&config()),
-        &json!({"path": file.display().to_string(), "symbol": "helperFn"}),
-    );
+    let outcome = tool
+        .execute(
+            &workspace.context(&config()),
+            &json!({"path": file.display().to_string(), "symbol": "helperFn"}),
+        )
+        .await;
 
     let text = outcome.to_string();
     assert!(
@@ -33,19 +35,21 @@ fn ts_file_is_parsed_with_typescript_parser() {
 }
 
 /// `tsx` 파일은 TSX 파서로 심볼을 잡음.
-#[test]
-fn tsx_file_is_parsed_with_tsx_parser() {
+#[tokio::test]
+async fn tsx_file_is_parsed_with_tsx_parser() {
     let workspace = Workspace::new();
     let file = workspace.file(
-        "widget다.x",
+        "widget.tsx",
         "function Widget(): number {\n    return 2;\n}\n",
     );
     let tool = FindRefs;
 
-    let outcome = tool.execute(
-        &workspace.context(&config()),
-        &json!({"path": file.display().to_string(), "symbol": "Widget"}),
-    );
+    let outcome = tool
+        .execute(
+            &workspace.context(&config()),
+            &json!({"path": file.display().to_string(), "symbol": "Widget"}),
+        )
+        .await;
 
     let text = outcome.to_string();
     assert!(
@@ -56,16 +60,18 @@ fn tsx_file_is_parsed_with_tsx_parser() {
 }
 
 /// `rb` 파일은 Ruby 파서로 심볼을 잡음.
-#[test]
-fn rb_file_is_parsed_with_ruby_parser() {
+#[tokio::test]
+async fn rb_file_is_parsed_with_ruby_parser() {
     let workspace = Workspace::new();
     let file = workspace.file("sample.rb", "def helper_fn\n    1\nend\n");
     let tool = FindRefs;
 
-    let outcome = tool.execute(
-        &workspace.context(&config()),
-        &json!({"path": file.display().to_string(), "symbol": "helper_fn"}),
-    );
+    let outcome = tool
+        .execute(
+            &workspace.context(&config()),
+            &json!({"path": file.display().to_string(), "symbol": "helper_fn"}),
+        )
+        .await;
 
     let text = outcome.to_string();
     assert!(
@@ -76,16 +82,18 @@ fn rb_file_is_parsed_with_ruby_parser() {
 }
 
 /// 파서 없는 언어의 `file_symbols`는 폴백 표시로 답함(대조군).
-#[test]
-fn overview_of_supported_language_is_not_marked_as_fallback() {
+#[tokio::test]
+async fn overview_of_supported_language_is_not_marked_as_fallback() {
     let workspace = Workspace::new();
     let file = workspace.file("sample.py", "def helper_fn():\n    pass\n");
     let tool = FileSymbols;
 
-    let outcome = tool.execute(
-        &workspace.context(&config()),
-        &json!({"path": file.display().to_string()}),
-    );
+    let outcome = tool
+        .execute(
+            &workspace.context(&config()),
+            &json!({"path": file.display().to_string()}),
+        )
+        .await;
 
     let text = outcome.to_string();
     assert!(

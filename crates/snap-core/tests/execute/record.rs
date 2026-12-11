@@ -67,8 +67,8 @@ fn call_log_summary_cuts_to_200_chars() {
     );
 }
 
-#[test]
-fn tool_records_script_calls_in_execute_format() {
+#[tokio::test]
+async fn tool_records_script_calls_in_execute_format() {
     let dir = materials::working_dir_with_file("note.txt", "hello\n");
     let tool = ExecuteScript::new(crate::tools::read_only_registry());
     let config = materials::config();
@@ -78,7 +78,7 @@ fn tool_records_script_calls_in_execute_format() {
     let script =
         r#"call("list_dir", {path: ""}); call("glob", {pattern: "**/note.txt", path: ""}); "ok";"#;
 
-    let _ = tool.execute(&context, &json!({"script": script}));
+    let _ = tool.execute(&context, &json!({"script": script})).await;
     let lines = tool.call_lines();
 
     assert_eq!(lines.len(), 2, "two script calls recorded");

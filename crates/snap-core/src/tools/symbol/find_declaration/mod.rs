@@ -16,6 +16,7 @@ use crate::tools::symbol::find_declaration::run::find_declaration_outcome;
 /// `find_declaration` 도구. 트레이트 구현 하나당 파일 하나 규칙을 따름.
 pub struct FindDeclaration;
 
+#[async_trait::async_trait]
 impl Tool for FindDeclaration {
     fn name(&self) -> &str {
         "find_declaration"
@@ -44,7 +45,7 @@ impl Tool for FindDeclaration {
         self
     }
 
-    fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
+    async fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
         find_declaration_outcome(context, arguments)
     }
 }

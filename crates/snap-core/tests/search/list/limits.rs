@@ -15,8 +15,8 @@ use crate::materials::context_of;
 /// 상한을 넘긴 항목 수를 안내에 붙이는지 확인하는 시험.
 ///
 /// 결과 본문은 글자 상한으로 잘릴 수 있어 앞부분만 보는 잘림 결과도 함께 허용함.
-#[test]
-fn list_dir_states_omitted_count_over_entry_limit() {
+#[tokio::test]
+async fn list_dir_states_omitted_count_over_entry_limit() {
     let over_limit = LIST_MAX_ENTRIES + 5;
     let workspace = Workspace::new();
     for index in 0..over_limit {
@@ -26,7 +26,7 @@ fn list_dir_states_omitted_count_over_entry_limit() {
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = ListDir.execute(&context, &json!({}));
+    let outcome = ListDir.execute(&context, &json!({})).await;
 
     let content = match &outcome {
         ToolOutcome::Success { content } => content.as_str(),

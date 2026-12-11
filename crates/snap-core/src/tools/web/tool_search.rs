@@ -41,6 +41,7 @@ impl WebSearch {
     }
 }
 
+#[async_trait::async_trait]
 impl Tool for WebSearch {
     fn name(&self) -> &str {
         WEB_SEARCH_TOOL_NAME
@@ -69,7 +70,7 @@ impl Tool for WebSearch {
         self
     }
 
-    fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
+    async fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
         let Some(query) = arguments.get(QUERY_KEY).and_then(Value::as_str) else {
             return missing_argument_failure(QUERY_KEY);
         };
@@ -81,6 +82,6 @@ impl Tool for WebSearch {
         if self.limit.exceed() {
             return failure(WEB_SEARCH_LIMIT_EXCEEDED.to_owned());
         }
-        search::run_search(context, query.trim(), max_results)
+        search::run_search(context, query.trim(), max_results).await
     }
 }

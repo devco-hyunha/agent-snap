@@ -11,8 +11,8 @@ use crate::materials::approver;
 use crate::materials::config;
 use crate::materials::context_of;
 
-#[test]
-fn list_dir_states_item_count_and_excluded_note() {
+#[tokio::test]
+async fn list_dir_states_item_count_and_excluded_note() {
     let workspace = Workspace::new();
     workspace.write_file("a.txt", "본문");
     workspace.write_file("b.txt", "본문");
@@ -20,7 +20,7 @@ fn list_dir_states_item_count_and_excluded_note() {
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = ListDir.execute(&context, &json!({}));
+    let outcome = ListDir.execute(&context, &json!({})).await;
 
     let ToolOutcome::Success { content } = &outcome else {
         panic!("test lists folder");
@@ -36,14 +36,14 @@ fn list_dir_states_item_count_and_excluded_note() {
     );
 }
 
-#[test]
-fn list_dir_answers_failure_for_missing_folder() {
+#[tokio::test]
+async fn list_dir_answers_failure_for_missing_folder() {
     let workspace = Workspace::new();
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = ListDir.execute(&context, &json!({"path": "missing"}));
+    let outcome = ListDir.execute(&context, &json!({"path": "missing"})).await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),

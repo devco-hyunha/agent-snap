@@ -1,16 +1,16 @@
 //! 웹 읽기 도구 모의 서버 조립.
 //!
-//! 웹 도구는 동기 실행이라 도구를 부르는 쪽은 별도 런타임이 없다. 모의 서버는
-//! 다른 스레드 런타임에서 띄워야 도구가 자기 런타임으로 다시 부를 수 있다.
+//! 웹 도구는 동기 실행이라 도구를 부르는 쪽은 별도 런타임이 없음. 모의 서버는
+//! 다른 스레드 런타임에서 띄워야 도구가 자기 런타임으로 다시 부름.
 //!
 //! 모의 서버 기본 스크립트는 콘텐츠 타입을 정하지 않으면 `text/event-stream`을 붙이므로,
-//! 웹 시험은 콘텐츠 타입을 항상 명시한다. 없는 경우를 의도할 때는 빈 값을 넘긴다(헤더 미전송).
+//! 웹 시험은 콘텐츠 타입을 항상 명시. 없는 경우를 의도할 때는 빈 값을 넘김(헤더 미전송).
 
 use crate::server::MockServer;
 
 /// 모의 서버를 띄우고 스크립트를 하나 추가함.
 ///
-/// `content_type`이 `None`이면 빈 값을 실어 콘텐츠 타입 헤더 없이 나간다.
+/// `content_type`이 `None`이면 빈 값을 실어 콘텐츠 타입 헤더 없이 나감.
 #[allow(clippy::expect_used)]
 async fn server_with(body: &[u8], content_type: Option<&str>) -> MockServer {
     let server = MockServer::start().await.expect("test starts mock server");
@@ -23,7 +23,7 @@ async fn server_with(body: &[u8], content_type: Option<&str>) -> MockServer {
 
 /// 웹 도구 실행용 모의 서버를 별도 스레드 런타임에서 띄움.
 ///
-/// 도구가 동기 실행이라 도구를 부르는 쪽 런타임과 모의 서버 런타임은 따로여야 한다.
+/// 도구가 동기 실행이라 도구 호출 런타임과 모의 서버 런타임은 분리됨.
 /// 모의 서버는 스레드가 끝나도 살아 있어야 하므로 런타임도 함께 들고 있음.
 #[allow(clippy::expect_used)]
 pub fn server_with_sync(body: Vec<u8>, content_type: Option<String>) -> MockHandle {
@@ -66,8 +66,8 @@ impl MockHandle {
     }
 }
 
-/// 비동기 컨텍스트에서는 런타임을 그대로 드롭할 수 없다.
-/// 그래서 드롭 대신 런타임을 버리는 전용 끝내기를 쓴다(스레드는 스스로 마감).
+/// 비동기 컨텍스트에서는 런타임을 그대로 드롭 불가.
+/// 그래서 드롭 대신 런타임을 버리는 전용 끝내기를 씀(스레드는 스스로 마감).
 impl Drop for MockHandle {
     fn drop(&mut self) {
         let _ = self.runtime.take().map(|runtime| {

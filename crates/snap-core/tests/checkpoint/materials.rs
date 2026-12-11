@@ -73,7 +73,7 @@ impl CheckpointMaterials {
     }
 
     /// 그림자 저장소가 실제로 생기는 "전역 기준 폴더" 경로.
-    /// 제품에서 이 자리가 사용자 홈 아래 전역 경로이고, 시험은 임시 폴더다.
+    /// 제품에서는 사용자 홈 아래 전역 경로, 시험에서는 임시 폴더.
     #[must_use]
     pub fn global_root(&self) -> std::path::PathBuf {
         snap_core::config::checkpoint_paths::global_root_in(&self.config_dir)

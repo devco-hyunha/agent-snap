@@ -8,15 +8,17 @@ use crate::materials::Workspace;
 use crate::materials::config_with_deadlines;
 use crate::materials::context_with_approver;
 
-#[test]
-fn run_deadline_expiry_shows_background_transition_mark() {
+#[tokio::test]
+async fn run_deadline_expiry_shows_background_transition_mark() {
     let workspace = Workspace::new();
     let config = config_with_deadlines(1, 300);
     let approver = crate::materials::AlwaysApprove;
     let context = context_with_approver(&workspace, &config, &approver);
     let tool = snap_core::tools::RunCommand;
 
-    let outcome = tool.execute(&context, &serde_json::json!({"command": LONG_COMMAND}));
+    let outcome = tool
+        .execute(&context, &serde_json::json!({"command": LONG_COMMAND}))
+        .await;
     let text = outcome.to_string();
 
     assert!(

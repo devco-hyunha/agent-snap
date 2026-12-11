@@ -10,14 +10,16 @@ use crate::materials::approver;
 use crate::materials::config;
 use crate::materials::context_of;
 
-#[test]
-fn write_rejects_env_file_in_working_folder() {
+#[tokio::test]
+async fn write_rejects_env_file_in_working_folder() {
     let workspace = crate::materials::Workspace::new();
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = WriteFile.execute(&context, &json!({"path": ".env", "content": "SECRET=1"}));
+    let outcome = WriteFile
+        .execute(&context, &json!({"path": ".env", "content": "SECRET=1"}))
+        .await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),
@@ -26,18 +28,20 @@ fn write_rejects_env_file_in_working_folder() {
     assert!(!workspace.dir().join(".env").exists(), "no file is created");
 }
 
-#[test]
-fn write_rejects_env_prefix_variant_in_working_folder() {
+#[tokio::test]
+async fn write_rejects_env_prefix_variant_in_working_folder() {
     let workspace = crate::materials::Workspace::new();
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
     let target = workspace.dir().join(".env.local");
 
-    let outcome = WriteFile.execute(
-        &context,
-        &json!({"path": ".env.local", "content": "SECRET=1"}),
-    );
+    let outcome = WriteFile
+        .execute(
+            &context,
+            &json!({"path": ".env.local", "content": "SECRET=1"}),
+        )
+        .await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),
@@ -46,18 +50,20 @@ fn write_rejects_env_prefix_variant_in_working_folder() {
     assert!(!target.exists(), "no file is created");
 }
 
-#[test]
-fn write_rejects_env_file_in_config_folder() {
+#[tokio::test]
+async fn write_rejects_env_file_in_config_folder() {
     let workspace = crate::materials::Workspace::new();
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
     let target = workspace.config_dir().join(".env.production");
 
-    let outcome = WriteFile.execute(
-        &context,
-        &json!({"path": target.display().to_string(), "content": "SECRET=1"}),
-    );
+    let outcome = WriteFile
+        .execute(
+            &context,
+            &json!({"path": target.display().to_string(), "content": "SECRET=1"}),
+        )
+        .await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),

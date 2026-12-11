@@ -10,14 +10,16 @@ use crate::materials::approver;
 use crate::materials::config;
 use crate::materials::context_of;
 
-#[test]
-fn write_allows_git_suffix_name() {
+#[tokio::test]
+async fn write_allows_git_suffix_name() {
     let workspace = Workspace::new();
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = WriteFile.execute(&context, &json!({"path": "notes.git", "content": "본문"}));
+    let outcome = WriteFile
+        .execute(&context, &json!({"path": "notes.git", "content": "본문"}))
+        .await;
 
     assert_eq!(
         workspace.read_file("notes.git"),

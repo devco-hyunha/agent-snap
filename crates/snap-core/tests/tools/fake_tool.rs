@@ -30,6 +30,7 @@ impl FakeTool {
     }
 }
 
+#[async_trait::async_trait]
 impl Tool for FakeTool {
     fn name(&self) -> &str {
         &self.name
@@ -51,7 +52,7 @@ impl Tool for FakeTool {
         self
     }
 
-    fn execute(&self, _context: &ToolContext<'_>, _arguments: &Value) -> ToolOutcome {
+    async fn execute(&self, _context: &ToolContext<'_>, _arguments: &Value) -> ToolOutcome {
         self.outcome.clone()
     }
 }

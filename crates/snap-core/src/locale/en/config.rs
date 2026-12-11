@@ -10,3 +10,6 @@ pub const CONFIG_PARSE_FAILED: &str = "Failed to parse config file format";
 
 /// 설정 구조가 기준과 다를 때 문구. 경로만 붙임.
 pub const CONFIG_INVALID_SHAPE: &str = "Invalid config file format";
+
+/// 설정 파일을 인코딩별로 열지 못했을 때 문구. 경로와 인코딩 이름만 붙임.
+pub const CONFIG_ENCODING_FAILED: &str = "Cannot detect config file encoding; save it as UTF-8";

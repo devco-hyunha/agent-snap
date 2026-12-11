@@ -10,17 +10,19 @@ use crate::materials::approver;
 use crate::materials::config;
 use crate::materials::context_of;
 
-#[test]
-fn write_creates_missing_parent_folder() {
+#[tokio::test]
+async fn write_creates_missing_parent_folder() {
     let workspace = Workspace::new();
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = WriteFile.execute(
-        &context,
-        &json!({"path": "nested/deep/new.txt", "content": "본문"}),
-    );
+    let outcome = WriteFile
+        .execute(
+            &context,
+            &json!({"path": "nested/deep/new.txt", "content": "본문"}),
+        )
+        .await;
 
     assert_eq!(
         workspace.read_file("nested/deep/new.txt"),
@@ -29,8 +31,8 @@ fn write_creates_missing_parent_folder() {
     );
 }
 
-#[test]
-fn write_replaces_existing_file_wholly() {
+#[tokio::test]
+async fn write_replaces_existing_file_wholly() {
     let workspace = Workspace::new();
     workspace.write_file("keep.txt", "옛날 본문");
     let config = config();
@@ -39,6 +41,7 @@ fn write_replaces_existing_file_wholly() {
 
     WriteFile
         .execute(&context, &json!({"path": "keep.txt", "content": "새 본문"}))
+        .await
         .to_string();
 
     assert_eq!(
@@ -48,14 +51,16 @@ fn write_replaces_existing_file_wholly() {
     );
 }
 
-#[test]
-fn write_success_notifies_partial_hint() {
+#[tokio::test]
+async fn write_success_notifies_partial_hint() {
     let workspace = Workspace::new();
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = WriteFile.execute(&context, &json!({"path": "hint.txt", "content": "본문"}));
+    let outcome = WriteFile
+        .execute(&context, &json!({"path": "hint.txt", "content": "본문"}))
+        .await;
 
     let shown = outcome.to_string();
     assert!(
@@ -64,14 +69,16 @@ fn write_success_notifies_partial_hint() {
     );
 }
 
-#[test]
-fn write_without_content_fails_with_argument_name() {
+#[tokio::test]
+async fn write_without_content_fails_with_argument_name() {
     let workspace = Workspace::new();
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = WriteFile.execute(&context, &json!({"path": "no-content.txt"}));
+    let outcome = WriteFile
+        .execute(&context, &json!({"path": "no-content.txt"}))
+        .await;
 
     let snap_core::tools::ToolOutcome::Failure { reason } = &outcome else {
         panic!("test fails without content");

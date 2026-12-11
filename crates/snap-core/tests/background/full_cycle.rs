@@ -23,8 +23,8 @@ use crate::materials::config_for_full_cycle;
 /// 등록은 제품 경로와 같음: 기한(1초)을 넘긴 명령은 만료 전환으로 세션 있는 항목이 되고,
 /// 점검 시각은 고정 시계(등록 시각 + 주기)에 정해짐. 가짜 시간을 너머로 옮기면
 /// 점검 경로가 세션을 재확인하고 종료 결과 한 줄을 기록에 쌓음.
-#[test]
-fn full_cycle_reaches_judgment_and_wakes_at_check_time() {
+#[tokio::test]
+async fn full_cycle_reaches_judgment_and_wakes_at_check_time() {
     let workspace = CheckWorkspace::new();
     let config = config_for_full_cycle(1, 30);
     let context = workspace.context(&config);
@@ -32,10 +32,12 @@ fn full_cycle_reaches_judgment_and_wakes_at_check_time() {
     let tool = snap_core::tools::RunCommand;
 
     // 제품 등록 경로: 기한을 넘긴 명령은 만료 전환으로 등록(세션 있는 항목).
-    let outcome = tool.execute(
-        &context,
-        &serde_json::json!({"command": LONG_COMMAND, BACKGROUND_KEY: true}),
-    );
+    let outcome = tool
+        .execute(
+            &context,
+            &serde_json::json!({"command": LONG_COMMAND, BACKGROUND_KEY: true}),
+        )
+        .await;
     assert!(
         matches!(outcome, ToolOutcome::Success { .. }),
         "expiry registers the entry as a transition: {outcome}"

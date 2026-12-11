@@ -21,6 +21,7 @@ use crate::tools::web::bridge;
 /// `web_fetch` 도구. 트레이트 구현 하나당 파일 하나 규칙을 따름.
 pub struct WebFetch;
 
+#[async_trait::async_trait]
 impl Tool for WebFetch {
     fn name(&self) -> &str {
         WEB_FETCH_TOOL_NAME
@@ -49,13 +50,13 @@ impl Tool for WebFetch {
         self
     }
 
-    fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
+    async fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
         let Some(url) = arguments.get(URL_KEY).and_then(Value::as_str) else {
             return missing_argument_failure(URL_KEY);
         };
         let Some(max_bytes) = positive_number(arguments, MAX_BYTES_KEY, WEB_MAX_BYTES) else {
             return invalid_number_failure(MAX_BYTES_KEY);
         };
-        bridge::blocking_fetch(context, url.trim(), max_bytes)
+        bridge::fetch_outcome(context, url.trim(), max_bytes).await
     }
 }

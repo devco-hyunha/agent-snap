@@ -15,15 +15,15 @@ use crate::materials::Workspace;
 use crate::materials::config;
 
 /// 배치(비대화형)에서는 질문을 기록하고 대기 표시로 끝남. 진행하지 않음.
-#[test]
-fn batch_records_question_and_waits() {
+#[tokio::test]
+async fn batch_records_question_and_waits() {
     let workspace = Workspace::new();
     let config = config();
     let questions = QuestionList::new();
     let context = batch_context(&workspace, &config, &AllowAll, &questions);
     let arguments = json!({"question": "git push를 진행할까요?"});
 
-    let outcome = AskUser.execute(&context, &arguments);
+    let outcome = AskUser.execute(&context, &arguments).await;
 
     assert_eq!(
         outcome,
@@ -39,15 +39,15 @@ fn batch_records_question_and_waits() {
 }
 
 /// 질문 인자가 없거나 빈 값이면 결손 실패. 기록하지 않음.
-#[test]
-fn missing_question_is_rejected_without_recording() {
+#[tokio::test]
+async fn missing_question_is_rejected_without_recording() {
     let workspace = Workspace::new();
     let config = config();
     let questions = QuestionList::new();
     let context = batch_context(&workspace, &config, &AllowAll, &questions);
 
-    let missing = AskUser.execute(&context, &json!({}));
-    let blank = AskUser.execute(&context, &json!({"question": "  "}));
+    let missing = AskUser.execute(&context, &json!({})).await;
+    let blank = AskUser.execute(&context, &json!({"question": "  "})).await;
 
     assert!(matches!(missing, ToolOutcome::Failure { .. }));
     assert!(matches!(blank, ToolOutcome::Failure { .. }));

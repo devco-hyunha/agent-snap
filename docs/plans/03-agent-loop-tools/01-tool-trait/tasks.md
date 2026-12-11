@@ -1,6 +1,6 @@
 # 03-1 작업 계획
 
-- 상태: 완료 (r2 PASS 2026-11-29. 점검 서브 bd9c1ff7, r1 리뷰 서브 f23d8385, r2 리뷰 서브 78b2ee86. r3 재리뷰는 HARNESS 9절로 닫음. 잔여 R1·R2는 T3 구현 완료·게이트 3종 Windows·WSL 통과, T3 독립 리뷰 r1 미달 minor 3건(모두 `.md` 상태 정합) → 문서 보정·코드 확정. 리뷰 기록 `docs/reviews/03/03-1-t1-r2.md`·`03-1-t2-r1.md`·`03-1-t2-r2.md`·`03-1-t3-r1.md`, 점검 기록 `docs/tasks/03/01-tool-trait/T2-structure-check.md`, 잔여 기록 `docs/tasks/03/01-tool-trait/T3-structure-fix.md`)
+- 상태: 완료 (r2 PASS 2026-11-29. 점검 서브 bd9c1ff7, r1 리뷰 서브 f23d8385, r2 리뷰 서브 78b2ee86. r3 재리뷰는 HARNESS 9절로 닫음. 잔여 R1·R2는 T3 구현 완료·게이트 3종 Windows·WSL 통과, T3 독립 리뷰 r1 미달 minor 3건(모두 `.md` 상태 정합) → 문서 보정·코드 확정. 리뷰 기록 `docs/reviews/03/03-1-t1-r2.md`·`03-1-t2-r1.md`·`03-1-t2-r2.md`·`03-1-t3-r1.md`, 점검 기록 `docs/tasks/03/01-tool-trait/T2-structure-check.md`, 잔여 기록 `docs/tasks/03/01-tool-trait/T3-structure-fix.md`. PR #19로 `feature/agent` 병합 완료)
 - 하네스 전달: T-파일 `읽을 파일`에 `harness/HARNESS.md`, `AGENTS.md`, `harness/PROJECT_RULES.md`, dev-principles 색인(`.claude/skills/dev-principles/SKILL.md`)을 넣는다.
 - 지정 잎(build·review): solid·dry·kiss-yagni·separation·naming·errors·security·testing·comments·workflow·constants-locale.
 - 작업 방식: 세부 작업 하나는 한 번 위임하고 한 번 코드 리뷰로 끝낸다.
@@ -15,7 +15,7 @@
 - 검증: 게이트 3종.
 
 ### T2 구조 점검 (03-1 작업 파일 전수)
-- 범위: 03-1 커밋 `09e48e2`의 코드 파일 21종을 PROJECT_RULES 개발 규칙에 견줘 표로 남긴다. 03-1은 이미 병합됐고 구조 점검이 그 잔여라, PROJECT_RULES "미커밋 작업 파일"이 아니라 03-1이 만든 파일 전수를 대상으로 한다.
+- 범위: 03-1이 만든 코드 파일 21종을 PROJECT_RULES 개발 규칙에 견줘 표로 남긴다. 03-1은 이미 병합됐고 구조 점검이 그 잔여라, PROJECT_RULES "미커밋 작업 파일"이 아니라 03-1이 만든 파일 전수를 대상으로 한다.
 - 금지: 코드 변경·커밋·파일 삭제.
 - 확인: 대상 파일 전수 표, 위반 여부와 잔여 이관 목록.
 - 검증: 주석 전용 경량 게이트(`cargo fmt --check`).
@@ -23,7 +23,7 @@
 
 ## 잔여 (T2 구조 점검 이관분)
 
-- 상태: 완료 (R1·R2 구현 완료·게이트 3종 Windows·WSL 통과. T3 상세 문서는 `docs/tasks/03/01-tool-trait/T3-structure-fix.md`. 독립 리뷰 r1 미달 minor 3건 → 문서 보정·코드 확정. 커밋 `1371b0c` → PR #19로 `feature/agent` 병합)
+- 상태: 완료 (R1·R2 구현 완료·게이트 3종 Windows·WSL 통과. T3 상세 문서는 `docs/tasks/03/01-tool-trait/T3-structure-fix.md`. 독립 리뷰 r1 미달 minor 3건 → 문서 보정·코드 확정. PR #19로 `feature/agent` 병합)
 
 | 번호 | 대상 | 위반 사유 | 할 일 |
 |---|---|---|---|

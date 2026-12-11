@@ -10,8 +10,8 @@ use crate::materials::Workspace;
 use crate::materials::config;
 
 /// 상한(200)을 넘는 정의는 자르고 표시를 붙임.
-#[test]
-fn many_definitions_are_capped_with_omitted_marker() {
+#[tokio::test]
+async fn many_definitions_are_capped_with_omitted_marker() {
     let workspace = Workspace::new();
     let mut source = String::new();
     for index in 0..210 {
@@ -20,10 +20,12 @@ fn many_definitions_are_capped_with_omitted_marker() {
     let file = workspace.file("many.rs", &source);
     let tool = FileSymbols;
 
-    let outcome = tool.execute(
-        &workspace.context(&config()),
-        &json!({"path": file.display().to_string()}),
-    );
+    let outcome = tool
+        .execute(
+            &workspace.context(&config()),
+            &json!({"path": file.display().to_string()}),
+        )
+        .await;
 
     let text = outcome.to_string();
     assert!(

@@ -11,15 +11,17 @@ use crate::materials::approver;
 use crate::materials::config;
 use crate::materials::context_of;
 
-#[test]
-fn edit_missing_old_string_fails_with_argument_name() {
+#[tokio::test]
+async fn edit_missing_old_string_fails_with_argument_name() {
     let workspace = Workspace::new();
     workspace.write_file("args.txt", "alpha");
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = EditFile.execute(&context, &json!({"path": "args.txt", "new_string": "x"}));
+    let outcome = EditFile
+        .execute(&context, &json!({"path": "args.txt", "new_string": "x"}))
+        .await;
 
     let ToolOutcome::Failure { reason } = &outcome else {
         panic!("test fails on missing old_string");
@@ -30,18 +32,20 @@ fn edit_missing_old_string_fails_with_argument_name() {
     );
 }
 
-#[test]
-fn edit_empty_old_string_fails_as_empty_value() {
+#[tokio::test]
+async fn edit_empty_old_string_fails_as_empty_value() {
     let workspace = Workspace::new();
     workspace.write_file("empty-old.txt", "alpha");
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = EditFile.execute(
-        &context,
-        &json!({"path": "empty-old.txt", "old_string": "", "new_string": "x"}),
-    );
+    let outcome = EditFile
+        .execute(
+            &context,
+            &json!({"path": "empty-old.txt", "old_string": "", "new_string": "x"}),
+        )
+        .await;
 
     let ToolOutcome::Failure { reason } = &outcome else {
         panic!("test fails on empty old_string");

@@ -10,14 +10,16 @@ use crate::materials::approver;
 use crate::materials::config;
 use crate::materials::context_of;
 
-#[test]
-fn write_rejects_snap_file_in_working_folder() {
+#[tokio::test]
+async fn write_rejects_snap_file_in_working_folder() {
     let workspace = crate::materials::Workspace::new();
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = WriteFile.execute(&context, &json!({"path": "snap.jsonc", "content": "{}"}));
+    let outcome = WriteFile
+        .execute(&context, &json!({"path": "snap.jsonc", "content": "{}"}))
+        .await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),
@@ -29,18 +31,20 @@ fn write_rejects_snap_file_in_working_folder() {
     );
 }
 
-#[test]
-fn write_rejects_credentials_file_in_config_folder() {
+#[tokio::test]
+async fn write_rejects_credentials_file_in_config_folder() {
     let workspace = crate::materials::Workspace::new();
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
     let target = workspace.config_dir().join("credentials.jsonc");
 
-    let outcome = WriteFile.execute(
-        &context,
-        &json!({"path": target.display().to_string(), "content": "{}"}),
-    );
+    let outcome = WriteFile
+        .execute(
+            &context,
+            &json!({"path": target.display().to_string(), "content": "{}"}),
+        )
+        .await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),

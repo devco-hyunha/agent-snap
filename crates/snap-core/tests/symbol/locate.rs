@@ -15,16 +15,18 @@ use crate::materials::config;
 const RUST_SOURCE: &str = "fn helper() -> i32 {\n    1\n}\n\nstruct Box2 {\n    value: i32,\n}\n\nfn main() {\n    helper();\n}\n";
 
 /// 이름으로 함수 정의를 찾음.
-#[test]
-fn finds_function_definition_in_rust_file() {
+#[tokio::test]
+async fn finds_function_definition_in_rust_file() {
     let workspace = Workspace::new();
     let file = workspace.file("sample.rs", RUST_SOURCE);
     let tool = FindSymbol;
 
-    let outcome = tool.execute(
-        &workspace.context(&config()),
-        &json!({"path": file.display().to_string(), "symbol": "helper"}),
-    );
+    let outcome = tool
+        .execute(
+            &workspace.context(&config()),
+            &json!({"path": file.display().to_string(), "symbol": "helper"}),
+        )
+        .await;
 
     let text = outcome.to_string();
     assert!(
@@ -37,20 +39,22 @@ fn finds_function_definition_in_rust_file() {
 }
 
 /// 종류 인자가 다르면 트리로 못 찾고 텍스트 검색 폴백으로 흐름.
-#[test]
-fn kind_mismatch_falls_back_to_text_search() {
+#[tokio::test]
+async fn kind_mismatch_falls_back_to_text_search() {
     let workspace = Workspace::new();
     let file = workspace.file("sample.rs", RUST_SOURCE);
     let tool = FindSymbol;
 
-    let outcome = tool.execute(
-        &workspace.context(&config()),
-        &json!({
-            "path": file.display().to_string(),
-            "symbol": "helper",
-            "kind": "class",
-        }),
-    );
+    let outcome = tool
+        .execute(
+            &workspace.context(&config()),
+            &json!({
+                "path": file.display().to_string(),
+                "symbol": "helper",
+                "kind": "class",
+            }),
+        )
+        .await;
 
     let text = outcome.to_string();
     assert!(
@@ -60,16 +64,18 @@ fn kind_mismatch_falls_back_to_text_search() {
 }
 
 /// 없는 이름은 미검출 안내.
-#[test]
-fn missing_symbol_reports_not_found() {
+#[tokio::test]
+async fn missing_symbol_reports_not_found() {
     let workspace = Workspace::new();
     let file = workspace.file("sample.rs", RUST_SOURCE);
     let tool = FindSymbol;
 
-    let outcome = tool.execute(
-        &workspace.context(&config()),
-        &json!({"path": file.display().to_string(), "symbol": "no-such-name"}),
-    );
+    let outcome = tool
+        .execute(
+            &workspace.context(&config()),
+            &json!({"path": file.display().to_string(), "symbol": "no-such-name"}),
+        )
+        .await;
 
     assert!(
         outcome.to_string().contains(SYMBOL_NOT_FOUND),

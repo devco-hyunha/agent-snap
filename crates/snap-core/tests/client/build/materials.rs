@@ -37,6 +37,8 @@ pub(crate) fn http_settings() -> HttpSettings {
         connect_seconds: 5.0,
         header_wait_seconds: 2.0,
         stream_idle_seconds: 1.0,
+        health_wait_seconds: 120.0,
+        health_poll_seconds: 2.0,
     }
 }
 

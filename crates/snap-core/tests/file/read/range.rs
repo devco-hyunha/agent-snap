@@ -14,18 +14,20 @@ use crate::materials::context_of;
 /// 구간 요청이 줄 상한을 넘기게 만드는 줄 수.
 const OVER_LIMIT_LINES: usize = 2_001;
 
-#[test]
-fn read_offset_and_limit_return_requested_range() {
+#[tokio::test]
+async fn read_offset_and_limit_return_requested_range() {
     let workspace = Workspace::new();
     workspace.write_file("range.txt", "1\n2\n3\n4\n5");
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = ReadFile.execute(
-        &context,
-        &json!({"path": "range.txt", "offset": "3", "limit": "2"}),
-    );
+    let outcome = ReadFile
+        .execute(
+            &context,
+            &json!({"path": "range.txt", "offset": "3", "limit": "2"}),
+        )
+        .await;
 
     assert_eq!(
         outcome,
@@ -36,18 +38,20 @@ fn read_offset_and_limit_return_requested_range() {
     );
 }
 
-#[test]
-fn read_offset_and_limit_accept_numbers() {
+#[tokio::test]
+async fn read_offset_and_limit_accept_numbers() {
     let workspace = Workspace::new();
     workspace.write_file("numbers.txt", "1\n2\n3\n4\n5");
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = ReadFile.execute(
-        &context,
-        &json!({"path": "numbers.txt", "offset": 2, "limit": 3}),
-    );
+    let outcome = ReadFile
+        .execute(
+            &context,
+            &json!({"path": "numbers.txt", "offset": 2, "limit": 3}),
+        )
+        .await;
 
     assert_eq!(
         outcome,
@@ -58,8 +62,8 @@ fn read_offset_and_limit_accept_numbers() {
     );
 }
 
-#[test]
-fn read_range_cuts_lines_over_line_limit() {
+#[tokio::test]
+async fn read_range_cuts_lines_over_line_limit() {
     let workspace = Workspace::new();
     let text = "a\n".repeat(OVER_LIMIT_LINES - 1) + "a";
     workspace.write_file("long.txt", &text);
@@ -67,10 +71,12 @@ fn read_range_cuts_lines_over_line_limit() {
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = ReadFile.execute(
-        &context,
-        &json!({"path": "long.txt", "offset": 1, "limit": OVER_LIMIT_LINES}),
-    );
+    let outcome = ReadFile
+        .execute(
+            &context,
+            &json!({"path": "long.txt", "offset": 1, "limit": OVER_LIMIT_LINES}),
+        )
+        .await;
 
     let ToolOutcome::Truncated {
         content,
@@ -87,8 +93,8 @@ fn read_range_cuts_lines_over_line_limit() {
     assert!(*truncated_chars > 0, "reports the cut char count");
 }
 
-#[test]
-fn read_range_cuts_bytes_over_byte_limit() {
+#[tokio::test]
+async fn read_range_cuts_bytes_over_byte_limit() {
     let workspace = Workspace::new();
     let line = "가".repeat(64 * 1024);
     workspace.write_file("wide.txt", &line);
@@ -96,10 +102,12 @@ fn read_range_cuts_bytes_over_byte_limit() {
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = ReadFile.execute(
-        &context,
-        &json!({"path": "wide.txt", "offset": 1, "limit": 1}),
-    );
+    let outcome = ReadFile
+        .execute(
+            &context,
+            &json!({"path": "wide.txt", "offset": 1, "limit": 1}),
+        )
+        .await;
 
     let ToolOutcome::Truncated {
         content,

@@ -11,15 +11,17 @@ use crate::materials::approver;
 use crate::materials::config;
 use crate::materials::context_of;
 
-#[test]
-fn read_empty_file_answers_notice() {
+#[tokio::test]
+async fn read_empty_file_answers_notice() {
     let workspace = Workspace::new();
     workspace.write_file("empty.txt", "");
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = ReadFile.execute(&context, &json!({"path": "empty.txt"}));
+    let outcome = ReadFile
+        .execute(&context, &json!({"path": "empty.txt"}))
+        .await;
 
     let ToolOutcome::Success { content } = &outcome else {
         panic!("test answers empty file");
@@ -27,15 +29,17 @@ fn read_empty_file_answers_notice() {
     assert!(content.contains("비어"), "empty file gets the notice");
 }
 
-#[test]
-fn read_offset_past_end_answers_notice_with_line_total() {
+#[tokio::test]
+async fn read_offset_past_end_answers_notice_with_line_total() {
     let workspace = Workspace::new();
     workspace.write_file("three.txt", "1\n2\n3");
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = ReadFile.execute(&context, &json!({"path": "three.txt", "offset": "9"}));
+    let outcome = ReadFile
+        .execute(&context, &json!({"path": "three.txt", "offset": "9"}))
+        .await;
 
     let ToolOutcome::Failure { reason } = &outcome else {
         panic!("test answers offset past end");

@@ -20,6 +20,12 @@ pub struct LoopAnswer {
 
     /// 왕복에서 쌓은 전환 기록 한 줄 목록.
     pub switches: Vec<FormatSwitch>,
+
+    /// 마지막 응답의 종료 이유(`finish_reason`). 서버가 보내지 않으면 없음.
+    pub finish_reason: Option<String>,
+
+    /// 마지막 응답의 생성 토큰 수(`usage.completion_tokens`). 서버가 보내지 않으면 없음.
+    pub tokens_predicted: Option<u64>,
 }
 
 /// 루프 종료 네 형태.

@@ -14,8 +14,8 @@ use crate::materials::context_of;
 /// 읽기 상한을 넘는 본문을 만드는 데 쓰는 줄 수.
 const OVER_LIMIT_LINES: usize = 2_001;
 
-#[test]
-fn read_rejects_default_over_line_limit() {
+#[tokio::test]
+async fn read_rejects_default_over_line_limit() {
     let workspace = Workspace::new();
     let text = "a\n".repeat(OVER_LIMIT_LINES - 1) + "a";
     workspace.write_file("long.txt", &text);
@@ -23,7 +23,9 @@ fn read_rejects_default_over_line_limit() {
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = ReadFile.execute(&context, &json!({"path": "long.txt"}));
+    let outcome = ReadFile
+        .execute(&context, &json!({"path": "long.txt"}))
+        .await;
 
     let ToolOutcome::Failure { reason } = &outcome else {
         panic!("test rejects over line limit");
@@ -33,8 +35,8 @@ fn read_rejects_default_over_line_limit() {
     assert!(reason.contains("grep"), "guides grep");
 }
 
-#[test]
-fn read_rejects_default_over_byte_limit() {
+#[tokio::test]
+async fn read_rejects_default_over_byte_limit() {
     let workspace = Workspace::new();
     let line = "가".repeat(64 * 1024);
     workspace.write_file("wide.txt", &line);
@@ -42,7 +44,9 @@ fn read_rejects_default_over_byte_limit() {
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = ReadFile.execute(&context, &json!({"path": "wide.txt"}));
+    let outcome = ReadFile
+        .execute(&context, &json!({"path": "wide.txt"}))
+        .await;
 
     let ToolOutcome::Failure { reason } = &outcome else {
         panic!("test rejects over byte limit");

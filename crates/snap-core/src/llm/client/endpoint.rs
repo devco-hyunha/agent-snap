@@ -1,6 +1,7 @@
 //! 요청 주소를 조립함.
 //! `/v1` 보정은 `ensure_v1` 한곳. completions·모델 목록이 같은 규칙.
 
+use crate::consts::defaults::HEALTH_PATH;
 use crate::consts::request::CHAT_COMPLETIONS_PATH;
 use crate::consts::request::MODELS_PATH;
 use crate::consts::request::PATH_SEPARATOR;
@@ -27,4 +28,10 @@ pub fn completions_url(base_url: &str) -> String {
 pub fn models_url(base_url: &str) -> String {
     let version = ensure_v1(base_url);
     format!("{version}/{MODELS_PATH}")
+}
+
+/// `base_url`을 헬스 대기 주소로 조립함. 버전 보정은 `ensure_v1` 한곳.
+pub fn health_url(base_url: &str) -> String {
+    let version = ensure_v1(base_url);
+    format!("{version}/{HEALTH_PATH}")
 }

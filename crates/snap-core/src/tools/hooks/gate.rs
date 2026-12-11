@@ -58,6 +58,8 @@ impl ApprovalCall for HookGateCall {
     fn approval_action(&self, _arguments: &serde_json::Value) -> ApprovalAction {
         ApprovalAction {
             description: APPROVAL_ACTION_HOOK_SCRIPT.to_owned(),
+            action_key: String::new(),
+            tool_name: String::new(),
             command: String::new(),
             working_dir: String::new(),
         }

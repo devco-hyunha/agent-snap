@@ -54,6 +54,7 @@ fn status_text(exit_code: Option<i32>, has_expired: bool, is_cancelled: bool) ->
 /// `run_command` 도구. 트레이트 구현 하나당 파일 하나 규칙을 따름.
 pub struct RunCommand;
 
+#[async_trait::async_trait]
 impl Tool for RunCommand {
     fn name(&self) -> &str {
         "run_command"
@@ -83,7 +84,7 @@ impl Tool for RunCommand {
         self
     }
 
-    fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
+    async fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
         let Some(command) = read_command(arguments) else {
             return read_command_failure(arguments);
         };
@@ -103,7 +104,7 @@ impl Tool for RunCommand {
         let request = BackgroundRequest {
             predicted_over_deadline: report.has_expired,
             explicit_background: background,
-            // 사용자 지시 칸은 도구 인자에는 없다. 지시 경로(다른 도구에서의 지시)가 채움.
+            // 사용자 지시 칸은 도구 인자에는 없음. 지시 경로(다른 도구에서의 지시)가 채움.
             user_directive: false,
         };
         // 목록에 넣을 명령 식별 재료는 위에서 읽은 `command` 인자.

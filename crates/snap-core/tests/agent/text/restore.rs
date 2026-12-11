@@ -57,7 +57,7 @@ fn code_fence_call_restores_after_fence_strip() {
 #[test]
 fn prose_around_object_restores_by_extraction() {
     let content = format!(
-        "도움을 드리겠습니다. {} 바로 쓰세요.",
+        "다음과 같이 진행하겠습니다. {} 바로 쓰세요.",
         call_text(TOOL_NAME, r#"{"path":"c.txt"}"#)
     );
     let restore = restore_text_call(&content, &registry());

@@ -11,14 +11,14 @@ use crate::materials::approver;
 use crate::materials::config;
 use crate::materials::context_of;
 
-#[test]
-fn grep_answers_failure_for_missing_pattern() {
+#[tokio::test]
+async fn grep_answers_failure_for_missing_pattern() {
     let workspace = Workspace::new();
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = GrepText.execute(&context, &json!({}));
+    let outcome = GrepText.execute(&context, &json!({})).await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),
@@ -26,14 +26,14 @@ fn grep_answers_failure_for_missing_pattern() {
     );
 }
 
-#[test]
-fn grep_answers_failure_for_empty_pattern() {
+#[tokio::test]
+async fn grep_answers_failure_for_empty_pattern() {
     let workspace = Workspace::new();
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = GrepText.execute(&context, &json!({"pattern": ""}));
+    let outcome = GrepText.execute(&context, &json!({"pattern": ""})).await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),
@@ -41,15 +41,17 @@ fn grep_answers_failure_for_empty_pattern() {
     );
 }
 
-#[test]
-fn grep_answers_failure_for_no_match() {
+#[tokio::test]
+async fn grep_answers_failure_for_no_match() {
     let workspace = Workspace::new();
     workspace.write_file("a.txt", "beta\n");
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = GrepText.execute(&context, &json!({"pattern": "alpha"}));
+    let outcome = GrepText
+        .execute(&context, &json!({"pattern": "alpha"}))
+        .await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),
@@ -57,14 +59,14 @@ fn grep_answers_failure_for_no_match() {
     );
 }
 
-#[test]
-fn grep_answers_failure_for_bad_pattern() {
+#[tokio::test]
+async fn grep_answers_failure_for_bad_pattern() {
     let workspace = Workspace::new();
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = GrepText.execute(&context, &json!({"pattern": "("}));
+    let outcome = GrepText.execute(&context, &json!({"pattern": "("})).await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),
@@ -72,15 +74,17 @@ fn grep_answers_failure_for_bad_pattern() {
     );
 }
 
-#[test]
-fn grep_answers_failure_for_bad_number_argument() {
+#[tokio::test]
+async fn grep_answers_failure_for_bad_number_argument() {
     let workspace = Workspace::new();
     workspace.write_file("a.txt", "alpha\n");
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = GrepText.execute(&context, &json!({"pattern": "alpha", "max_matches": "0"}));
+    let outcome = GrepText
+        .execute(&context, &json!({"pattern": "alpha", "max_matches": "0"}))
+        .await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),

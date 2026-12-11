@@ -1,9 +1,8 @@
-//! 웹 검색 실행 흐름. 런타임 하나를 띄워 요청을 보내고 결과를 잘림 규칙으로 만듦.
+//! 웹 검색 실행 흐름. 런타임 위에서 요청을 보내고 결과를 잘림 규칙으로 만듦.
 
 use crate::config::secret_string::SecretString;
 use crate::config::types::SearchSettings;
 use crate::consts::limits::WEB_MAX_BYTES;
-use crate::locale::web::WEB_SEARCH_FAILED;
 use crate::locale::web::WEB_SEARCH_NO_RESULTS;
 use crate::locale::web::WEB_SEARCH_UNAVAILABLE;
 use crate::tools::ToolContext;
@@ -19,7 +18,7 @@ use crate::tools::web::search::types::SearchHit;
 
 /// 컨텍스트 설정으로 검색을 돌리고 결과를 잘림 규칙으로 만듦.
 /// 설정 블록에 못 고르면 그 자리에서 사용 불가 안내로 끝냄(기본 백엔드 없음).
-pub(crate) fn run_search(
+pub(crate) async fn run_search(
     context: &ToolContext<'_>,
     query: &str,
     max_results: usize,
@@ -31,13 +30,7 @@ pub(crate) fn run_search(
         return failure(WEB_SEARCH_UNAVAILABLE.to_owned());
     };
     let target = target_of(search, kind);
-    let Ok(runtime) = tokio::runtime::Builder::new_current_thread()
-        .enable_all()
-        .build()
-    else {
-        return failure(WEB_SEARCH_FAILED.to_owned());
-    };
-    let hits = runtime.block_on(query::fetch(&target, query, max_results, &context.cancel));
+    let hits = query::fetch(&target, query, max_results, &context.cancel).await;
     assemble(hits)
 }
 

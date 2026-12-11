@@ -21,6 +21,9 @@ pub struct Delta {
 
     /// 청크 최상위 `usage`에서 읽은 사용량. 한 번도 없으면 없음.
     pub usage: Option<Usage>,
+
+    /// `choices[0].finish_reason` 문자열. 한 번도 없으면 없음.
+    pub finish_reason: Option<String>,
 }
 
 /// 청크 최상위 `usage`의 사용량 숫자 셋.

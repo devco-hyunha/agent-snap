@@ -5,8 +5,8 @@ use snap_core::locale::execute::EXECUTE_TOOL_DENIED;
 use crate::materials;
 use crate::materials::run;
 
-#[test]
-fn allowed_four_tools_combine_into_one_value() {
+#[tokio::test]
+async fn allowed_four_tools_combine_into_one_value() {
     let dir = materials::working_dir_with_file("note.txt", "hello line\nsecond line\n");
     let registry = crate::tools::read_only_registry();
     let script = r#"
@@ -18,7 +18,7 @@ fn allowed_four_tools_combine_into_one_value() {
         ok ? "combined-ok" : "combined-fail";
     "#;
 
-    let got = run(registry, dir.as_path(), script);
+    let got = run(registry, dir.as_path(), script).await;
 
     assert_eq!(
         got, "combined-ok",
@@ -26,13 +26,13 @@ fn allowed_four_tools_combine_into_one_value() {
     );
 }
 
-#[test]
-fn writer_tool_is_denied_in_script() {
+#[tokio::test]
+async fn writer_tool_is_denied_in_script() {
     let dir = materials::working_dir_with_file("note.txt", "hello\n");
     let registry = crate::tools::registry_with_writer();
     let script = r#"call("write_file", {path: "note.txt", content: "x"})"#;
 
-    let got = run(registry, dir.as_path(), script);
+    let got = run(registry, dir.as_path(), script).await;
 
     assert!(
         got.contains(EXECUTE_TOOL_DENIED),
@@ -40,13 +40,13 @@ fn writer_tool_is_denied_in_script() {
     );
 }
 
-#[test]
-fn script_harvests_only_final_value() {
+#[tokio::test]
+async fn script_harvests_only_final_value() {
     let dir = materials::working_dir_with_file("note.txt", "hello\n");
     let registry = crate::tools::read_only_registry();
     let script = "var first = call(\"read_file\", {path: \"note.txt\"}); first; \"only-this\";";
 
-    let got = run(registry, dir.as_path(), script);
+    let got = run(registry, dir.as_path(), script).await;
 
     assert_eq!(got, "only-this", "only the final value is harvested");
 }

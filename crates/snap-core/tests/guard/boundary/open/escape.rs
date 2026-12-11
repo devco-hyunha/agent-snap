@@ -12,8 +12,8 @@ use crate::materials::approver;
 use crate::materials::config;
 use crate::materials::context_of;
 
-#[test]
-fn write_rejects_path_under_escaping_symlink_folder() {
+#[tokio::test]
+async fn write_rejects_path_under_escaping_symlink_folder() {
     let workspace = crate::materials::Workspace::new();
     let outside = workspace
         .dir()
@@ -29,10 +29,12 @@ fn write_rejects_path_under_escaping_symlink_folder() {
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = WriteFile.execute(
-        &context,
-        &json!({"path": "escape/new.txt", "content": "본문"}),
-    );
+    let outcome = WriteFile
+        .execute(
+            &context,
+            &json!({"path": "escape/new.txt", "content": "본문"}),
+        )
+        .await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),
@@ -45,8 +47,8 @@ fn write_rejects_path_under_escaping_symlink_folder() {
     let _ = std::fs::remove_dir_all(&outside);
 }
 
-#[test]
-fn write_rejects_exclusive_create_on_existing_symlink() {
+#[tokio::test]
+async fn write_rejects_exclusive_create_on_existing_symlink() {
     let workspace = crate::materials::Workspace::new();
     let target = workspace.write_file("keep.txt", "원문");
     if workspace.link_in_working("link.txt", &target).is_none() {
@@ -56,7 +58,9 @@ fn write_rejects_exclusive_create_on_existing_symlink() {
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = WriteFile.execute(&context, &json!({"path": "link.txt", "content": "바꿈"}));
+    let outcome = WriteFile
+        .execute(&context, &json!({"path": "link.txt", "content": "바꿈"}))
+        .await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),

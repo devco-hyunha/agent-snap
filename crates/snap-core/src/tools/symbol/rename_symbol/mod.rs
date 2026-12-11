@@ -18,6 +18,7 @@ use crate::tools::symbol::rename_symbol::run::rename_symbol_outcome;
 /// `rename_symbol` 도구. 트레이트 구현 하나당 파일 하나 규칙을 따름.
 pub struct RenameSymbol;
 
+#[async_trait::async_trait]
 impl Tool for RenameSymbol {
     fn name(&self) -> &str {
         "rename_symbol"
@@ -47,7 +48,7 @@ impl Tool for RenameSymbol {
         self
     }
 
-    fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
+    async fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
         rename_symbol_outcome(context, arguments)
     }
 }

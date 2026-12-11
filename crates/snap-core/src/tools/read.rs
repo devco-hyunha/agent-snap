@@ -25,6 +25,7 @@ use crate::tools::support::texts::invalid_number_failure;
 /// `read_file` 도구. 트레이트 구현 하나당 파일 하나 규칙을 따름.
 pub struct ReadFile;
 
+#[async_trait::async_trait]
 impl Tool for ReadFile {
     fn name(&self) -> &str {
         "read_file"
@@ -54,7 +55,7 @@ impl Tool for ReadFile {
         self
     }
 
-    fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
+    async fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
         let path = match guarded_path(context, arguments) {
             Ok(path) => path,
             Err(outcome) => return outcome,

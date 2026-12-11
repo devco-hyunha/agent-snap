@@ -32,9 +32,9 @@ use crate::materials::config_with_deadline;
 #[cfg(windows)]
 use crate::materials::context_of;
 
-#[test]
+#[tokio::test]
 #[cfg(windows)]
-fn job_object_kill_leaves_no_escaped_grandchild() {
+async fn job_object_kill_leaves_no_escaped_grandchild() {
     let workspace = Workspace::new();
     let config = config_with_deadline(1);
     let approver = approver();
@@ -42,10 +42,12 @@ fn job_object_kill_leaves_no_escaped_grandchild() {
     let command = tree_command();
     let working_dir = workspace.dir().display().to_string();
 
-    let outcome = RunCommand.execute(
-        &context,
-        &json!({"command": command, "working_dir": working_dir}),
-    );
+    let outcome = RunCommand
+        .execute(
+            &context,
+            &json!({"command": command, "working_dir": working_dir}),
+        )
+        .await;
 
     // 손자가 마커를 쓸 시간까지 지켜봄. 강제 종료된 트리에 하위가 남으면 마커가 생김.
     sleep(Duration::from_secs(10));
@@ -57,9 +59,9 @@ fn job_object_kill_leaves_no_escaped_grandchild() {
 }
 
 /// 유닉스: Job Object가 없어 이탈 플래그 경로 없음. 그룹 시그널로만 트리를 끝냄.
-#[test]
 #[cfg(all(unix, not(windows)))]
-fn unix_has_no_job_object_breakaway_path() {
+#[tokio::test]
+async fn unix_has_no_job_object_breakaway_path() {
     let no_job_object = true;
     assert!(
         no_job_object,

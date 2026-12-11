@@ -18,6 +18,7 @@ use crate::tools::symbol::replace_symbol::run::replace_symbol_outcome;
 /// `replace_symbol` 도구. 트레이트 구현 하나당 파일 하나 규칙을 따름.
 pub struct ReplaceSymbol;
 
+#[async_trait::async_trait]
 impl Tool for ReplaceSymbol {
     fn name(&self) -> &str {
         "replace_symbol"
@@ -47,7 +48,7 @@ impl Tool for ReplaceSymbol {
         self
     }
 
-    fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
+    async fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
         replace_symbol_outcome(context, arguments)
     }
 }

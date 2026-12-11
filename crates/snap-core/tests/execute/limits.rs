@@ -8,13 +8,13 @@ use snap_core::tools::ScriptLimits;
 use crate::materials;
 use crate::materials::{run, run_with_limits, run_with_timeout};
 
-#[test]
-fn script_runs_until_time_limit_and_stops() {
+#[tokio::test]
+async fn script_runs_until_time_limit_and_stops() {
     let dir = materials::working_dir_with_file("note.txt", "hello\n");
     let registry = crate::tools::read_only_registry();
     let script = "var n = 0; while (true) { n = n + 1; } n;";
 
-    let got = run_with_timeout(registry, dir.as_path(), script, 1);
+    let got = run_with_timeout(registry, dir.as_path(), script, 1).await;
 
     assert_eq!(
         got, EXECUTE_TIME_EXCEEDED,
@@ -22,13 +22,13 @@ fn script_runs_until_time_limit_and_stops() {
     );
 }
 
-#[test]
-fn stack_overflow_reports_stack_limit() {
+#[tokio::test]
+async fn stack_overflow_reports_stack_limit() {
     let dir = materials::working_dir_with_file("note.txt", "hello\n");
     let registry = crate::tools::read_only_registry();
     let script = "function f(n) { return f(n + 1) + 1; } f(0);";
 
-    let got = run(registry, dir.as_path(), script);
+    let got = run(registry, dir.as_path(), script).await;
 
     assert_eq!(
         got, EXECUTE_STACK_EXCEEDED,
@@ -36,8 +36,8 @@ fn stack_overflow_reports_stack_limit() {
     );
 }
 
-#[test]
-fn memory_growth_reports_memory_limit() {
+#[tokio::test]
+async fn memory_growth_reports_memory_limit() {
     let dir = materials::working_dir_with_file("note.txt", "hello\n");
     let registry = crate::tools::read_only_registry();
     let script = "var chunks = []; var s = \"0123456789\"; \
@@ -46,7 +46,7 @@ fn memory_growth_reports_memory_limit() {
                       if (s.length > 2000) { s = \"0123456789\"; } \
                   } chunks.length;";
 
-    let got = run_with_timeout(registry, dir.as_path(), script, 30);
+    let got = run_with_timeout(registry, dir.as_path(), script, 30).await;
 
     assert_eq!(
         got, EXECUTE_MEMORY_EXCEEDED,
@@ -54,8 +54,8 @@ fn memory_growth_reports_memory_limit() {
     );
 }
 
-#[test]
-fn small_memory_limit_stops_memory_growth() {
+#[tokio::test]
+async fn small_memory_limit_stops_memory_growth() {
     let dir = materials::working_dir_with_file("note.txt", "hello\n");
     let registry = crate::tools::read_only_registry();
     let limits = ScriptLimits {
@@ -73,8 +73,8 @@ fn small_memory_limit_stops_memory_growth() {
     );
 }
 
-#[test]
-fn small_stack_limit_stops_deep_recursion() {
+#[tokio::test]
+async fn small_stack_limit_stops_deep_recursion() {
     let dir = materials::working_dir_with_file("note.txt", "hello\n");
     let registry = crate::tools::read_only_registry();
     let limits = ScriptLimits {

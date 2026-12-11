@@ -10,8 +10,8 @@ use crate::materials::approver;
 use crate::materials::config;
 use crate::materials::context_of;
 
-#[test]
-fn grep_skips_env_files() {
+#[tokio::test]
+async fn grep_skips_env_files() {
     let workspace = crate::materials::Workspace::new();
     workspace.write_file("keep.txt", "secretline");
     workspace.write_file(".env", "secretline");
@@ -21,7 +21,9 @@ fn grep_skips_env_files() {
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = GrepText.execute(&context, &json!({"pattern": "secretline"}));
+    let outcome = GrepText
+        .execute(&context, &json!({"pattern": "secretline"}))
+        .await;
 
     let ToolOutcome::Success { content } = &outcome else {
         panic!("test matches text: {outcome}");

@@ -2,6 +2,7 @@
 
 use thiserror::Error;
 
+use crate::locale::credentials::CREDENTIALS_ENCODING_FAILED;
 use crate::locale::credentials::CREDENTIALS_FILE_NOT_FOUND;
 use crate::locale::credentials::CREDENTIALS_PARSE_FAILED;
 use crate::locale::credentials::CREDENTIALS_READ_FAILED;
@@ -22,6 +23,15 @@ pub enum CredentialsError {
     ReadFailed {
         /// 자격 파일 경로.
         path: String,
+    },
+
+    /// 인코딩을 정하지 못함. 인코딩 이름만 밝히고 값은 빼 둠.
+    #[error("{CREDENTIALS_ENCODING_FAILED}: {path} ({encoding})")]
+    EncodingFailed {
+        /// 자격 파일 경로.
+        path: String,
+        /// 열지 못한 인코딩 이름.
+        encoding: &'static str,
     },
 
     /// jsonc 해석 실패. 줄 번호만 밝히고 값·줄 내용은 빼 둠.

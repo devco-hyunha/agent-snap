@@ -11,16 +11,18 @@ use crate::materials::Workspace;
 use crate::materials::config;
 
 /// 상한(2회) 안에서는 거부 문구가 안 나옴. 설정이 없으므로 사용 불가 안내가 나옴.
-#[test]
-fn search_allows_calls_within_limit() {
+#[tokio::test]
+async fn search_allows_calls_within_limit() {
     let workspace = Workspace::new();
     let tool = WebSearch::new();
 
     for call in 1..=2 {
-        let outcome = tool.execute(
-            &workspace.context(&config(), &crate::approver::AllowAll),
-            &json!({"query": "hello"}),
-        );
+        let outcome = tool
+            .execute(
+                &workspace.context(&config(), &crate::approver::AllowAll),
+                &json!({"query": "hello"}),
+            )
+            .await;
         assert_ne!(
             outcome,
             ToolOutcome::Failure {
@@ -32,8 +34,8 @@ fn search_allows_calls_within_limit() {
 }
 
 /// 상한(2회)을 넘으면 코드가 거부하고 이유를 돌려줌. 세 번째 호출부터 거부.
-#[test]
-fn search_rejects_calls_over_limit() {
+#[tokio::test]
+async fn search_rejects_calls_over_limit() {
     let workspace = Workspace::new();
     let tool = WebSearch::new();
 
@@ -41,12 +43,15 @@ fn search_rejects_calls_over_limit() {
         tool.execute(
             &workspace.context(&config(), &crate::approver::AllowAll),
             &json!({"query": "hello"}),
-        );
+        )
+        .await;
     }
-    let outcome = tool.execute(
-        &workspace.context(&config(), &crate::approver::AllowAll),
-        &json!({"query": "hello"}),
-    );
+    let outcome = tool
+        .execute(
+            &workspace.context(&config(), &crate::approver::AllowAll),
+            &json!({"query": "hello"}),
+        )
+        .await;
 
     assert_eq!(
         outcome,
@@ -58,26 +63,32 @@ fn search_rejects_calls_over_limit() {
 }
 
 /// 상한 판정은 도구 객체 단위. 새 도구는 세션을 새로 시작함.
-#[test]
-fn search_limit_is_per_tool_instance() {
+#[tokio::test]
+async fn search_limit_is_per_tool_instance() {
     let workspace = Workspace::new();
     let first = WebSearch::new();
     let second = WebSearch::new();
 
     for _ in 1..=2 {
-        first.execute(
+        first
+            .execute(
+                &workspace.context(&config(), &crate::approver::AllowAll),
+                &json!({"query": "hello"}),
+            )
+            .await;
+    }
+    let over = first
+        .execute(
             &workspace.context(&config(), &crate::approver::AllowAll),
             &json!({"query": "hello"}),
-        );
-    }
-    let over = first.execute(
-        &workspace.context(&config(), &crate::approver::AllowAll),
-        &json!({"query": "hello"}),
-    );
-    let fresh = second.execute(
-        &workspace.context(&config(), &crate::approver::AllowAll),
-        &json!({"query": "hello"}),
-    );
+        )
+        .await;
+    let fresh = second
+        .execute(
+            &workspace.context(&config(), &crate::approver::AllowAll),
+            &json!({"query": "hello"}),
+        )
+        .await;
 
     assert_eq!(
         over,

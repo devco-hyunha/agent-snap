@@ -14,17 +14,19 @@ use crate::materials::Workspace;
 use crate::materials::config;
 
 /// 작업 폴더 밖 경로는 업로드 전에 거부.
-#[test]
-fn write_rejects_path_outside_working_dir() {
+#[tokio::test]
+async fn write_rejects_path_outside_working_dir() {
     let server = server_with_sync(b"ok".to_vec(), Some("text/plain".into()));
     let url = format!("{}/upload", server.base_url());
     let workspace = Workspace::new();
     let tool = WebWrite;
 
-    let outcome = tool.execute(
-        &workspace.context(&config(), &AllowAll),
-        &json!({"url": url, "path": "../outside.txt"}),
-    );
+    let outcome = tool
+        .execute(
+            &workspace.context(&config(), &AllowAll),
+            &json!({"url": url, "path": "../outside.txt"}),
+        )
+        .await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),
@@ -42,18 +44,20 @@ fn write_rejects_path_outside_working_dir() {
 }
 
 /// 차단 파일(`.env` 계열)은 업로드 전에 거부.
-#[test]
-fn write_rejects_blocked_secret_file() {
+#[tokio::test]
+async fn write_rejects_blocked_secret_file() {
     let server = server_with_sync(b"ok".to_vec(), Some("text/plain".into()));
     let url = format!("{}/upload", server.base_url());
     let workspace = Workspace::new();
     let secret = workspace.file(".env", "TOKEN=value");
     let tool = WebWrite;
 
-    let outcome = tool.execute(
-        &workspace.context(&config(), &AllowAll),
-        &json!({"url": url, "path": secret}),
-    );
+    let outcome = tool
+        .execute(
+            &workspace.context(&config(), &AllowAll),
+            &json!({"url": url, "path": secret}),
+        )
+        .await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),
@@ -71,17 +75,19 @@ fn write_rejects_blocked_secret_file() {
 }
 
 /// 업로드할 파일이 없으면 거부.
-#[test]
-fn write_rejects_missing_file() {
+#[tokio::test]
+async fn write_rejects_missing_file() {
     let server = server_with_sync(b"ok".to_vec(), Some("text/plain".into()));
     let url = format!("{}/upload", server.base_url());
     let workspace = Workspace::new();
     let tool = WebWrite;
 
-    let outcome = tool.execute(
-        &workspace.context(&config(), &AllowAll),
-        &json!({"url": url, "path": "no-such-file.txt"}),
-    );
+    let outcome = tool
+        .execute(
+            &workspace.context(&config(), &AllowAll),
+            &json!({"url": url, "path": "no-such-file.txt"}),
+        )
+        .await;
 
     assert!(
         matches!(outcome, ToolOutcome::Failure { .. }),

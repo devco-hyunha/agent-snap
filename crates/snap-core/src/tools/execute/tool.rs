@@ -50,6 +50,7 @@ impl ExecuteScript {
     }
 }
 
+#[async_trait::async_trait]
 impl Tool for ExecuteScript {
     fn name(&self) -> &str {
         "execute"
@@ -77,7 +78,7 @@ impl Tool for ExecuteScript {
         self
     }
 
-    fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
+    async fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
         let Some(source) = arguments
             .get(SCRIPT_KEY)
             .and_then(Value::as_str)

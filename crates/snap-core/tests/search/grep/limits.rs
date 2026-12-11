@@ -13,15 +13,17 @@ use crate::materials::approver;
 use crate::materials::config;
 use crate::materials::context_of;
 
-#[test]
-fn grep_counts_matched_lines_and_lists_body() {
+#[tokio::test]
+async fn grep_counts_matched_lines_and_lists_body() {
     let workspace = Workspace::new();
     workspace.write_file("a.txt", "alpha\nbeta\nalpha\n");
     let config = config();
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = GrepText.execute(&context, &json!({"pattern": "alpha"}));
+    let outcome = GrepText
+        .execute(&context, &json!({"pattern": "alpha"}))
+        .await;
 
     let ToolOutcome::Success { content } = &outcome else {
         panic!("test searches folder");
@@ -33,8 +35,8 @@ fn grep_counts_matched_lines_and_lists_body() {
     assert!(content.contains("a.txt"), "result states the file path");
 }
 
-#[test]
-fn grep_cuts_matches_over_file_limit() {
+#[tokio::test]
+async fn grep_cuts_matches_over_file_limit() {
     let workspace = Workspace::new();
     let text = "alpha\n".repeat(MATCH_LINES);
     workspace.write_file("many.txt", &text);
@@ -42,7 +44,9 @@ fn grep_cuts_matches_over_file_limit() {
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = GrepText.execute(&context, &json!({"pattern": "alpha", "max_matches": 3}));
+    let outcome = GrepText
+        .execute(&context, &json!({"pattern": "alpha", "max_matches": 3}))
+        .await;
 
     let ToolOutcome::Success { content } = &outcome else {
         panic!("test searches folder");
@@ -54,8 +58,8 @@ fn grep_cuts_matches_over_file_limit() {
     assert!(listed <= 3, "file limit cuts matches per file");
 }
 
-#[test]
-fn grep_omits_long_line_output() {
+#[tokio::test]
+async fn grep_omits_long_line_output() {
     let workspace = Workspace::new();
     let line = "가".repeat(2_000);
     workspace.write_file("wide.txt", &format!("{line}\n"));
@@ -63,7 +67,9 @@ fn grep_omits_long_line_output() {
     let approver = approver();
     let context = context_of(&workspace, &config, &approver);
 
-    let outcome = GrepText.execute(&context, &json!({"pattern": "가", "max_columns": 10}));
+    let outcome = GrepText
+        .execute(&context, &json!({"pattern": "가", "max_columns": 10}))
+        .await;
 
     let ToolOutcome::Success { content } = &outcome else {
         panic!("test searches folder");

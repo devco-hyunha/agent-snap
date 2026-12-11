@@ -1,6 +1,6 @@
 //! 유닉스 셸 스폰. 셸을 새 프로세스 그룹으로 세움.
 //! 그룹 타입과 시그널 로직은 `group.rs`가 맡음.
-#![allow(unsafe_code)] // `pre_exec` 감싼 `unsafe` 블록 한 곳만 연다(시그널 파일에 이어지는 재수출 경로).
+#![allow(unsafe_code)] // `pre_exec` 감싼 `unsafe` 블록 한 곳만 엶(시그널 파일에 이어지는 재수출 경로).
 
 use std::os::unix::process::CommandExt;
 use std::path::Path;

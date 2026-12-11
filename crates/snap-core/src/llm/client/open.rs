@@ -54,6 +54,16 @@ pub(super) fn build_client(timings: &TransportTimings) -> Result<Client, Transpo
         .map_err(|error| connect_error(&error, timings.connect_seconds()))
 }
 
+/// 연결 시간만 실은 클라이언트. 헬스 대기 등 다른 경로에서도 씀.
+pub fn build_health_client(
+    settings: &crate::config::types::HttpSettings,
+) -> Result<Client, TransportError> {
+    Client::builder()
+        .connect_timeout(std::time::Duration::from_secs_f64(settings.connect_seconds))
+        .build()
+        .map_err(|error| connect_error(&error, settings.connect_seconds))
+}
+
 /// 스트리밍 채팅 요청 조립. 인증 헤더는 키가 있을 때만.
 fn build_request(
     client: &Client,

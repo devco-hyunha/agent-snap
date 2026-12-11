@@ -21,8 +21,9 @@ pub(crate) fn parse_options() -> ParseOptions {
     }
 }
 
-/// JSONC 텍스트를 serde 값으로 읽음.
+/// JSONC 텍스트를 serde 값으로 읽음. 첫 글자 BOM은 거른 뒤 파싱.
 pub fn parse_jsonc(text: &str) -> Result<Value, JsoncError> {
+    let text = text.strip_prefix('\u{FEFF}').unwrap_or(text);
     jsonc_parser::parse_to_serde_value(text, &parse_options()).map_err(|e| JsoncError::Syntax {
         line: e.line_display(),
     })

@@ -44,6 +44,21 @@ pub const DEFAULT_HEADER_WAIT_SECONDS: f64 = 300.0;
 /// 응답 스트림 대기 최대 초 기본값.
 pub const DEFAULT_STREAM_IDLE_SECONDS: f64 = 120.0;
 
+/// 헬스 대기 최대 초 기본값. 루프 시작 전 `/health` 200 대기.
+pub const DEFAULT_HEALTH_WAIT_SECONDS: f64 = 120.0;
+
+/// 헬스 폴링 간격 초 기본값.
+pub const DEFAULT_HEALTH_POLL_SECONDS: f64 = 2.0;
+
+/// 헬스 대기 경로. 엔드포인트 주소에 이어 붙임.
+pub const HEALTH_PATH: &str = "health";
+
+/// 준비 중 상태 코드. 서버가 응답은 하지만 모델이 아직 안 준비됨(로딩 중 503 포함).
+pub const HEALTH_BUSY_STATUS: u16 = 503;
+
+/// 헬스 없음 상태 코드. 헬스 경로가 없는 서버는 이 코드로 답함(스트라 등).
+pub const HEALTH_MISSING_STATUS: u16 = 404;
+
 /// Ollama 자동 발견 기본 주소.
 pub const DEFAULT_OLLAMA_BASE_URL: &str = "http://127.0.0.1:11434/v1";
 
