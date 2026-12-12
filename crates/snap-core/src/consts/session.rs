@@ -1,0 +1,10 @@
+//! 세션 저장 상수. 저장 위치·파일 형식만 둠.
+
+/// 세션 저장 폴더 이름. 작업 폴더 아래에 씀.
+pub const SESSION_DIR_NAME: &str = ".snap/sessions";
+
+/// 세션 파일 형식. 한 턴마다 한 줄(jsonl).
+pub const SESSION_FILE_EXT: &str = "jsonl";
+
+/// 입력 토큰 어림 나누기 값. 글자 수를 이 값으로 나눠 토큰 수로 어림.
+pub const CHARS_PER_TOKEN_DIVISOR: usize = 4;

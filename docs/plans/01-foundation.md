@@ -18,7 +18,7 @@
   - 작업마다 논문·자료를 조사해 `docs/RESEARCH.md`에 기록하고, 적용 위치나 미적용 이유를 남긴다. 링크는 직접 열어 실제로 있는지 확인한 것만 적는다.
 - 개발 규칙
   - 크레이트: `snap-core`(라이브러리, 모든 로직)와 `snap-cli`(입출력만 맡는 얇은 실행 파일).
-  - 모듈은 하나의 책임만 맡는다: config, llm, agent, tools, monitor, session, context, server(04-4에서 추가 예정, HTTP 전용 코드만 다룬다). 도구는 `Tool` 트레이트 구현 하나당 파일 하나.
+  - 모듈은 하나의 책임만 맡는다: config, llm, agent, tools, monitor, session, context, server(서버 층 세부 작업 04-3에서 추가 예정, HTTP 전용 코드만 다룬다). 도구는 `Tool` 트레이트 구현 하나당 파일 하나.
   - SRP는 액터 기준이다. 파일·모듈·함수는 오직 하나의 액터에 대해서만 책임을 진다. 한 파일에 동작을 쌓지 않고, 한 함수는 100줄을 넘기지 않는다.
   - OS 고유 코드는 `#[cfg]`로 본문에 섞지 않고 OS별 파일로 분리한다. 시험도 같은 책임 기준으로 나눈다. 순수 forwarding·재수출 전용 파일로 과대 분리하지 않는다.
   - 상세 규칙: `harness/PROJECT_RULES.md` 개발 규칙 절과 `dev-principles` leaves(`solid.md`·`separation.md`·`dry.md`·`kiss-yagni.md`)를 따른다.
