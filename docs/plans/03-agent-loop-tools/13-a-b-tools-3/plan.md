@@ -1,6 +1,6 @@
 # 03-13 단발 run·작업 명세·검증 명령·스모크: 상세 기획
 
-- 상태: done (03-13 전 작업 PASS, 2026-12-10 밤샘. 선행 03-1~03-12는 `feature/agent` 병합 완료(03-12는 2026-12-09). 선행 작업: 03-8 잔여(`Tool::execute` async 전환·승인 게이트 결합, 결정 48)는 별도 계획 없이 03-13의 T0으로 편입(결정 66))
+- 상태: done (03-13 전 작업 PASS, 2026-12-10 밤샘. 선행 03-1~03-12는 `feature/agent` 병합 완료(03-12는 2026-12-09). 선행 작업: 03-8 잔여(`Tool::execute` async 전환·승인 게이트 결합, 결정 48)는 별도 계획 없이 03-13의 T0으로 편입(결정 66). 03-13은 `feature/agent` 병합 완료(2026-12-11, PR #33))
 - 상위 문서: [../../03-agent-loop-tools.md](../../03-agent-loop-tools.md), 선행: [04](../04-form-protocol/plan.md)(03-4), [08](../08-execute-bridge/plan.md)(03-8), [06](../06-run-command/plan.md)(03-6), [10](../10-run-once-smoke/plan.md)~[12](../12-a-b-tools-2/plan.md)(03-10~12)
 
 ## 목적
