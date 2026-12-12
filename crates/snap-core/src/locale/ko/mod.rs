@@ -2,6 +2,7 @@
 pub mod agent;
 pub mod approval;
 pub mod ask_user;
+pub mod chat;
 pub mod checkpoint;
 pub mod config;
 pub mod credentials;
@@ -17,6 +18,7 @@ pub mod run;
 pub mod save;
 pub mod search;
 pub mod selection;
+pub mod session;
 pub mod sse;
 pub mod symbol;
 pub mod tools;

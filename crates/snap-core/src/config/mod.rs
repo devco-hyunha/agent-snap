@@ -18,6 +18,8 @@ pub use credentials::find_api_key;
 pub use credentials::read_credentials;
 pub use error::ConfigError;
 pub use keys::resolve_api_key;
+pub use paths::config_dir_from_env;
+pub use paths::config_dir_from_value;
 pub use paths::config_dir_in;
 pub use paths::snap_file_in;
 pub use reader::config_from_str;

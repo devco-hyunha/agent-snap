@@ -1,0 +1,13 @@
+//! 대화형 슬래시 커맨드 상수. 커맨드 이름만 둠.
+
+/// 슬래시 커맨드 접두 문자. 커맨드 원문 첫 글자.
+pub const COMMAND_PREFIX: char = '/';
+
+/// 모델 목록 커맨드 이름. 접두 없이 쓰는 이름만 둠.
+pub const MODELS_COMMAND: &str = "models";
+
+/// 세션 목록 커맨드 이름.
+pub const SESSIONS_COMMAND: &str = "sessions";
+
+/// 세션 전환 커맨드 이름.
+pub const SESSION_COMMAND: &str = "session";
