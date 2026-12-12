@@ -1,6 +1,5 @@
-//! 모델 목록 시도 타입 자리. 재시도 루프가 다시 여는 시도 값만 담음.
-//!
-//! 전송 열기와 `id` 모으기는 각각 `open`·`format`이 맡음.
+//! 모델 목록 시도 타입. 재시도 루프가 다시 여는 시도 값만 둠.
+//! 전송 열기와 `id` 모으기는 각각 `open`·`format`이 담당.
 
 use crate::config::secret_string::SecretString;
 use crate::llm::client::known_secrets::KnownSecrets;
@@ -10,7 +9,7 @@ use crate::llm::client::model::open::open_models_json;
 use crate::llm::client::timings::TransportTimings;
 use tokio_util::sync::CancellationToken;
 
-/// 재시도 루프가 다시 부르는 시도 한 번의 값. 소유한 값만 담음.
+/// 재시도 루프가 다시 부르는 시도 한 번의 값. 소유한 값만 둠.
 #[derive(Clone)]
 pub(super) struct ModelsAttempt {
     pub(super) base_url: String,

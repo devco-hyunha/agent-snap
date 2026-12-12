@@ -22,7 +22,7 @@
 - 범위: T1이 찾은 엔드포인트·모델로 `HttpTransport`(02-5)를 만들고 자격 키와 `http` 설정을 넣은 뒤 02-6 재시도 래퍼를 씌워 `LlmClient`로 돌려준다. 모델 id를 함께 돌려준다.
 - 금지: reqwest 타입 노출, 재시도 판단 로직 변경, 새 전송 구현.
 - 확인: 조립 결과가 `LlmClient` 트레이트이고 재시도 래퍼가 감겨 있다. 모의 서버로 조립된 클라이언트가 같은 요청 본문으로 스트림을 여는 것을 확인(spec AC 1).
-- 보정 확인: 허용 목록 밖 `kind`로 조립할 때 OpenAI 형식 본문으로 열림(직전 리뷰 minor 1건). 시험은 `crates/snap-core/tests/client/build/kind_fallback.rs`. 보정 r2는 `docs/tasks/02/07/T2-fix2-kind-fallback-discriminate.md`의 라운드 보고가 기준이며, 강도(`reasoning_effort`)·형식 구분 검증으로 게이트 3종 양쪽 통과.
+- 보정 확인: 허용 목록 밖 `kind`로 조립할 때 OpenAI 형식 본문으로 열림(직전 리뷰 minor 1건). 시험은 `crates/snap-core/tests/client/build/kind_fallback.rs`. 보정 r2는 `docs/tasks/02/07/T2-fix-kind-fallback-test.md`의 r2 라운드 보고가 기준이며, 강도(`reasoning_effort`)·형식 구분 검증으로 게이트 3종 양쪽 통과.
 - 검증: 게이트 3종 Windows·WSL(Ubuntu) 양쪽.
 
 ### T3 모델 목록 조회
@@ -38,8 +38,8 @@
 - 범위: `kind`가 `ollama`·`lmstudio`이고 `base_url`이 비어 있으면 기본 주소 상수(`consts/`)로 한 번 프로브해 채운다. 실패는 발견 실패로 보고하고 재시도·폴링·캐시를 하지 않는다.
 - 금지: 상시 폴링·mDNS·인벤토리 캐시, `llamacpp`·`vllm` 대상화, `/health` 선행 확인.
 - 확인: reachable/unreachable 루프백 시험으로 채움·실패를 확인(spec AC 7). 요청이 늘지 않는다.
-- 보정 확인: 직전 리뷰 minor 1건(`DiscoveryOutcome::Found`의 `base_url`가 `String`이라 Debug에 주소 원문 노출)을 `docs/tasks/02/07/T4-fix-discovery-secret.md`의 라운드 보고가 기준이며, `base_url`를 `SecretString`으로 바꾸고 가리기 시험(`crates/snap-core/tests/discovery/redact.rs`)을 추가해 게이트 3종 양쪽 통과.
-- 작업 단위 리뷰 r1 보정 확인: 직전 리뷰 major 1건(`discover_base_url` 미사용 공개 창유지와 AC 7 목록 연결의 간접 확인)을 `docs/tasks/02/07/unit-fix-discovery-window.md`의 라운드 보고가 기준이며, `discover_base_url`와 재수출 3개를 삭제하고 채운 주소 목록 연결 시험(`crates/snap-core/tests/discovery/list.rs`)을 추가해 게이트 3종 양쪽 통과.
+- 보정 확인: 직전 리뷰 minor 1건(`DiscoveryOutcome::Found`의 `base_url`가 `String`이라 Debug에 주소 원문 노출)을 `docs/tasks/02/07/T4-discovery.md`의 r2 라운드 보고가 기준이며, `base_url`를 `SecretString`으로 바꾸고 가리기 시험(`crates/snap-core/tests/discovery/redact.rs`)을 추가해 게이트 3종 양쪽 통과.
+- 작업 단위 리뷰 r1 보정 확인: 직전 리뷰 major 1건(`discover_base_url` 미사용 공개 창유지와 AC 7 목록 연결의 간접 확인)을 `docs/tasks/02/07/T4-discovery.md`의 r3 라운드 보고가 기준이며, `discover_base_url`와 재수출 3개를 삭제하고 채운 주소 목록 연결 시험(`crates/snap-core/tests/discovery/list.rs`)을 추가해 게이트 3종 양쪽 통과.
 - 작업 단위 리뷰 r2 PASS: 보정 뒤 독립 재리뷰에서 지적 0건으로 PASS(`docs/reviews/02/02-7-unit-r2.md`). r1 minor 2건(문서 상태 줄 정합, `RESEARCH.md`의 `body_read` 누락)은 문서 정합으로 닫음.
 - 검증: 게이트 3종 Windows·WSL(Ubuntu) 양쪽.
 

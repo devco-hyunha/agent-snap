@@ -1,4 +1,4 @@
-//! 02-7 T4 채운 주소 목록 연결 시험. 자동 발견이 채운 주소로 목록 조회가 이어지는지만 봄(spec AC 7).
+//! 채운 주소 목록 연결 시험. 발견이 채운 주소로 목록 조회 이어짐.
 
 use snap_core::llm::EndpointKind;
 
@@ -8,7 +8,7 @@ use crate::materials::models_of_filled;
 use crate::materials::server_default_url;
 use crate::server::MockServer;
 
-/// `ollama`이고 `base_url`이 비면 채워진 주소로 목록 조회가 이어진다.
+/// `ollama`이고 `base_url`이 비면 채워진 주소로 목록 조회가 이어짐.
 #[tokio::test]
 #[allow(clippy::unwrap_used)]
 async fn filled_address_lists_models() {
@@ -36,7 +36,7 @@ async fn filled_address_lists_models() {
     server.stop();
 }
 
-/// `lmstudio`도 같은 규칙으로 채운 주소의 목록을 읽는다.
+/// `lmstudio`도 같은 규칙으로 채운 주소의 목록을 읽음.
 #[tokio::test]
 #[allow(clippy::unwrap_used)]
 async fn lmstudio_filled_address_lists_models() {

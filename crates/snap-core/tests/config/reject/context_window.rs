@@ -1,4 +1,4 @@
-//! 02-8 T2 설정 거부 시험: 모델 `context_window` 값 책임. 1 이상 정수 밖 거부만 봄.
+//! 설정 거부 맥락 한도 시험. `context_window`이 1 이상 정수 밖.
 use std::path::Path;
 
 use snap_core::config::config_from_str;

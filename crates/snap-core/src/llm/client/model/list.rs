@@ -1,7 +1,5 @@
-//! 모델 목록 조회 자리. 재시도 루프·전송·형식 파싱을 잇는 한 책임만 담음.
-//!
-//! `data` 배열 규칙은 `format`이, 전송과 상태 구분은 `open`이, 재시도 판단은 `run`이, 시도 값은 `attempt`가 맡음.
-//! reqwest 타입은 밖에 내지 않는다.
+//! 모델 목록 조회. 재시도·전송·형식 파싱을 이음.
+//! `data` 규칙은 `format`, 전송은 `open`, 재시도 판단은 `run`.
 
 use crate::config::secret_string::SecretString;
 use crate::llm::client::decision::open_decision;
@@ -14,9 +12,8 @@ use crate::llm::retry::RetryDecision;
 use crate::llm::retry::RetrySettings;
 use tokio_util::sync::CancellationToken;
 
-/// 엔드포인트 주소와 키로 모델 목록을 읽어서 `data` 배열의 문자열 `id` 목록만 돌려줌.
-///
-/// 서버 HTTP 오류는 02-5 전송 오류·가리기를 거치고, 02-6 재시도 규칙으로 후보만 재시도함.
+/// 엔드포인트로 모델 목록을 읽어 `data`의 문자열 `id`만 돌림.
+/// 서버 HTTP 오류는 전송 오류·가리기를 거치고 재시도 후보만 다시 시도.
 pub async fn list_models<Rng>(
     base_url: &str,
     key: Option<&SecretString>,
@@ -38,7 +35,7 @@ where
     retry_loop(open, models_decision, *settings, rng, cancel).await
 }
 
-/// 모델 목록 실패를 02-4 판단으로 옮김. 02-5 전송 오류만 판단 입력이 되고, 형식 오류는 `None`.
+/// 전송 오류만 재시도 판단 입력으로 옮김. 형식 오류는 `None`.
 fn models_decision<Rng>(
     error: &ModelsError,
     attempt: u64,

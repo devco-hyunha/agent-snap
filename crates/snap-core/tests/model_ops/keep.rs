@@ -1,4 +1,4 @@
-//! T3 엔드포인트 보존 책임. 모델 연산이 `endpoints` 배열 항목은 건드리지 않는지만 봄(spec AC 4).
+//! 엔드포인트 보존 시험. 모델 연산이 `endpoints` 항목을 건드리지 않음.
 use std::path::Path;
 
 use snap_core::config::config_from_str;
@@ -22,6 +22,7 @@ fn model_ops_keep_endpoint_count_and_order() {
         id: Some("small-new".to_owned()),
         context_window: None,
         reasoning: None,
+        tool_call_form: None,
     };
     update_model(&config_dir, "local", "small", &changes).expect("test updates model");
     remove_model(&config_dir, "local", "small").expect("test removes model");

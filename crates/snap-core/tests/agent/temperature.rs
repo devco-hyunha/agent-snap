@@ -1,0 +1,57 @@
+//! 기본 온도 시험. 요청 본문 온도 0과 기본 상한.
+
+use snap_core::agent::LoopLimits;
+use snap_core::consts::agent::DEFAULT_AGENT_TEMPERATURE;
+use snap_core::consts::agent::DEFAULT_MAX_TOOL_ROUNDS;
+use snap_core::tools::ToolOutcome;
+
+use crate::r#loop::materials::FINAL_CONTENT;
+use crate::r#loop::materials::config;
+use crate::r#loop::materials::loop_request;
+use crate::r#loop::run::run_with_chunks;
+use crate::registry::registry_with;
+use crate::request_body::body_of;
+use crate::response_chunks::content_chunk;
+use crate::server::MockServer;
+
+#[tokio::test]
+async fn request_body_carries_zero_temperature() {
+    #[allow(clippy::unwrap_used)]
+    let server = MockServer::start().await.unwrap();
+    let registry = registry_with(
+        false,
+        ToolOutcome::Success {
+            content: "결과".to_owned(),
+        },
+    );
+    let config = config();
+    let chunks = vec![content_chunk(FINAL_CONTENT)];
+
+    let _ = run_with_chunks(&server, &registry, &config, &loop_request(), chunks).await;
+
+    let requests = server.requests().snapshot();
+    assert!(!requests.is_empty(), "loop sends one request");
+
+    let body = body_of(&server, 0);
+    assert_eq!(
+        body.get("temperature"),
+        Some(&serde_json::json!(DEFAULT_AGENT_TEMPERATURE)),
+        "loop sends temperature 0 by default"
+    );
+
+    server.stop();
+}
+
+#[test]
+fn default_limits_carry_consts_values() {
+    let limits = LoopLimits::default();
+    assert_eq!(
+        limits.max_tool_rounds, DEFAULT_MAX_TOOL_ROUNDS,
+        "default upper bound comes from consts"
+    );
+    assert_eq!(
+        limits.sampling.temperature,
+        Some(DEFAULT_AGENT_TEMPERATURE),
+        "default sampling temperature is 0"
+    );
+}

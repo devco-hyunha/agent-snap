@@ -1,4 +1,4 @@
-//! T2 엔드포인트 삭제 시험: 제거 책임. 같은 이름 항목만 사라지는지, 왕복 뒤 배열이 유지되는지 봄.
+//! 엔드포인트 삭제 시험. 같은 이름만 삭제, 왕복 뒤 배열 유지.
 use snap_core::config::save::add_endpoint;
 use snap_core::config::save::remove_endpoint;
 use snap_core::config::save::update_endpoint;

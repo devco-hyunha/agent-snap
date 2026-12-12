@@ -1,4 +1,4 @@
-//! 02-3 T4 형식 오류 시험. 잘못된 JSON 청크와 잘린 마지막 이벤트의 위치·종류만 봄.
+//! 형식 오류 시험. 잘못된 JSON 청크와 잘린 마지막 이벤트의 위치·종류.
 
 use snap_core::llm::ChunkErrorKind;
 use snap_core::llm::SseError;

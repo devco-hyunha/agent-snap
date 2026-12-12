@@ -1,6 +1,5 @@
-//! IMF-fixdate(HTTP-date) 해석 자리. `Retry-After` 정책과 분리한 범용 HTTP-date 파서.
-//!
-//! 달력 계산은 [`crate::llm::retry::calendar`]를 쓰고, 대기는 [`crate::llm::retry::after`]가 정함.
+//! IMF-fixdate(HTTP-date) 해석. `Retry-After` 정책과 분리한 범용 HTTP-date 파서.
+//! 달력은 [`crate::llm::retry::calendar`]. 대기는 [`crate::llm::retry::after`].
 
 use std::time::SystemTime;
 
@@ -47,12 +46,12 @@ pub fn parse_imf_fixdate(value: &str) -> Option<SystemTime> {
     system_time_from_epoch_seconds(epoch_seconds)
 }
 
-/// `DD`를 날로 읽음. 두 자리 숫자가 아니면 `None`.
+/// `DD`를 날로 읽음. 숫자 2개가 아니면 `None`.
 fn parse_day(value: &str) -> Option<u32> {
     parse_fixed_digits(value, 2)
 }
 
-/// `YYYY`를 해로 읽음. 네 자리 숫자가 아니면 `None`.
+/// `YYYY`를 해로 읽음. 숫자 4개가 아니면 `None`.
 fn parse_year(value: &str) -> Option<i32> {
     let year = parse_fixed_digits(value, 4)?;
     i32::try_from(year).ok()

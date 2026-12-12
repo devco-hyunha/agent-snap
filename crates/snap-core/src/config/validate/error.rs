@@ -2,6 +2,7 @@
 
 use thiserror::Error;
 
+use crate::locale::validate::CONFIG_AGENT_REJECTED;
 use crate::locale::validate::CONFIG_BACKOFF_RANGE;
 use crate::locale::validate::CONFIG_BASE_URL_REJECTED;
 use crate::locale::validate::CONFIG_CONTEXT_WINDOW_REJECTED;
@@ -22,8 +23,10 @@ use crate::locale::validate::CONFIG_MODEL_NAME_MISSING;
 use crate::locale::validate::CONFIG_NAME_SEPARATOR;
 use crate::locale::validate::CONFIG_REASONING_REJECTED;
 use crate::locale::validate::CONFIG_SAMPLING_REJECTED;
+use crate::locale::validate::CONFIG_SEARCH_REJECTED;
+use crate::locale::validate::CONFIG_TOOL_CALL_FORM_REJECTED;
 
-/// 설정 검증 실패 상태. 엔드포인트·모델·항목 이름만 담음.
+/// 설정 검증 실패 상태. 엔드포인트·모델·항목 이름만 밝힘.
 #[derive(Debug, Error)]
 pub enum ValidationError {
     /// 엔드포인트의 자격 키 칸. 값은 읽지도 출력하지 않음.
@@ -62,17 +65,17 @@ pub enum ValidationError {
         model: String,
     },
 
-    /// trim 후 빈 엔드포인트 이름. 자리 번호만 밝힘.
+    /// trim 후 빈 엔드포인트 이름. 목록 번호만 밝힘.
     #[error("{CONFIG_ENDPOINT_NAME_EMPTY}: #{index}")]
     EmptyEndpointName {
-        /// 엔드포인트 목록 안 자리 번호(0부터 시작).
+        /// 엔드포인트 목록 안 번호(0부터 시작).
         index: usize,
     },
 
-    /// 엔드포인트 `name` 칸이 아예 없음. 자리 번호만 밝힘.
+    /// 엔드포인트 `name` 칸이 아예 없음. 목록 번호만 밝힘.
     #[error("{CONFIG_ENDPOINT_NAME_MISSING}: #{index}")]
     EndpointNameMissing {
-        /// 엔드포인트 목록 안 자리 번호(0부터 시작).
+        /// 엔드포인트 목록 안 번호(0부터 시작).
         index: usize,
     },
 
@@ -134,6 +137,13 @@ pub enum ValidationError {
         model: String,
     },
 
+    /// `tool_call_form` 값이 목록 밖. 입력 값은 미포함.
+    #[error("{CONFIG_TOOL_CALL_FORM_REJECTED}: {model}")]
+    ToolCallFormRejected {
+        /// 모델 이름.
+        model: String,
+    },
+
     /// `extra`의 예약 키. `extra` 값은 미포함.
     #[error("{CONFIG_EXTRA_RESERVED_KEY}: {model} / {key}")]
     ExtraReservedKey {
@@ -166,4 +176,18 @@ pub enum ValidationError {
     /// `backoff_min`이 `backoff_max`보다 큼. 입력 값은 미포함.
     #[error("{CONFIG_BACKOFF_RANGE}: backoff_min, backoff_max")]
     BackoffRange,
+
+    /// `agent` 항목 이름과 값 오류. 입력 값은 미포함.
+    #[error("{CONFIG_AGENT_REJECTED}: {item}")]
+    AgentRejected {
+        /// 항목 이름.
+        item: String,
+    },
+
+    /// `search` 항목 이름과 값 오류. 입력 값은 미포함.
+    #[error("{CONFIG_SEARCH_REJECTED}: {item}")]
+    SearchRejected {
+        /// 항목 이름.
+        item: String,
+    },
 }

@@ -1,4 +1,4 @@
-//! `decide_retry`의 `Retry-After` 헤더 대기 시험. spec AC 1·2를 초·HTTP 날짜 형식으로 확인함.
+//! `decide_retry`의 `Retry-After` 헤더 대기 시험. 초·HTTP 날짜 형식으로 확인함.
 
 use std::time::Duration;
 

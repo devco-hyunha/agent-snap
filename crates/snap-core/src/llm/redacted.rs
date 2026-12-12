@@ -1,4 +1,4 @@
-//! 가린 서버 오류 요약 타입 자리. Debug 출력에는 값 대신 가렸음 표시만.
+//! 가린 서버 오류 요약 타입. Debug 출력에는 값 대신 가렸음 표시만.
 
 use crate::locale::config::SECRET_REDACTED;
 

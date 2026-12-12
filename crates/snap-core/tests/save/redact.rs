@@ -1,4 +1,4 @@
-//! T1 저장 골격 시험: 가리기 책임. 저장 오류 문구에 키·주소·파일 내용이 안 나오는지만 봄.
+//! 저장 골격 가리기 시험. 오류 문구에 키·주소·파일 내용 없음.
 #[test]
 fn save_error_text_has_no_key_value() {
     let base = tempfile::tempdir().expect("test creates temp folder");

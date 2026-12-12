@@ -1,0 +1,25 @@
+//! MCP 확장 모듈 선언과 재수출.
+//! 외부 도구 서버의 도구를 `Tool` 트레이트 등록으로 루프에 붙이고 승인 규칙과 결합.
+//! 선언 자리는 사용자 설정 폴더 기본, 서버별 승인 모드 3종 + 도구 단위 와일드카드 규칙 병행.
+
+pub mod approval_mode;
+pub mod decl;
+pub mod decl_parse;
+pub mod load;
+pub mod mode_rules;
+pub mod register;
+pub mod result_render;
+pub mod session;
+pub mod session_bridge;
+pub mod tool;
+
+pub use approval_mode::ServerApprovalMode;
+pub use approval_mode::mode_of_name;
+pub use decl::McpServerDecl;
+pub use load::load_decls;
+pub use load::servers_path;
+pub use mode_rules::approval_required;
+pub use register::register_decls;
+pub use session::McpSession;
+pub use session_bridge::BridgeSession;
+pub use tool::McpTool;

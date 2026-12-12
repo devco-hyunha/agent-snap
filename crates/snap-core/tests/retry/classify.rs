@@ -1,4 +1,4 @@
-//! 재시도 대상 판별 시험. spec AC 5·6의 화이트·블랙리스트를 네트워크 없이 확인함.
+//! 재시도 대상 판별 시험. 화이트·블랙리스트를 네트워크 없이 확인함.
 
 use snap_core::llm::FailureInput;
 use snap_core::llm::PreHeaderConnectKind;

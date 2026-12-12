@@ -1,4 +1,4 @@
-//! T2 저장 직전 검증 책임. 검증에 걸리는 값으로 부르면 저장이 거부되고 원본이 그대로인지 봄(spec AC 6).
+//! 저장 직전 검증 시험. 검증 실패면 저장 거부, 원본 유지.
 use snap_core::config::save::add_endpoint;
 use snap_core::config::save::update_endpoint;
 

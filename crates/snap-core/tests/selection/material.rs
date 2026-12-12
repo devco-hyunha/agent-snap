@@ -1,5 +1,7 @@
-//! T1 선택 키 시험 공통 재료. 설정 한 채를 만들고 오류 문구만 꺼냄.
+//! 선택 키 시험 공통 재료. 설정 한 채를 만들고 오류 문구만 꺼냄.
 
+use snap_core::agent::ToolCallFormat;
+use snap_core::config::AgentSettings;
 use snap_core::config::Config;
 use snap_core::config::EndpointConfig;
 use snap_core::config::HttpSettings;
@@ -30,6 +32,7 @@ pub fn config() -> Config {
                     context_window: DEFAULT_CONTEXT_WINDOW,
                     sampling: None,
                     reasoning: None,
+                    tool_call_form: ToolCallFormat::default(),
                     extra: None,
                 },
                 ModelConfig {
@@ -38,12 +41,15 @@ pub fn config() -> Config {
                     context_window: DEFAULT_CONTEXT_WINDOW,
                     sampling: None,
                     reasoning: None,
+                    tool_call_form: ToolCallFormat::default(),
                     extra: None,
                 },
             ],
         }],
         sampling: None,
         http: HttpSettings::default(),
+        agent: AgentSettings::default(),
+        search: None,
     }
 }
 

@@ -1,4 +1,4 @@
-//! 02-7 T4 연결 실패 시험. 연결이 안 되는 주소에서 발견 실패로 끝나고 프로브가 한 번만 나가는지만 봄(spec AC 7).
+//! 연결 실패 시험. 발견 실패와 프로브 한 번만.
 
 use snap_core::llm::DiscoveryOutcome;
 use snap_core::llm::EndpointKind;
@@ -8,7 +8,7 @@ use crate::materials::closed_loopback_url;
 use crate::materials::discover_with_default;
 use crate::materials::loopback_url;
 
-/// 연결이 거부되는 주소에서는 발견 실패로 끝난다. 오류가 아니다.
+/// 연결이 거부되는 주소에서는 발견 실패로 끝남. 오류가 아님.
 #[tokio::test]
 async fn discovery_reports_not_found_when_connection_refused() {
     let default_url = closed_loopback_url().await;
@@ -29,7 +29,7 @@ async fn discovery_reports_not_found_when_connection_refused() {
     assert_eq!(outcome.filled(), None, "failure fills nothing");
 }
 
-/// 연결이 끊기는 주소에서도 발견 실패이고, 연결 시도는 한 번만 나간다.
+/// 연결이 끊기는 주소에서도 발견 실패. 연결 시도는 한 번만.
 #[tokio::test]
 #[allow(clippy::unwrap_used)]
 async fn discovery_failure_probes_once() {

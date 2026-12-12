@@ -1,8 +1,8 @@
-//! 요청 기록 저장소 확인. 기록 추가·순서·비움 동작을 본다.
+//! 요청 기록 저장소 확인. 기록 추가·순서·비움.
 use crate::types::RecordedRequest;
 use crate::types::RequestLog;
 
-/// 시험용 요청 기록. 본문과 헤더는 인자로 채운다.
+/// 시험용 요청 기록. 본문과 헤더는 인자로 채움.
 fn request(method: &str, path: &str, body: &str) -> RecordedRequest {
     RecordedRequest {
         method: method.to_owned(),

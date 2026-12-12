@@ -1,6 +1,6 @@
 # 02-2-R SRP 파일 분리
 
-- 상태: 완료 (R1 리뷰 PASS 2026-11-24, R2 리뷰 PASS 2026-11-24, R3 리뷰 PASS 2026-11-24(5차), R4 리뷰 PASS 2026-11-24. 커밋 `0090f3a`, PR #4 병합으로 `feature/client` 반영 완료)
+- 상태: 완료 (R1 리뷰 PASS 2026-11-24, R2 리뷰 PASS 2026-11-24, R3 리뷰 PASS 2026-11-24(5차), R4 리뷰 PASS 2026-11-24. PR #4 병합으로 `feature/client` 반영 완료)
 - 상위 문서: [plan.md](plan.md), [spec.md](spec.md), [tasks.md](tasks.md)
 - 근거: 02-2 T3·T4 리뷰에서 파일 내 중복만 고치고 파일 분리는 범위 밖이었다. 값 규칙 검증이 02-5·02-7로 커지기 전에 책임 단위로 나눈다.
 - 하네스 전달: T-파일 `읽을 파일`에 `harness/HARNESS.md`, `AGENTS.md`, `harness/PROJECT_RULES.md`, dev-principles 색인(`.agents/skills/dev-principles/SKILL.md`, Cursor·Claude는 `.claude/skills/…`)을 넣는다.
@@ -79,7 +79,7 @@
 - `docs/plans/02-client/02/tasks.md`: R 단계 추가·상태 갱신
 - `docs/DECISIONS.md`: SRP 분리 결정 1건
 - `docs/INDEX.md`: 문서 추가 반영
-- 리뷰 기록: `docs/reviews/02/02-2-r{1,2,3,4}-r{n}.md`
+- 리뷰 기록: `docs/reviews/02/02-2-r{1,2,3,4}-{1,2,3,4,5}.md` (라운드 좌표는 작업 단위-라운드 한 번만 적는다. 예: `02-2-r3-5.md`)
 
 ## 잔여 메모
 

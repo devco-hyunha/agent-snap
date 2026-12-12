@@ -1,4 +1,4 @@
-//! T3 검증 시험: 옛 칸 거부 책임. 맨 위 `models`·모델 `endpoint`만 봄.
+//! 옛 칸 거부 시험. 맨 위 `models`·모델 `endpoint`.
 use crate::material::HOST;
 use crate::material::endpoints;
 use crate::material::reject_message;

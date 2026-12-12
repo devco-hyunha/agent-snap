@@ -1,6 +1,6 @@
 # 01 기반과 개발 규칙
 
-- 상태: 완료 (T1·T2·T3 완료, 5차 리뷰 PASS. 잔여 없음. 커밋 `54d6c3c`, PR #1 병합으로 `develop` 반영 완료)
+- 상태: 완료 (T1·T2·T3 완료, 5차 리뷰 PASS. 잔여 없음. PR #1 병합으로 `develop` 반영 완료)
 
 ## 목적
 프로젝트 규칙, 개발 규칙, 조사 기록 형식, Cargo 워크스페이스 뼈대, 검사 스크립트를 만든다.
@@ -75,3 +75,4 @@
 
 ## DoD
 AC 충족, 검증 통과, 리뷰 PASS.
+- 공통 기준: 세부 작업은 지정 잎 11종(solid·dry·kiss-yagni·separation·naming·errors·security·testing·comments·workflow·constants-locale)을 따르고, 마지막 단계로 구조 점검 표를 남기며, Windows 로컬·WSL(Ubuntu) 게이트 3종 동등 검증을 같은 커밋에서 한다. 01은 뼈대 자리 잡기라 5차 리뷰 PASS가 구조 점검을 겸했고, CI 매트릭스(ubuntu·windows)가 동등 검증의 정례 자리다.

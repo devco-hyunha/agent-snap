@@ -1,4 +1,4 @@
-//! 완성 줄을 SSE 이벤트로 바꾸는 상태 타입 자리.
+//! 완성 줄을 SSE 이벤트로 바꾸는 상태.
 
 use crate::llm::event::DONE_MARKER;
 use crate::llm::event::SseEvent;
@@ -12,11 +12,11 @@ const BOM_CHAR: char = '\u{feff}';
 #[derive(Debug, Default)]
 pub struct LineState {
     lines: Lines,
-    // 맨 앞 BOM을 처리했는지. 저장소 전체에서 한 번만 적용.
+    // 맨 앞 BOM을 처리했는지. 저장소 전체에서 한 번만.
     bom_handled: bool,
     // 여러 `data` 줄 누적 칸.
     data_lines: Vec<String>,
-    // `[DONE]`을 받고 스트림이 정상이 됐는지.
+    // `[DONE]`을 받고 스트림이 끝났는지.
     is_done: bool,
 }
 
@@ -36,7 +36,7 @@ impl LineState {
         Ok(self.consume_lines(&lines))
     }
 
-    /// 스트림 끝 처리. 빈 줄 없이 끝난 마지막 이벤트를 내보냄(결정 9번).
+    /// 스트림 끝 처리. 빈 줄 없이 끝난 마지막 이벤트를 냄.
     pub fn finish(&mut self) -> Result<Vec<SseEvent>, SplitError> {
         if self.is_done {
             return Ok(Vec::new());
@@ -59,7 +59,7 @@ impl LineState {
         events
     }
 
-    /// 줄 하나 처리. 주석·빈 줄·`data` 줄 결과를 반환.
+    /// 줄 하나 처리. 주석·빈 줄·`data` 줄 결과.
     fn consume_line(&mut self, line: &str) -> Vec<SseEvent> {
         let line = match self.bom_handled {
             true => line,
@@ -87,7 +87,7 @@ impl LineState {
         Vec::new()
     }
 
-    /// 빈 줄에서 누적된 `data`를 이벤트로 내보냄. 누적 칸은 항상 비움.
+    /// 빈 줄에서 누적된 `data`를 이벤트로 냄. 누적 칸은 항상 비움.
     fn flush_event(&mut self) -> Vec<SseEvent> {
         let data_lines = std::mem::take(&mut self.data_lines);
         if data_lines.is_empty() {

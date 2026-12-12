@@ -1,14 +1,12 @@
-//! T4 키 삭제 시험: 제거 책임. 같은 이름 항목만 사라지고 나머지는 그대로인지 봄.
+//! 키 삭제 시험. 같은 이름만 사라지고 나머지는 그대로.
 use snap_core::config::find_api_key;
 use snap_core::config::read_credentials;
 use snap_core::config::save::add_key;
 use snap_core::config::save::remove_key;
 use snap_core::config::save::update_key;
 
+use crate::materials::TWO_KEYS;
 use crate::materials::write_credentials;
-
-/// 키가 둘 있는 자격 파일 텍스트.
-const TWO_KEYS: &str = "{\n  \"api_keys\": {\n    \"local\": \"local-value\",\n    \"studio\": \"studio-value\"\n  }\n}";
 
 #[test]
 fn remove_drops_only_named_entry() {

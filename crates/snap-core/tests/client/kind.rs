@@ -1,4 +1,4 @@
-//! T3 시험: `EndpointKind` 종류 책임. 6종 왕복과 목록 밖 거부만 봄.
+//! `EndpointKind` 종류 시험. 6종 왕복과 목록 밖 거부.
 use snap_core::llm::EndpointKind;
 
 /// 설정 파일이 쓰는 이름 6종.

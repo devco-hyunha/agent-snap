@@ -1,4 +1,4 @@
-//! 선택 키 조회 결과 타입 자리. 필드만 담음.
+//! 선택 키 조회 결과 타입. 필드만 둠.
 
 use crate::config::types::EndpointConfig;
 use crate::config::types::ModelConfig;

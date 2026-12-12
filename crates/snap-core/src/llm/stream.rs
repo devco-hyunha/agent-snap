@@ -1,4 +1,4 @@
-//! 바이트 조각을 받아 하나의 응답으로 합치는 스트림 상태 타입 자리.
+//! 바이트 조각을 받아 하나의 응답으로 합치는 스트림 상태.
 
 use serde_json::Value;
 
@@ -29,7 +29,7 @@ impl StreamState {
         Self::default()
     }
 
-    /// 바이트 조각을 넣고 합침. 오류가 나면 스트림이 끝난다.
+    /// 바이트 조각을 넣고 합침. 오류가 나면 스트림이 끝남.
     pub fn push(&mut self, bytes: &[u8]) -> Result<(), SseError> {
         if self.is_failed {
             return Ok(());
@@ -52,13 +52,13 @@ impl StreamState {
         self.delta.current()
     }
 
-    /// 잘린 UTF-8 문자열을 형식 오류로 옮김. 이벤트 번호와 종류만 담음.
+    /// 잘린 UTF-8을 형식 오류로 옮김. 이벤트 번호와 종류만.
     fn split_error(&self, split: &SplitError) -> SseError {
         let kind = ChunkErrorKind::from_split_error(split);
         SseError::format(self.event_index + 1, kind)
     }
 
-    /// 이벤트 목록을 델타에 합침. `error` 청크와 JSON 실패를 먼저 본다.
+    /// 이벤트 목록을 델타에 합침. `error` 청크와 JSON 실패를 먼저 처리.
     fn consume(&mut self, events: &[SseEvent]) -> Result<(), SseError> {
         for event in events {
             let SseEvent::Data { payload } = event else {

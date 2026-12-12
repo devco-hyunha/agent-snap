@@ -3,9 +3,9 @@
 - 인덱스: [docs/RESEARCH.md](../RESEARCH.md) 작업 02 절
 - 역할: 조사 상세. 규범 정본이 아님. 정책은 `docs/DECISIONS.md`와 `docs/plans/02-client.md`.
 - 확인 날짜: 2026-11-27. 링크는 리서치 서브와 메인이 직접 열어 확인한 것만 적었다.
-- 백업 확인: `C:\Workspace\agent-snap-backup\docs\research\02-client.md`의 02-7 모델 목록 절(서버 6종, 2026-11-05 재확인분)을 열어 기존 정리와 신규 조사를 대조했다. 백업의 서버 6종 결론(`data[].id`만 필수, Bearer 통일, `context_length` 자동 채우기 미적용=D29)은 그대로 유효하고, 이번 조사에서 자동 발견 근거를 더했다.
+- 선행 정리 계승: 서버 6종 결론(`data[].id`만 필수, Bearer 통일, `context_length` 자동 채우기 미적용)은 2026-11-05 확인분으로 유효하고, 이번 조사에서 자동 발견 근거를 더했다.
 
-## 서버별 `/v1/models` 응답 (백업 정본 요약, 2026-11-05 확인)
+## 서버별 `/v1/models` 응답 (2026-11-05 확인)
 
 | 서버 | 경로 | 응답 핵심 | 인증 |
 |---|---|---|---|
@@ -45,7 +45,7 @@
 
 ## 미적용 기록
 
-- OpenRouter 쪽 나누기(`offset`·`limit`): 미적용. 매개변수 없이 호출하면 전체를 돌려준다고 문서화됨(백업 2026-11-05 확인).
+- OpenRouter 쪽 나누기(`offset`·`limit`): 미적용. 매개변수 없이 호출하면 전체를 돌려준다고 문서화됨(2026-11-05 확인).
 - OpenRouter 기본 필터(`output_modalities=text`): 미적용. 설정 `models` 수동 입력이 정본이고 목록은 참고용.
 - mDNS·상시 프로브·인벤토리 캐시: 미적용(위 자동 발견 범위 판단).
 - llama.cpp `multimodal`·`architecture` 능력 해석: 미적용(YAGNI. `id`만 읽음).

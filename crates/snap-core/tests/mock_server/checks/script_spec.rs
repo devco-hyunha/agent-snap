@@ -1,4 +1,4 @@
-//! 응답 스크립트 규격 확인. 기본값과 채우기 동작을 본다.
+//! 응답 스크립트 규격 확인. 기본값과 채우기.
 use std::time::Duration;
 
 use crate::script::HeaderMode;

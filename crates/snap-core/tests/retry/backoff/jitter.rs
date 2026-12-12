@@ -1,4 +1,4 @@
-//! Full Jitter 대기 시험. spec AC 3의 범위·0 하한을 난수를 고정해 확인함.
+//! Full Jitter 대기 시험. 범위·0 하한을 난수를 고정해 확인함.
 
 use std::time::Duration;
 

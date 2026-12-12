@@ -1,4 +1,4 @@
-//! T1 CST 편집 창구 시험: 거부 책임. 최상위가 객체가 아니면 편집을 막는지만 봄.
+//! CST 편집 창구 거부 시험. 최상위가 객체가 아니면 편집 거부.
 #[test]
 fn rejects_non_object_root() {
     let result = snap_core::jsonc::edit_jsonc("[1, 2]", |object| {

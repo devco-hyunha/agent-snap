@@ -1,4 +1,4 @@
-//! 클라이언트 골격 자리. 트레이트·타입·전송 파일을 선언하고 재수출함.
+//! 클라이언트 골격. 트레이트·타입·전송 파일을 선언하고 재수출.
 
 mod auth;
 mod backoff;
@@ -42,6 +42,7 @@ pub use discovery::default_base_url;
 pub use discovery::discover_from;
 pub use endpoint::completions_url;
 pub use endpoint::ensure_v1;
+pub use endpoint::health_url;
 pub use endpoint::models_url;
 pub use error::TransportError;
 pub use failure_map::map_failure;
@@ -50,6 +51,7 @@ pub use model::ModelsError;
 pub use model::ModelsFormatError;
 pub use model::ModelsFormatProblem;
 pub use model::list_models;
+pub use open::build_health_client;
 pub use receiver::RestoreReceiver;
 pub use request::ChatMessage;
 pub use request::ChatRequest;

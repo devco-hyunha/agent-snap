@@ -1,14 +1,20 @@
-//! 02-7 T3 모델 목록 시험 묶음. 재료·정상 id 추출·형식 오류·HTTP 오류·경로를 책임별 파일로 나눔.
+//! 모델 목록 시험 묶음. 재료·id·형식·HTTP·경로를 파일로 나눔.
 #![allow(dead_code)]
 
 #[path = "../mock_server/body.rs"]
 mod body;
 #[path = "../mock_server/connections.rs"]
 mod connections;
-#[path = "../mock_server/fixtures.rs"]
-mod fixtures;
+#[path = "../mock_server/frame/mod.rs"]
+mod frame;
+#[path = "../mock_server/head/mod.rs"]
+mod head;
+#[path = "../mock_server/read.rs"]
+mod read;
 #[path = "../mock_server/recorder.rs"]
 mod recorder;
+#[path = "../mock_server/request_line.rs"]
+mod request_line;
 #[path = "../mock_server/response.rs"]
 mod response;
 #[path = "../mock_server/router.rs"]

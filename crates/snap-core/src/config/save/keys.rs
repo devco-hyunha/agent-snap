@@ -1,4 +1,4 @@
-//! 설정 저장 연산이 쓰는 `snap.jsonc` 칸 이름 상수 자리. 저장 연산의 한곳 정본.
+//! 설정 저장 연산이 쓰는 `snap.jsonc` 칸 이름 상수. 저장 연산의 한곳 정본.
 
 /// 최상위 엔드포인트 목록 칸 이름.
 pub(super) const ENDPOINTS_KEY: &str = "endpoints";
@@ -23,3 +23,6 @@ pub(super) const CONTEXT_WINDOW_KEY: &str = "context_window";
 
 /// 모델 생각 강도 칸 이름.
 pub(super) const REASONING_KEY: &str = "reasoning";
+
+/// 모델 도구 호출 형식 칸 이름.
+pub(super) const TOOL_CALL_FORM_KEY: &str = "tool_call_form";

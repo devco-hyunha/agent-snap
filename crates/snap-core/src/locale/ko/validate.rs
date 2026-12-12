@@ -48,6 +48,9 @@ pub const CONFIG_REASONING_REJECTED: &str = "reasoning 값이 허용값 밖입�
 /// `context_window` 값 거부 문구. 모델 이름만 붙임.
 pub const CONFIG_CONTEXT_WINDOW_REJECTED: &str = "context_window 값은 1 이상 정수만 됩니다";
 
+/// `tool_call_form` 값 거부 문구. 모델 이름만 붙임.
+pub const CONFIG_TOOL_CALL_FORM_REJECTED: &str = "tool_call_form 값은 openai, text, auto만 됩니다";
+
 /// `extra` 예약 키 거부 문구. 모델 이름과 키 이름만 붙임.
 pub const CONFIG_EXTRA_RESERVED_KEY: &str = "extra에 예약 키를 쓸 수 없습니다";
 
@@ -65,3 +68,15 @@ pub const SAMPLING_SCOPE: &str = "sampling";
 
 /// 오류 문구에 쓰는 `http` 블록 이름. 블록 자체가 객체가 아닐 때 씀.
 pub const HTTP_BLOCK: &str = "http";
+
+/// `agent` 항목 거부 문구. 항목 이름만 붙임.
+pub const CONFIG_AGENT_REJECTED: &str = "agent 항목이 허용 범위 밖이거나 모르는 항목입니다";
+
+/// 오류 문구에 쓰는 `agent` 블록 이름. 블록 자체가 객체가 아닐 때 씀.
+pub const AGENT_BLOCK: &str = "agent";
+
+/// `search` 항목 거부 문구. 항목 이름만 붙임.
+pub const CONFIG_SEARCH_REJECTED: &str = "search 항목이 허용 범위 밖이거나 모르는 항목입니다";
+
+/// 오류 문구에 쓰는 `search` 블록 이름. 블록 자체가 객체가 아닐 때 씀.
+pub const SEARCH_BLOCK: &str = "search";

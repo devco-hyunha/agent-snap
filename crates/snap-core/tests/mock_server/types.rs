@@ -1,4 +1,4 @@
-//! 받은 요청 기록 타입 자리. 필드만 담는 파일. 저장 로직은 `store.rs`가 맡음.
+//! 받은 요청 기록 타입. 필드만 둔 파일. 저장 로직은 `store.rs`가 담당.
 use std::sync::Arc;
 use std::sync::Mutex;
 

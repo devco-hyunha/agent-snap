@@ -11,8 +11,21 @@ pub const SAVE_CREATE_TEMP_FAILED: &str = "Failed to create temporary file";
 /// 임시 파일에 쓰지 못했을 때 문구. 폴더 경로만 붙임.
 pub const SAVE_WRITE_TEMP_FAILED: &str = "Failed to write temporary file";
 
-/// 원본 교체를 하지 못했을 때 문구. 원본 경로만 붙임. 원본은 그대로 남는다.
+/// 임시 파일을 디스크에 반영하지 못했을 때 문구. 폴더 경로만 붙임.
+pub const SAVE_SYNC_TEMP_FAILED: &str = "Failed to sync temporary file to disk";
+
+/// 원본 교체를 하지 못했을 때 문구. 원본 경로만 붙임. 원본은 그대로 남음.
 pub const SAVE_REPLACE_FAILED: &str = "Failed to replace config file. Original file is unchanged";
+
+/// 자격 파일은 바뀌었는데 설정 파일 교체에 실패했을 때 문구.
+pub const CONFIG_SAVE_PARTIAL_AFTER_CREDENTIALS: &str =
+    "Credentials file was already updated. Failed to save the config file";
+
+/// 새 자격 파일 권한을 좁히지 못했을 때 문구. 경로만 붙임.
+pub const CREDENTIALS_PERMISSION_FAILED: &str = "Failed to set credentials file permissions";
+
+/// 새 자격 파일 접근목록을 조립하지 못했을 때 문구. 경로만 붙임.
+pub const CREDENTIALS_ACL_ASSEMBLE_FAILED: &str = "Failed to assemble credentials file access list";
 
 /// 설정 파일을 읽지 못했을 때 저장 문구. 경로만 붙임.
 pub const CONFIG_SAVE_READ_FAILED: &str = "Cannot read config file. Save skipped";

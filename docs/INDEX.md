@@ -5,7 +5,7 @@
 - `decisions/`: 결정 **상세 정본**.
 - `RESEARCH.md`: 조사 **인덱스**(핵심 한 줄, 적용 위치·미적용, 상태, 상세 링크).
 - `research/`: 조사 **상세**(기획 순번별 파일).
-- `plans/`: 기획 정본. 계획 번호 01~09. 하위 폴더는 `<기획>/<세부>-<작업명>/plan.md·spec.md·tasks.md`.
+- `plans/`: 기획 정본. 기획별 문서는 `plans/<기획 번호>-<이름>.md`, 세부 작업은 `plans/<기획 번호>-<이름>/<두 자리 숫자>-<작업명>/plan.md·spec.md·tasks.md`에 둔다. 세부 폴더 이름은 부모 이름을 되풀하지 않는다. 예: `plans/03-agent-loop-tools/09-timeout-background/`.
 - `tasks/`: 상세 작업 문서(T-파일)와 위임 문서. git 제외.
 - `reviews/`: 독립 리뷰 기록. git 제외.
 - `notes/`: 로컬 전용 메모. git 제외.

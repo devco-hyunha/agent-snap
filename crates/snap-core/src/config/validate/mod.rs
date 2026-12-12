@@ -1,6 +1,7 @@
-//! 설정 검증 모듈 자리. 이름·거부 칸·값 규칙·trim 정규화를 책임별 파일로 나눔.
+//! 설정 검증. 엔드포인트 이름·모델 이름·거부 칸·값 규칙·trim 정규화를 파일로 나눔.
 mod error;
 mod fields;
+mod model_names;
 mod names;
 mod normalize;
 mod values;

@@ -1,6 +1,5 @@
-//! `decide_retry`의 지수 대기(Full Jitter) 시험. spec AC 3의 범위·0 하한을 난수 고정으로 확인함.
-//!
-//! 헤더가 없거나 해석할 수 없으면 헤더 없는 것으로 보고 지수 대기를 탄다.
+//! `decide_retry`의 지수 대기(Full Jitter) 시험. 범위·0 하한을 난수 고정으로 확인함.
+//! 헤더가 없거나 해석할 수 없으면 헤더 없는 것으로 보고 지수 대기를 탐.
 
 use std::time::Duration;
 
@@ -89,7 +88,7 @@ fn status_without_header_uses_jitter_wait() {
     );
 }
 
-/// 해석 불가 헤더는 헤더 없는 것으로 보고 지수 대기를 탄다.
+/// 해석 불가 헤더는 헤더 없는 것으로 보고 지수 대기를 탐.
 #[test]
 fn unparseable_header_falls_back_to_backoff() {
     let headers = [Some("-1"), Some("abc"), Some("3.5"), None];

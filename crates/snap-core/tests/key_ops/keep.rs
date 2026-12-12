@@ -1,4 +1,4 @@
-//! T4 설정 파일 무변경 책임. 키 연산이 `snap.jsonc`를 건드리지 않는지만 봄(spec AC 5).
+//! 설정 파일 무변경 시험. 키 연산이 `snap.jsonc`를 건드리지 않음.
 use snap_core::config::save::add_key;
 use snap_core::config::save::remove_key;
 use snap_core::config::save::update_key;

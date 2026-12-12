@@ -1,4 +1,4 @@
-//! T4 저장 직전 자격 구조 검사 책임. 검사에 걸리는 형식으로 부르면 저장이 거부되고 원본이 그대로인지 봄(spec AC 6).
+//! 저장 직전 자격 구조 검사 시험. 검사 실패면 저장 거부, 원본 유지.
 use snap_core::config::save::add_key;
 use snap_core::config::save::remove_key;
 use snap_core::config::save::update_key;

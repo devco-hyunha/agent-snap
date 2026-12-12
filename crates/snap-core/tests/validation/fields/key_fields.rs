@@ -1,4 +1,4 @@
-//! T3 검증 시험: 자격 키 칸 거부 책임. `api_key`·`api_key_env`만 봄.
+//! 자격 키 칸 거부 시험. `api_key`·`api_key_env`.
 use crate::material::HOST;
 use crate::material::endpoints;
 use crate::material::reject_message;

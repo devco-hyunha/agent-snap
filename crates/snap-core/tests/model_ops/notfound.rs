@@ -1,4 +1,4 @@
-//! T3 모델 연산의 대상 없음 책임. 엔드포인트·모델이 없으면 이름만 밝힌 오류이고 파일은 그대로인지 봄.
+//! 모델 연산 대상 없음 시험. 이름만 밝힌 오류, 파일은 그대로.
 use snap_core::config::save::ModelChanges;
 use snap_core::config::save::add_model;
 use snap_core::config::save::remove_model;
@@ -31,6 +31,7 @@ fn update_missing_model_reports_name_only() {
         id: Some("new-id".to_owned()),
         context_window: None,
         reasoning: None,
+        tool_call_form: None,
     };
     let error = update_model(&config_dir, "local", "absent", &changes)
         .expect_err("test expects missing model");

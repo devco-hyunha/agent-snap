@@ -1,4 +1,4 @@
-//! 02-7 T3 본문 읽기 책임 시험. 본문 읽기·JSON 해석 실패가 헤더 이후 읽기 실패로 나가는지만 봄.
+//! 본문 읽기 시험. 읽기·JSON 실패는 헤더 이후 읽기 실패.
 
 use snap_core::llm::ModelsError;
 use snap_core::llm::TransportError;

@@ -1,4 +1,4 @@
-//! 02-7 T2 조립 성공 시험. 조립된 클라이언트가 같은 요청 본문으로 스트림을 여는지만 봄.
+//! 조립 성공 시험. 같은 요청 본문으로 스트림을 염.
 
 use snap_core::llm::LlmClient;
 use snap_core::llm::StreamReceiver;
@@ -6,14 +6,14 @@ use tokio_util::sync::CancellationToken;
 
 use crate::build::materials::MODEL_ID;
 use crate::build::materials::bundle_for;
-use crate::request::request_with_user_message;
+use crate::request::materials::request_with_user_message;
 use crate::script::MockScript;
 use crate::script::StreamStep;
 use crate::script::StreamStop;
 use crate::server::MockServer;
-use crate::stream_payload::FIRST_CHUNK;
+use crate::stream::payload::FIRST_CHUNK;
 
-/// 조립 결과의 모델 id를 요청에 넣어 열면, 서버는 같은 본문을 받고 스트림이 열린다(spec AC 1).
+/// 조립 결과의 모델 id를 요청에 넣어 열면, 서버는 같은 본문을 받고 스트림이 열림.
 #[tokio::test]
 #[allow(clippy::unwrap_used, clippy::expect_used)]
 async fn assembled_client_opens_stream_with_same_body() {

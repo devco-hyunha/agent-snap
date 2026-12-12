@@ -1,10 +1,10 @@
-//! 02-4 재시도 래퍼 포기 시험. 재시도 대상 아닌 상태와 시도 횟수 초과 포기만 봄.
+//! 재시도 래퍼 포기 시험. 비대상 상태와 시도 횟수 초과.
 
 use snap_core::llm::LlmClient;
 use snap_core::llm::TransportError;
 use tokio_util::sync::CancellationToken;
 
-use crate::request::request_with_user_message;
+use crate::request::materials::request_with_user_message;
 use crate::retry_wrapper::materials::LIMITED_ATTEMPTS;
 use crate::retry_wrapper::materials::ONE_REQUEST;
 use crate::retry_wrapper::materials::SETTINGS;

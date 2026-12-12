@@ -94,7 +94,7 @@
 
 - 링크: [DistServe](https://arxiv.org/abs/2401.09670)
 - 핵심: TTFT는 요청 시작부터 첫 토큰까지의 지연, TPOT는 출력 토큰 하나당 시간으로 정의한다.
-- 적용: 02-5. 요청 시작·첫 토큰·마지막 토큰 원시 시각을 그대로 돌려준다. 서버 구조 내용은 적용하지 않는다. T8 코드: `crates/snap-core/src/llm/client/stream.rs`의 `StreamTimings`가 세 필드 정본, `crates/snap-core/src/llm/client/token_times.rs`의 `TokenTimes::record`가 합친 응답이 늘어난 시점에만 채우고 `TokenTimes::timings`가 묶음(T10에서 `receiver.rs`에서 분리). 시각 확인 시험은 `crates/snap-core/tests/client/restore_timings.rs`·`timings.rs`.
+- 적용: 02-5. 요청 시작·첫 토큰·마지막 토큰 원시 시각을 그대로 돌려준다. 서버 구조 내용은 적용하지 않는다. T8 코드: `crates/snap-core/src/llm/client/stream.rs`의 `StreamTimings`가 세 필드 정본, `crates/snap-core/src/llm/client/token_times.rs`의 `TokenTimes::record`가 합친 응답이 늘어난 시점에만 채우고 `TokenTimes::timings`가 묶음(T10에서 `receiver.rs`에서 분리). 시각 확인 시험은 `crates/snap-core/tests/client/restore/timings.rs`·`timings.rs`.
 - 관련 작업: 02-5
 
 ### Etalon (arXiv 2407.07000)

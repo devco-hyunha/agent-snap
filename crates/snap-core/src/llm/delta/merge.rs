@@ -1,6 +1,5 @@
-//! 델타 누적 계산 자리. 청크에서 뽑은 필드를 누적 칸에 붙이고 교체하는 계산만 담음.
-//!
-//! 누적 상태 타입은 `state`가, 필드 타입은 `chunk_types`가, 해석은 `parse`가 맡음.
+//! 델타 누적 계산. 청크에서 뽑은 필드를 누적 칸에 붙이고 교체.
+//! 누적 상태 타입은 `state`, 필드 타입은 `chunk_types`, 해석은 `parse`가 담당.
 
 use crate::llm::delta::chunk_types::ChunkDelta;
 use crate::llm::delta::chunk_types::FieldText;
@@ -22,6 +21,7 @@ pub(super) fn apply_chunk_fields(delta: &mut Delta, chunk: &ChunkDelta) {
         delta.unknown_fields.insert(key.clone(), value.clone());
     }
     apply_usage(&mut delta.usage, chunk.usage);
+    apply_finish_reason(&mut delta.finish_reason, chunk.finish_reason.as_deref());
 }
 
 /// 문자열 값이 온 순서대로 누적 칸에 붙임.
@@ -38,6 +38,14 @@ fn apply_usage(target: &mut Option<Usage>, incoming: Option<Usage>) {
         return;
     };
     *target = Some(usage);
+}
+
+/// 종료 이유는 온 청크 값으로 교체. 마지막에 온 값이 남음.
+fn apply_finish_reason(target: &mut Option<String>, incoming: Option<&str>) {
+    let Some(reason) = incoming else {
+        return;
+    };
+    *target = Some(reason.to_owned());
 }
 
 /// 도구 호출 델타를 index별로 합침. 서로 다른 index가 번갈아 와도 index별로 붙음.

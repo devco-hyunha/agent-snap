@@ -1,4 +1,4 @@
-//! T4 자격 파일 생성 책임. 자격 파일이 없을 때 최상위 `api_keys` 객체로 만들어지는지만 봄(spec AC 7).
+//! 자격 파일 생성 시험. 없으면 최상위 `api_keys` 객체로 만듦.
 use snap_core::config::find_api_key;
 use snap_core::config::read_credentials;
 use snap_core::config::save::add_key;

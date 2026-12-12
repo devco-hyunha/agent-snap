@@ -1,4 +1,4 @@
-//! 02-3 T4 최상위 `error` 청크의 스트림 오류 시험. 종료 여부와 표시의 가림만 봄.
+//! 최상위 `error` 청크 스트림 오류 시험. 종료 여부와 표시 가림.
 
 use snap_core::llm::SseError;
 use snap_core::llm::StreamState;

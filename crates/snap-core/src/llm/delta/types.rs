@@ -1,4 +1,4 @@
-//! 델타 복원 결과 타입 자리. 합쳐진 하나의 응답·index별 도구 호출·사용량을 담음.
+//! 델타 복원 결과 타입. 합쳐진 하나의 응답·index별 도구 호출·사용량만 둠.
 
 use std::collections::BTreeMap;
 
@@ -21,9 +21,12 @@ pub struct Delta {
 
     /// 청크 최상위 `usage`에서 읽은 사용량. 한 번도 없으면 없음.
     pub usage: Option<Usage>,
+
+    /// `choices[0].finish_reason` 문자열. 한 번도 없으면 없음.
+    pub finish_reason: Option<String>,
 }
 
-/// 청크 최상위 `usage`가 담는 사용량 숫자 셋.
+/// 청크 최상위 `usage`의 사용량 숫자 셋.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Usage {
     /// `prompt_tokens` 숫자. 숫자가 아니면 없음.

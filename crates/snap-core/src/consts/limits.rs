@@ -1,7 +1,9 @@
-//! 한도·상한 자리. 검증이 쓰는 값만 담음.
+//! 한도·상한. 검증이 쓰는 값만 둠.
+
+use crate::consts::read::READ_MAX_BYTES;
 
 /// 허용 `http` 키. 이 목록 밖은 모르는 키로 거부.
-pub const ALLOWED_HTTP_KEYS: [&str; 7] = [
+pub const ALLOWED_HTTP_KEYS: [&str; 9] = [
     "retries",
     "backoff_min",
     "backoff_max",
@@ -9,6 +11,8 @@ pub const ALLOWED_HTTP_KEYS: [&str; 7] = [
     "connect_seconds",
     "header_wait_seconds",
     "stream_idle_seconds",
+    "health_wait_seconds",
+    "health_poll_seconds",
 ];
 
 /// `extra`에 둘 수 없는 예약 키. 요청 본문이 정하는 칸.
@@ -46,3 +50,20 @@ pub const SECONDS_MIN_EXCLUSIVE: f64 = 0.0;
 
 /// 모델 맥락 토큰 한도 최소. 1 이상 정수만 허용.
 pub const CONTEXT_WINDOW_MIN: u64 = 1;
+
+/// 에이전트 기한 값 최소. 0은 허용하지 않음.
+pub const AGENT_SECONDS_MIN: u64 = 1;
+
+/// 웹 읽기 기본 결과 바이트 상한. 03-3 읽기 한 번의 바이트 상한과 같은 값.
+pub const WEB_MAX_BYTES: usize = READ_MAX_BYTES;
+
+/// 허용 `search` 키. 이 목록 밖은 모르는 키로 거부.
+pub const ALLOWED_SEARCH_KEYS: [&str; 3] = ["url", "service_url", "key"];
+
+/// 허용 `agent` 키. 이 목록 밖은 모르는 키로 거부.
+pub const ALLOWED_AGENT_KEYS: [&str; 4] = [
+    "run_command_deadline",
+    "approval_deadline",
+    "script_timeout_seconds",
+    "wake_interval_seconds",
+];

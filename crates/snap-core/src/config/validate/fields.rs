@@ -1,4 +1,4 @@
-//! 거부 칸 검증 자리. 예전 형식 칸과 자격 키 칸을 이름만으로 거부.
+//! 거부 칸 검증. 예전 형식 칸과 자격 키 칸을 이름만으로 거부.
 
 use serde_json::Value;
 
@@ -17,7 +17,7 @@ pub fn check_rejected_fields(root: &Value) -> Result<(), ValidationError> {
     Ok(())
 }
 
-/// 엔드포인트의 `api_key`·`api_key_env` 칸. 키 값은 자격 파일에만 두는 자리.
+/// 엔드포인트의 `api_key`·`api_key_env` 칸. 키 값은 자격 파일에만 둠.
 fn check_endpoint_key_fields(endpoint: &Value) -> Result<(), ValidationError> {
     let Some(name) = endpoint.get("name").and_then(Value::as_str) else {
         return Ok(());

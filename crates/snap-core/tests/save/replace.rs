@@ -1,4 +1,4 @@
-//! T1 저장 골격 시험: 교체 성공 책임. 원자 교체가 내용만 바꾸는지만 봄.
+//! 저장 골격 교체 성공 시험. 원자 교체가 내용만 바꿈.
 #[test]
 fn replaces_original_file_content() {
     let base = tempfile::tempdir().expect("test creates temp folder");

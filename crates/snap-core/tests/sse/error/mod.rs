@@ -1,8 +1,9 @@
-//! 02-3 T4 스트림 오류 시험 묶음. 책임별 파일(스트림 오류·형식 오류·가리기·길이 상한)만 봄.
+//! 스트림 오류 시험 묶음. 스트림·형식·가리기·길이 상한을 파일로 나눔.
 
 mod format;
+mod hidden;
 mod limit;
-mod redact;
+mod replace;
 mod stream;
 
 use snap_core::llm::SseError;

@@ -1,9 +1,9 @@
-//! T8 사용량 시험: 스트림 종료 결과의 사용량이 서버 값인지 확인만 함.
+//! 스트림 종료 결과 사용량 시험. 사용량이 서버 값인지.
 use snap_core::llm::Usage;
 
 use crate::server::MockServer;
-use crate::stream_open::NO_GAP;
-use crate::stream_open::outcome_from;
+use crate::stream::open::NO_GAP;
+use crate::stream::open::outcome_from;
 use crate::usage_stream::chunks_with_usage;
 use crate::usage_stream::chunks_without_usage;
 

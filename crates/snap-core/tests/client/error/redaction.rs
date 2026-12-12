@@ -1,4 +1,4 @@
-//! 02-6 전송 오류 가리기 시험. Display·Debug에서 키·호스트·헤더 값이 은닉되는지만 봄.
+//! 전송 오류 가리기 시험. Display·Debug에서 키·호스트·헤더 은닉.
 //! 시험 본문과 단정값은 `tests/client/error.rs`에서 그대로 옮김.
 
 use snap_core::llm::TransportError;

@@ -1,4 +1,4 @@
-//! api_keys 표에서 키 조회 자리.
+//! api_keys 표에서 키를 조회.
 
 use serde_json::Map;
 use serde_json::Value;

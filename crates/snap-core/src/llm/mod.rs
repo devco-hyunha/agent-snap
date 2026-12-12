@@ -1,9 +1,11 @@
-//! LLM 연결 자리. SSE 줄 처리 파일을 한자리로 올리고, 델타 복원·재시도 판단·클라이언트 골격은 하위 폴더로 둠.
+//! LLM 연결. SSE 줄 처리는 여기. 델타·재시도·클라이언트는 하위 폴더.
 
 mod client;
 mod delta;
 mod error;
 mod event;
+mod hidden;
+mod limit;
 mod lines;
 mod redact;
 mod redacted;
@@ -38,11 +40,13 @@ pub use client::TransportTimings;
 pub use client::assemble_client;
 pub use client::auth_header;
 pub use client::build_body;
+pub use client::build_health_client;
 pub use client::completions_url;
 pub use client::default_base_url;
 pub use client::discover_from;
 pub use client::ensure_v1;
 pub use client::find_target;
+pub use client::health_url;
 pub use client::list_models;
 pub use client::map_failure;
 pub use client::models_url;

@@ -11,7 +11,7 @@
 ## 리서치 및 설계 근거
 
 - 상세: [docs/research/02-client-models.md](../../../research/02-client-models.md) — 서버 6종 `/v1/models` 응답 비교, llama.cpp 기본 포트 9931 변경, OpenCode 자동 발견(상시 프로브 기각) 기록.
-- 백업 확인: `C:\Workspace\agent-snap-backup\docs\research\02-client.md`의 02-7 절(2026-11-05 재확인분). `data[].id`만 필수, Bearer 통일, LM Studio 고유 REST 미사용, `context_length` 자동 채우기 미적용(D29) 결론을 그대로 계승했다.
+- 선행 조사 계승: `data[].id`만 필수, Bearer 통일, LM Studio 고유 REST 미사용, `context_length` 자동 채우기 미적용 결론을 그대로 따른다.
 - 사용자 결정(2026-11-27): 자동 발견은 설정 우선 + 미설정 시 기본 포트 한 번만 프로브. 목록 조회는 OpenAI 호환 `/v1/models`만. 클라이언트 조립은 snap-core에 둔다.
 
 ## 범위(In)
@@ -60,13 +60,11 @@
 | `docs/research/02-client-models.md` | 02-7 조사 상세 | 완료 |
 | `docs/tasks/02/07/T1-selection-key.md` | T1 위임 문서 | 완료 |
 | `docs/tasks/02/07/T2-client-build.md` | T2 위임 문서 | 완료 |
-| `docs/tasks/02/07/T2-fix-kind-fallback-test.md` | T2 폴백 시험 보정 | 완료 |
+| `docs/tasks/02/07/T2-fix-kind-fallback-test.md` | T2 폴백 시험 보정 (r2 판별력 보강 라운드를 같은 파일의 라운드 절에 함께 담음) | 완료 |
 | `docs/tasks/02/07/T3-models-list.md` | T3 위임 문서 | 완료 |
 | `docs/tasks/02/07/T3-fix-models-list.md` | T3 minor 3건 보정 | 완료 |
-| `docs/tasks/02/07/T4-discovery.md` | T4 위임 문서 | 완료 |
-| `docs/tasks/02/07/T4-fix-discovery-secret.md` | T4 주소 가리기 보정 | 완료 |
+| `docs/tasks/02/07/T4-discovery.md` | T4 위임 문서 (T4 주소 가리기 보정, 작업 단위 리뷰 r1 지적 1 보정 라운드를 같은 파일의 라운드 절에 함께 담음) | 완료 |
 | `docs/tasks/02/07/T5-structure-check.md` | T5 위임 문서 | 완료 |
-| `docs/tasks/02/07/unit-fix-discovery-window.md` | 작업 단위 리뷰 r1 지적 1 보정 | 완료 |
 
 ## 문서 영향
 

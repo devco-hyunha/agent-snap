@@ -1,4 +1,4 @@
-//! T3 검증 시험: 모르는 샘플링 항목 책임. 이름 없는 항목 거부만 봄.
+//! 모르는 샘플링 항목 시험. 이름 없는 항목 거부.
 use crate::material::reject_message;
 
 #[test]

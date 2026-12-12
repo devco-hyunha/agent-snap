@@ -1,4 +1,4 @@
-//! T3 검증 시험: 누락 칸 거부 책임. 이름 칸이 아예 없는 경우만 봄.
+//! 누락 칸 거부 시험. 이름 칸이 아예 없는 경우.
 use crate::material::HOST;
 use crate::material::endpoints;
 use crate::material::reject_message;

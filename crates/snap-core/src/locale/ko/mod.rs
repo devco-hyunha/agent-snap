@@ -1,10 +1,25 @@
-//! 한국어 문구 자리. 도메인별 파일로 나눈다.
+//! 한국어 문구. 도메인별 파일로 나눔.
+pub mod agent;
+pub mod approval;
+pub mod ask_user;
+pub mod checkpoint;
 pub mod config;
 pub mod credentials;
+pub mod execute;
+pub mod file;
+pub mod guard;
+pub mod hooks;
 pub mod jsonc;
+pub mod mcp;
 pub mod models;
+pub mod plan_mode;
+pub mod run;
 pub mod save;
+pub mod search;
 pub mod selection;
 pub mod sse;
+pub mod symbol;
+pub mod tools;
 pub mod transport;
 pub mod validate;
+pub mod web;

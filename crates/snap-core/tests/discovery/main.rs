@@ -1,4 +1,4 @@
-//! 02-7 T4 자동 발견 시험 묶음. 채움 성공·연결 실패·대상 아닌 경우·기본 주소 상수를 책임별 파일로 나눔.
+//! 자동 발견 시험 묶음. 채움·실패·비대상·상수를 파일로 나눔.
 //! 모의 서버 재료는 `mock_server` 시험과 같은 파일을 경로나열로 재사용.
 #![allow(dead_code)]
 
@@ -6,10 +6,16 @@
 mod body;
 #[path = "../mock_server/connections.rs"]
 mod connections;
-#[path = "../mock_server/fixtures.rs"]
-mod fixtures;
+#[path = "../mock_server/frame/mod.rs"]
+mod frame;
+#[path = "../mock_server/head/mod.rs"]
+mod head;
+#[path = "../mock_server/read.rs"]
+mod read;
 #[path = "../mock_server/recorder.rs"]
 mod recorder;
+#[path = "../mock_server/request_line.rs"]
+mod request_line;
 #[path = "../mock_server/response.rs"]
 mod response;
 #[path = "../mock_server/router.rs"]

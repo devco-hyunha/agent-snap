@@ -1,4 +1,4 @@
-//! 02-3 복원 상태를 클라이언트 수신자로 연결하는 자리. 재구현 없이 `StreamState`만 감쌈.
+//! 복원 상태를 클라이언트 수신자로 연결함. `StreamState`만 감쌈.
 
 use std::time::Instant;
 
@@ -9,12 +9,11 @@ use crate::llm::client::stream::StreamOutcome;
 use crate::llm::client::token_times::TokenTimes;
 use crate::llm::client::traits::StreamReceiver;
 
-/// 02-3 복원 상태를 그대로 쓰는 스트림 수신자.
-///
+/// 복원 상태를 그대로 쓰는 스트림 수신자.
 /// 첫 실패 이후에는 같은 복원 상태로 결과를 내지 않음.
 #[derive(Debug)]
 pub struct RestoreReceiver {
-    /// 02-3 복원 상태. SSE·델타 규칙은 이쪽 정본만 사용.
+    /// 복원 상태. SSE·델타 규칙 정본.
     state: StreamState,
 
     /// 요청 시작과 토큰 시각 기록.
@@ -28,7 +27,7 @@ pub struct RestoreReceiver {
 }
 
 impl RestoreReceiver {
-    /// 요청 시작 시각만 받는 수신자 열기. 복원 상태는 기본값으로 채움.
+    /// 요청 시작 시각만 받는 수신자 열기.
     pub fn new(request_start: Instant) -> Self {
         Self {
             state: StreamState::new(),
@@ -38,7 +37,7 @@ impl RestoreReceiver {
         }
     }
 
-    /// 첫 복원 실패를 남기고 전송 오류로 냄. 같은 실패를 다시 내는 기준.
+    /// 첫 복원 실패를 남기고 전송 오류로 냄.
     fn fail(&mut self, error: SseError) -> TransportError {
         self.failure = Some(error.clone());
         TransportError::stream(error)
@@ -52,7 +51,7 @@ impl RestoreReceiver {
 }
 
 impl StreamReceiver for RestoreReceiver {
-    /// 바이트 조각을 02-3 복원에 넣고 합침.
+    /// 바이트 조각을 복원에 넣고 합침.
     fn push(&mut self, bytes: &[u8]) -> Result<(), TransportError> {
         if self.is_closed {
             return Err(TransportError::closed());

@@ -1,5 +1,6 @@
-//! 청크 JSON 해석 자리. `serde_json`으로 payload를 읽고 델타 필드를 뽑음.
+//! 청크 JSON 해석. `serde_json`으로 payload를 읽고 델타 필드를 뽑음.
 //! JSONC 파서(`jsonc.rs`)가 아니라 표준 JSON 파서 사용. SSE payload는 주석 없는 JSON.
+//! 최상위 `usage` 추출은 `usage`가 담당.
 
 use std::collections::BTreeMap;
 
@@ -9,7 +10,7 @@ use crate::llm::delta::chunk_error::ChunkError;
 use crate::llm::delta::chunk_types::ChunkDelta;
 use crate::llm::delta::chunk_types::FieldText;
 use crate::llm::delta::chunk_types::ToolCallDelta;
-use crate::llm::delta::types::Usage;
+use crate::llm::delta::usage::usage_of;
 
 /// payload JSON 문자열을 해석해 델타 필드로 옮김.
 pub fn parse_chunk(payload: &str) -> Result<ChunkDelta, ChunkError> {
@@ -18,16 +19,28 @@ pub fn parse_chunk(payload: &str) -> Result<ChunkDelta, ChunkError> {
     Ok(chunk_delta_of(&value))
 }
 
-/// `delta` 객체와 최상위 `usage`를 함께 뽑은 필드 묶음.
+/// `choices[0]` 객체에서 `delta`·`finish_reason`을 뽑고 최상위 `usage`를 함께 읽음.
 pub fn chunk_delta_of(value: &Value) -> ChunkDelta {
     let usage = usage_of(value);
-    let Some(delta) = delta_object(value) else {
+    let Some(choice) = choice_object(value) else {
         return ChunkDelta {
             content: FieldText::Missing,
             reasoning: Vec::new(),
             tool_calls: Vec::new(),
             unknown_fields: BTreeMap::new(),
             usage,
+            finish_reason: None,
+        };
+    };
+    let finish_reason = finish_reason(choice);
+    let Some(delta) = delta_of(choice) else {
+        return ChunkDelta {
+            content: FieldText::Missing,
+            reasoning: Vec::new(),
+            tool_calls: Vec::new(),
+            unknown_fields: BTreeMap::new(),
+            usage,
+            finish_reason,
         };
     };
     let content = field_text(delta, "content");
@@ -43,28 +56,23 @@ pub fn chunk_delta_of(value: &Value) -> ChunkDelta {
         tool_calls,
         unknown_fields,
         usage,
+        finish_reason,
     }
 }
 
-/// 최상위 객체의 `choices[0].delta` 객체.
-fn delta_object(value: &Value) -> Option<&serde_json::Map<String, Value>> {
-    let choice = value.get("choices")?.as_array()?.first()?;
+/// 최상위 객체의 `choices[0]` 객체.
+fn choice_object(value: &Value) -> Option<&serde_json::Map<String, Value>> {
+    value.get("choices")?.as_array()?.first()?.as_object()
+}
+
+/// 선택 객체의 `delta` 객체.
+fn delta_of(choice: &serde_json::Map<String, Value>) -> Option<&serde_json::Map<String, Value>> {
     choice.get("delta")?.as_object()
 }
 
-/// 최상위 `usage` 객체를 사용량으로 옮김. 객체가 없으면 없음.
-fn usage_of(value: &Value) -> Option<Usage> {
-    let object = value.get("usage")?.as_object()?;
-    Some(Usage {
-        prompt_tokens: number(object, "prompt_tokens"),
-        completion_tokens: number(object, "completion_tokens"),
-        total_tokens: number(object, "total_tokens"),
-    })
-}
-
-/// 숫자 필드 하나를 읽음. 숫자가 아니면 없음.
-fn number(object: &serde_json::Map<String, Value>, key: &str) -> Option<u64> {
-    object.get(key)?.as_u64()
+/// 선택 객체의 `finish_reason` 문자열. 없으면 없음.
+fn finish_reason(choice: &serde_json::Map<String, Value>) -> Option<String> {
+    choice.get("finish_reason")?.as_str().map(str::to_owned)
 }
 
 /// 필드 하나를 문자열 값 상태로 읽음.

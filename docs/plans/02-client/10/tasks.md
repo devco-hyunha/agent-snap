@@ -1,6 +1,6 @@
 # 02-10 작업 02 전체 리뷰: 작업 계획
 
-- 상태: 진행 (기획 승인 2026-11-28. `feature/client`에서 나눈 `feature/client-review`에서 착수)
+- 상태: 완료 (기획 승인 2026-11-28. `feature/client`에서 나눈 `feature/client-review`에서 착수. T1~T5 완료, 작업 단위 전체 리뷰 r2 PASS `docs/reviews/02/02-10-unit-r2.md`, 02 기획 AC 4로 닫음)
 - 상위 문서: [plan.md](plan.md), [spec.md](spec.md)
 - 하네스 전달: T-파일 `읽을 파일`에 `harness/HARNESS.md`, `AGENTS.md`, `harness/PROJECT_RULES.md`, dev-principles 색인(`.agents/skills/dev-principles/SKILL.md`, Cursor·Claude는 `.claude/skills/…`)을 넣는다.
 - 지정 잎(review): solid·dry·kiss-yagni·separation·naming·errors·security·testing·comments·workflow·constants-locale.
@@ -20,7 +20,8 @@
 
 ### T2 하네스·프로젝트 규칙 감사
 - 상태: 완료 (r1 감사 표 작성. 독립 리뷰 r1 미달(major 1·minor 2) → 보정 후 닫음)
-- 범위: 하네스 1·5·7절과 PROJECT_RULES 개발 규칙·문서 규격을 02 계획 범위 코드·문서에 견줘 위반을 표로 남긴다.
+- 범위: 하네스 1·5·7절과 PROJECT_RULES 개발 규칙·문서 규격을 02 계획 범위 코드·문서에 견줘 위반을 표로 남긴다. 이 감사가 02-1~02-9의 구조 점검을 겸한다 (PROJECT_RULES "계획의 마지막 단계는 구조 점검"을 02-10 전체 리뷰로 갈음).
+- 열 규격 메모: 이 감사 표 열은 `대상 경로·확인 방법·위반 여부`이고 PROJECT_RULES 구조 점검 규격 열(나열 항목·책임 묶음·책임 개수)과 다르다. 02는 완료·병합 계획이라 내용상 9개 점검 항목을 담았고, 열 규격 정합은 다음 계획(03)의 구조 점검 표로 통합한다 (03-1 T2 표가 그 열 규격으로 채움).
 - 금지: 코드 수정.
 - 확인: 규정마다 대상 경로와 위반 여부를 적는다.
 - 검증: 게이트 4종 Windows·WSL(Ubuntu) 양쪽.
@@ -43,7 +44,7 @@
 - 산출물: `docs/tasks/02/10/T4-plan-ac.md`의 AC 확인 표, `docs/PLAN.md`·`docs/plans/02-client.md` 상태 갱신
 
 ### T5 잔여 보정
-- 상태: 진행 (R1·R2·R4 완료, R3 기록 유지, R5·R6·R7 완료(2라운드 게이트 3종 Windows·WSL 통과). 재리뷰 잔여)
+- 상태: 완료 (R1·R2·R4·R5·R6·R7 해소, R3 기록 유지. T5 잔여 보정 리뷰 r1(`docs/reviews/02/02-10-T5-r1.md`)에서 지적 2건 해소, 작업 단위 전체 리뷰 r2 PASS로 닫음)
 - 범위: T1~T4가 밝힌 결함을 02-10 잔여로 이관해 보정하고 재리뷰 PASS를 받는다.
 - 금지: 새 계획 번호 분리, 푸시·병합, 파일 삭제 시 대상·이유·근거 없이 진행.
 - 확인: 잔여마다 대상·사유·할 일과 완료 기록을 남긴다.
@@ -52,7 +53,7 @@
 
 ## 잔여 (T1~T4 감사 결과 이관분)
 
-- 상태: 진행 (T1 r1 minor 1건은 표 근거 보정으로 닫음. T2 r1 보정 후 잔여 4건 이관 → R1·R2·R4 보정 완료(Fast-track). R3은 기록만 유지. T3 r1 minor 4건 → R5·R6·R7로 이관 → R5·R6·R7 보정 완료(2라운드). T4 완료: AC 1·2·3 충족, AC 4는 R5·R6·R7 해소로 근거가 생겼고 충족 여부는 재리뷰에서 판단. 리뷰 기록 `docs/reviews/02/02-10-T1-r1.md`·`02-10-T2-r1.md`·`02-10-T3-r1.md`·`02-10-T3-r2.md`)
+- 상태: 완료 (T1 r1 minor 1건은 표 근거 보정으로 닫음. T2 r1 보정 후 잔여 4건 이관 → R1·R2·R4 보정 완료(Fast-track). R3은 기록만 유지. T3 r1 minor 4건 → R5·R6·R7로 이관 → R5·R6·R7 보정 완료(2라운드). T4 완료: AC 1·2·3 충족, AC 4는 R5·R6·R7 해소로 근거가 생겼고 충족 여부는 재리뷰에서 판단 → 작업 단위 전체 리뷰 r2 PASS `docs/reviews/02/02-10-unit-r2.md`로 확정. 리뷰 기록 `docs/reviews/02/02-10-T1-r1.md`·`02-10-T2-r1.md`·`02-10-T3-r1.md`·`02-10-T3-r2.md`·`02-10-T5-r1.md`·`02-10-unit-r1.md`·`02-10-unit-r2.md`)
 
 | 번호 | 대상 | 사유 | 할 일 |
 |---|---|---|---|

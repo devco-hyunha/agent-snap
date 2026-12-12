@@ -1,4 +1,4 @@
-//! 02-3 T3 도구 호출 index별 누적 시험. index별로 id·이름·인자를 합치는 동작만 봄.
+//! 도구 호출 index별 누적 시험. index별로 id·이름·인자 합침.
 
 use snap_core::llm::DeltaState;
 

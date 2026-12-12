@@ -1,0 +1,60 @@
+//! 도구 실행 컨텍스트 필드 정의.
+
+use std::path::Path;
+use std::sync::atomic::AtomicBool;
+use std::sync::atomic::AtomicU8;
+
+use tokio_util::sync::CancellationToken;
+
+use crate::config::types::Config;
+use crate::tools::approval::Approver;
+use crate::tools::approval::AsyncApprover;
+use crate::tools::ask_user::QuestionList;
+use crate::tools::background::BackgroundList;
+use crate::tools::background::clock::Clock;
+use crate::tools::checkpoint::CheckpointStore;
+
+/// 도구 실행에 주입하는 값.
+/// 승인자는 `Approver` 트레이트로만 받음.
+pub struct ToolContext<'a> {
+    /// 도구가 상대 경로를 푸는 기준 폴더.
+    pub working_dir: &'a Path,
+
+    /// 사용자 설정 폴더 경로.
+    pub config_dir: &'a Path,
+
+    /// 설정값.
+    pub config: &'a Config,
+
+    /// 실행 확인자. 생성자 계약 칸. 시험 컨텍스트가 주입으로 쓰고,
+    /// run_command는 `async_approver`로 승인하므로 이 칸을 부르지 않음.
+    pub approver: &'a dyn Approver,
+
+    /// 비동기 승인자. 없으면 승인 대기는 기다리지 않고 `Missing`.
+    pub async_approver: Option<&'a dyn AsyncApprover>,
+
+    /// 루프 취소 토큰. 승인 대기와 실행이 함께 듣음.
+    pub cancel: CancellationToken,
+
+    /// 백그라운드 등록 목록. 상태 갱신 창구.
+    pub background: &'a BackgroundList,
+
+    /// 점검 시각 계산 시계. 시험은 트레이트 객체로 가짜 시계를 주입함.
+    pub clock: &'a dyn Clock,
+
+    /// 호출 단위 승인 표식. 같은 판의 다음 호출은 다시 승인자를 타야 함.
+    pub(crate) approval_mark: AtomicBool,
+
+    /// 훅 호출 단위 승인 표식. 콘솔 승인은 도구 쪽 표식만 소비하고,
+    /// 훅 승인 여부는 이 칸이 따로 맡음(도구 승인과 훅 승인 표식 분리).
+    pub(crate) hook_approval_mark: AtomicBool,
+
+    /// 계획 모드 단계. 열려 있으면 쓰기·명령 도구 거부. 진입·해제는 `swap_plan_mode`.
+    pub(crate) plan_mode: AtomicU8,
+
+    /// 배치(비대화형) 질문 대기 목록. `ask_user`가 질문을 기록하는 한곳 정본.
+    pub(crate) questions: &'a QuestionList,
+
+    /// 체크포인트 커밋 목록. 파일 변화 전에 이전 상태를 기록하는 한곳 정본.
+    pub(crate) checkpoints: &'a CheckpointStore,
+}

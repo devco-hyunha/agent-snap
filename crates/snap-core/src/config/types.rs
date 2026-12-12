@@ -1,21 +1,28 @@
-//! snap 설정 타입 자리. 타입 정의와 기본값 창구 참조만 담고 검증 규칙은 T3가 맡음.
-//!
-//! 기본값 창구는 `config::defaults`에 둠.
+//! snap 설정 타입. 검증 규칙은 검증 코드.
+//! 기본값 창구는 `config::defaults`.
 
 use serde::Deserialize;
 
+use crate::agent::format::ToolCallFormat;
+use crate::config::defaults::default_approval_seconds;
 use crate::config::defaults::default_backoff_max;
 use crate::config::defaults::default_backoff_min;
 use crate::config::defaults::default_connect_seconds;
 use crate::config::defaults::default_context_window;
 use crate::config::defaults::default_header_wait_seconds;
+use crate::config::defaults::default_health_poll_seconds;
+use crate::config::defaults::default_health_wait_seconds;
 use crate::config::defaults::default_language;
 use crate::config::defaults::default_retries;
 use crate::config::defaults::default_retry_after_max;
+use crate::config::defaults::default_run_command_seconds;
+use crate::config::defaults::default_script_timeout_seconds;
 use crate::config::defaults::default_stream_idle_seconds;
+use crate::config::defaults::default_tool_call_form;
+use crate::config::defaults::default_wake_interval_seconds;
 use crate::config::secret_string::SecretString;
 
-/// 최상위 설정. 생략한 목록은 빈 배열로 정규화.
+/// 최상위 설정. 생략한 목록은 빈 배열.
 #[derive(Debug, Deserialize)]
 pub struct Config {
     /// 화면 문구 언어. 기본 `ko`.
@@ -24,22 +31,46 @@ pub struct Config {
     /// 엔드포인트 목록. 생략하면 빈 배열.
     #[serde(default)]
     pub endpoints: Vec<EndpointConfig>,
-    /// 샘플링 기본값. 모델별 값이 있으면 그쪽이 우선(적용은 02-7).
+    /// 샘플링 기본값. 모델별 값이 있으면 그쪽이 우선.
     #[serde(default)]
     pub sampling: Option<Sampling>,
     /// 시간·재시도 값. 생략하면 기본값.
     #[serde(default)]
     pub http: HttpSettings,
+    /// 에이전트 동작 값. 생략하면 기본값.
+    #[serde(default)]
+    pub agent: AgentSettings,
+    /// 웹 검색 백엔드 설정. 생략하면 없음(웹 검색을 쓸 수 없음).
+    #[serde(default)]
+    pub search: Option<SearchSettings>,
 }
 
-/// 엔드포인트 하나. 키 칸은 자격 파일에만 두므로 이 타입에 없음.
+/// 웹 검색 백엔드 설정. 주소는 전부 설정으로 받고 기본 값 없음.
+/// `url`은 셀프호스트, `service_url`과 `key`가 함께 있으면 외부 서비스.
+#[derive(Debug, Deserialize)]
+pub struct SearchSettings {
+    /// 셀프호스트 검색 주소. 생략하면 없음. Debug에 값이 나오지 않음.
+    #[serde(default)]
+    pub url: Option<SecretString>,
+
+    /// 외부 검색 서비스 주소. 생략하면 없음. Debug에 값이 나오지 않음.
+    #[serde(default)]
+    pub service_url: Option<SecretString>,
+
+    /// 외부 검색 서비스 키. 서비스 주소와 함께 있을 때만 씀.
+    /// Debug에 값이 나오지 않음.
+    #[serde(default)]
+    pub key: Option<SecretString>,
+}
+
+/// 엔드포인트 하나. 키 칸은 자격 파일에만 둠.
 #[derive(Debug, Deserialize)]
 pub struct EndpointConfig {
     /// 엔드포인트 이름.
     pub name: String,
     /// 엔드포인트 주소. Debug에 값이 나오지 않음.
     pub base_url: SecretString,
-    /// 서버 형식 구분 값. 값 검증은 T3가 맡음.
+    /// 서버 형식 구분 값.
     pub kind: String,
     /// 이 엔드포인트 아래 모델 목록. 생략하면 빈 배열.
     #[serde(default)]
@@ -56,13 +87,16 @@ pub struct ModelConfig {
     /// 맥락 토큰 한도. 생략하면 기본값.
     #[serde(default = "default_context_window")]
     pub context_window: u64,
-    /// 모델별 샘플링 값. 없으면 최상위 기본값 사용(적용은 02-7).
+    /// 모델별 샘플링 값. 없으면 최상위 기본값.
     #[serde(default)]
     pub sampling: Option<Sampling>,
-    /// 생각 강도 값. 값 검증은 T3가 맡음.
+    /// 생각 강도 값.
     #[serde(default)]
     pub reasoning: Option<String>,
-    /// 공통 옵션에 없는 값. 요청 본문 합치기는 02-5가 맡음.
+    /// 도구 호출 형식. 생략하면 기본값 `openai`.
+    #[serde(default = "default_tool_call_form")]
+    pub tool_call_form: ToolCallFormat,
+    /// 공통 옵션에 없는 값. 본문 합치기는 요청 조립 코드.
     #[serde(default)]
     pub extra: Option<serde_json::Map<String, serde_json::Value>>,
 }
@@ -70,18 +104,18 @@ pub struct ModelConfig {
 /// 샘플링 값. 없는 항목은 두지 않아 서버 기본을 따름.
 #[derive(Debug, Clone, Copy, Deserialize)]
 pub struct Sampling {
-    /// 온도. 범위 검증은 T3가 맡음.
+    /// 온도.
     #[serde(default)]
     pub temperature: Option<f64>,
-    /// 상위 확률 합계. 범위 검증은 T3가 맡음.
+    /// 상위 확률 합계.
     #[serde(default)]
     pub top_p: Option<f64>,
-    /// 생성 최대 토큰 수. 범위 검증은 T3가 맡음.
+    /// 생성 최대 토큰 수.
     #[serde(default)]
     pub max_tokens: Option<u64>,
 }
 
-/// 시간·재시도 값. 키 7종만 인정하고 값 검증은 T3가 맡음.
+/// 시간·재시도 값. 키 9종만 인정.
 #[derive(Debug, Deserialize)]
 pub struct HttpSettings {
     /// 재시도 횟수.
@@ -105,6 +139,12 @@ pub struct HttpSettings {
     /// 응답 스트림 대기 최대 초.
     #[serde(default = "default_stream_idle_seconds")]
     pub stream_idle_seconds: f64,
+    /// 헬스 대기 최대 초. 루프 시작 전 `/health` 200 대기.
+    #[serde(default = "default_health_wait_seconds")]
+    pub health_wait_seconds: f64,
+    /// 헬스 폴링 간격 초.
+    #[serde(default = "default_health_poll_seconds")]
+    pub health_poll_seconds: f64,
 }
 
 impl Default for HttpSettings {
@@ -117,6 +157,36 @@ impl Default for HttpSettings {
             connect_seconds: default_connect_seconds(),
             header_wait_seconds: default_header_wait_seconds(),
             stream_idle_seconds: default_stream_idle_seconds(),
+            health_wait_seconds: default_health_wait_seconds(),
+            health_poll_seconds: default_health_poll_seconds(),
+        }
+    }
+}
+
+/// 에이전트 동작 값. 키 4종만 인정.
+#[derive(Debug, Deserialize)]
+pub struct AgentSettings {
+    /// `run_command` 실행 기한 초.
+    #[serde(default = "default_run_command_seconds")]
+    pub run_command_deadline: u64,
+    /// 승인 응답 기한 초.
+    #[serde(default = "default_approval_seconds")]
+    pub approval_deadline: u64,
+    /// `execute` 스크립트 시간 상한 초.
+    #[serde(default = "default_script_timeout_seconds")]
+    pub script_timeout_seconds: u64,
+    /// 백그라운드 주기 점검 간격 초.
+    #[serde(default = "default_wake_interval_seconds")]
+    pub wake_interval_seconds: u64,
+}
+
+impl Default for AgentSettings {
+    fn default() -> Self {
+        Self {
+            run_command_deadline: default_run_command_seconds(),
+            approval_deadline: default_approval_seconds(),
+            script_timeout_seconds: default_script_timeout_seconds(),
+            wake_interval_seconds: default_wake_interval_seconds(),
         }
     }
 }

@@ -92,8 +92,10 @@
 ### 세부 작업 공통 기준
 각 세부 작업의 tasks.md는 이 절을 따른다.
 - 작업 방식: 한 번 위임하고 한 번 코드 리뷰로 끝낸다.
-- 검증 명령: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`.
-- 공통 DoD: 그 세부 작업의 AC를 충족한다. 검증 명령이 통과한다. `docs/RESEARCH.md` 적용 위치를 갱신했다. 코드 품질 리뷰(review-harness 체크리스트와 dev-principles 2~11절(`.agents/skills/dev-principles/SKILL.md`, Claude Code와 Cursor는 `.claude/skills/dev-principles/SKILL.md`), 테스트 코드 포함)가 PASS했고 기록이 `docs/reviews/02/`에 있다.
+- 지정 잎(build·review 11종): solid·dry·kiss-yagni·separation·naming·errors·security·testing·comments·workflow·constants-locale.
+- 검증 명령: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`. Windows 로컬과 WSL(Ubuntu) 양쪽.
+- 마지막 단계는 `구조 점검`으로 둔다. 02-10 작업 02 전체 리뷰의 규칙 감사(T2)·코드 리뷰(T3)가 02-1~02-9의 구조 점검을 겸한다.
+- 공통 DoD: 그 세부 작업의 AC를 충족한다. 검증 명령이 통과한다. Windows·Linux 동등 검증을 마쳤다. `docs/RESEARCH.md` 적용 위치를 갱신했다. 코드 품질 리뷰(review-harness 체크리스트와 dev-principles 2~11절(`.agents/skills/dev-principles/SKILL.md`, Claude Code와 Cursor는 `.claude/skills/dev-principles/SKILL.md`), 테스트 코드 포함)가 PASS했고 기록이 `docs/reviews/02/`에 있다.
 
 ## AC
 1. 세부 작업 02-1~02-9의 AC를 모두 충족한다.

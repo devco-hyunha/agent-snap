@@ -1,4 +1,4 @@
-//! T2 설정 읽기 시험: 중첩 구조 책임. 엔드포인트와 모델의 계층만 봄.
+//! 설정 읽기 중첩 구조 시험. 엔드포인트와 모델 계층.
 use std::path::Path;
 
 use snap_core::config::config_from_str;

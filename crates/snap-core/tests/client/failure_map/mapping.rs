@@ -1,4 +1,4 @@
-//! 전송 오류 → 02-4 판단 입력 매핑 표 시험. 02-4 spec 매핑 표의 행을 함수 동작으로 확인함.
+//! 전송 오류→판단 입력 매핑 표 시험. 표 행을 함수 동작으로 확인.
 
 use snap_core::llm::ChunkErrorKind;
 use snap_core::llm::FailureInput;
@@ -10,7 +10,7 @@ use snap_core::llm::map_failure;
 use crate::failure_map::materials::connect_kinds;
 use crate::failure_map::materials::summary;
 
-/// 연결 실패 6종은 헤더 전 연결 오류로 옮긴다.
+/// 연결 실패 6종은 헤더 전 연결 오류로 옮김.
 #[test]
 fn connect_kinds_map_to_pre_header_connect() {
     for kind in connect_kinds() {
@@ -25,7 +25,7 @@ fn connect_kinds_map_to_pre_header_connect() {
     }
 }
 
-/// 헤더 대기 초과는 비재시도 입력으로 옮긴다.
+/// 헤더 대기 초과는 비재시도 입력으로 옮김.
 #[test]
 fn header_wait_maps_to_header_wait_timeout() {
     let error = TransportError::header_wait(300.0);
@@ -38,7 +38,7 @@ fn header_wait_maps_to_header_wait_timeout() {
     );
 }
 
-/// 재시도 후보 상태 코드는 상태 코드 입력으로 옮긴다.
+/// 재시도 후보 상태 코드는 상태 코드 입력으로 옮김.
 #[test]
 fn retry_status_codes_map_to_status() {
     for code in [429_u16, 500, 502, 503, 504] {
@@ -49,7 +49,7 @@ fn retry_status_codes_map_to_status() {
     }
 }
 
-/// 재시도 대상 아닌 상태 코드는 상태 코드 입력으로 옮긴다.
+/// 재시도 대상 아닌 상태 코드는 상태 코드 입력으로 옮김.
 #[test]
 fn non_retry_status_codes_map_to_status() {
     let codes = [402_u16, 403, 404, 408, 409, 425, 451, 501, 505, 507, 599];
@@ -61,7 +61,7 @@ fn non_retry_status_codes_map_to_status() {
     }
 }
 
-/// 헤더 이후 조각 읽기 실패도 판단 입력이 아니다.
+/// 헤더 이후 조각 읽기 실패는 판단 입력이 아님.
 #[test]
 fn stream_read_after_header_maps_to_none() {
     let error = TransportError::stream_read(10.0);
@@ -90,7 +90,7 @@ fn stream_side_errors_map_to_none() {
     }
 }
 
-/// 매핑은 헤더 값을 쓰지 않는다. 상태 코드가 같으면 옮긴 입력이 같다.
+/// 매핑은 헤더 값 미사용. 상태 코드가 같으면 옮긴 입력 일치.
 #[test]
 fn mapping_ignores_retry_after_header_value() {
     let with_header =

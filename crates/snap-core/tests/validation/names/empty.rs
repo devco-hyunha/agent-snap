@@ -1,4 +1,4 @@
-//! T3 검증 시험: 빈 값 거부 책임. trim 뒤 빈 이름·빈 id만 봄.
+//! 빈 값 거부 시험. trim 뒤 빈 이름·빈 id.
 use crate::material::HOST;
 use crate::material::endpoints;
 use crate::material::reject_message;

@@ -3,7 +3,7 @@
 - 상태: 완료 (기획 승인 2026-11-28. 02-7까지 반영된 `feature/client`에서 `feature/client-context-window`를 나눠 착수했다. T1~T4 구현·개별 리뷰 PASS(T1 r1 문서 정합 보정, T2 r2 PASS, T3 r2 PASS, T4 구조 점검 위반 0건). 작업 단위 전체 리뷰 r1 미달(minor 4건 문서·주석 정합) → 보정 → r2 PASS(`docs/reviews/02/02-8-unit-r2.md`). PR #14로 `feature/client` 병합 2026-11-28)
 - 상위 문서: [02-client.md](../../02-client.md)
 - 선행 세부 작업: [02-7 모델 선택과 모델 목록 조회](../07/plan.md) 완료(PR #13으로 `feature/client` 병합 2026-11-28).
-- 선행 결정: 20번(`context_window` 규칙)을 이 세부 작업에서 기록한다. 백업 결정 D29가 같은 규칙이고, 현재 저장소 번호로 새로 적는다.
+- 선행 결정: 20번(`context_window` 규칙)을 이 세부 작업에서 기록한다.
 
 ## 목적
 
@@ -11,8 +11,8 @@
 
 ## 리서치 및 설계 근거
 
-- 백업 결정 D29(`C:\Workspace\agent-snap-backup\docs\DECISIONS.md`의 "D29 모델별 맥락 창"): 선택 `context_window`(토큰, 1 이상 정수), 생략 시 65536, `max_tokens`와 별도, 요청 본문에 이 키로 실지 않음. 같은 규칙을 현재 저장소 결정 20번으로 새로 적는다.
-- 백업 조사(`C:\Workspace\agent-snap-backup\docs\RESEARCH.md`): OpenRouter 모델 목록이 `context_length`를 주지만 자동 채우기는 하지 않는다. 서버 값으로 채우는 일은 미적용(D29).
+- 결정 20번(모델별 맥락 창): 선택 `context_window`(토큰, 1 이상 정수), 생략 시 65536, `max_tokens`와 별도, 요청 본문에 이 키로 실지 않음.
+- 조사 근거: OpenRouter 모델 목록이 `context_length`를 주지만 자동 채우기는 하지 않는다. 서버 값으로 채우는 일은 미적용.
 - 사용자 결정(2026-11-28): 예시 파일에는 값 대신 주석으로만 안내한다. 상한은 두지 않는다(1 이상 정수만). 범위는 읽기·검증·예시 파일로 좁히고 파일 저장은 02-9가 맡는다.
 - OpenRouter `context_length` 자동 채우기 미적용 근거: 설정이 정본이고, 서버 목록 값은 02-7에서 읽기만 한다. 목록 값으로 설정을 자동 채우면 사용자가 손으로 정한 한도가 사라진다.
 

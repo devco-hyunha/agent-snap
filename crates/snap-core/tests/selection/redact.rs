@@ -1,4 +1,4 @@
-//! T1 선택 키 시험: 가리기 책임. 오류 Display·Debug에 키 원문·주소가 없음을 확인.
+//! 선택 키 가리기 시험. 오류 Display·Debug에 키 원문·주소가 없음을 확인.
 
 use crate::material::HOST;
 use crate::material::KEY;

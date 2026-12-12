@@ -16,7 +16,7 @@
 - openai-python·async-openai: 재시도는 헤더·본문 머리까지 완료된 응답과 재생 가능한 요청 경계에서만 한다. 스트림 안에서는 재시도 없이 오류만 던진다.
 - tokio: `tokio::time::sleep`은 future를 드롭해 취소하고, `CancellationToken::cancelled()`는 cancel-safe다. `select!`의 `biased;`로 취소 순서를 앞세운다.
 - 02-4 리서치의 "다시 볼 점" 2건을 이번 기획에서 판정했다. 402 in-flight 재시도는 비재시도 유지, 408은 헤더 대기 초과로 나가므로 비재시도 유지. 근거: [docs/research/02-client-retry.md](../../../research/02-client-retry.md) 8항·408 절.
-- 백업 확인: `.local/research/02-client-retry/`(02-4 논문 8편 원문·번역)를 열어 02-6 신규 쟁점(스트림 경계·재시도 지점·백오프 취소)과 겹치는 항목이 없는지 확인했다. 개인·에이전트 저장소는 비어 있어 확인할 백업이 없었다.
+- 선행 리서치 확인: `.local/research/02-client-retry/`(02-4 논문 8편 원문·번역)를 열어 02-6 신규 쟁점(스트림 경계·재시도 지점·백오프 취소)과 겹치는 항목이 없는지 확인했다.
 
 ## 범위(In)
 
@@ -71,8 +71,7 @@
 | `docs/research/02-client-retry-apply.md` | 02-6 조사 상세 | 완료 |
 | `docs/tasks/02/06/T1-retry-after-header.md` | T1 위임 문서 | 완료 |
 | `docs/tasks/02/06/T2-failure-mapping.md` | T2 위임 문서 | 완료 |
-| `docs/tasks/02/06/T3-retry-wrapper.md` | T3 위임 문서 | 완료 |
-| `docs/tasks/02/06/T3-fix-stream-reset.md` | T3 r1 critical 보정 문서 | 완료 |
+| `docs/tasks/02/06/T3-retry-wrapper.md` | T3 위임 문서 (r1 critical 보정 라운드를 같은 파일의 라운드 절에 함께 담음) | 완료 |
 | `docs/tasks/02/06/T4-backoff-cancel.md` | T4 위임 문서 | 완료 |
 | `docs/tasks/02/06/T4-fix-docs-const.md` | T4 r1 minor 2건 보정 문서 | 완료 |
 | `docs/tasks/02/06/T5-random-settings.md` | T5 위임 문서 | 완료 |

@@ -1,10 +1,10 @@
 ﻿# 02-1 작업 계획
 
-- 상태: 완료 (T1~T5 완료, 6차 5차 리뷰 PASS. 커밋 `1f535fb`, PR #2 병합으로 `feature/client` 반영 완료)
+- 상태: 완료 (T1~T5 완료, 6차 5차 리뷰 PASS. PR #2 병합으로 `feature/client` 반영 완료)
 - 하네스 전달: T-파일 `읽을 파일`에 `harness/HARNESS.md`, `AGENTS.md`, `harness/PROJECT_RULES.md`, dev-principles 색인(`.agents/skills/dev-principles/SKILL.md`, Cursor·Claude는 `.claude/skills/…`)을 넣는다.
-- 지정 잎(build·review): solid·dry·kiss-yagni·separation·naming·errors·security·testing·comments·workflow.
+- 지정 잎(build·review): solid·dry·kiss-yagni·separation·naming·errors·security·testing·comments·workflow·constants-locale.
 - 작업 방식: 세부 작업 하나는 한 번 위임하고 한 번 코드 리뷰로 끝낸다.
-- 검증 명령: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`(게이트 3종).
+- 검증 명령: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`(게이트 3종). Windows·Linux 동등 검증은 02-10 작업 02 전체 리뷰의 게이트 4종 Windows·WSL(Ubuntu) 양쪽 검증으로 겸함 (상세 `docs/tasks/02/10/T5-residual-fixes.md`).
 
 ## 단계
 
@@ -37,9 +37,10 @@
 - 금지: 계획 재설계.
 - 확인: 게이트 로그·DECISIONS·상태 줄 반영.
 - 검증: 게이트 3종 (02-1 전체 1회).
+- 구조 점검 갈음: 02-1은 02-10 작업 02 전체 리뷰의 규칙 감사(T2)와 코드 리뷰(T3)가 구조 점검을 겸했고, 그 감사에서 접두 폴더 이동(T4)·타입·로직 분리 잔여(R5·R6)를 이관·보정했다. 상세: `docs/tasks/02/10/T2-harness-rules.md`·`docs/tasks/02/10/T5-residual-fixes.md`.
 
 ## 테스트 계획
 T1~T3는 네트워크 없이 임시 폴더·주입 값으로 확인한다. 책임별 시험 파일을 나누고, 실제 키 값 같은 값은 로그에 남기지 않는다.
 
 ## DoD
-AC 1~7 충족, 게이트 3종 통과, `docs/reviews/02/`에 리뷰 PASS 기록, 문서 연쇄 반영 목록 완료.
+AC 1~7 충족, 게이트 3종 통과, Windows·Linux 동등 검증(02-10 작업 02 전체 리뷰의 게이트 4종 Windows·WSL(Ubuntu) 양쪽 검증으로 겸함), `docs/reviews/02/`에 리뷰 PASS 기록, 문서 연쇄 반영 목록 완료.

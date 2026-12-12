@@ -1,4 +1,4 @@
-//! T3 검증 시험: 샘플링 범위 책임. 설정·모델 값 상한 거부만 봄.
+//! 샘플링 범위 시험. 설정·모델 값 상한 거부.
 use crate::material::endpoints;
 use crate::material::reject_message;
 

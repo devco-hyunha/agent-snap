@@ -12,7 +12,7 @@ test 분할과 코딩 과제로 감시·교정의 최종 효과를 확인한다.
 ## 범위(In)
 - 세 구성을 각 3회 실행한다: 감시 끔, 규칙만, 규칙과 판정 모델.
 - 채점은 독립 라벨러와 과제 테스트로 한다. 판정기 자신으로 채점하지 않는다.
-- 보고서 `docs/reports/09-e2e.md`: 잠정 목표 대비 표, 실패 사례, 다시 볼 점, 재현 명령 한 줄.
+- 보고서 `.local/reports/09-e2e.md`: 잠정 목표 대비 표, 실패 사례, 다시 볼 점, 재현 명령 한 줄.
 
 ## AC
 1. test 해시가 작업 06 기록과 같다.
@@ -23,4 +23,5 @@ test 분할과 코딩 과제로 감시·교정의 최종 효과를 확인한다.
 
 ## DoD
 AC 충족, 검증 통과, 리뷰 PASS.
+- 공통 기준: 세부 작업은 지정 잎 11종(solid·dry·kiss-yagni·separation·naming·errors·security·testing·comments·workflow·constants-locale)을 따르고, 마지막 단계로 구조 점검 표를 남기며, Windows 로컬·WSL(Ubuntu) 게이트 3종 동등 검증을 같은 커밋에서 한다.
 - 인계: 09는 최종 계획이다. 잔여는 `tasks.md`의 `## 잔여` 절에 남기고, 재검토 예정인 앱 계층(Tauri + SolidJS) 판단은 `docs/PLAN.md`의 범위 밖 항목을 따라 새 계획 문서로 올린다.

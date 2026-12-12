@@ -9,6 +9,8 @@ description = "snap 얇은 실행 파일"
 
 [dependencies]
 snap-core = { path = "../snap-core" }
+# 루프 실행은 비동기 경로라 현재 스레드 런타임 하나만 켬.
+tokio = { version = "1.54.1", default-features = false, features = ["rt"] }
 
 [lints]
 workspace = true

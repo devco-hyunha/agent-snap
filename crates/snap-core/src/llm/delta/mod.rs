@@ -1,4 +1,4 @@
-//! 델타 복원 자리. 타입·청크 해석·해석 실패 타입·누적 상태 타입·누적 계산을 책임별 파일로 나눔.
+//! 델타 복원. 타입·청크 해석·해석 실패 타입·누적 상태 타입·누적 계산·사용량 추출을 파일로 나눔.
 
 mod chunk_error;
 mod chunk_types;
@@ -6,6 +6,7 @@ mod merge;
 mod parse;
 mod state;
 mod types;
+mod usage;
 
 pub use chunk_error::ChunkError;
 pub use chunk_error::ChunkErrorKind;

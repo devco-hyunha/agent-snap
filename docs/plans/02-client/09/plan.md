@@ -1,6 +1,6 @@
 # 02-9 설정 저장: 상세 기획
 
-- 상태: 완료 (기획 승인 2026-11-28. T1~T5 구현 완료·개별 리뷰 PASS, 잔여 R1~R3 보정 완료. 작업 단위 전체 리뷰 r1 미달(major 1·minor 5) → 보정 → r2 미달(minor 1) → HARNESS 9절로 메인 보정 후 닫음(`docs/reviews/02/02-9-unit-r2.md`). PR #15로 `feature/client` 병합 2026-11-28)
+- 상태: 완료 (기획 승인 2026-11-28. T1~T5 구현 완료·개별 리뷰 PASS, 잔여 R1~R3 보정 완료. 작업 단위 전체 리뷰 r1 미달(major 1·minor 5) → 보정 → r2 미달(minor 1) → HARNESS 9절로 메인 보정 후 닫음(`docs/reviews/02/02-9-unit-r2.md`). PR #15로 `feature/client` 병합 2026-11-28. AC 7·자격 권한·저장 순서·`sync_all`은 유지보수 `03-boundary-read-fix` T5·T7·단위 PASS·T11 PASS·`feature/agent` 병합 완료(2026-12-02))
 - 상위 문서: [02-client.md](../../02-client.md)
 - 선행 세부 작업: [02-8 모델 `context_window` 읽기·검증·예시](../08/plan.md) 완료(PR #14로 `feature/client` 병합 2026-11-28).
 - 선행 결정: 6번(직렬화 다 볼 점: `preserve_order` 필요 여부), 19번(자동 발견 결과를 설정에 되돌려 쓰는 저장은 02-9가 맡음), 20번(`context_window` 저장 규칙).
@@ -25,6 +25,7 @@
 - 엔드포인트 추가·수정·삭제 연산을 `snap.jsonc` 저장에 둔다.
 - 모델 추가·수정·삭제 연산을 `snap.jsonc` 저장에 둔다.
 - 키 추가·수정·삭제 연산을 `credentials.jsonc` 저장에 둔다. 키 값은 자격 파일에만 쓴다.
+- 엔드포인트 이름을 바꾸면 자격 파일의 키 이름도 함께 바꾼다. 엔드포인트를 삭제하면 자격 파일의 그 키도 지운다.
 - 저장 직전에 기존 설정 검증(`check_config`)과 자격 구조 검사를 재사용하고, 통과하지 못하면 쓰지 않는다.
 - 저장 실패 오류 타입과 거부 문구(한국어·영어)를 locale에 둔다.
 
@@ -74,7 +75,8 @@
 4. Given 모델이 있는 엔드포인트에서 모델 추가·수정·삭제 연산을 부르면, Then `endpoints[].models` 안 항목만 바뀌고 엔드포인트 항목은 그대로다.
 5. Given 키 추가 연산을 부르면, Then 키 값이 `credentials.jsonc`에만 쓰이고 `snap.jsonc`에는 키 칸이 생기지 않는다.
 6. Given 검증 규칙에 걸리는 값(예: `api_key` 칸, 0 이하 `context_window`)으로 저장을 부르면, Then 저장이 거부되고 원본 파일이 그대로다.
-7. Given 설정 파일·자격 파일·폴더가 없을 때, When 저장 연산을 부르면, Then 파일과 폴더가 새로 만들어진다.
+7. Given 엔드포인트 이름 변경 연산을 부르면, Then `credentials.jsonc`의 그 엔드포인트 키 이름도 함께 바뀌고, Given 엔드포인트 삭제 연산을 부르면, Then 자격 파일의 그 키도 함께 지워진다. 유지보수 `03-boundary-read-fix` T5·단위 PASS로 반영.
+8. Given 설정 파일·자격 파일·폴더가 없을 때, When 저장 연산을 부르면, Then 파일과 폴더가 새로 만들어진다.
 
 ## 시험 계획
 
@@ -95,4 +97,4 @@
 
 ## DoD
 
-[spec.md](spec.md)의 AC 7개를 모두 충족하고, 게이트 3종(Windows·WSL)을 통과하고, 조사 적용 위치가 갱신되고, 작업 단위 전체 리뷰가 PASS한 상태.
+[spec.md](spec.md)의 AC 8개를 모두 충족하고, 게이트 3종(Windows·WSL)을 통과하고, 조사 적용 위치가 갱신되고, 작업 단위 전체 리뷰가 PASS한 상태.

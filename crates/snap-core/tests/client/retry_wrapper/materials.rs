@@ -1,4 +1,4 @@
-//! 02-4 재시도 래퍼 시험 재료 자리. 래퍼 조립·난수원·시간 값·서버 조립 재료만 담음.
+//! 재시도 래퍼 시험 재료. 래퍼 조립·난수원·시간 값·서버 조립.
 //! 같은 시험 묶음의 경계·포기·취소·가리기 시험이 재사용하는 재료 파일.
 
 use std::net::SocketAddr;
@@ -19,11 +19,11 @@ use crate::script::MockScript;
 use crate::script::StreamStep;
 use crate::script::StreamStop;
 use crate::server::MockServer;
-use crate::stream_open::base_url;
-use crate::stream_open::transport_timings;
-use crate::stream_payload::FIRST_CHUNK;
+use crate::stream::open::base_url;
+use crate::stream::open::transport_timings;
+use crate::stream::payload::FIRST_CHUNK;
 
-/// 시험용 연결 시간. 연결 단계 실패가 시간 초과로 잡히지 않게 넉넉하게 둔다.
+/// 연결 단계가 시간 초과로 오판되지 않게 잡은 시험용 연결 한도.
 pub(crate) const CONNECT: Duration = Duration::from_secs(5);
 
 /// 시험용 헤더 대기 시간.
@@ -32,7 +32,7 @@ pub(crate) const HEADER_WAIT: Duration = Duration::from_secs(2);
 /// 시험용 스트림 유휴 시간.
 pub(crate) const IDLE: Duration = Duration::from_millis(120);
 
-/// 최대 재시도 2회는 시도 4까지 연다. 02-4의 `max_retries + 1` 셈을 그대로 따른다.
+/// 최대 재시도 2회는 시도 3·4까지 열 수 있어 시험 상한을 4로 둠. `max_retries + 1` 셈을 그대로 따름.
 pub(crate) const LIMITED_ATTEMPTS: usize = 4;
 
 /// 정상 스트림을 연 요청 한 번.
@@ -41,7 +41,7 @@ pub(crate) const ONE_REQUEST: usize = 1;
 /// 재시도 뒤에 연 요청까지 합친 수.
 pub(crate) const TWO_REQUESTS: usize = 2;
 
-/// 시험용 재시도 설정. 대기 최소는 0이라 백오프 대기가 시험을 늘리지 않는다.
+/// 시험용 재시도 설정. `backoff_min` 0으로 대기 지연 제거.
 pub(crate) const SETTINGS: RetrySettings = RetrySettings {
     max_retries: 2,
     backoff_min: Duration::ZERO,
@@ -49,7 +49,7 @@ pub(crate) const SETTINGS: RetrySettings = RetrySettings {
     retry_after_max: 60,
 };
 
-/// 항상 0을 뽑는 난수원. 백오프 대기를 0으로 세워 시험을 빠르게 세운다.
+/// 고정 0 난수원. Full Jitter 대기를 0으로 고정.
 #[derive(Clone, Copy)]
 pub(crate) struct ZeroSource;
 
@@ -73,7 +73,7 @@ pub(crate) fn wrapper(
     RetryClient::new(transport, settings, ZeroSource)
 }
 
-/// 연결을 받아 즉시 끊는 서버. 연결을 받은 횟수를 센다.
+/// accept 직후 drop하는 모의 서버. accept 횟수 카운터 포함.
 pub(crate) async fn dropped_connection_server() -> (SocketAddr, Arc<AtomicUsize>) {
     #[allow(clippy::expect_used)]
     {
@@ -96,7 +96,7 @@ pub(crate) async fn dropped_connection_server() -> (SocketAddr, Arc<AtomicUsize>
     }
 }
 
-/// 헤더를 받은 뒤 본문을 급히 끊는 스크립트. 본문 끝 표시를 보내지 않는다.
+/// 첫 조각 뒤 Abort. 본문 끝 표시 없음.
 pub(crate) fn abort_after_first_chunk() -> MockScript {
     MockScript::ok()
         .with_body(vec![

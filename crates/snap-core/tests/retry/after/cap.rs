@@ -1,4 +1,4 @@
-//! 상한 판별 시험. spec AC 1의 상한 이하·초과 경계를 초·HTTP 날짜 둘 다로 확인함.
+//! 상한 판별 시험. 상한 이하·초과 경계를 초·HTTP 날짜 둘 다로 확인함.
 
 use std::time::Duration;
 use std::time::SystemTime;

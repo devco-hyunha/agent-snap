@@ -1,4 +1,4 @@
-//! 02-3 T5 `finish_reason` 되풀이 시험. 되풀이 청크의 내용 중복 방지만 봄.
+//! `finish_reason` 되풀이 시험. 되풀이 청크의 내용 중복 방지.
 
 use snap_core::llm::DeltaState;
 use snap_core::llm::StreamState;

@@ -1,4 +1,4 @@
-//! api_keys 구조 검증 자리.
+//! `api_keys` 구조를 검증함.
 
 use std::path::Path;
 
@@ -8,8 +8,8 @@ use serde_json::Value;
 use crate::config::credentials::error::CredentialsError;
 use crate::consts::defaults::API_KEYS_KEY;
 
-/// 값에서 api_keys 표만 꺼냄. 누락·비객체·비문자열 값은 검증 실패로 잡음.
-/// 자격 파일 읽기와 저장 직전 검사가 같은 규칙을 쓴다.
+/// 값에서 `api_keys` 표만 꺼냄.
+/// 누락·비객체·비문자열은 검증 실패. 읽기와 저장 직전이 같은 규칙.
 pub(crate) fn api_keys_from_value(
     value: &Value,
     path_display: &Path,
@@ -27,7 +27,7 @@ pub(crate) fn api_keys_from_value(
     Ok(keys.clone())
 }
 
-/// 검증 실패를 경로와 함께 만드는 자리.
+/// 경로를 붙인 구조 검증 실패.
 fn invalid_shape(path_display: &Path) -> CredentialsError {
     CredentialsError::InvalidShape {
         path: path_display.display().to_string(),

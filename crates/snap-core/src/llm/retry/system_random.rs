@@ -1,6 +1,5 @@
-//! 상용 난수원 타입 자리. `SystemTime` 나초 시드 상태 하나만 담음.
-//!
-//! 산술 계산은 `mixing`이, 상수 값은 `consts::rng`이 맡음.
+//! `SystemTime` 나초 시드 상용 난수원.
+//! 산술은 `mixing`, 상수는 `consts::rng`.
 
 use std::time::SystemTime;
 
@@ -11,8 +10,7 @@ use crate::llm::retry::mixing::next_state;
 use crate::llm::retry::random::RandomSource;
 
 /// `SystemTime` 나초를 시드로 쓰는 상용 난수원.
-///
-/// 같은 시각에서 만든 난수원은 같은 값 순서로 이어짐.
+/// 같은 시각에서 만든 난수원은 같은 값 순서.
 #[derive(Debug, Clone, Copy)]
 pub struct SystemRandomSource {
     /// 다음 값을 뽑는 기준 상태.
@@ -35,11 +33,8 @@ impl Default for SystemRandomSource {
 }
 
 impl RandomSource for SystemRandomSource {
-    /// 0 이상 `max` 이하의 균등 무작위 정수를 하나 뽑음.
-    ///
-    /// 상한이 `u64`의 최대로 가장 넓을 때만 값 그대로 쓰고, 그 밖의 상한은 모두 `max` 이하 구간으로 좁힘.
-    ///
-    /// 같은 상한을 같은 상태에서 뽑으면 같은 값이 나옴.
+    /// 0 이상 `max` 이하의 균등 무작위 정수.
+    /// 같은 상한을 같은 상태에서 뽑으면 같은 값.
     fn next_inclusive(&mut self, max: u64) -> u64 {
         loop {
             self.state = next_state(self.state);

@@ -1,6 +1,5 @@
-//! HTTP 날짜(IMF-fixdate) 해석 시험. spec AC 1·2의 정상·과거·미래·해석 불가 확인.
-//!
-//! 현재 시각은 주입하고, 실제 대기는 하지 않음.
+//! HTTP 날짜(IMF-fixdate) 해석 시험. 정상·과거·미래·해석 불가를 확인함.
+//! 현재 시각은 주입. 실제 대기는 하지 않음.
 
 use std::time::Duration;
 use std::time::SystemTime;

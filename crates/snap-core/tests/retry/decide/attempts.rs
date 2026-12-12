@@ -1,4 +1,4 @@
-//! `decide_retry`의 시도 횟수 초과 시험. spec AC 3의 경계와 AC 4의 우선순위를 확인함.
+//! `decide_retry`의 시도 횟수 초과 시험. 상한 경계와 `Retry-After` 우선순위를 확인함.
 
 use std::time::Duration;
 
