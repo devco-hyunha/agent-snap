@@ -1,6 +1,6 @@
 # 04-2 작업 계획
 
-- 상태: 계획 (초안)
+- 상태: 진행 (T1~T5 독립 리뷰 PASS, 게이트 3종 양쪽 OS 통과)
 - 하네스 전달: T-파일 `읽을 파일`에 `harness/HARNESS.md`, `AGENTS.md`, `harness/PROJECT_RULES.md`, dev-principles 색인(`.claude/skills/dev-principles/SKILL.md`)을 넣는다.
 - 지정 잎(build·review 11종): solid·dry·kiss-yagni·separation·naming·errors·security·testing·comments·workflow·constants-locale.
 - 작업 방식: 세부 작업 하나는 한 번 위임하고 한 번 코드 리뷰로 끝낸다.
@@ -51,6 +51,19 @@
 ## 잔여
 
 (착수 후 작성. 04 잔여는 이 절이 정본이고, 05에 넘길 항목은 05 계획 근거 절이 가리킨다.)
+
+- T1 압축 연결 지점(리뷰 지적 보정 2026-12-12 기록):
+    - `CompactOutcome`·`MessageRecord::replace`·`compact_pipeline`은 지금은 시험에서만 불림. 프로덕션 연결은 04-4 슬래시 커맨드 처리(`/compact` 실행 시 파이프라인 호출 → `MessageRecord::replace`로 전송 맥락 교체)와 04-3 서버 노출(압축 이벤트 알림)에서 잇는다. T1 범위(코어 로직+시험)에서는 호출부를 만들지 않음(미지시 코드 금지).
+    - AC 1 "전송 맥락이 `context_window` 이내"는 실제 기본 창(`DEFAULT_CONTEXT_WINDOW` = 65536, 결정 20) 기준 시험(`compact_pipeline.rs`의 `default_context_window_fits_after_stage_one`)으로 확인한다. 인위 창(`BIG_WINDOW`·`TINY_WINDOW`)은 단계 분기 확인용이고, 기본 창 기준이 AC 정본 시험이다.
+    - 결정 30 가리기 적용 지점(2026-12-12 T2 리뷰 보정으로 현재 코드에 맞춤): 지금은 `compact_pipeline`이 요약 응답만 `session::redact_text`(어림 가리기 정본)로 가리고 결과에 싣는다. 압축 입력 전체 가리기는 T2에서 되돌렸다(반복 본문 오탐이 창 판정 수치를 흐림). 압축 입력 가리기와 1차 가리기(알고 있는 키 목록, `RecordRedactor` 주입)는 04-3 서버 연동 시 이 지점에 붙인다. 참고: 세션 저장(`session/store.rs`의 `append_turn`)은 지금 가리기를 타지 않는다(세션 로그 `append_log_line`만 `RecordRedactor`를 지난다).
+- T4 지시 파일 색인 연결 지점(리뷰 지적 보정 2026-12-12 기록):
+    - `agent/instruction_index` 모듈(스캔·색인 조립·감지·보존·본문 로드·재주입 판정·2층 토글)은 지금은 시험에서만 불림. 프로덕션 연결은 04-4 슬래시 커맨드 처리(토글 출력·세션 강제 토글은 `resolve_toggle`을 호출부에서 결정한 뒤 토글 상태 표시에 씀)와 04-3 서버 노출(감지 결과 알림)에서 잇는다. T4 범위(코어 로직+시험)에서는 호출부를 만들지 않음(미지시 코드 금지).
+    - 요청 경계 감지 연결: 대화 턴 경계(사용자 입력 수신 지점)에서 `scan_instructions`+`detect_changes`를 부르고 바뀐 파일만 재읽는 흐름은 04-4 대화 루프 연동 시 붙인다. 지시 주입 지점은 상위 기획 범위 절("지시 파일 색인 관리")이 정한 자리(요청 앞 고정)를 따른다.
+    - 압축 직전 재주입 연결: `needs_reinjection` 판정은 `compact_pipeline` 호출 전에 평가하고, 지시 텍스트 재주입은 결정 71(지시 파일·스킬 본문은 요약 대상에서 빼고 압축 후 재주입)의 재주입 지점에 붙인다. 그 지점은 T1 잔여 절의 `/compact` 파이프라인 호출부(04-4)와 같은 자리다.
+- T5 구조 점검 잔여(2026-12-12 기록):
+    - 표 정본: `docs/tasks/04/02-context-memory-index/T5-structure-check.md` "구조 점검 표" 절(파일마다 한 줄). 위반 항목·대상 파일·세부 식별자는 그 표가 정본이고 이 절은 처치만 적는다.
+    - (1) `crates/snap-core/src/consts/model_switch.rs` — 상수 0개 빈 자리 파일. `consts/mod.rs`의 `pub mod model_switch;` 선언은 살아 있지만 안의 상수가 0개고 상수를 쓰는 코드도 없다. 문구는 `locale/ko|en/model_switch.rs`가, 창 판정 값은 결정 20 기본 상수가 맡는다. **처리 완료(2026-12-12 사용자 허락)**: 파일을 휴지통(`.local/trash/04-2-T5-fix-4/`)으로 옮기고 `consts/mod.rs`의 선언을 함께 제거했다.
+    - (2) `crates/snap-core/tests/agent/memory/index_load.rs` — 서로 다른 요구 3종이 몰린 시험 파일(PROJECT_RULES "서로 다른 요구가 몰린 시험 파일" 위반). 대상 시험 7종과 요구 구분은 위 표 행이 정본이다. **처리 완료(2026-12-12 사용자 허락)**: 경로 고정 2종은 `paths.rs`, 색인 로드+상한 3종은 `index_load.rs`, 본문 온디맨드 2종은 `body_load.rs`로 나눴다. 시험 이름·개수는 그대로다.
 
 ## 테스트 계획
 

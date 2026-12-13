@@ -47,9 +47,28 @@ fn plain_text_is_not_a_command() {
 }
 
 #[test]
+fn compact_command_is_recognized() {
+    let parsed = parse_slash_command("/compact").expect("compact command parses");
+
+    assert_eq!(parsed.kind, CommandKind::Compact);
+    assert!(parsed.argument.is_empty(), "compact has no argument");
+}
+
+#[test]
+fn compact_command_carries_the_focus_argument() {
+    let parsed = parse_slash_command("/compact 미완 작업 위주로").expect("compact parses");
+
+    assert_eq!(parsed.kind, CommandKind::Compact);
+    assert_eq!(
+        parsed.argument, "미완 작업 위주로",
+        "argument keeps the focus instructions"
+    );
+}
+
+#[test]
 fn unknown_command_is_not_recognized() {
     assert!(
-        parse_slash_command("/compact").is_none(),
+        parse_slash_command("/no-such-command").is_none(),
         "unknown command is not recognized"
     );
     assert!(

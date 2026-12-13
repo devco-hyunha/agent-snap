@@ -5,11 +5,14 @@
 
 mod cancel;
 mod command;
+pub mod compact;
 mod discovery;
 mod display;
 mod models;
 mod prompt;
 mod switch;
+mod switch_assemble;
+mod switch_window;
 
 pub use cancel::TurnCancel;
 pub use command::CommandKind;
@@ -31,3 +34,10 @@ pub use prompt::approval_prompt_text;
 pub use switch::ModelSwitch;
 pub use switch::selection_keys;
 pub use switch::switch_failed_text;
+pub use switch_assemble::SwitchHandle;
+pub use switch_assemble::handle_model_switch;
+pub use switch_assemble::state_of;
+pub use switch_assemble::switch_notices;
+pub use switch_window::SwitchVerdict;
+pub use switch_window::precompact_needed;
+pub use switch_window::verdict_for;

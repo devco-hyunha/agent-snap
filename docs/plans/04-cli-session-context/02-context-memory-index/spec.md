@@ -1,6 +1,6 @@
 # 04-2 명세와 AC
 
-- 상태: 계획 (초안)
+- 상태: 진행 (AC 1~3 시험 통과, 검증 명령 통과)
 - 상위 문서: [plan.md](plan.md), [../../04-cli-session-context.md](../../04-cli-session-context.md)
 
 ## 형식
