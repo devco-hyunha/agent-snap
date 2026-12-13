@@ -88,3 +88,4 @@ pub use split_error::SplitError;
 pub use stream::StreamState;
 pub use summary::SUMMARY_MAX_CHARS;
 pub use summary::redact_summary;
+pub use summary::stream_error_text;

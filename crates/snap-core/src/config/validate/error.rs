@@ -24,6 +24,7 @@ use crate::locale::validate::CONFIG_NAME_SEPARATOR;
 use crate::locale::validate::CONFIG_REASONING_REJECTED;
 use crate::locale::validate::CONFIG_SAMPLING_REJECTED;
 use crate::locale::validate::CONFIG_SEARCH_REJECTED;
+use crate::locale::validate::CONFIG_SERVER_REJECTED;
 use crate::locale::validate::CONFIG_TOOL_CALL_FORM_REJECTED;
 
 /// 설정 검증 실패 상태. 엔드포인트·모델·항목 이름만 밝힘.
@@ -180,6 +181,13 @@ pub enum ValidationError {
     /// `agent` 항목 이름과 값 오류. 입력 값은 미포함.
     #[error("{CONFIG_AGENT_REJECTED}: {item}")]
     AgentRejected {
+        /// 항목 이름.
+        item: String,
+    },
+
+    /// `server` 항목 이름과 값 오류. 입력 값은 미포함.
+    #[error("{CONFIG_SERVER_REJECTED}: {item}")]
+    ServerRejected {
         /// 항목 이름.
         item: String,
     },

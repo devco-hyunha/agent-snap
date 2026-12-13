@@ -18,6 +18,9 @@ use crate::consts::defaults::DEFAULT_RETRIES;
 use crate::consts::defaults::DEFAULT_RETRY_AFTER_MAX_SECONDS;
 use crate::consts::defaults::DEFAULT_STREAM_IDLE_SECONDS;
 use crate::consts::defaults::DEFAULT_TOOL_CALL_FORM;
+use crate::consts::server::DEFAULT_SERVER_ALLOW_EXTERNAL;
+use crate::consts::server::DEFAULT_SERVER_BIND_ADDRESS;
+use crate::consts::server::DEFAULT_SERVER_PORT;
 
 /// 언어 기본값.
 pub(crate) fn default_language() -> String {
@@ -97,4 +100,19 @@ pub(crate) const fn default_script_timeout_seconds() -> u64 {
 /// 백그라운드 주기 점검 간격 기본값.
 pub(crate) const fn default_wake_interval_seconds() -> u64 {
     DEFAULT_WAKE_INTERVAL_SECONDS
+}
+
+/// 서버 수신 기본 주소. 로컬 루프백.
+pub(crate) fn default_server_bind_address() -> String {
+    DEFAULT_SERVER_BIND_ADDRESS.to_owned()
+}
+
+/// 서버 기본 포트.
+pub(crate) const fn default_server_port() -> u16 {
+    DEFAULT_SERVER_PORT
+}
+
+/// 서버 기본 외부 바인딩 여부. 꺼짐.
+pub(crate) const fn default_server_allow_external() -> bool {
+    DEFAULT_SERVER_ALLOW_EXTERNAL
 }

@@ -54,6 +54,15 @@ pub const CONTEXT_WINDOW_MIN: u64 = 1;
 /// 에이전트 기한 값 최소. 0은 허용하지 않음.
 pub const AGENT_SECONDS_MIN: u64 = 1;
 
+/// 서버 포트 최소. 0은 거부.
+pub const SERVER_PORT_MIN: u64 = 1;
+
+/// 서버 포트 최대. 65535를 넘으면 거부.
+pub const SERVER_PORT_MAX: u64 = 65535;
+
+/// 허용 `server` 키. 이 목록 밖은 모르는 키로 거부.
+pub const ALLOWED_SERVER_KEYS: [&str; 3] = ["bind_address", "port", "allow_external"];
+
 /// 웹 읽기 기본 결과 바이트 상한. 03-3 읽기 한 번의 바이트 상한과 같은 값.
 pub const WEB_MAX_BYTES: usize = READ_MAX_BYTES;
 
