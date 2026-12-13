@@ -2,6 +2,7 @@
 pub mod agent;
 pub mod arguments;
 pub mod ask_user;
+pub mod auth;
 pub mod background;
 pub mod chat;
 pub mod checkpoint;
@@ -21,6 +22,7 @@ pub mod rng;
 pub mod rules;
 pub mod search;
 pub mod search_web;
+pub mod server;
 pub mod session;
 pub mod spawn;
 pub mod status;

@@ -1,6 +1,6 @@
 # 04-2 작업 계획
 
-- 상태: 진행 (T1~T5 독립 리뷰 PASS, 게이트 3종 양쪽 OS 통과)
+- 상태: 완료 (T1~T5 독립 리뷰 PASS, 게이트 3종 양쪽 OS 통과, PR #37로 병합 2026-12-13)
 - 하네스 전달: T-파일 `읽을 파일`에 `harness/HARNESS.md`, `AGENTS.md`, `harness/PROJECT_RULES.md`, dev-principles 색인(`.claude/skills/dev-principles/SKILL.md`)을 넣는다.
 - 지정 잎(build·review 11종): solid·dry·kiss-yagni·separation·naming·errors·security·testing·comments·workflow·constants-locale.
 - 작업 방식: 세부 작업 하나는 한 번 위임하고 한 번 코드 리뷰로 끝낸다.

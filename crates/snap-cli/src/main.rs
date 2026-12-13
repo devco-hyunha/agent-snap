@@ -15,16 +15,25 @@ use snap_core::locale::run::RUN_CONFIG_MISSING;
 use snap_core::locale::run::RUN_RULES_READ_FAILED;
 use snap_core::locale::run::RUN_RUNTIME_BUILD_FAILED;
 use snap_core::locale::run::RUN_USAGE;
+use snap_core::locale::run::SERVER_CONFIG_FAILED;
+use snap_core::locale::run::SERVER_NOT_STARTED;
 
 #[path = "args.rs"]
 mod args;
+#[path = "server_args.rs"]
+mod server_args;
 
 pub use args::RunArgs;
 pub use args::parse_run_args;
+pub use server_args::parse_server_args;
 
-/// 프로그램 진입점. 인자를 파싱하고 `run` 서브명령만 처리.
+/// 프로그램 진입점. 인자를 파싱하고 `run`·`server` 서브명령만 처리.
 fn main() {
     let argv: Vec<String> = env::args().skip(1).collect();
+    if parse_server_args(&argv).is_some() {
+        run_server();
+        return;
+    }
     let Some(parsed) = parse_run_args(&argv) else {
         eprintln!("{RUN_USAGE}");
         process::exit(1);
@@ -86,4 +95,22 @@ fn run_verify(command: &str, config: &Config, config_dir: &Path, working_dir: &P
     if !verdict.success {
         process::exit(1);
     }
+}
+
+/// `server` 진입 골격. 설정을 읽고 서버 칸을 확인. 리스너는 다음 작업에서 붙임.
+fn run_server() {
+    let config_dir = config_dir();
+    let config = match read_config(&config_dir) {
+        Ok(config) => config,
+        Err(_) => {
+            eprintln!("{SERVER_CONFIG_FAILED}: {}", config_dir.display());
+            process::exit(1);
+        }
+    };
+    // 서버 수신 주소·포트·외부 바인딩 칸을 확인했음을 표시. 리스너 동작은 붙지 않음.
+    println!(
+        "{SERVER_NOT_STARTED}: {}:{}",
+        config.server.bind_address, config.server.port
+    );
+    // 리스너를 켜는 동작은 다음 작업에서 붙이므로 아직 성공으로 끝냄.
 }

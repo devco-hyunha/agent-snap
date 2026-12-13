@@ -54,6 +54,13 @@ serde_json = "1.0.154"
 # 시험은 멀티 스레드 런타임·채널·소켓 필요.
 tokio = { version = "1.54.1", default-features = false, features = ["macros", "net", "rt-multi-thread", "sync", "time"] }
 
+# 환경 변수 창구 시험용 자식 프로세스. 환경 변수는 프로세스 전역이라
+# 부모 시험과 같은 실행 파일에서 변수를 바꾸지 않고 자식으로 격리함.
+[[test]]
+name = "auth_child"
+path = "tests/server/credential_child.rs"
+harness = false
+
 [target.'cfg(windows)'.dependencies]
 # 연 핸들과 요청 자리의 파일 동일 여부. `unsafe`·불안정 API 없이 자리 표식을 비교함.
 same-file = "1.0.6"

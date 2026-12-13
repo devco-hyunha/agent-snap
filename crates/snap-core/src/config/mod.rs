@@ -32,6 +32,7 @@ pub use types::HttpSettings;
 pub use types::ModelConfig;
 pub use types::Sampling;
 pub use types::SearchSettings;
+pub use types::ServerSettings;
 pub use validate::ValidationError;
 
 #[cfg(windows)]

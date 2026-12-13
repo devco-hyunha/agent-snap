@@ -22,6 +22,7 @@ pub mod run;
 pub mod save;
 pub mod search;
 pub mod selection;
+pub mod server;
 pub mod session;
 pub mod sse;
 pub mod symbol;

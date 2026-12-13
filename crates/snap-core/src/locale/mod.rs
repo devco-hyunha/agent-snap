@@ -26,6 +26,7 @@ pub use ko::run;
 pub use ko::save;
 pub use ko::search;
 pub use ko::selection;
+pub use ko::server;
 pub use ko::session;
 pub use ko::sse;
 pub use ko::symbol;

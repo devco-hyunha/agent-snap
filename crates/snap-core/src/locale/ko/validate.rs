@@ -72,6 +72,12 @@ pub const HTTP_BLOCK: &str = "http";
 /// `agent` 항목 거부 문구. 항목 이름만 붙임.
 pub const CONFIG_AGENT_REJECTED: &str = "agent 항목이 허용 범위 밖이거나 모르는 항목입니다";
 
+/// `server` 항목 거부 문구. 항목 이름만 붙임.
+pub const CONFIG_SERVER_REJECTED: &str = "server 항목이 허용 범위 밖이거나 모르는 항목입니다";
+
+/// 오류 문구에 쓰는 `server` 블록 이름. 블록 자체가 객체가 아닐 때 씀.
+pub const SERVER_BLOCK: &str = "server";
+
 /// 오류 문구에 쓰는 `agent` 블록 이름. 블록 자체가 객체가 아닐 때 씀.
 pub const AGENT_BLOCK: &str = "agent";
 
