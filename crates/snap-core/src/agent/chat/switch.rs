@@ -16,14 +16,18 @@ pub struct ModelSwitch {
 
     /// 표시용 모델 이름. 교체로 갱신됨.
     model_name: String,
+
+    /// 현재 모델의 맥락 토큰 한도(결정 20). 교체로 갱신됨.
+    context_window: u64,
 }
 
 impl ModelSwitch {
-    /// 첫 모델로 상태를 만듦.
+    /// 첫 모델로 상태를 만듦. 창 한도는 설정 기본값(결정 20).
     pub fn new(model_id: &str, model_name: &str) -> Self {
         Self {
             model_id: model_id.to_owned(),
             model_name: model_name.to_owned(),
+            context_window: crate::consts::defaults::DEFAULT_CONTEXT_WINDOW,
         }
     }
 
@@ -39,13 +43,21 @@ impl ModelSwitch {
         &self.model_name
     }
 
+    /// 현재 모델의 맥락 토큰 한도(결정 20). 창 재계산 판정에 씀.
+    #[must_use]
+    pub const fn context_window(&self) -> u64 {
+        self.context_window
+    }
+
     /// 선택 키(`엔드포인트이름/모델이름`)로 다음 요청 모델을 바꿈.
     /// 형식이 맞지 않거나 설정에 없으면 후보 목록을 담은 오류. 대화 기록은 그대로 둠.
+    /// 새 모델의 `context_window`도 함께 갱신함(결정 20).
     pub fn switch_to(&mut self, config: &Config, key: &str) -> Result<(), SelectionError> {
         let parsed = parse_selection_key(key)?;
         let target = find_target(config, &parsed)?;
         self.model_id = target.model.id.clone();
         self.model_name = target.model.name.clone();
+        self.context_window = target.model.context_window;
         Ok(())
     }
 }

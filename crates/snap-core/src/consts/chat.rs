@@ -11,3 +11,6 @@ pub const SESSIONS_COMMAND: &str = "sessions";
 
 /// 세션 전환 커맨드 이름.
 pub const SESSION_COMMAND: &str = "session";
+
+/// 2단 압축 커맨드 이름. 접두 없이 쓰는 이름만 둠.
+pub const COMPACT_COMMAND: &str = "compact";

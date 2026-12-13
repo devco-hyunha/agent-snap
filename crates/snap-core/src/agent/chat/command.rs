@@ -2,6 +2,7 @@
 //! 실행(목록 조회·교체·전환)은 각각 `models`·`switch`·`session/address`가 맡고, 여기서는 해석만 함.
 
 use crate::consts::chat::COMMAND_PREFIX;
+use crate::consts::chat::COMPACT_COMMAND;
 use crate::consts::chat::MODELS_COMMAND;
 use crate::consts::chat::SESSION_COMMAND;
 use crate::consts::chat::SESSIONS_COMMAND;
@@ -16,7 +17,7 @@ pub struct SlashCommand {
     pub argument: String,
 }
 
-/// 슬래시 커맨드 종류. 이번 세부 작업은 세 개만.
+/// 슬래시 커맨드 종류. 이번 세부 작업은 네 개.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CommandKind {
     /// `/models` — 모델 목록 표시.
@@ -27,6 +28,9 @@ pub enum CommandKind {
 
     /// `/session <id>` — 세션 전환.
     Session,
+
+    /// `/compact [지시]` — 2단 압축 실행.
+    Compact,
 }
 
 /// 사용자 입력을 슬래시 커맨드로 해석함.
@@ -40,6 +44,7 @@ pub fn parse_slash_command(input: &str) -> Option<SlashCommand> {
         MODELS_COMMAND => CommandKind::Models,
         SESSIONS_COMMAND => CommandKind::Sessions,
         SESSION_COMMAND => CommandKind::Session,
+        COMPACT_COMMAND => CommandKind::Compact,
         _ => return None,
     };
     Some(SlashCommand {
