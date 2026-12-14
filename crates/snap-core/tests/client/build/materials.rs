@@ -3,6 +3,7 @@
 use snap_core::agent::ToolCallFormat;
 use snap_core::config::AgentSettings;
 use snap_core::config::Config;
+use snap_core::config::ContextSettings;
 use snap_core::config::CredentialsError;
 use snap_core::config::EndpointConfig;
 use snap_core::config::HttpSettings;
@@ -67,6 +68,7 @@ pub(crate) fn config_with_kind(server: &MockServer, kind: &str) -> Config {
         agent: AgentSettings::default(),
         search: None,
         server: ServerSettings::default(),
+        context: ContextSettings::default(),
     }
 }
 

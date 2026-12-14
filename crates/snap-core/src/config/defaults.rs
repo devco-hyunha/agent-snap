@@ -21,6 +21,8 @@ use crate::consts::defaults::DEFAULT_TOOL_CALL_FORM;
 use crate::consts::server::DEFAULT_SERVER_ALLOW_EXTERNAL;
 use crate::consts::server::DEFAULT_SERVER_BIND_ADDRESS;
 use crate::consts::server::DEFAULT_SERVER_PORT;
+use crate::consts::threshold::DEFAULT_COMPACT_THRESHOLD_PERCENT;
+use crate::consts::threshold::DEFAULT_COMPACT_THRESHOLD_TOKENS;
 
 /// 언어 기본값.
 pub(crate) fn default_language() -> String {
@@ -115,4 +117,14 @@ pub(crate) const fn default_server_port() -> u16 {
 /// 서버 기본 외부 바인딩 여부. 꺼짐.
 pub(crate) const fn default_server_allow_external() -> bool {
     DEFAULT_SERVER_ALLOW_EXTERNAL
+}
+
+/// 압축 임계 퍼센트 기본값(결정 79).
+pub(crate) const fn default_compact_threshold_percent() -> u64 {
+    DEFAULT_COMPACT_THRESHOLD_PERCENT
+}
+
+/// 압축 임계 토큰 수치 기본값(결정 79).
+pub(crate) const fn default_compact_threshold_tokens() -> u64 {
+    DEFAULT_COMPACT_THRESHOLD_TOKENS
 }

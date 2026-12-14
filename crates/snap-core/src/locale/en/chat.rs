@@ -45,3 +45,52 @@ pub const CHAT_MODEL_SWITCHED: &str = "Model switched. The next request uses the
 
 /// 모델 교체 실패 문구. 지정한 이름과 후보 목록을 뒤에 붙임.
 pub const CHAT_MODEL_SWITCH_FAILED: &str = "The model name to switch to is not in the list";
+
+/// 오타 커맨드 표시 문구. 자리: 쓴 이름, 후보 목록(구분자 포함). 형식 전체가 언어별 값.
+pub const CHAT_COMMAND_UNKNOWN: &str = "Unknown command: {}. Available command candidates: {}";
+
+/// 미제공(실행 불가) 커맨드 표시 문구. 자리: 커맨드 이름.
+pub const CHAT_COMMAND_NOT_AVAILABLE: &str = "This command is not available right now: {}";
+
+/// 커맨드 실행 실패 표시 문구. 자리: 실패 이유.
+pub const CHAT_COMMAND_FAILED: &str = "The command could not be run: {}";
+
+/// 응답 중 큐잉 대기 표시 문구. 자리: 대기 개수.
+pub const CHAT_COMMAND_QUEUED: &str =
+    "It will run in order after the current response finishes ({} queued)";
+
+/// 조회성 명령 즉시 실행 표시 문구.
+pub const CHAT_COMMAND_INQUIRY_NOW: &str = "Lookup commands run right away";
+
+/// `/help` 목록 항목 한 줄 표시 문구. 자리: 커맨드 이름(접두 포함), 설명.
+pub const CHAT_COMMAND_ENTRY: &str = "command: /{} — {}";
+
+/// `/compact` 실행 실패 표시 문구. 자리: 실패 이유 문구(로케일 키 값).
+pub const CHAT_COMPACT_FAILED: &str = "Compaction could not be run: {}";
+
+/// `/compact` 실행 성공 표시 문구. 잘린 도구 결과 수를 뒤에 붙임.
+pub const CHAT_COMPACT_PRUNED: &str = "Pruned {} old tool outputs";
+
+/// 상태 라인 문구. 자리: 모델 이름, 사용률 %, 창 한도(분모) 토큰 수. 형식 전체가 언어별 값.
+pub const CHAT_STATUS_LINE: &str = "{} — context {}% ({}/{})";
+
+/// 상태 라인 임계 경고 표시 문구. 사용률이 임계치를 넘었을 때 뒤에 붙임.
+pub const CHAT_STATUS_LINE_THRESHOLD_WARNING: &str = " — threshold reached, compaction due";
+
+/// 지시 색인 토글 상태 표시 문구. 자리: 켜짐 여부 문구, 출처 층 문구. 형식 전체가 언어별 값.
+pub const CHAT_INSTRUCTION_TOGGLE_STATE: &str = "Instruction index {} (source: {})";
+
+/// 지시 색인 켜짐 문구.
+pub const CHAT_INSTRUCTION_TOGGLE_ON: &str = "on";
+
+/// 지시 색인 꺼짐 문구.
+pub const CHAT_INSTRUCTION_TOGGLE_OFF: &str = "off";
+
+/// 지시 색인 출처 층 문구. 파일(기본값) 층.
+pub const CHAT_INSTRUCTION_TOGGLE_SOURCE_FILE: &str = "file default";
+
+/// 지시 색인 출처 층 문구. 세션(강제) 층.
+pub const CHAT_INSTRUCTION_TOGGLE_SOURCE_SESSION: &str = "session override";
+
+/// 지시 색인 주입 행 접두 문구. `{}` 자리에 파일 경로.
+pub const CHAT_INSTRUCTION_CONNECT_ROW_MARK: &str = "Instruction file: {}";

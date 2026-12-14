@@ -27,5 +27,6 @@ pub mod session;
 pub mod spawn;
 pub mod status;
 pub mod symbol;
+pub mod threshold;
 pub mod tools;
 pub mod web;

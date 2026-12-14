@@ -69,6 +69,9 @@ pub const WEB_MAX_BYTES: usize = READ_MAX_BYTES;
 /// 허용 `search` 키. 이 목록 밖은 모르는 키로 거부.
 pub const ALLOWED_SEARCH_KEYS: [&str; 3] = ["url", "service_url", "key"];
 
+/// 허용 `context` 키. 이 목록 밖은 모르는 키로 거부.
+pub const ALLOWED_CONTEXT_KEYS: [&str; 2] = ["compact_percent", "compact_tokens"];
+
 /// 허용 `agent` 키. 이 목록 밖은 모르는 키로 거부.
 pub const ALLOWED_AGENT_KEYS: [&str; 4] = [
     "run_command_deadline",

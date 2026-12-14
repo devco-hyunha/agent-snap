@@ -27,6 +27,7 @@ pub use reader::read_config;
 pub use secret_string::SecretString;
 pub use types::AgentSettings;
 pub use types::Config;
+pub use types::ContextSettings;
 pub use types::EndpointConfig;
 pub use types::HttpSettings;
 pub use types::ModelConfig;
