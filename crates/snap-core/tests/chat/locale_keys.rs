@@ -31,6 +31,23 @@ fn slash_command_texts_are_not_empty() {
 }
 
 #[test]
+fn command_dispatch_texts_are_not_empty() {
+    assert_not_empty_both_languages(chat::CHAT_COMMAND_UNKNOWN);
+    assert_not_empty_both_languages(chat::CHAT_COMMAND_NOT_AVAILABLE);
+    assert_not_empty_both_languages(chat::CHAT_COMMAND_FAILED);
+    assert_not_empty_both_languages(chat::CHAT_COMMAND_QUEUED);
+    assert_not_empty_both_languages(chat::CHAT_COMMAND_INQUIRY_NOW);
+    assert_not_empty_both_languages(chat::CHAT_COMMAND_ENTRY);
+}
+
+#[test]
+fn status_line_texts_are_not_empty() {
+    // 상태 라인 문구 2종(라인 형식·임계 경고)이 비어 있지 않음 확인.
+    assert_not_empty_both_languages(chat::CHAT_STATUS_LINE);
+    assert_not_empty_both_languages(chat::CHAT_STATUS_LINE_THRESHOLD_WARNING);
+}
+
+#[test]
 fn english_texts_are_not_empty() {
     assert!(
         !snap_core::locale::en::chat::CHAT_TURN_CANCELLED.is_empty(),

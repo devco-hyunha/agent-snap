@@ -5,6 +5,7 @@ use thiserror::Error;
 use crate::locale::validate::CONFIG_AGENT_REJECTED;
 use crate::locale::validate::CONFIG_BACKOFF_RANGE;
 use crate::locale::validate::CONFIG_BASE_URL_REJECTED;
+use crate::locale::validate::CONFIG_CONTEXT_REJECTED;
 use crate::locale::validate::CONFIG_CONTEXT_WINDOW_REJECTED;
 use crate::locale::validate::CONFIG_ENDPOINT_KEY_REJECTED;
 use crate::locale::validate::CONFIG_ENDPOINT_NAME_DUPLICATE;
@@ -177,6 +178,13 @@ pub enum ValidationError {
     /// `backoff_min`이 `backoff_max`보다 큼. 입력 값은 미포함.
     #[error("{CONFIG_BACKOFF_RANGE}: backoff_min, backoff_max")]
     BackoffRange,
+
+    /// `context` 항목 이름과 값 오류. 입력 값은 미포함.
+    #[error("{CONFIG_CONTEXT_REJECTED}: {item}")]
+    ContextRejected {
+        /// 항목 이름.
+        item: String,
+    },
 
     /// `agent` 항목 이름과 값 오류. 입력 값은 미포함.
     #[error("{CONFIG_AGENT_REJECTED}: {item}")]

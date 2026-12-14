@@ -69,6 +69,9 @@ pub const SAMPLING_SCOPE: &str = "sampling";
 /// 오류 문구에 쓰는 `http` 블록 이름. 블록 자체가 객체가 아닐 때 씀.
 pub const HTTP_BLOCK: &str = "http";
 
+/// `context` 항목 거부 문구. 항목 이름만 붙임.
+pub const CONFIG_CONTEXT_REJECTED: &str = "context item is out of range or unknown";
+
 /// `agent` 항목 거부 문구. 항목 이름만 붙임.
 pub const CONFIG_AGENT_REJECTED: &str = "agent item is out of range or unknown";
 
@@ -80,6 +83,9 @@ pub const SERVER_BLOCK: &str = "server";
 
 /// 오류 문구에 쓰는 `agent` 블록 이름. 블록 자체가 객체가 아닐 때 씀.
 pub const AGENT_BLOCK: &str = "agent";
+
+/// 오류 문구에 쓰는 `context` 블록 이름. 블록 자체가 객체가 아닐 때 씀.
+pub const CONTEXT_BLOCK: &str = "context";
 
 /// `search` 항목 거부 문구. 항목 이름만 붙임.
 pub const CONFIG_SEARCH_REJECTED: &str = "search item is out of range or unknown";

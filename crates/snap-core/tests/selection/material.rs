@@ -3,6 +3,7 @@
 use snap_core::agent::ToolCallFormat;
 use snap_core::config::AgentSettings;
 use snap_core::config::Config;
+use snap_core::config::ContextSettings;
 use snap_core::config::EndpointConfig;
 use snap_core::config::HttpSettings;
 use snap_core::config::ModelConfig;
@@ -52,6 +53,7 @@ pub fn config() -> Config {
         agent: AgentSettings::default(),
         search: None,
         server: ServerSettings::default(),
+        context: ContextSettings::default(),
     }
 }
 

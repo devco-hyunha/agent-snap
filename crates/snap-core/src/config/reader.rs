@@ -7,6 +7,7 @@ use crate::config::error::ConfigError;
 use crate::config::snap_file_in;
 use crate::config::types::Config;
 use crate::config::validate::check_config;
+use crate::config::validate::normalize_values;
 use crate::config::validate::trim_names;
 use crate::jsonc::decode_bytes;
 use crate::jsonc::parse_jsonc;
@@ -31,6 +32,7 @@ pub fn config_from_str(text: &str, path_display: &Path) -> Result<Config, Config
         line: e.line(),
     })?;
     check_config(&value).map_err(|e| ConfigError::Validation(Box::new(e)))?;
+    normalize_values(&mut value);
     trim_names(&mut value);
     let config = serde_json::from_value(value).map_err(|_| ConfigError::InvalidShape {
         path: path_display.display().to_string(),

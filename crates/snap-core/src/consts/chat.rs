@@ -14,3 +14,6 @@ pub const SESSION_COMMAND: &str = "session";
 
 /// 2단 압축 커맨드 이름. 접두 없이 쓰는 이름만 둠.
 pub const COMPACT_COMMAND: &str = "compact";
+
+/// 명령 목록 커맨드 이름. 접두 없이 쓰는 이름만 둠.
+pub const HELP_COMMAND: &str = "help";
