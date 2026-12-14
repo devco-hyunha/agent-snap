@@ -22,6 +22,7 @@ use crate::config::defaults::default_script_timeout_seconds;
 use crate::config::defaults::default_server_allow_external;
 use crate::config::defaults::default_server_bind_address;
 use crate::config::defaults::default_server_port;
+use crate::config::defaults::default_server_rotate_token;
 use crate::config::defaults::default_stream_idle_seconds;
 use crate::config::defaults::default_tool_call_form;
 use crate::config::defaults::default_wake_interval_seconds;
@@ -222,7 +223,7 @@ impl Default for AgentSettings {
     }
 }
 
-/// 서버 설정 값. 키 3종만 인정.
+/// 서버 설정 값. 키 5종만 인정.
 #[derive(Debug, Deserialize)]
 pub struct ServerSettings {
     /// 서버가 받아들을 수신 주소. 기본 로컬 루프백.
@@ -234,6 +235,12 @@ pub struct ServerSettings {
     /// 외부 인터페이스 바인딩 켜기. 기본 꺼짐(결정 2).
     #[serde(default = "default_server_allow_external")]
     pub allow_external: bool,
+    /// 시작마다 토큰 재발급 켜기. 기본 꺼짐=고정 토큰(결정 75).
+    #[serde(default = "default_server_rotate_token")]
+    pub rotate_token: bool,
+    /// 로컬 CA·인증서를 둘 폴더 경로. 생략하면 설정 폴더 아래 `tls/`.
+    #[serde(default)]
+    pub tls_dir: Option<String>,
 }
 
 impl Default for ServerSettings {
@@ -242,6 +249,8 @@ impl Default for ServerSettings {
             bind_address: default_server_bind_address(),
             port: default_server_port(),
             allow_external: default_server_allow_external(),
+            rotate_token: default_server_rotate_token(),
+            tls_dir: None,
         }
     }
 }

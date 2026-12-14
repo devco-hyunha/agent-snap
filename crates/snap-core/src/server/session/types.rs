@@ -26,7 +26,9 @@ pub struct RouteOutcome {
 }
 
 /// 라우트 성공 본문. 지목과 이어 가기 중 하나.
-#[derive(Debug, Clone, PartialEq)]
+/// 응답 모양은 이 정본이 정하고, 직렬화는 핸들러가 부름.
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+#[serde(untagged)]
 pub enum RouteBody {
     /// 지목(`GET /session/:id`) 결과 본문.
     Addressed(AddressResponseBody),

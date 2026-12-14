@@ -12,6 +12,8 @@ pub mod execute;
 pub mod guard;
 pub mod hooks;
 pub mod instruction_index;
+pub mod interactive;
+pub mod interactive_exit;
 pub mod limits;
 pub mod mcp;
 pub mod memory;

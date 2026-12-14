@@ -61,7 +61,13 @@ pub const SERVER_PORT_MIN: u64 = 1;
 pub const SERVER_PORT_MAX: u64 = 65535;
 
 /// 허용 `server` 키. 이 목록 밖은 모르는 키로 거부.
-pub const ALLOWED_SERVER_KEYS: [&str; 3] = ["bind_address", "port", "allow_external"];
+pub const ALLOWED_SERVER_KEYS: [&str; 5] = [
+    "bind_address",
+    "port",
+    "allow_external",
+    "rotate_token",
+    "tls_dir",
+];
 
 /// 웹 읽기 기본 결과 바이트 상한. 03-3 읽기 한 번의 바이트 상한과 같은 값.
 pub const WEB_MAX_BYTES: usize = READ_MAX_BYTES;

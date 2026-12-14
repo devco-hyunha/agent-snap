@@ -16,6 +16,7 @@ pub use ko::file;
 pub use ko::guard;
 pub use ko::hooks;
 pub use ko::instruction_index;
+pub use ko::interactive;
 pub use ko::jsonc;
 pub use ko::mcp;
 pub use ko::memory;

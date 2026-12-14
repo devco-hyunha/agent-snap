@@ -52,6 +52,7 @@
 
 (착수 후 작성. 04 잔여는 이 절이 정본이고, 05에 넘길 항목은 05 계획 근거 절이 가리킨다.)
 
+- (해소됨 2026-12-14) 아래 T1·T4의 프로덕션 연결 지점은 04-4에서 잇고 닫았다. T2는 `/compact` 연결, T4는 지시 색인 연결과 요청 경계 감지·2층 토글, 압축 입력 1차 가리기는 04-4 `tasks.md` T2·T4 절이 정본이다. 세션 저장(`append_turn`)의 가리기는 여전히 세션 로그 `append_log_line` 경로만 지난다(04-1 결정 그대로).
 - T1 압축 연결 지점(리뷰 지적 보정 2026-12-12 기록):
     - `CompactOutcome`·`MessageRecord::replace`·`compact_pipeline`은 지금은 시험에서만 불림. 프로덕션 연결은 04-4 슬래시 커맨드 처리(`/compact` 실행 시 파이프라인 호출 → `MessageRecord::replace`로 전송 맥락 교체)와 04-3 서버 노출(압축 이벤트 알림)에서 잇는다. T1 범위(코어 로직+시험)에서는 호출부를 만들지 않음(미지시 코드 금지).
     - AC 1 "전송 맥락이 `context_window` 이내"는 실제 기본 창(`DEFAULT_CONTEXT_WINDOW` = 65536, 결정 20) 기준 시험(`compact_pipeline.rs`의 `default_context_window_fits_after_stage_one`)으로 확인한다. 인위 창(`BIG_WINDOW`·`TINY_WINDOW`)은 단계 분기 확인용이고, 기본 창 기준이 AC 정본 시험이다.

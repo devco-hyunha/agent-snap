@@ -11,6 +11,8 @@ description = "snap 얇은 실행 파일"
 snap-core = { path = "../snap-core" }
 # 루프 실행은 비동기 경로라 현재 스레드 런타임 하나만 켬.
 tokio = { version = "1.54.1", default-features = false, features = ["rt"] }
+# 턴 취소 토큰은 코어 루프와 같은 취소 창구를 씀.
+tokio-util = { version = "0.7.20", default-features = false }
 
 [lints]
 workspace = true
