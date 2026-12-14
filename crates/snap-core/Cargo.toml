@@ -10,7 +10,11 @@ description = "snap 코어 라이브러리"
 [dependencies]
 # `Tool::execute` 비동기 전환용 매크로. `Box<dyn Tool>` 동적 호출을 열 수 있게 함.
 async-trait = "0.1.92"
+# 서버 라우터. 결정 78(Axum 유지). 리스너 점화·라우트 배선만 씀.
+axum = "0.8.9"
 grep = "0.4.2"
+# 토큰 재발급용 OS 난수 소스. `fill`만 씀.
+getrandom = { version = "0.4.3", features = ["std"] }
 ignore = "0.4.35"
 # cst 기능: 주석·공백을 살린 채 값만 고르는 편집 창구.
 jsonc-parser = { version = "0.34.0", features = ["serde", "cst"] }
@@ -27,8 +31,20 @@ serde_json = "1.0.154"
 # 원자 저장: 원본 폴더에 임시 파일을 쓰고 원본과 교체함.
 tempfile = "3.23.0"
 thiserror = "2.0.21"
-# 전송 시간·마이크로 서비스의 골격 런타임. macros·time 기능만 사용.
-tokio = { version = "1.54.1", default-features = false, features = ["macros", "time"] }
+# 로컬 CA·자체 서명 인증서 발급(결정 76). 기본 기능(crypto·pem·ring)에
+# x509-parser를 더 켬: 캐시한 CA 인증서를 서명자로 다시 읽는 경로에만 씀.
+rcgen = { version = "0.14.12", default-features = false, features = ["crypto", "pem", "ring", "x509-parser"] }
+# 리스너 TLS 스트림(결정 76). 기본 기능(aws_lc_rs)은 끄고 ring 스택으로 맞춤.
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring", "tls12"] }
+# 리스너 서버용 TLS 설정 재료. 검증 창구만 켠 rustls(제품 코드에서 직접 씀).
+rustls = { version = "0.23.46", default-features = false, features = ["ring", "std", "tls12"] }
+# 인증서 유효 기간 계산용 시각 창구. 발급 시점 계산에만 씀.
+time = "0.3.55"
+# PEM 블록 읽기 창구. 캐시 인증서 PEM을 DER로 돌리는 데만 씀.
+pem = "4.0.0"
+# 전송 시간·마이크로 서비스의 골격 런타임. 리스너 점화에 net·io-util을 더 켬(결정 78 계승).
+# 대화형 턴 취소 감시에 signal을 켬(유닉스 콘솔 인터럽트).
+tokio = { version = "1.54.1", default-features = false, features = ["io-util", "macros", "net", "signal", "time"] }
 # 취소 토큰은 tokio-util의 기본 모듈. features에 sync 없음.
 tokio-util = "0.7.20"
 tree-sitter = "0.27.2"
@@ -49,10 +65,19 @@ tree-sitter-typescript = "0.23.2"
 [dev-dependencies]
 # 시험용 모의 서버와 스트림 본문 인터페이스. 제품 의존과 분리.
 axum = "0.8.9"
+# 라우트 왕복 시험용 동기 HTTP 클라이언트. 시험 스레드에서 그대로 블로킹 대기.
+reqwest = { version = "0.13.5", features = ["json", "stream", "blocking"] }
 http-body = "1.1.0"
 serde_json = "1.0.154"
 # 시험은 멀티 스레드 런타임·채널·소켓 필요.
 tokio = { version = "1.54.1", default-features = false, features = ["macros", "net", "rt-multi-thread", "sync", "time"] }
+
+# 환경 변수 창구 시험용 자식 프로세스. 환경 변수는 프로세스 전역이라
+# 부모 시험과 같은 실행 파일에서 변수를 바꾸지 않고 자식으로 격리함.
+[[test]]
+name = "auth_child"
+path = "tests/server/credential_child.rs"
+harness = false
 
 [target.'cfg(windows)'.dependencies]
 # 연 핸들과 요청 자리의 파일 동일 여부. `unsafe`·불안정 API 없이 자리 표식을 비교함.

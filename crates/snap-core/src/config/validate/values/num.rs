@@ -22,6 +22,14 @@ pub(super) fn is_number_between(value: &Value, min: f64, max: f64, min_included:
     passes_min && number <= max && number.is_finite()
 }
 
+/// 정수 값 최소·최대 범위 확인(양 끝 포함). 숫자가 아니면 거부.
+pub(super) fn is_integer_between(value: &Value, min: u64, max: u64) -> bool {
+    let Some(number) = value.as_u64() else {
+        return false;
+    };
+    number >= min && number <= max
+}
+
 /// 정수 값 최소 이상 확인. 숫자가 아니면 거부.
 pub(super) fn is_integer_at_least(value: &Value, min: u64) -> bool {
     let Some(number) = value.as_u64() else {

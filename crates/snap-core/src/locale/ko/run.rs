@@ -65,8 +65,7 @@ pub const RUN_VERIFY_SPAWN_FAILED: &str = "검증 명령을 시작할 수 없습
 pub const RUN_VERIFY_KILL_FAILED: &str = "검증 명령 트리를 끝낼 수 없습니다";
 
 /// 사용법 안내 문구. 인자 형식이 맞지 않을 때 씀.
-pub const RUN_USAGE: &str =
-    "사용법: snap run \"<과제>\" [--model <이름>] [--verify \"<명령>\"] [--auto-approve]";
+pub const RUN_USAGE: &str = "사용법: snap run \"<과제>\" [--model <이름>] [--verify \"<명령>\"] [--auto-approve] | snap chat [--model <이름>] [--auto-approve] | snap server";
 
 /// 설정 파일이 없을 때 문구. 설정 폴더 경로를 뒤에 붙임.
 pub const RUN_CONFIG_MISSING: &str = "설정 파일을 읽을 수 없습니다";
@@ -91,3 +90,12 @@ pub const RUN_HEALTH_TIMEOUT: &str = "엔드포인트 헬스 대기 시간 초�
 
 /// 헬스 대기 취소 문구.
 pub const RUN_HEALTH_CANCELLED: &str = "헬스 대기가 취소되었습니다";
+
+/// 서버 진입 설정 실패 문구. 설정 파일 읽기 실패 이유를 뒤에 붙임.
+pub const SERVER_CONFIG_FAILED: &str = "서버 설정을 읽을 수 없습니다";
+
+/// 서버 진입 구동 표시 문구. 리스너 주소와 전송 방식을 뒤에 붙임.
+pub const SERVER_STARTED: &str = "서버를 구동했습니다";
+
+/// 서버 런타임 생성 실패 문구.
+pub const SERVER_RUNTIME_BUILD_FAILED: &str = "비동기 런타임에 실패했습니다";

@@ -2,6 +2,24 @@
 /// snap 설정 폴더 이름.
 pub const CONFIG_DIR_NAME: &str = "snap";
 
+/// 설정 폴더 위치를 정하는 환경 변수 이름. 결정 70.
+pub const CONFIG_DIR_ENV_KEY: &str = "SNAP_CONFIG_DIR";
+
+/// 유닉스 설정 기본 폴더 환경 변수 이름.
+pub const XDG_CONFIG_HOME_ENV_KEY: &str = "XDG_CONFIG_HOME";
+
+/// 홈 경로 환경 변수 이름.
+pub const HOME_ENV_KEY: &str = "HOME";
+
+/// 유닉스 설정 기본 폴더 이름. `XDG_CONFIG_HOME`이 비어 있으면 씀.
+pub const UNIX_CONFIG_HOME_DIR: &str = ".config";
+
+/// Windows 설정 기본 경로 환경 변수 이름.
+pub const APPDATA_ENV_KEY: &str = "APPDATA";
+
+/// Windows 사용자 홈 경로 환경 변수 이름. `APPDATA`가 비어 있으면 씀.
+pub const USERPROFILE_ENV_KEY: &str = "USERPROFILE";
+
 /// 자격 파일 이름.
 pub const CREDENTIALS_FILE_NAME: &str = "credentials.jsonc";
 

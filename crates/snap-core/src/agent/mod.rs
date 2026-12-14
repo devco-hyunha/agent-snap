@@ -1,11 +1,14 @@
 //! 에이전트 루프 모듈 선언과 재수출.
 mod arguments;
+pub mod chat;
 mod chat_request;
 mod detect;
 mod exit;
 mod fallback;
 pub mod format;
+pub mod instruction_index;
 mod loop_record;
+pub mod memory;
 mod outcome;
 mod project;
 mod prompt;
@@ -32,7 +35,12 @@ pub use loop_record::record_tool_results;
 pub use loop_record::start_record;
 pub use outcome::LoopAnswer;
 pub use outcome::LoopOutcome;
+pub use project::LayerRead;
+pub use project::LayeredRules;
 pub use project::ProjectRulesRead;
+pub use project::assemble_rules;
+pub use project::gather_project_rules;
+pub use project::over_limit_notice;
 pub use project::read_project_rules;
 pub use prompt::system_text;
 pub use record::MessageRecord;

@@ -78,5 +78,27 @@
     "run_command_deadline": 600,
     "approval_deadline": 300,
     "script_timeout_seconds": 30
+  },
+
+  // 서버(snap server) 설정. 인정 키 5종과 기본값:
+  // bind_address "127.0.0.1"(로컬 루프백), port 8737,
+  // allow_external false(꺼짐=루프백만), rotate_token false(꺼짐=고정 토큰),
+  // tls_dir 없음(생략 시 설정 폴더 아래 tls/).
+  // 토큰 값 자체는 이 파일이 아니라 자격 파일 credentials.jsonc의 server_token 칸
+  // 또는 환경 변수 SNAP_SERVER_TOKEN에 둔다(환경 변수가 우선).
+  // 루프백도 항상 토큰 인증을 거치고, 외부 바인딩은 토큰 없으면 거부.
+  // 외부 바인딩을 켜면 그 때만 TLS(로컬 CA 자체 서명)를 켠다(결정 75·76).
+  "server": {
+    // 수신 주소. 기본은 로컬 루프백 127.0.0.1.
+    "bind_address": "127.0.0.1",
+    // 수신 포트. 기본 8737.
+    "port": 8737,
+    // 외부 인터페이스 바인딩 켜기. 기본 꺼짐(결정 2).
+    "allow_external": false,
+    // 시작마다 토큰 재발급 켜기. 기본 꺼짐=고정 토큰(결정 75).
+    // 켜면 매 시작마다 새 토큰이 나가고 전 세션이 무효화된다.
+    "rotate_token": false
+    // 로컬 CA·인증서를 둘 폴더 경로. 생략하면 설정 폴더 아래 tls/.
+    // "tls_dir": "C:/Users/example/.config/snap/tls"
   }
 }

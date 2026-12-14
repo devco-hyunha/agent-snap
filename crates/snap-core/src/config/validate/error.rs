@@ -5,6 +5,7 @@ use thiserror::Error;
 use crate::locale::validate::CONFIG_AGENT_REJECTED;
 use crate::locale::validate::CONFIG_BACKOFF_RANGE;
 use crate::locale::validate::CONFIG_BASE_URL_REJECTED;
+use crate::locale::validate::CONFIG_CONTEXT_REJECTED;
 use crate::locale::validate::CONFIG_CONTEXT_WINDOW_REJECTED;
 use crate::locale::validate::CONFIG_ENDPOINT_KEY_REJECTED;
 use crate::locale::validate::CONFIG_ENDPOINT_NAME_DUPLICATE;
@@ -24,6 +25,7 @@ use crate::locale::validate::CONFIG_NAME_SEPARATOR;
 use crate::locale::validate::CONFIG_REASONING_REJECTED;
 use crate::locale::validate::CONFIG_SAMPLING_REJECTED;
 use crate::locale::validate::CONFIG_SEARCH_REJECTED;
+use crate::locale::validate::CONFIG_SERVER_REJECTED;
 use crate::locale::validate::CONFIG_TOOL_CALL_FORM_REJECTED;
 
 /// 설정 검증 실패 상태. 엔드포인트·모델·항목 이름만 밝힘.
@@ -177,9 +179,23 @@ pub enum ValidationError {
     #[error("{CONFIG_BACKOFF_RANGE}: backoff_min, backoff_max")]
     BackoffRange,
 
+    /// `context` 항목 이름과 값 오류. 입력 값은 미포함.
+    #[error("{CONFIG_CONTEXT_REJECTED}: {item}")]
+    ContextRejected {
+        /// 항목 이름.
+        item: String,
+    },
+
     /// `agent` 항목 이름과 값 오류. 입력 값은 미포함.
     #[error("{CONFIG_AGENT_REJECTED}: {item}")]
     AgentRejected {
+        /// 항목 이름.
+        item: String,
+    },
+
+    /// `server` 항목 이름과 값 오류. 입력 값은 미포함.
+    #[error("{CONFIG_SERVER_REJECTED}: {item}")]
+    ServerRejected {
         /// 항목 이름.
         item: String,
     },

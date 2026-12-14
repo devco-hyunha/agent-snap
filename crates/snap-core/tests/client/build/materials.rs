@@ -3,11 +3,13 @@
 use snap_core::agent::ToolCallFormat;
 use snap_core::config::AgentSettings;
 use snap_core::config::Config;
+use snap_core::config::ContextSettings;
 use snap_core::config::CredentialsError;
 use snap_core::config::EndpointConfig;
 use snap_core::config::HttpSettings;
 use snap_core::config::ModelConfig;
 use snap_core::config::SecretString;
+use snap_core::config::ServerSettings;
 use snap_core::config::resolve_api_key;
 use snap_core::consts::defaults::DEFAULT_CONTEXT_WINDOW;
 use snap_core::llm::ClientBundle;
@@ -65,6 +67,8 @@ pub(crate) fn config_with_kind(server: &MockServer, kind: &str) -> Config {
         http: http_settings(),
         agent: AgentSettings::default(),
         search: None,
+        server: ServerSettings::default(),
+        context: ContextSettings::default(),
     }
 }
 

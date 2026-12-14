@@ -1,5 +1,6 @@
-//! snap 얇은 실행 파일. `snap run "<과제>" [--model <이름>] [--verify "<명령>"]` 인자를 받아 루프를 한 번 돌림.
-//! 실행 로직은 `snap-core::run`이 맡고, 여기서는 파싱과 실행 조립만 맡음. 사람 문구는 로케일이 정본.
+//! snap 얇은 실행 파일. `snap run "<과제>" [--model <이름>] [--verify "<명령>"]`,
+//! `snap chat [--model <이름>] [--auto-approve]`, `snap server` 서브명령을 처리한다.
+//! 실행 로직은 `snap-core`가 맡고, 여기서는 파싱과 진입 배선만 맡음. 사람 문구는 로케일이 정본.
 
 use std::env;
 use std::path::Path;
@@ -18,13 +19,48 @@ use snap_core::locale::run::RUN_USAGE;
 
 #[path = "args.rs"]
 mod args;
+#[path = "chat_args.rs"]
+mod chat_args;
+#[cfg_attr(test, allow(dead_code))]
+#[path = "chat_run.rs"]
+mod chat_run;
+#[path = "server_args.rs"]
+mod server_args;
+#[cfg_attr(test, allow(dead_code))]
+#[path = "server_ignite.rs"]
+mod server_ignite;
+#[cfg_attr(test, allow(dead_code))]
+#[path = "server_run.rs"]
+mod server_run;
 
 pub use args::RunArgs;
 pub use args::parse_run_args;
+pub use chat_args::parse_chat_args;
+pub use server_args::parse_server_args;
 
-/// 프로그램 진입점. 인자를 파싱하고 `run` 서브명령만 처리.
+/// 프로그램 진입점. 인자를 파싱하고 `run`·`chat`·`server` 서브명령을 처리.
 fn main() {
     let argv: Vec<String> = env::args().skip(1).collect();
+    if parse_server_args(&argv).is_some() {
+        server_run::run_server();
+        return;
+    }
+    if let Some(parsed) = parse_chat_args(&argv) {
+        // 대화형 진입: 설정을 읽고 코어 대화형 부품 전순환을 돌림.
+        let config_dir = config_dir();
+        let config = match read_config(&config_dir) {
+            Ok(config) => config,
+            Err(_) => {
+                eprintln!("{RUN_CONFIG_MISSING}: {}", config_dir.display());
+                process::exit(1);
+            }
+        };
+        let code = chat_run::run_chat(&parsed, &config, &config_dir);
+        if code != 0 {
+            process::exit(code);
+        }
+        return;
+    }
     let Some(parsed) = parse_run_args(&argv) else {
         eprintln!("{RUN_USAGE}");
         process::exit(1);

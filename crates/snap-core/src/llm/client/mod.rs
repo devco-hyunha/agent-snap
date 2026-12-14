@@ -53,6 +53,7 @@ pub use model::ModelsFormatProblem;
 pub use model::list_models;
 pub use open::build_health_client;
 pub use receiver::RestoreReceiver;
+pub use receiver::SharedDeltaHook;
 pub use request::ChatMessage;
 pub use request::ChatRequest;
 pub use request::ReasoningEffort;

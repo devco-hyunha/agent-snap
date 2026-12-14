@@ -66,8 +66,7 @@ pub const RUN_VERIFY_SPAWN_FAILED: &str = "Could not start the verification comm
 pub const RUN_VERIFY_KILL_FAILED: &str = "Failed to end the verification command tree";
 
 /// 사용법 안내 문구. 인자 형식이 맞지 않을 때 씀.
-pub const RUN_USAGE: &str =
-    "Usage: snap run \"<task>\" [--model <name>] [--verify \"<command>\"] [--auto-approve]";
+pub const RUN_USAGE: &str = "Usage: snap run \"<task>\" [--model <name>] [--verify \"<command>\"] [--auto-approve] | snap chat [--model <name>] [--auto-approve] | snap server";
 
 /// 설정 파일이 없을 때 문구. 설정 폴더 경로를 뒤에 붙임.
 pub const RUN_CONFIG_MISSING: &str = "Cannot read the config file";
@@ -92,3 +91,12 @@ pub const RUN_HEALTH_TIMEOUT: &str = "Endpoint health wait timed out";
 
 /// 헬스 대기 취소 문구.
 pub const RUN_HEALTH_CANCELLED: &str = "Health wait was cancelled";
+
+/// 서버 진입 설정 실패 문구. 설정 파일 읽기 실패 이유를 뒤에 붙임.
+pub const SERVER_CONFIG_FAILED: &str = "Cannot read the server config";
+
+/// 서버 진입 구동 표시 문구. 리스너 주소와 전송 방식을 뒤에 붙임.
+pub const SERVER_STARTED: &str = "The server is running";
+
+/// 서버 런타임 생성 실패 문구.
+pub const SERVER_RUNTIME_BUILD_FAILED: &str = "Could not create the server runtime";

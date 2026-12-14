@@ -18,6 +18,8 @@ pub use credentials::find_api_key;
 pub use credentials::read_credentials;
 pub use error::ConfigError;
 pub use keys::resolve_api_key;
+pub use paths::config_dir_from_env;
+pub use paths::config_dir_from_value;
 pub use paths::config_dir_in;
 pub use paths::snap_file_in;
 pub use reader::config_from_str;
@@ -25,11 +27,13 @@ pub use reader::read_config;
 pub use secret_string::SecretString;
 pub use types::AgentSettings;
 pub use types::Config;
+pub use types::ContextSettings;
 pub use types::EndpointConfig;
 pub use types::HttpSettings;
 pub use types::ModelConfig;
 pub use types::Sampling;
 pub use types::SearchSettings;
+pub use types::ServerSettings;
 pub use validate::ValidationError;
 
 #[cfg(windows)]

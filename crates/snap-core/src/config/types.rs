@@ -7,6 +7,8 @@ use crate::agent::format::ToolCallFormat;
 use crate::config::defaults::default_approval_seconds;
 use crate::config::defaults::default_backoff_max;
 use crate::config::defaults::default_backoff_min;
+use crate::config::defaults::default_compact_threshold_percent;
+use crate::config::defaults::default_compact_threshold_tokens;
 use crate::config::defaults::default_connect_seconds;
 use crate::config::defaults::default_context_window;
 use crate::config::defaults::default_header_wait_seconds;
@@ -17,6 +19,10 @@ use crate::config::defaults::default_retries;
 use crate::config::defaults::default_retry_after_max;
 use crate::config::defaults::default_run_command_seconds;
 use crate::config::defaults::default_script_timeout_seconds;
+use crate::config::defaults::default_server_allow_external;
+use crate::config::defaults::default_server_bind_address;
+use crate::config::defaults::default_server_port;
+use crate::config::defaults::default_server_rotate_token;
 use crate::config::defaults::default_stream_idle_seconds;
 use crate::config::defaults::default_tool_call_form;
 use crate::config::defaults::default_wake_interval_seconds;
@@ -43,6 +49,32 @@ pub struct Config {
     /// 웹 검색 백엔드 설정. 생략하면 없음(웹 검색을 쓸 수 없음).
     #[serde(default)]
     pub search: Option<SearchSettings>,
+    /// 서버 설정. 생략하면 기본값.
+    #[serde(default)]
+    pub server: ServerSettings,
+    /// 컨텍스트 압축 임계치(결정 79). 생략하면 기본값.
+    #[serde(default)]
+    pub context: ContextSettings,
+}
+
+/// 압축 임계치 설정 값(결정 79). 두 값 중 더 이른 값 기준으로 미리 압축.
+#[derive(Debug, Deserialize)]
+pub struct ContextSettings {
+    /// 창 대비 사용률 퍼센트(1~90, 상한 초과분은 90으로 클램프).
+    #[serde(default = "default_compact_threshold_percent")]
+    pub compact_percent: u64,
+    /// 토큰 절대값 기준(1 이상 정수).
+    #[serde(default = "default_compact_threshold_tokens")]
+    pub compact_tokens: u64,
+}
+
+impl Default for ContextSettings {
+    fn default() -> Self {
+        Self {
+            compact_percent: default_compact_threshold_percent(),
+            compact_tokens: default_compact_threshold_tokens(),
+        }
+    }
 }
 
 /// 웹 검색 백엔드 설정. 주소는 전부 설정으로 받고 기본 값 없음.
@@ -187,6 +219,38 @@ impl Default for AgentSettings {
             approval_deadline: default_approval_seconds(),
             script_timeout_seconds: default_script_timeout_seconds(),
             wake_interval_seconds: default_wake_interval_seconds(),
+        }
+    }
+}
+
+/// 서버 설정 값. 키 5종만 인정.
+#[derive(Debug, Deserialize)]
+pub struct ServerSettings {
+    /// 서버가 받아들을 수신 주소. 기본 로컬 루프백.
+    #[serde(default = "default_server_bind_address")]
+    pub bind_address: String,
+    /// 서버가 받아들을 포트. 기본값 상수.
+    #[serde(default = "default_server_port")]
+    pub port: u16,
+    /// 외부 인터페이스 바인딩 켜기. 기본 꺼짐(결정 2).
+    #[serde(default = "default_server_allow_external")]
+    pub allow_external: bool,
+    /// 시작마다 토큰 재발급 켜기. 기본 꺼짐=고정 토큰(결정 75).
+    #[serde(default = "default_server_rotate_token")]
+    pub rotate_token: bool,
+    /// 로컬 CA·인증서를 둘 폴더 경로. 생략하면 설정 폴더 아래 `tls/`.
+    #[serde(default)]
+    pub tls_dir: Option<String>,
+}
+
+impl Default for ServerSettings {
+    fn default() -> Self {
+        Self {
+            bind_address: default_server_bind_address(),
+            port: default_server_port(),
+            allow_external: default_server_allow_external(),
+            rotate_token: default_server_rotate_token(),
+            tls_dir: None,
         }
     }
 }

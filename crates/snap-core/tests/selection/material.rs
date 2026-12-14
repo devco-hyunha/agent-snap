@@ -3,10 +3,12 @@
 use snap_core::agent::ToolCallFormat;
 use snap_core::config::AgentSettings;
 use snap_core::config::Config;
+use snap_core::config::ContextSettings;
 use snap_core::config::EndpointConfig;
 use snap_core::config::HttpSettings;
 use snap_core::config::ModelConfig;
 use snap_core::config::SecretString;
+use snap_core::config::ServerSettings;
 use snap_core::consts::defaults::DEFAULT_CONTEXT_WINDOW;
 use snap_core::llm::find_target;
 use snap_core::llm::parse_selection_key;
@@ -50,6 +52,8 @@ pub fn config() -> Config {
         http: HttpSettings::default(),
         agent: AgentSettings::default(),
         search: None,
+        server: ServerSettings::default(),
+        context: ContextSettings::default(),
     }
 }
 

@@ -1,26 +1,19 @@
 //! 단발 실행 창구. 설정·과제 원문·작업 폴더로 루프를 한 번 돌림.
-//! 모델 선택 경로로 대상을 고르고, 규범 본문과 프로젝트 규칙을 함께 채워 루프 입력을 만듦.
+//! 세션 준비는 `session` 정본이 맡고, 여기서는 헬스 대기·과제 원문 채움만 맡음.
 
 use std::path::Path;
 
-use crate::agent::AgentLoop;
 use crate::agent::LoopOutcome;
-use crate::config::read_credentials;
-use crate::config::resolve_api_key;
 use crate::config::types::Config;
-use crate::llm::assemble_client;
 use crate::run::cancel::cancel_token;
-use crate::run::context::AsyncApproveAll;
 use crate::run::context::AsyncRuleApprover;
 use crate::run::context::RejectAll;
-use crate::run::context::build_context;
 use crate::run::health::wait_until_healthy;
 use crate::run::once_error::RunOnceError;
 use crate::run::request::build_request;
 use crate::run::select::select_model;
-use crate::tools::AsyncApprover;
-use crate::tools::ToolRegistry;
-use crate::tools::background::BackgroundList;
+use crate::run::session::SessionMaterials;
+use crate::run::session::prepare;
 use crate::tools::load_rules;
 
 /// 설정·과제 원문·작업 폴더로 루프를 한 번 돌림. 모델은 선택 경로로 고름.
@@ -35,42 +28,30 @@ pub async fn run_once(
     config_dir: &Path,
     auto_approve: bool,
 ) -> Result<LoopOutcome, RunOnceError> {
+    // 헬스 대기는 세션 준비 전에 함(대기 중에는 클라이언트를 쓰지 않음).
     let target = select_model(config, model)?;
-    let key = resolve_api_key(read_credentials(config_dir), &target.endpoint.name)?;
+    wait_until_healthy(
+        target.endpoint.base_url.expose(),
+        &config.http,
+        &cancel_token(),
+    )
+    .await?;
+    // 세션 준비 정본을 부름(클라이언트·등록 목록·승인자·컨텍스트 조립은 여기 없다).
     let cancel = cancel_token();
-    wait_until_healthy(target.endpoint.base_url.expose(), &config.http, &cancel).await?;
-    let bundle = assemble_client(&target, key, &config.http);
+    let session = prepare(&SessionMaterials {
+        config,
+        config_dir,
+        working_dir,
+        model,
+        auto_approve,
+    })?;
+    // 규범 본문과 프로젝트 규칙을 함께 채운 루프 입력(과제 원문만 이 경로가 정함).
     let request = build_request(task, working_dir);
-    let registry = build_registry();
+    // 규칙 승인자는 이 함수가 수명을 지킨다(컨텍스트가 이 자리를 가리킴).
     let rules = load_rules(config_dir)?;
-    let approve_all = AsyncApproveAll;
-    let async_approver = if auto_approve {
-        &approve_all as &dyn AsyncApprover
-    } else {
-        &AsyncRuleApprover::new(&rules, &RejectAll)
-    };
-    let background = BackgroundList::new();
-    let context = build_context(working_dir, config_dir, config, async_approver, &background);
-    let agent = AgentLoop::new(&bundle.client, &registry, context);
-    Ok(agent.run(&request, cancel).await)
-}
-
-/// 단발 실행에 등록할 도구 목록. 읽기 4종 + 쓰기 2종 + 명령 1종.
-fn build_registry() -> ToolRegistry {
-    use crate::tools::EditFile;
-    use crate::tools::GlobPaths;
-    use crate::tools::GrepText;
-    use crate::tools::ListDir;
-    use crate::tools::ReadFile;
-    use crate::tools::RunCommand;
-    use crate::tools::WriteFile;
-    let mut registry = ToolRegistry::new();
-    let _ = registry.register(Box::new(ReadFile));
-    let _ = registry.register(Box::new(GrepText));
-    let _ = registry.register(Box::new(GlobPaths));
-    let _ = registry.register(Box::new(ListDir));
-    let _ = registry.register(Box::new(WriteFile));
-    let _ = registry.register(Box::new(EditFile));
-    let _ = registry.register(Box::new(RunCommand));
-    registry
+    let rule_approver = AsyncRuleApprover::new(&rules, &RejectAll);
+    Ok(session
+        .agent(working_dir, config_dir, config, &rule_approver)
+        .run(&request, cancel)
+        .await)
 }

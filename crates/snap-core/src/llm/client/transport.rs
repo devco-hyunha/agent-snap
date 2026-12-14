@@ -3,6 +3,8 @@
 
 use std::future::Future;
 use std::pin::Pin;
+use std::sync::Arc;
+use std::sync::Mutex;
 use std::time::Instant;
 
 use serde_json::Value;
@@ -11,6 +13,7 @@ use tokio_util::sync::CancellationToken;
 use crate::config::secret_string::SecretString;
 use crate::config::types::HttpSettings;
 use crate::llm::ChatRequest;
+use crate::llm::ChunkDelta;
 use crate::llm::EndpointKind;
 use crate::llm::LlmClient;
 use crate::llm::RestoreReceiver;
@@ -22,9 +25,12 @@ use crate::llm::client::read::read_stream;
 use crate::llm::client::redact::hide_stream;
 use crate::llm::client::timings::TransportTimings;
 
+/// 조각마다 부르는 델타 훅 슬롯. 전송 클론이 함께 쓰므로 잠금으로 감쌈.
+type DeltaHook = Arc<Mutex<Box<dyn FnMut(&ChunkDelta) + Send>>>;
+
 /// OpenAI 호환 엔드포인트 하나에 대한 스트리밍 전송.
 /// 연결 시간은 reqwest에, 헤더 대기·스트림 유휴는 따로 잼.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct HttpTransport {
     /// 검증이 통과한 엔드포인트 주소. `/v1`까지 포함.
     base_url: SecretString,
@@ -37,9 +43,34 @@ pub struct HttpTransport {
 
     /// 연결·헤더 대기·스트림 유휴 시간.
     timings: TransportTimings,
+
+    /// 조각마다 부르는 델타 훅 슬롯. 대화형 델타 표시 배선이 씀.
+    /// 전송이 조각 읽기 사이에 await를 두므로 스레드 간 넘김이 허용된 콜백만 받음.
+    on_delta: Option<DeltaHook>,
+}
+
+impl std::fmt::Debug for HttpTransport {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("HttpTransport")
+            .field("kind", &self.kind)
+            .field("timings", &self.timings)
+            .finish_non_exhaustive()
+    }
 }
 
 impl HttpTransport {
+    /// 조각마다 부르는 델타 훅을 얹은 전송. 대화형 델타 표시 배선이 씀.
+    #[must_use]
+    pub fn with_delta_hook<F>(self, on_delta: F) -> Self
+    where
+        F: FnMut(&ChunkDelta) + Send + 'static,
+    {
+        Self {
+            on_delta: Some(Arc::new(Mutex::new(Box::new(on_delta)))),
+            ..self
+        }
+    }
+
     /// 검증이 통과한 엔드포인트 정보로 전송 하나 만들기.
     pub fn new(
         base_url: &str,
@@ -67,6 +98,7 @@ impl HttpTransport {
             kind,
             key,
             timings,
+            on_delta: None,
         }
     }
 
@@ -93,6 +125,10 @@ impl HttpTransport {
         )
         .await?;
         let mut receiver = RestoreReceiver::new(request_start);
+        // 표시 훅 슬롯이 있으면 수신자에 슬롯 참조를 넘겨 조각마다 부름.
+        if let Some(on_delta) = self.on_delta {
+            receiver = receiver.with_delta_hook_slot(on_delta);
+        }
         let read = read_stream(&mut response, &mut receiver, &self.timings, &cancel).await;
         // 읽기가 끝나면 응답을 버려 연결을 정리함.
         drop(response);

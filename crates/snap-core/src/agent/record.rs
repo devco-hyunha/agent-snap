@@ -68,6 +68,11 @@ impl MessageRecord {
         self.add(Role::User, content, &[]);
     }
 
+    /// 압축 결과로 기록을 통째로 바꿈. 전송 맥락 재조립용(저장본은 세션 파일이 정본).
+    pub fn replace(&mut self, messages: Vec<RecordedMessage>) {
+        self.messages = messages;
+    }
+
     /// 메시지 하나를 추가 순서대로 넣음.
     fn add(&mut self, role: Role, content: &str, tool_calls: &[RecordedToolCall]) {
         self.messages
