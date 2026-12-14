@@ -36,6 +36,22 @@ impl<Inner, Rng> RetryClient<Inner, Rng> {
             rng,
         }
     }
+
+    /// 안쪽 클라이언트를 갈아 끼운 재시도 래퍼. 표시 훅 같은 열기 전 변형에 씀.
+    #[must_use]
+    pub fn with_inner<Inner2>(self, inner: Inner2) -> RetryClient<Inner2, Rng> {
+        RetryClient {
+            inner,
+            settings: self.settings,
+            rng: self.rng,
+        }
+    }
+
+    /// 안쪽 클라이언트를 읽음. 표시 훅 같은 열기 전 변형 조립에 씀.
+    #[must_use]
+    pub const fn inner(&self) -> &Inner {
+        &self.inner
+    }
 }
 
 impl<Inner, Rng> LlmClient for RetryClient<Inner, Rng>

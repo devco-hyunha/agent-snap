@@ -41,11 +41,12 @@ fn check_server_items(items: &Map<String, Value>) -> Result<(), ValidationError>
     Ok(())
 }
 
-/// 키별 값 형식. 주소는 문자열, 포트는 정수 범위, 켜기는 참/거짓.
+/// 키별 값 형식. 주소는 문자열, 포트는 정수 범위, 켜기는 참/거짓, 경로는 문자열.
 fn is_valid_server_value(key: &str, value: &Value) -> bool {
     match key {
         "bind_address" => is_bind_address(value),
         "port" => is_integer_between(value, SERVER_PORT_MIN, SERVER_PORT_MAX),
+        "tls_dir" => is_path_string(value),
         _ => value.is_boolean(),
     }
 }
@@ -54,6 +55,15 @@ fn is_valid_server_value(key: &str, value: &Value) -> bool {
 fn is_bind_address(value: &Value) -> bool {
     let Some(raw) = value.as_str() else {
         return false;
+    };
+    !raw.is_empty() && raw == raw.trim()
+}
+
+/// `tls_dir` 값: 없음을 뜻하는 null이거나 빈 값·앞뒤 공백이 없는 문자열.
+/// 주소 검사와 책임을 섞지 않고 경로 문자열 검사만 직접 함.
+fn is_path_string(value: &Value) -> bool {
+    let Some(raw) = value.as_str() else {
+        return value.is_null();
     };
     !raw.is_empty() && raw == raw.trim()
 }

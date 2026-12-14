@@ -40,3 +40,39 @@ pub const APPROVAL_BODY_FAILED: &str = "결정 요청 본문을 해석할 수 �
 
 /// 승인 결정 값이 허락·거부 중 하나일 때 문구.
 pub const APPROVAL_DECISION_INVALID: &str = "결정 값은 allow 또는 deny 중 하나여야 합니다";
+
+/// 바인딩 주소를 IP로 해석하지 못했을 때 문구.
+pub const BIND_ADDRESS_FAILED: &str = "서버 바인딩 주소를 IP 형식으로 해석할 수 없습니다";
+
+/// 외부 바인딩인데 켜기 설정이 꺼져 있을 때 문구.
+pub const BIND_EXTERNAL_DISABLED: &str = "외부 바인딩은 allow_external 설정으로 켜야 합니다";
+
+/// 외부 바인딩인데 토큰이 없을 때 문구.
+pub const BIND_TOKEN_REQUIRED: &str = "외부 바인딩은 토큰이 있어야 시작할 수 있습니다";
+
+/// TLS 재료를 읽거나 발급하지 못했을 때 문구.
+pub const BIND_TLS_FAILED: &str = "TLS 재료를 준비하지 못했습니다";
+
+/// 수신 소스를 열지 못했을 때 문구.
+pub const BIND_LISTEN_FAILED: &str = "수신 소스를 열지 못했습니다";
+
+/// 런타임을 만들지 못했을 때 문구.
+pub const BIND_RUNTIME_FAILED: &str = "비동기 런타임을 만들지 못했습니다";
+
+/// 토큰을 자격 창구에서 읽지 못했을 때 문구.
+pub const TOKEN_CREDENTIAL_FAILED: &str = "자격 창구에서 토큰을 읽지 못했습니다";
+
+/// 재발급용 난수를 만들지 못했을 때 문구.
+pub const TOKEN_RANDOM_FAILED: &str = "재발급용 난수를 만들지 못했습니다";
+
+/// 캐시 폴더를 만들지 못했을 때 문구.
+pub const TLS_FOLDER_FAILED: &str = "TLS 캐시 폴더를 만들지 못했습니다";
+
+/// 캐시 파일을 읽거나 해석하지 못했을 때 문구.
+pub const TLS_CACHE_UNREADABLE: &str = "TLS 캐시 파일을 읽지 못했습니다";
+
+/// 개인키·인증서를 쓰지 못했을 때 문구.
+pub const TLS_CACHE_WRITE_FAILED: &str = "TLS 캐시 파일을 쓰지 못했습니다";
+
+/// 새 인증서를 발급하지 못했을 때 문구.
+pub const TLS_ISSUE_FAILED: &str = "인증서를 발급하지 못했습니다";

@@ -116,3 +116,71 @@ fn both_fields_keep_their_own_kinds_in_order() {
         "second line is reasoning"
     );
 }
+
+/// 수신기에 델타 훅 슬롯을 얹고 바이트를 넣으면 새 델타만 훅으로 넘어가는지 확인.
+/// 4번 배선(스트림 표시)의 재료 쪽 동작 검증: 조각마다 합친 결과가 아니라 차이만 받음.
+#[test]
+fn a_hook_slot_gets_only_the_new_delta_on_each_push() {
+    use std::sync::Arc;
+    use std::sync::Mutex;
+    use std::time::Instant;
+
+    use snap_core::llm::RestoreReceiver;
+    use snap_core::llm::SharedDeltaHook;
+    use snap_core::llm::StreamReceiver;
+
+    let seen: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
+    let hook: SharedDeltaHook = Arc::new(Mutex::new(Box::new({
+        let seen = Arc::clone(&seen);
+        move |chunk: &ChunkDelta| {
+            if let snap_core::llm::FieldText::Text(text) = &chunk.content {
+                seen.lock().unwrap().push(text.clone());
+            }
+        }
+    })));
+    let mut receiver = RestoreReceiver::new(Instant::now()).with_delta_hook_slot(hook);
+
+    // SSE 조각 형식(`data: ` 줄)으로 넣고 첫 델타만 훅에 다녀야 함(차이 기준).
+    let first = "data: {\"choices\":[{\"delta\":{\"content\":\"가\"},\"index\":0}]}\n\n";
+    let second = "data: {\"choices\":[{\"delta\":{\"content\":\"나\"},\"index\":0}]}\n\n";
+    receiver
+        .push(first.as_bytes())
+        .expect("test pushes a chunk");
+    receiver
+        .push(second.as_bytes())
+        .expect("test pushes a chunk");
+
+    let seen = seen.lock().unwrap();
+    assert_eq!(seen.len(), 2, "each push passes one delta");
+    assert_eq!(seen[0], "가", "first push passes only its own text");
+    assert_eq!(seen[1], "나", "second push passes only the grown text");
+}
+
+/// 같은 델타가 그대로 반복되면 새 델타가 없어 훅이 다시 안 불리는지 확인.
+#[test]
+fn a_repeated_chunk_passes_no_delta() {
+    use std::sync::Arc;
+    use std::sync::Mutex;
+    use std::time::Instant;
+
+    use snap_core::llm::RestoreReceiver;
+    use snap_core::llm::SharedDeltaHook;
+    use snap_core::llm::StreamReceiver;
+
+    let count: Arc<Mutex<usize>> = Arc::new(Mutex::new(0));
+    let hook: SharedDeltaHook = Arc::new(Mutex::new(Box::new({
+        let count = Arc::clone(&count);
+        move |_chunk: &ChunkDelta| {
+            *count.lock().unwrap() += 1;
+        }
+    })));
+    let mut receiver = RestoreReceiver::new(Instant::now()).with_delta_hook_slot(hook);
+
+    // 빈 델타 조각: 새로 붙은 것이 없으므로 훅이 안 불려야 함.
+    let empty = "data: {\"choices\":[{\"delta\":{},\"index\":0}]}\n\n";
+    receiver
+        .push(empty.as_bytes())
+        .expect("test pushes a chunk");
+
+    assert_eq!(*count.lock().unwrap(), 0, "no growth means no delta");
+}

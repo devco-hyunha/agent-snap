@@ -12,6 +12,7 @@ pub mod file;
 pub mod guard;
 pub mod hooks;
 pub mod instruction_index;
+pub mod interactive;
 pub mod jsonc;
 pub mod mcp;
 pub mod memory;

@@ -59,6 +59,7 @@
 ## 잔여
 
 - (해소됨 2026-12-13) T6 구조 점검 위반 1번(가드 경유 중복): 호출부를 `session::guard` 직접 호출로 바꾸고 forwarding 파일 2종을 휴지통으로 정리했다. 기록: `T6-structure-check.md` 위반 절 해소 항목, 위임 `.local/briefs/04-3-guard-fix-1.md`.
+- (해소됨 2026-12-14) 리스너 점화·Axum 배선 인계: 이 문서 T1·T3·T4가 "신호 변환 층만"으로 넘긴 리스너 점화와 라우트 배선을 유지보수 계획 `docs/plans/maintenance/04-leak-fix/plan.md`가 흡수했다. `snap-cli` 진입(`server_ignite.rs`·`server_run.rs`)에서 `ServerSettings`로 리스너를 켜고 라우트 5종이 뜨게 배선 완료. `rotate_token`·`tls_dir`도 제품 호출부에서 설정 그대로 넘김.
 
 ## 테스트 계획
 

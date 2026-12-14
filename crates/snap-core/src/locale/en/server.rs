@@ -42,3 +42,39 @@ pub const APPROVAL_BODY_FAILED: &str = "The decision request body could not be p
 
 /// Message when the decision value is not allow or deny.
 pub const APPROVAL_DECISION_INVALID: &str = "The decision must be either allow or deny";
+
+/// Message when the bind address cannot be parsed as an IP.
+pub const BIND_ADDRESS_FAILED: &str = "Cannot parse the server bind address as an IP address";
+
+/// Message when binding externally while the toggle is off.
+pub const BIND_EXTERNAL_DISABLED: &str = "External binding requires allow_external to be enabled";
+
+/// Message when binding externally without a token.
+pub const BIND_TOKEN_REQUIRED: &str = "External binding cannot start without a token";
+
+/// Message when TLS material cannot be prepared.
+pub const BIND_TLS_FAILED: &str = "Failed to prepare TLS material";
+
+/// Message when the listen socket cannot be opened.
+pub const BIND_LISTEN_FAILED: &str = "Failed to open the listen socket";
+
+/// Message when the async runtime cannot be built.
+pub const BIND_RUNTIME_FAILED: &str = "Failed to build the async runtime";
+
+/// Message when the token cannot be read from the credential store.
+pub const TOKEN_CREDENTIAL_FAILED: &str = "Failed to read the token from the credential store";
+
+/// Message when randomness for token rotation cannot be produced.
+pub const TOKEN_RANDOM_FAILED: &str = "Failed to produce randomness for token rotation";
+
+/// Message when the cache folder cannot be created.
+pub const TLS_FOLDER_FAILED: &str = "Failed to create the TLS cache folder";
+
+/// Message when the cache files cannot be read or parsed.
+pub const TLS_CACHE_UNREADABLE: &str = "Failed to read the TLS cache files";
+
+/// Message when the key or certificate cannot be written.
+pub const TLS_CACHE_WRITE_FAILED: &str = "Failed to write the TLS cache files";
+
+/// Message when a new certificate cannot be issued.
+pub const TLS_ISSUE_FAILED: &str = "Failed to issue the certificate";

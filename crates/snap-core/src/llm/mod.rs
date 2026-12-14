@@ -32,6 +32,7 @@ pub use client::SelectionError;
 pub use client::SelectionFormatProblem;
 pub use client::SelectionKey;
 pub use client::SelectionTarget;
+pub use client::SharedDeltaHook;
 pub use client::StreamOutcome;
 pub use client::StreamReceiver;
 pub use client::StreamTimings;
