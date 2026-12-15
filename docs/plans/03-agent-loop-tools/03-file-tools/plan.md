@@ -26,7 +26,7 @@
 
 - 코드 편집 형식(2604.27296): 줄 번호 diff 없이 정확한 문자열을 찾아 바꾼다. 상세: [research/03-agent-loop-tools.md](../../../research/03-agent-loop-tools.md) '03-3 파일 읽기 상한과 구간 읽기' 절의 '코드 편집 출력 형식' 항목.
   - 채택: 줄 번호 없는 검색-치환. 논문이 패스 적용을 AST 해석 없는 텍스트 검색·치환으로 두는 것과 같다.
-  - 미적용: BlockDiff·FuncDiff·AdaEdit(모델 파인튜닝 요구 → snap은 파인튜닝을 하지 않음). 형식별 실패율 비교는 작업 06.
+  - 미적용: BlockDiff·FuncDiff·AdaEdit(모델 파인튜닝 요구 → snap은 파인튜닝을 하지 않음). 형식별 실패율 비교는 작업 07(실사용 데이터 수집).
 - 비밀 파일 차단 관례(opencode·Codex·Claude Code): 같은 파일 '설정·키 위치와 비밀 파일 차단' 절.
   - 채택: `.env`·`.env*`와 설정·자격 파일을 파일 도구에서 차단.
   - 미적용: OpenCode형 승인 요청(ask). snap은 차단(deny)로 두고 승인 화면은 03-6.

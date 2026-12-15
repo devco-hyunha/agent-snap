@@ -17,6 +17,7 @@ pub mod interactive_exit;
 pub mod limits;
 pub mod mcp;
 pub mod memory;
+pub mod monitor;
 pub mod plan_mode;
 pub mod read;
 pub mod request;
