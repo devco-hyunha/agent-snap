@@ -108,5 +108,5 @@
 
 - 링크: [arXiv 2605.02821](https://arxiv.org/abs/2605.02821)
 - 핵심: 호스팅 LLM API는 모델 이름이 아니라 제공자별 서비스로 측정해야 하고, 지연과 처리량은 제공자·시점에 따라 크게 다르다.
-- 적용: 02-5. 요청별 원시 시각을 돌려줘 작업 06에서 엔드포인트별 분포를 볼 수 있게 한다. T8 코드: `crates/snap-core/src/llm/client/token_times.rs`의 `TokenTimes::timings`가 요청 시작·첫 토큰·마지막 토큰을 `StreamOutcome.timings`로 그대로 전달한다(T10에서 `receiver.rs`에서 분리). 시험: `crates/snap-core/tests/client/timings.rs`의 `stream_without_tokens_leaves_first_and_last_empty`.
+- 적용: 02-5. 요청별 원시 시각을 돌려줘 작업 07(실사용 데이터 수집)에서 엔드포인트별 분포를 볼 수 있게 한다. T8 코드: `crates/snap-core/src/llm/client/token_times.rs`의 `TokenTimes::timings`가 요청 시작·첫 토큰·마지막 토큰을 `StreamOutcome.timings`로 그대로 전달한다(T10에서 `receiver.rs`에서 분리). 시험: `crates/snap-core/tests/client/timings.rs`의 `stream_without_tokens_leaves_first_and_last_empty`.
 - 관련 작업: 02-5
