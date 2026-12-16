@@ -18,6 +18,7 @@ pub mod mcp;
 pub mod memory;
 pub mod model_switch;
 pub mod models;
+pub mod monitor;
 pub mod plan_mode;
 pub mod run;
 pub mod save;
