@@ -17,13 +17,13 @@
 - 검증: 게이트 3종(양쪽 OS). 주석 전용이면 경량 게이트.
 - 산출물: `docs/tasks/05/04-judge-interface/T1-judge-interface.md` 라운드 보고
 
-### T2 구조 점검 (마지막)
+### T-FIN 구조 점검 (마지막)
 - 근거: PROJECT_RULES 개발 규칙, 상위 05 계획 "세부 작업 공통 기준".
 - 범위: 커밋되지 않은 모든 작업 파일을 개발 규칙에 견줘 표로 남긴다.
 - 금지: 코드 변경, 커밋, 파일 삭제. 대상 스코어 축소 금지.
 - 확인: 위반 0건 또는 잔여를 `## 잔여` 절에 이관.
 - 검증: 주석 전용이면 경량 게이트, 코드 줄이 바뀌면 게이트 3종.
-- 산출물: `docs/tasks/05/04-judge-interface/T2-structure-check.md` 구조 점검 표
+- 산출물: `docs/tasks/05/04-judge-interface/T-FIN-structure-check.md` 구조 점검 표
 
 ## 잔여
 

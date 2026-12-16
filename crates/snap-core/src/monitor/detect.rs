@@ -21,6 +21,15 @@ pub struct DetectionHit {
 
     /// 감지 신호. 규격 감시기는 코드 위치를 넣음.
     pub signal: DetectionSignal,
+
+    /// 문제 원문 조각. 문장/줄 단위 원문 그대로, 길면 상수 길이로 제한(05-3 입력·로그용).
+    pub evidence: String,
+
+    /// 감지에 쓴 규칙 이름. 정답지·재현에 씀.
+    pub rule: String,
+
+    /// 판정 근거 값(비율·횟수·폭 등). 신호에 없는 값은 여기에만 둔다.
+    pub measured: Option<String>,
 }
 
 /// 감지 범주. 언어 혼합·언어 이탈·글자 반복·도구 호출 반복·기타.
@@ -91,6 +100,9 @@ pub enum DetectionSignal {
 
         /// 연달아 같은 호출이 반복된 횟수.
         repeats: usize,
+
+        /// 스텝 번호(0부터). 이번 호출 자리.
+        streak_step: usize,
     },
 
     /// 규격 밖 신호. 감시기가 자유롭게 채움.

@@ -9,6 +9,7 @@ use snap_core::monitor::DetectionCategory;
 use snap_core::monitor::DetectionHit;
 use snap_core::monitor::DetectionSignal;
 use snap_core::monitor::Monitor;
+use snap_core::monitor::RULE_TOOL_CALL_REPEATED;
 
 /// 시나리오대로 감지 결과를 돌려주는 트레이트 구현.
 struct ScriptedMonitor {
@@ -36,10 +37,14 @@ impl Monitor for ScriptedMonitor {
             name: tool_name.to_string(),
             arguments: arguments.to_string(),
             repeats: 3,
+            streak_step: 0,
         };
         Detection::Found(Box::new(DetectionHit {
             category: DetectionCategory::ToolCallRepetition,
             signal,
+            evidence: arguments.to_string(),
+            rule: RULE_TOOL_CALL_REPEATED.to_owned(),
+            measured: None,
         }))
     }
 }
@@ -59,6 +64,9 @@ fn exclusion_is_representable_as_detection_result() {
                     end: 7,
                     text: "abcde".to_string(),
                 },
+                evidence: "bcde".to_string(),
+                rule: "test_scripted".to_owned(),
+                measured: None,
             })),
         ],
         seen_chunks: 0,
@@ -95,6 +103,7 @@ fn step_detection_carries_tool_name_and_arguments() {
                 name,
                 arguments,
                 repeats,
+                ..
             } => {
                 assert_eq!(name, "read_file");
                 assert_eq!(repeats, 3);

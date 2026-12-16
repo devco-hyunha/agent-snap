@@ -2,6 +2,12 @@
 
 mod channel_drop;
 mod delay;
+mod evidence_shape;
+mod language_drift;
+mod language_mixed;
+mod locale_phrases;
 mod materials;
+mod repetition;
 mod roundtrip;
 mod shape;
+mod tool_repeat;

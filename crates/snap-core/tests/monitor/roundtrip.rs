@@ -3,6 +3,10 @@
 use snap_core::monitor::DetectionCategory;
 use snap_core::monitor::DetectionHit;
 use snap_core::monitor::DetectionSignal;
+use snap_core::monitor::RULE_LANGUAGE_DRIFT_RATIO;
+use snap_core::monitor::RULE_LANGUAGE_MIX_FOREIGN_SCRIPT;
+use snap_core::monitor::RULE_REPEATED_SPAN;
+use snap_core::monitor::RULE_TOOL_CALL_REPEATED;
 
 /// 범주 5종과 신호 종류별 값이 직렬화 후 그대로 되돌아옴.
 #[test]
@@ -15,6 +19,9 @@ fn hit_round_trips_through_json() {
                 end: 8,
                 text: "漢字だ".to_string(),
             },
+            evidence: "표제어 漢字だ 마다".to_string(),
+            rule: RULE_LANGUAGE_MIX_FOREIGN_SCRIPT.to_owned(),
+            measured: None,
         },
         DetectionHit {
             category: DetectionCategory::LanguageDrift,
@@ -22,6 +29,9 @@ fn hit_round_trips_through_json() {
                 measured: 120,
                 outside: 41,
             },
+            evidence: "foreign sentence without hangul here".to_string(),
+            rule: RULE_LANGUAGE_DRIFT_RATIO.to_owned(),
+            measured: Some("41/120".to_string()),
         },
         DetectionHit {
             category: DetectionCategory::CharRepetition,
@@ -31,6 +41,9 @@ fn hit_round_trips_through_json() {
                 unit: "は".to_string(),
                 count: 15,
             },
+            evidence: "文にははははは가 반복된다".to_string(),
+            rule: RULE_REPEATED_SPAN.to_owned(),
+            measured: None,
         },
         DetectionHit {
             category: DetectionCategory::ToolCallRepetition,
@@ -38,11 +51,18 @@ fn hit_round_trips_through_json() {
                 name: "read_file".to_string(),
                 arguments: "{\"path\":\"a.txt\"}".to_string(),
                 repeats: 3,
+                streak_step: 5,
             },
+            evidence: "{\"path\":\"a.txt\"}".to_string(),
+            rule: RULE_TOOL_CALL_REPEATED.to_owned(),
+            measured: None,
         },
         DetectionHit {
             category: DetectionCategory::Other,
             signal: DetectionSignal::Free("특수 신호".to_string()),
+            evidence: String::new(),
+            rule: String::new(),
+            measured: None,
         },
     ];
 
