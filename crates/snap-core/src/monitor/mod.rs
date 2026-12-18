@@ -1,5 +1,6 @@
 //! 감시 모듈. 감시 트레이트·감지 결과 타입·감시 태스크 배선을 선언한다.
 
+mod correct;
 mod detect;
 mod evidence;
 mod language_drift;
@@ -10,6 +11,33 @@ mod task;
 mod tool_repeat;
 mod r#trait;
 
+pub use correct::ContinuationPlan;
+pub use correct::CorrectionError;
+pub use correct::CorrectionLoop;
+pub use correct::CorrectionMode;
+pub use correct::CorrectionOutcome;
+pub use correct::CorrectionTask;
+pub use correct::CritiqueMessage;
+pub use correct::EVENT_KIND_CORRECT;
+pub use correct::EVENT_KIND_DETECT;
+pub use correct::FallbackStrategy;
+pub use correct::RegeneratePlan;
+pub use correct::SamplingAdjustment;
+pub use correct::SessionEventLine;
+pub use correct::SessionEventLog;
+pub use correct::SessionLogError;
+pub use correct::adjust_sampling;
+pub use correct::apply_sampling;
+pub use correct::category_key;
+pub use correct::clean_prefix;
+pub use correct::continuation_plan;
+pub use correct::corrected_sampling;
+pub use correct::critique_message;
+pub use correct::mode_key;
+pub use correct::outcome_of;
+pub use correct::regenerate_plan;
+pub use correct::repetition_penalty;
+pub use correct::strategy_without_continuation;
 pub use detect::Detection;
 pub use detect::DetectionCategory;
 pub use detect::DetectionHit;

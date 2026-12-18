@@ -1,4 +1,4 @@
-//! 감시 배선 시험 재료. 델타 조각 만들기, 늦은 감시체, 모으는 감시체.
+//! 감시 배선 시험 재료. 델타 조각 만들기, 늦은 감시체, 모으는 감시체, 언어 이탈 감지 골격.
 
 use std::sync::Arc;
 use std::sync::Mutex;
@@ -7,7 +7,24 @@ use std::time::Duration;
 use snap_core::llm::ChunkDelta;
 use snap_core::llm::FieldText;
 use snap_core::monitor::Detection;
+use snap_core::monitor::DetectionCategory;
+use snap_core::monitor::DetectionHit;
+use snap_core::monitor::DetectionSignal;
 use snap_core::monitor::Monitor;
+
+/// 언어 이탈 감지 결과 기본 골격. 시험 재료 정본.
+pub(crate) fn drift_hit() -> DetectionHit {
+    DetectionHit {
+        category: DetectionCategory::LanguageDrift,
+        signal: DetectionSignal::ScriptRatio {
+            measured: 10,
+            outside: 9,
+        },
+        evidence: "this is a long english sentence".to_owned(),
+        rule: "language_drift_ratio".to_owned(),
+        measured: Some("9/10".to_owned()),
+    }
+}
 
 /// 본문 델타 하나.
 pub(crate) fn chunk(text: &str) -> ChunkDelta {
