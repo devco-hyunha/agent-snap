@@ -1,6 +1,6 @@
 # 05-3 교정 루프: 상세 기획
 
-- 상태: 계획 → 진행 → 완료(`feature/monitor` 완료 2026-12-18)
+- 상태: 완료 (전 단계 완료. `feature/monitor` 병합, 2026-12-18)
 - 상위 문서: [../../05-monitor-correct.md](../../05-monitor-correct.md)
 - 선행: 05-1 `Monitor` 트레이트, 05-2 규칙 감시기
 - 브랜치: `feature/monitor-correct`(`feature/monitor`에서 파생, 05-1·05-2 포함 기준)

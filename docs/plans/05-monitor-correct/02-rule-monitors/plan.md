@@ -1,6 +1,6 @@
 # 05-2 규칙 감시기 4종: 상세 기획
 
-- 상태: 진행 → 완료 (전 단계 완료. `feature/monitor` 완료(2026-12-16))
+- 상태: 완료 (전 단계 완료. `feature/monitor` 병합, 2026-12-16)
 - 상위 문서: [../../05-monitor-correct.md](../../05-monitor-correct.md)
 - 선행: 05-1 `Monitor` 트레이트
 - 브랜치: `feature/monitor-rules`(착수 시 이 브랜치에서 구현)

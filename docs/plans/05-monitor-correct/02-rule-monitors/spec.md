@@ -1,6 +1,6 @@
 # 05-2 명세와 AC
 
-- 상태: 진행
+- 상태: 완료 (AC 전부 충족. `feature/monitor` 병합, 2026-12-16)
 - 상위 문서: [plan.md](plan.md), [../../05-monitor-correct.md](../../05-monitor-correct.md)
 
 ## 감지 결과 데이터 규격 (2026-12-16 재정의)

@@ -1,6 +1,6 @@
 # 05-1 Monitor 트레이트와 스트림 감시 지점: 상세 기획
 
-- 상태: 완료 (T1·T2 구현·독립 리뷰 PASS, T3 구조 점검 위반 0건. 커밋 대기)
+- 상태: 완료 (T1·T2 구현·독립 리뷰 PASS, T3 구조 점검 위반 0건. `feature/monitor` 병합)
 - 상위 문서: [../../05-monitor-correct.md](../../05-monitor-correct.md)
 - 선행: 04 완료(`develop`), 05 상위 계획 확정
 - 브랜치: `feature/monitor-trait`(착수 시 이 브랜치에서 구현)

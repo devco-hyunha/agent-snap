@@ -1,6 +1,6 @@
 # 05-1 명세와 AC
 
-- 상태: 완료 (T1·T2 구현·독립 리뷰 PASS, T3 구조 점검 위반 0건. 커밋 대기)
+- 상태: 완료 (T1·T2 구현·독립 리뷰 PASS, T3 구조 점검 위반 0건. `feature/monitor` 병합)
 - 상위 문서: [plan.md](plan.md), [../../05-monitor-correct.md](../../05-monitor-correct.md)
 
 ## 형식
