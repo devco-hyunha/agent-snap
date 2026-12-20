@@ -1,5 +1,5 @@
 //! 대화형 루프 한 턴 실행 조립. 지시 갱신 → 루프 호출 → 지표 기록의 호출 순서만 맡음.
-//! 판정·실행 로직은 정본 모듈(`AgentLoop`·`instruction_connect`·`interactive_turn`)이 맡고 여기서는 잇기만 함.
+//! 판정·실행 로직은 정본 모듈(`AgentLoop`·`instruction/connect`·`interactive/turn`)이 맡고 여기서는 잇기만 함.
 
 use crate::agent::AgentLoop;
 use crate::agent::LoopOutcome;
@@ -7,7 +7,7 @@ use crate::agent::LoopRequest;
 use crate::agent::chat::LoopState;
 use crate::agent::chat::TurnCancel;
 use crate::agent::chat::TurnMetric;
-use crate::agent::chat::instruction_connect::refresh_instructions;
+use crate::agent::chat::instruction::refresh_instructions;
 use crate::agent::chat::interactive::outcome_kind_of;
 use crate::agent::chat::interactive::tokens_of;
 use crate::llm::LlmClient;
@@ -37,7 +37,7 @@ pub async fn run_turn<C>(
 where
     C: LlmClient,
 {
-    // 요청 경계 지시 갱신(`instruction_connect` 정본).
+    // 요청 경계 지시 갱신(`instruction/connect` 정본).
     let _instructions = refresh_instructions(
         &mut state.instructions,
         context.working_dir,

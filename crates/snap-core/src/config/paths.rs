@@ -18,7 +18,7 @@ pub fn snap_file_in(config_dir: &Path) -> PathBuf {
     config_dir.join(SNAP_FILE_NAME)
 }
 
-/// `SNAP_CONFIG_DIR` 값이 있으면 그 경로, 없으면 `config_dir_in(base)`. 결정 70 우선순위.
+/// `SNAP_CONFIG_DIR` 값이 있으면 그 경로, 없으면 `config_dir_in(base)`.
 /// 빈 값은 설정되지 않은 것과 같이 기본 경로로 되돌아감.
 pub fn config_dir_from_value(value: Option<&OsStr>, base: &Path) -> PathBuf {
     match value {

@@ -1,4 +1,4 @@
-//! 재가리기 시험. 알고 있는 키·base_url이 저장·로그에 평문으로 남지 않음을 확인(AC 6 1차).
+//! 재가리기 시험. 알고 있는 키·base_url이 저장·로그에 평문으로 남지 않음을 확인.
 
 use snap_core::config::secret_string::SecretString;
 use snap_core::locale::config::SECRET_REDACTED;

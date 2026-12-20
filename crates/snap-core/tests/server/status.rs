@@ -1,4 +1,4 @@
-//! 세션 라우트 거부 상태 코드 변환 표 시험. 04-1 거부 상태→HTTP 상태 코드.
+//! 세션 라우트 거부 상태 코드 변환 표 시험. 거부 상태→HTTP 상태 코드.
 
 use snap_core::consts::server::SESSION_AUTH_STATUS;
 use snap_core::consts::server::SESSION_BODY_FAILED_STATUS;

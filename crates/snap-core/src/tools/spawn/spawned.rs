@@ -1,6 +1,5 @@
 //! 셸 스폰 결과 묶음. 자식 프로세스와 OS별 트리 묶음을 한 수명으로 함께 담음.
-//! Job Object 핸들(Windows)·프로세스 그룹(Linux)가 이 타입과 같은 수명을 가짐.
-//! 핸들 닫기는 OS별 트리 타입의 드롭 한곳에서만 함. 이 타입은 닫기를 부르지 않음.
+//! Job Object 핸들(Windows)·프로세스 그룹(Linux)이 이 타입과 같은 수명을 가진다.
 #![allow(unsafe_code)]
 
 use std::process::Child;

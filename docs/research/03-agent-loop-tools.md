@@ -101,7 +101,7 @@
   - 404 기록: `docs.claude.com/en/docs/claude-code/codingbase-tools` → 404. 대안 `code.claude.com/docs/en/tools`로 확인.
 - 코드 편집 출력 형식
   - 링크: [arXiv 2604.27296](https://arxiv.org/abs/2604.27296)
-  - 핵심: 제목은 "To Diff or Not to Diff? Structure-Aware and Adaptive Output Formats for Efficient LLM-based Code Editing"이다. 줄 번호 기반 일반 diff는 모델이 쓰기 어렵다고 하고, 블록·함수 단위 diff와 diff/전체 코드 선택 학습(AdaEdit)을 제안한다. 검색-치환 형식은 초록에 나오지 않아, 이 논문은 "줄 번호 diff를 피한다"는 근거로만 쓴다. 형식별 실패율 비교는 작업 06에서 한다.
+  - 핵심: 제목은 "To Diff or Not to Diff? Structure-Aware and Adaptive Output Formats for Efficient LLM-based Code Editing"이다. 줄 번호 기반 일반 diff는 모델이 쓰기 어렵다고 하고, 블록·함수 단위 diff와 diff/전체 코드 선택 학습(AdaEdit)을 제안한다. 검색-치환 형식은 초록에 나오지 않아, 이 논문은 "줄 번호 diff를 피한다"는 근거로만 쓴다. 형식별 실패율 비교는 작업 07(실사용 데이터 수집)에서 한다.
   - 적용 위치: 편집 도구는 줄 번호 없이 정확한 문자열을 찾아 바꿈. 시스템 프롬프트가 이 방식을 안내.
 - 적용 위치: 03-3 읽기 상한. 상한을 "페이지당 줄 수·용량" 두 축으로 두고, 초과분은 `offset`·`limit` 구간 읽기로 넘기고, 잘린 안내를 결과에 붙인다.
 - 채택: OpenCode형 "페이지당 줄 수·용량" + `offset`·`limit` + 잘림 안내.
@@ -244,7 +244,7 @@
   - 링크: [Interactive mode](https://code.claude.com/docs/en/interactive-mode)
   - 핵심: timeout에 닿은 명령은 종료하지 않고 자동으로 백그라운드로 옮긴다. `run_in_background`는 task id를 즉시 돌려주고, 출력은 파일에 기록하고 Read로 읽는다. 종료 코드는 다음 요청에서 알린다. 프로그램 종료 시 백그라운드 작업을 정리하고, setsid로 빠진 자식도 함께 끝난다. `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`로 끄는 토글을 두고, 시간 무제한은 대화형 세션에서다.
   - 적용: 만료 시 종료 대신 백그라운드로 옮기는 결, 프로그램 종료 시 정리, 출력을 파일에 두지 않고 wake 결과로만 넘기는 결을 03-9 설계에 반영한다.
-  - 미적용: 토글로 끄는 설정(결정 23의 "03에서 항상 켜짐"과 맞지 않음), 5GB 출력 상한과 메모리 압박 정지(저사양 PC 기준, 06 후보).
+  - 미적용: 토글로 끄는 설정(결정 23의 "03에서 항상 켜짐"과 맞지 않음), 5GB 출력 상한과 메모리 압박 정지(저사양 PC 기준, 07 후보).
 - Prospero `job_timeout` 1800초 대조(`docs/windows.md`·`docs/usage.md` 요약): 03-6의 `run_limit` 600초와 크기가 다르다. 03-9는 값 자체를 바꾸지 않고, 같은 값에서 wake 경로를 더한다.
 - 미적용: Claude Code식 task id 목록·별도 조회 도구(`TaskOutput`·`KillShell`), Prospero식 `jobs`·`job_status`·`cancel_job` 모델 창구. (사람이 제어하는 UI로 04 배치)
 
@@ -492,7 +492,7 @@
 
 - 링크: Prospero 절, opencode allow/ask/deny, 문 유형·자율성 단계, [결정 23](../decisions/D23-execution-reliability-autonomy.md)
 - 비교: (1) 무인 on/off 토글 — 단순하나 체크포인트·허용 범위가 뭉개짐. (2) 체크포인트만 — 사람 간섭 지점은 명확하나 Prospero식 무인 옵션이 없음. (3) 자동화 단계(L1~L3)+단계 안 체크포인트 — 기본은 L1, 이후 L3를 옵션으로 켤 수 있음.
-- 적용 위치: [결정 23](../decisions/D23-execution-reliability-autonomy.md), `docs/plans/03-agent-loop-tools.md`(신뢰성·승인자 주입). L2·L3 설정 UI/키는 06 이후 기획.
+- 적용 위치: [결정 23](../decisions/D23-execution-reliability-autonomy.md), `docs/plans/03-agent-loop-tools.md`(신뢰성·승인자 주입). L2·L3 설정 UI/키는 07 이후 기획.
 - 본 절은 조사 기록이며 규범 정본이 아니다. 적용·금지·단계 정의의 정본은 [결정 23](../decisions/D23-execution-reliability-autonomy.md).
 - 미적용(지금): L2·L3 구현, 기본 무인.
 

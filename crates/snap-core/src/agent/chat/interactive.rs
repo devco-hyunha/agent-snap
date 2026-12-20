@@ -1,9 +1,5 @@
 //! 대화형 루프 연결부 모듈 선언과 재수출. 표시·판정 재료는 `chat`이 정본이고 여기서는 조립만 맡음.
-//! 입력 판정은 `interactive_input`, 응답 중 취급은 `interactive_busy`,
-//! 지표는 `interactive_metrics`·`interactive_turn`,
-//! 지표 타입은 `interactive_types`, 턴 실행은 `interactive_turn_run`,
-//! 턴 끝 표시는 `interactive_turn_end`, 입력 순환은 `interactive_loop_step`,
-//! 시그널 감시는 `interactive_signal`.
+//! 입력 판정·응답 중 취급·지표·턴 실행·턴 끝 표시·입력 순환·시그널 감시는 각 `interactive_*` 파일이 맡음.
 
 #[path = "interactive_busy.rs"]
 mod busy;

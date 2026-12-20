@@ -1,11 +1,5 @@
 //! `execute` 호출 기록 한곳 정본. 엔진 워커가 모아 준 호출을 `[execute][i/total]` 줄로 바꿈.
-//!
-//! 형식은 `[execute][i/total]`이고 요약은 200자로 잘라 남김.
-//! 표시 자리는 요청 기록만. 대화형 화면에는 올리지 않음.
-//!
-//! 엔진 워커가 채운 호출 목록은 워커가 끝나면서 결과와 함께 나옴.
-//! 그 목록을 이 도구가 기록 칸(`Mutex`)에 옮겨 담고, 요청 기록 재료로 `[execute]` 줄을 만듦.
-
+//! 형식은 `[execute][i/total]`이고 요약은 200자로 잘라 남김. 표시 자리는 요청 기록만. 엔진 워커가 채운 호출 목록은 워커가 끝나면서 결과와 함께 나오며, 이 도구가 기록 칸(`Mutex`)에 옮겨 담고 요청 기록 재료로 `[execute]` 줄을 만듦.
 use std::sync::Mutex;
 
 use crate::consts::execute::EXECUTE_CALL_PREFIX;
@@ -17,8 +11,7 @@ use crate::tools::execute::engine::ScriptCall;
 use crate::tools::truncate_outcome;
 
 /// 스크립트 실행 안에서 쌓는 호출 기록. 엔진 워커가 모아 준 목록을 옮겨 담음.
-///
-/// 등록 목록이 도구 안 여러 스레드에 닿을 수 있어 잠금 칸(`Mutex`)으로 받음.
+/// 스크립트 실행 안에서 쌓는 호출 기록. 엔진 워커가 모아 준 목록을 옮겨 담음. 등록 목록이 도구 안 여러 스레드에 닿을 수 있어 잠금 칸(`Mutex`)으로 받음.
 pub struct CallLog {
     /// 순서대로 쌓은 호출 목록.
     calls: Mutex<Vec<ScriptCall>>,

@@ -55,8 +55,7 @@ impl ProjectRulesRead {
     }
 
     /// 요청 기록과 화면 창구에 남기는 AGENTS.md 표시 한 줄.
-    /// 파일 없음·읽기 실패는 그 문구를 담음. 빈 원문은 파일 없음 문구로 나눔.
-    /// 상한을 넘긴 원문은 길이 표시만 담음. 원문만 있을 때는 표시가 없음.
+    /// 파일 없음·읽기 실패는 그 문구를 담고, 빈 원문은 파일 없음 문구로 나눔. 상한 초과 원문은 길이 표시만 담음.
     #[must_use]
     pub fn notice_text(&self) -> Option<String> {
         let Self::Present { text } = self else {

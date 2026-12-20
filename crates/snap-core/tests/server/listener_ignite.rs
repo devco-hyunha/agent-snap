@@ -51,7 +51,7 @@ fn external_without_allow_flag_is_refused() {
     assert_eq!(got, BindError::ExternalNotAllowed);
 }
 
-/// 외부 바인딩인데 토큰 없음: 시작 거부(결정 75).
+/// 외부 바인딩인데 토큰 없음: 시작 거부.
 #[test]
 fn external_without_token_is_refused() {
     let got = start_error(
@@ -64,7 +64,7 @@ fn external_without_token_is_refused() {
     assert_eq!(got, BindError::TokenMissing);
 }
 
-/// 외부 바인딩+토큰: 평문 HTTP로 뜸(프록시 뒤 평문 대기, 결정 76).
+/// 외부 바인딩+토큰: 평문 HTTP로 뜸(프록시 뒤 평문 대기).
 #[test]
 fn external_with_token_ignites_plain_http() {
     let fixture = ignite(
@@ -78,7 +78,7 @@ fn external_with_token_ignites_plain_http() {
     assert!(!fixture.https);
 }
 
-/// 외부 바인딩+TLS 설정: HTTPS로 뜨고 로컬 CA 재료가 캐시에 생김(결정 76).
+/// 외부 바인딩+TLS 설정: HTTPS로 뜨고 로컬 CA 재료가 캐시에 생김.
 #[test]
 fn external_with_tls_ignites_https() {
     let cache = config_dir();

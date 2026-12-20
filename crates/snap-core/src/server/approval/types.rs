@@ -20,7 +20,7 @@ pub struct ApprovalContext {
 /// 승인 라우트 거부 구분. 승인 쪽 상태만 두고 세션 라우트 거부와 섞지 않음.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ApprovalRejection {
-    /// 토큰 인증을 통과하지 못함(결정 75).
+    /// 토큰 인증을 통과하지 못함.
     AuthRejected,
 
     /// 지정한 ID가 대기 목록에 없음.

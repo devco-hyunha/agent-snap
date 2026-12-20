@@ -1,6 +1,5 @@
-//! 계층 창구와 03 최소 읽기 창구의 계승 확인 시험.
-//! 작업 폴더 루트 파일이 계층 합본에서 같은 원문으로 담기고,
-//! 03의 `read_project_rules` 결과가 계층 첫 층과 같은지 확인.
+//! 계층 창구와 최소 읽기 창구의 계승 확인 시험.
+//! 작업 폴더 루트 파일이 계층 합본에서 같은 원문으로 담기고, `read_project_rules` 결과가 계층 첫 층과 같은지 확인.
 
 use snap_core::agent::LayerRead;
 use snap_core::agent::ProjectRulesRead;

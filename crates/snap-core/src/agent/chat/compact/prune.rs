@@ -1,4 +1,4 @@
-//! 1단 압축. 오래된 도구 출력 잘라내기. 모델 호출 없음(결정 71 코어 1).
+//! 1단 압축. 오래된 도구 출력 잘라내기. 모델 호출 없음.
 //! 호출 신원(이름·인자)과 오류 상태, 스필 참조는 보존하고 결과 본문만 자름.
 
 use crate::agent::chat::compact::limits::PruneLimits;
@@ -16,9 +16,7 @@ pub struct PruneResult {
 }
 
 /// 오래된 도구 결과를 잘라냄. 최근 꼬리는 건드리지 않음(모델 호출 없음).
-/// 앞줄 호출 표시(`tool_call_id:` 행)는 잘림 기준에서 빼고 원문 그대로 보존한다.
-/// 잘린 자리에는 잘림 표시 줄을 넣는다(원문에 없으면 새로 추가).
-/// 꼬리 보존은 글자 수가 아니라 최근 꼬리 메시지 수로만 정함(리서치 질문 1 채택 형).
+/// 호출 표시 행은 보존하고, 꼬리 보존은 글자 수가 아니라 최근 꼬리 메시지 수 기준.
 #[must_use]
 pub fn prune_old_tool_outputs(messages: &[RecordedMessage], limits: &PruneLimits) -> PruneResult {
     let tail_start = messages.len().saturating_sub(limits.tail_messages);
@@ -42,8 +40,7 @@ pub fn prune_old_tool_outputs(messages: &[RecordedMessage], limits: &PruneLimits
 }
 
 /// 도구 결과 본문을 앞·뒤 보존 구간으로 줄임. 상한 이하이면 그대로.
-/// 첫 줄(호출 표시 행)은 항상 보존하고 본문부터 자른다.
-/// 잘린 뒤에는 잘림 표시를 한 줄로 덧붙인다.
+/// 첫 줄(호출 표시 행)은 항상 보존하고, 잘린 뒤에는 잘림 표시를 한 줄로 덧붙임.
 fn shorten(content: &str, limits: &PruneLimits) -> String {
     let Some(first_break) = content.find('\n') else {
         return keep_within(content, limits);

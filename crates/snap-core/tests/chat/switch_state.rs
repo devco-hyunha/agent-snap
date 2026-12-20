@@ -1,4 +1,4 @@
-//! 임시 상태 문서 저장·본문 조립 시험. 프로젝트별 단일 파일, 경계 시점 갱신, 실제 상태만 담음(결정 72).
+//! 임시 상태 문서 저장·본문 조립 시험. 프로젝트별 단일 파일, 경계 시점 갱신, 실제 상태만 담음.
 
 use snap_core::agent::chat::compact::types::CompactOutcome;
 use snap_core::agent::chat::state_of;
@@ -23,7 +23,7 @@ fn cleanup(path: &std::path::Path) {
 
 #[test]
 fn state_file_lives_under_snap_folder_as_a_single_file() {
-    // 결정 72: `.snap/` 아래 프로젝트별 단일 파일.
+    // `.snap/` 아래 프로젝트별 단일 파일.
     let dir = temp_dir("path");
     let path = state_file_in(&dir);
 

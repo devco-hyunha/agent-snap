@@ -1,6 +1,5 @@
 //! 2단계 색인 조립. 스캔 행을 경유한 색인 텍스트로 조립해 모델 요청 앞에 주입한다.
-//! 나이 표기는 메모리 계층(`agent/memory/age`) 관례를 재사용하고,
-//! 상한을 넘는분은 싣지 않고 표시만 남김(메모리 색인 상한 관행).
+//! 나이 표기는 메모리 계층 관례를 재사용하고, 상한을 넘는분은 싣지 않고 표시만 남김.
 
 use crate::agent::instruction_index::types::IndexEntry;
 use crate::agent::memory::age::indexed_line_with_age;

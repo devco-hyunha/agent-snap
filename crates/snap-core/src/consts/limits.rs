@@ -69,7 +69,7 @@ pub const ALLOWED_SERVER_KEYS: [&str; 5] = [
     "tls_dir",
 ];
 
-/// 웹 읽기 기본 결과 바이트 상한. 03-3 읽기 한 번의 바이트 상한과 같은 값.
+/// 웹 읽기 기본 결과 바이트 상한. 파일 읽기 한 번의 바이트 상한과 같은 값.
 pub const WEB_MAX_BYTES: usize = READ_MAX_BYTES;
 
 /// 허용 `search` 키. 이 목록 밖은 모르는 키로 거부.
@@ -84,4 +84,37 @@ pub const ALLOWED_AGENT_KEYS: [&str; 4] = [
     "approval_deadline",
     "script_timeout_seconds",
     "wake_interval_seconds",
+];
+
+/// 허용 `monitor` 키. 이 목록 밖은 모르는 키로 거부.
+pub const ALLOWED_MONITOR_KEYS: [&str; 5] = [
+    "enabled",
+    "mode",
+    "correction_max_attempts",
+    "rules",
+    "strategy",
+];
+
+/// 허용 `monitor.rules` 키. 이 목록 밖은 모르는 키로 거부.
+pub const ALLOWED_MONITOR_RULE_KEYS: [&str; 4] = [
+    "language_mix",
+    "language_drift",
+    "repetition",
+    "tool_repeat",
+];
+
+/// 허용 `monitor.strategy` 키. 이 목록 밖은 모르는 키로 거부.
+pub const ALLOWED_MONITOR_STRATEGY_KEYS: [&str; 4] = [
+    "language_mix",
+    "language_drift",
+    "repetition",
+    "tool_repeat",
+];
+
+/// 허용 교정 전략 이름. 이 목록 밖은 모르는 전략으로 거부.
+pub const ALLOWED_STRATEGY_NAMES: [&str; 4] = [
+    "continuation",
+    "regenerate",
+    "sampling",
+    "repetition_critique",
 ];

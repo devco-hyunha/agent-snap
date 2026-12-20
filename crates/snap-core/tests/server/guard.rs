@@ -1,4 +1,4 @@
-//! 세션 라우트 가드 시험. 토큰 인증 거부와 접근 범위 거부(결정 69 계승).
+//! 세션 라우트 가드 시험. 토큰 인증 거부와 접근 범위 거부.
 
 use snap_core::config::SecretString;
 use snap_core::server::session::guard::check_scope;

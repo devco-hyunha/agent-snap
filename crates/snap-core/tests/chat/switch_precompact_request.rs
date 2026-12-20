@@ -1,6 +1,5 @@
-//! 모델 교체 왕복 시험(AC 2). 교체 뒤 미리 압축한 새 창 기준 맥락으로 이어가고 대화 기록이 유지됨 확인.
-//! 모의 서버에 턴마다 요청 본문을 기록시키고, 교체 뒤 요청의 모델과 메시지 기록을 단정.
-//! 요청 전송은 루프 시험과 같은 모의 서버 재료(`HttpTransport`)를 재사용.
+//! 모델 교체 왕복 시험. 교체 뒤 미리 압축한 새 창 기준 맥락으로 이어가고 대화 기록이 유지됨 확인.
+//! 모의 서버에 턴마다 요청 본문을 기록시키고, 교체 뒤 요청의 모델과 메시지 기록을 단정(전송은 루프 시험과 같은 모의 서버 재료 재사용).
 
 use std::path::Path;
 
@@ -145,7 +144,7 @@ async fn next_request_uses_new_model_window_and_history_survives() {
     let old_window = current.context_window();
     send_turn(&transport, current.model_id(), chat_of(&record)).await;
 
-    // 교체: 작은 창 모델로 바꾸면 `context_window`가 새 값으로 갱신됨(결정 20).
+    // 교체: 작은 창 모델로 바꾸면 `context_window`가 새 값으로 갱신됨.
     let config = config();
     current
         .switch_to(&config, "local/small-window-model")

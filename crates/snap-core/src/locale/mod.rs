@@ -22,6 +22,7 @@ pub use ko::mcp;
 pub use ko::memory;
 pub use ko::model_switch;
 pub use ko::models;
+pub use ko::monitor;
 pub use ko::plan_mode;
 pub use ko::run;
 pub use ko::save;

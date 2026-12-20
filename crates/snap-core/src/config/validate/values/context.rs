@@ -1,4 +1,4 @@
-//! `context` 값 검증. 키 2종과 1 이상 정수 확인(결정 79).
+//! `context` 값 검증. 키 2종과 1 이상 정수 확인.
 
 use serde_json::Map;
 use serde_json::Value;

@@ -1,6 +1,5 @@
 //! 루프 왕복 창구. 스트림 수신과 왕복 호출로 흐름을 돌림.
-//! 요청 본문 조립은 `chat_request`. 같은 요청 재시도는 두지 않음.
-//! 종료 결과 조립은 `exit`. 왕복 하나분 조립은 `round`.
+//! 요청 본문 조립은 `chat_request`, 종료 결과 조립은 `exit`, 왕복 하나분은 `round`가 맡음.
 
 use tokio_util::sync::CancellationToken;
 
@@ -22,6 +21,7 @@ use crate::llm::LlmClient;
 use crate::llm::StreamOutcome;
 use crate::llm::StreamReceiver;
 use crate::llm::TransportError;
+use crate::monitor::StepMonitorContext;
 use crate::tools::ToolContext;
 use crate::tools::ToolRegistry;
 
@@ -45,6 +45,12 @@ impl<'a, C: LlmClient> AgentLoop<'a, C> {
             registry,
             context,
         }
+    }
+
+    /// 턴용 감시-교정 상태를 컨텍스트에 심음. 감시가 도는 모드에서만 부름.
+    /// 도구 왕복이 같은 손을 읽어 감지 결과를 재요청·이벤트·상한과 이어 붙임.
+    pub fn arm_monitor(&self, state: StepMonitorContext) {
+        self.context.set_monitor_state(state);
     }
 
     /// 루프를 끝까지 돌림.

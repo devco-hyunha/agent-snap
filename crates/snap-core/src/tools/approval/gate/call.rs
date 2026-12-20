@@ -23,9 +23,7 @@ pub trait ApprovalCall: Send + Sync {
 }
 
 /// 승인 게이트 창구 한 번. 쓰기 판정·표식 소비·동작 단위 조립.
-///
-/// 비동기 승인자가 없으면 기다리지 않고 즉시 `Missing`(승인자 미주입·비대화형 거부).
-/// 비동기 승인자가 있으면 승인 응답·승인 기한·취소를 함께 듣는 비동기 게이트(`wait`)탐.
+/// 비동기 승인자가 없으면 기다리지 않고 즉시 `Missing`(승인자 미주입·비대화형 거부), 있으면 승인 응답·승인 기한·취소를 함께 듣는 비동기 게이트(`wait`)탐.
 pub(crate) async fn approval_call(
     call: &dyn ApprovalCall,
     arguments: &serde_json::Value,

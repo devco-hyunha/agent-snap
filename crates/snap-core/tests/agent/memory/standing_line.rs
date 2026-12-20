@@ -1,4 +1,4 @@
-//! 상시 층 한 줄 시험. 계획에 영향 주는 제약만 한 줄로 붙음 확인(결정 73).
+//! 상시 층 한 줄 시험. 계획에 영향 주는 제약만 한 줄로 붙음 확인.
 
 use snap_core::agent::memory::standing::standing_line;
 

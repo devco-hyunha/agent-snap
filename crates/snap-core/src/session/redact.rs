@@ -1,5 +1,5 @@
 //! 기록 지점 가리기. 저장·로그 기록 전에 도구 출력·대화 텍스트를 가림.
-//! 1차: 알고 있는 키·base_url 재가리기. 2차: 어림 가리기(결정 30 규칙).
+//! 1차: 알고 있는 키·base_url 재가리기. 2차: 어림 가리기.
 
 use crate::config::secret_string::SecretString;
 use crate::locale::config::SECRET_REDACTED;
@@ -25,7 +25,7 @@ impl RecordRedactor {
         }
     }
 
-    /// 저장·로그에 남길 텍스트로 가림. 재가리기 후 어림 가리를 지난다.
+    /// 저장·로그에 남길 텍스트로 가림. 재가리기 후 어림 가리 거침.
     pub fn redact(&self, text: &str) -> String {
         let known = self.redact_known(text);
         redact_text(&known)
@@ -40,7 +40,7 @@ impl RecordRedactor {
 }
 
 /// 2차: 어림 가리기. 글자·접두 표식 기준에 걸리는 덩어리를 가렸음 표시로 바꿈.
-/// 로그 기록도 이 창구를 지난다.
+/// 로그 기록도 이 창구를 거침.
 pub fn redact_text(text: &str) -> String {
     if !has_secret_fragment(text) {
         return text.to_owned();

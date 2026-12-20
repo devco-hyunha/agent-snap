@@ -1,6 +1,5 @@
 //! 나이 표기. 파일 수정 시각을 초 단위로 받아 행에 붙이는 나이 표시를 만듦.
-//! 나이 계산(경과 초)과 행 조립만 맡고 파일 읽기는 하지 않음.
-//! 문구 조각은 전부 locale 키(`{}` 슬롯)에 있고 이 파일은 숫자만 채움.
+//! 나이 계산과 행 조립만 맡고 문구 조각은 전부 locale 키에 있어 숫자만 채움.
 
 use crate::locale::memory::MEMORY_LINE_AGE;
 use crate::locale::memory::MEMORY_STANDING_AGE;

@@ -2,7 +2,7 @@
 /// snap 설정 폴더 이름.
 pub const CONFIG_DIR_NAME: &str = "snap";
 
-/// 설정 폴더 위치를 정하는 환경 변수 이름. 결정 70.
+/// 설정 폴더 위치를 정하는 환경 변수 이름.
 pub const CONFIG_DIR_ENV_KEY: &str = "SNAP_CONFIG_DIR";
 
 /// 유닉스 설정 기본 폴더 환경 변수 이름.

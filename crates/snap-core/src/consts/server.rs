@@ -1,6 +1,6 @@
 //! 서버 설정 상수. 수신 주소·포트·외부 바인딩 켜기 기본값과 로컬 루프백 주소 목록.
 
-/// 서버 수신 기본 주소. 로컬 루프백(결정 2).
+/// 서버 수신 기본 주소. 로컬 루프백.
 pub const DEFAULT_SERVER_BIND_ADDRESS: &str = "127.0.0.1";
 
 /// 서버 기본 포트.
@@ -9,10 +9,10 @@ pub const DEFAULT_SERVER_PORT: u16 = 8737;
 /// 서버 기본 외부 바인딩 여부. 기본은 꺼짐.
 pub const DEFAULT_SERVER_ALLOW_EXTERNAL: bool = false;
 
-/// 서버 기본 토큰 회전 여부. 기본은 고정 토큰(결정 75).
+/// 서버 기본 토큰 회전 여부. 기본은 고정 토큰.
 pub const DEFAULT_SERVER_ROTATE_TOKEN: bool = false;
 
-/// 로컬 루프백 주소 목록. 이 목록 안 주소는 루프백 인증 정책을 따름(결정 76).
+/// 로컬 루프백 주소 목록. 이 목록 안 주소는 루프백 인증 정책을 따름.
 pub const LOOPBACK_ADDRESSES: [std::net::IpAddr; 2] = [
     std::net::IpAddr::V4(std::net::Ipv4Addr::LOCALHOST),
     std::net::IpAddr::V6(std::net::Ipv6Addr::LOCALHOST),
@@ -21,7 +21,7 @@ pub const LOOPBACK_ADDRESSES: [std::net::IpAddr; 2] = [
 /// 세션 라우트 거부 상태: 토큰 인증 거부.
 pub const SESSION_AUTH_STATUS: u16 = 401;
 
-/// 세션 라우트 거부 상태: 접근 범위 밖 세션(결정 69 계승).
+/// 세션 라우트 거부 상태: 접근 범위 밖 세션.
 pub const SESSION_SCOPE_STATUS: u16 = 403;
 
 /// 세션 라우트 거부 상태: 지정한 ID가 세션 목록에 없음.

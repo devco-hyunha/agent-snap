@@ -1,6 +1,5 @@
 //! 청크 JSON 해석. `serde_json`으로 payload를 읽고 델타 필드를 뽑음.
-//! JSONC 파서(`jsonc.rs`)가 아니라 표준 JSON 파서 사용. SSE payload는 주석 없는 JSON.
-//! 최상위 `usage` 추출은 `usage`가 담당.
+//! JSONC 파서가 아니라 표준 JSON 파서를 씀(SSE payload는 주석 없는 JSON).
 
 use std::collections::BTreeMap;
 

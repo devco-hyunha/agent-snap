@@ -1,4 +1,4 @@
-//! 요약 압축 반복 제어 시험. 고정 상한 3회와 초과 뒤 백오프 확인(결정 71).
+//! 요약 압축 반복 제어 시험. 고정 상한 3회와 초과 뒤 백오프 확인.
 
 use snap_core::agent::chat::compact::attempts::AttemptState;
 use snap_core::consts::compact::COMPACT_MAX_ATTEMPTS;

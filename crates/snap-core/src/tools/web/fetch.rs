@@ -1,5 +1,5 @@
 //! 웹 본문 가져오기. 주소를 열어 바이트와 콘텐츠 타입을 받음.
-//! 시간 상한은 OpenCode `webfetch` 관례(120초)를 채택.
+//! 시간 상한은 OpenCode `webfetch` 관례(120초)를 따른 것.
 
 use std::time::Duration;
 
@@ -57,7 +57,7 @@ fn content_type_of(response: &Response) -> Option<String> {
 }
 
 /// 본문 조각을 유휴 한도와 취소 신호와 함께 읽고 상한 바이트까지만 모음.
-/// 바이트 상한은 03-3 값(`WEB_MAX_BYTES`)을 그대로 씀.
+/// 바이트 상한은 `WEB_MAX_BYTES` 값을 그대로 씀.
 async fn read_capped(
     response: &mut Response,
     cancel: &CancellationToken,

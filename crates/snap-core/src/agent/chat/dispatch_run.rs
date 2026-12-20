@@ -1,12 +1,11 @@
 //! 커맨드 실행 동작 조립. 해석된 커맨드를 기존 실행 창구에 이어 붙임.
-//! 실행 본문 재구현 없음: 모델 교체는 `switch`, 목록은 `models`·`address`,
-//! 압축 재료 조립은 `compact_material`, 창 한도·임계 계산은 `threshold`가 맡음.
+//! 실행 본문 재구현 없음. 모델 교체·목록·압축 재료·창 한도 계산은 각 정본 모듈이 맡음.
 
 use std::path::Path;
 
 use crate::agent::chat::command::CommandKind;
 use crate::agent::chat::command::SlashCommand;
-use crate::agent::chat::compact_material::compact_notices_of;
+use crate::agent::chat::compact::material::compact_notices_of;
 use crate::agent::chat::discovery::discover_all;
 use crate::agent::chat::listing_of;
 use crate::config::SecretString;
@@ -68,7 +67,7 @@ pub async fn run_command(
             Ok(result) => RunOutcome::SessionSwitched(result.session_id),
             Err(_) => RunOutcome::Failed(RunFailure::SessionAddress),
         },
-        // `/compact` 실행 연결(04-4 T2). 압축 파이프라인·재주입·가리기는 `compact_connect`가 맡음.
+        // `/compact` 실행 연결. 압축 파이프라인·재주입·가리기는 `compact`의 `connect`·`material`이 맡음.
         // 대화형 루프가 없어 실행 재료는 인자로 받는다.
         CommandKind::Compact => RunOutcome::Compacted(compact_notices_of(
             command,

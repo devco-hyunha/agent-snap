@@ -1,12 +1,14 @@
 //! 도구 실행 컨텍스트 필드 정의.
 
 use std::path::Path;
+use std::sync::OnceLock;
 use std::sync::atomic::AtomicBool;
 use std::sync::atomic::AtomicU8;
 
 use tokio_util::sync::CancellationToken;
 
 use crate::config::types::Config;
+use crate::monitor::StepMonitorContext;
 use crate::tools::approval::Approver;
 use crate::tools::approval::AsyncApprover;
 use crate::tools::ask_user::QuestionList;
@@ -57,4 +59,8 @@ pub struct ToolContext<'a> {
 
     /// 체크포인트 커밋 목록. 파일 변화 전에 이전 상태를 기록하는 한곳 정본.
     pub(crate) checkpoints: &'a CheckpointStore,
+
+    /// 감시-교정 상태. 턴마다 한 번 만들어 담고, 도구 왕복은 이 칸을 읽음.
+    /// 감시가 도는 모드에서 감지 결과를 재요청·이벤트·상한과 이어 붙이는 데 씀. 빈 자리면 감시 조합만 사용.
+    pub(crate) monitor_state: OnceLock<StepMonitorContext>,
 }

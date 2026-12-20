@@ -19,7 +19,7 @@ use snap_core::locale::model_switch::SWITCH_WINDOW_FITS;
 /// 1단 상한(본문 256+128자, 잘림 표시 17자)과 어림 나누기 4 기준으로 정한 값.
 const MID_WINDOW: u64 = 100;
 
-/// 기본 창 크기(결정 20).
+/// 기본 창 크기.
 const DEFAULT_WINDOW: u64 = 65_536;
 
 /// 템플릿 형식의 요약 응답.
@@ -158,7 +158,7 @@ fn compaction_failure_is_reported_and_switch_continues() {
 
 #[test]
 fn state_of_carries_model_window_and_compaction_result() {
-    // 상태 문서 값은 실제 상태만 담음(결정 72: 파일과 실제가 다르면 실제 우선).
+    // 상태 문서 값은 실제 상태만 담음.
     let mut state = AttemptState::new();
     let mut registry = ConstraintRegistry::new();
     let messages = vec![

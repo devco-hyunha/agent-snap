@@ -54,6 +54,7 @@ pub fn config() -> Config {
         search: None,
         server: ServerSettings::default(),
         context: ContextSettings::default(),
+        monitor: snap_core::config::MonitorSettings::default(),
     }
 }
 

@@ -54,7 +54,7 @@ fn accepts_the_range_boundaries() {
 
 #[test]
 fn a_percent_over_the_cap_is_not_rejected() {
-    // 결정 79: 상한 초과 거부 대신 클램프. 여기서는 거부되지 않음을 확인.
+    // 상한 초과 거부 대신 클램프. 여기서는 거부되지 않음을 확인.
     let text = r#"{ "context": { "compact_percent": 900 } }"#;
 
     let config = crate::material::parse(text).expect("over the cap is clamped, not rejected");

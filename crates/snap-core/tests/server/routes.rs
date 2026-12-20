@@ -70,7 +70,7 @@ fn continue_route_of_missing_session_is_not_found() {
 
     let outcome = continue_route(&context, Some("Bearer test-route-token"), "no-such", &body);
 
-    // 이어 가기도 지목과 같은 접근 범위 규칙(결정 69): 목록에 없는 ID는 거부.
+    // 이어 가기도 지목과 같은 접근 범위 규칙: 목록에 없는 ID는 거부.
     assert_eq!(outcome.status, 404);
     assert_eq!(outcome.rejection, Some(Rejection::NotFound));
     assert!(outcome.body.is_none());

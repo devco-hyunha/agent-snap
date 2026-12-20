@@ -12,7 +12,7 @@ use super::materials::{config, conversation};
 #[allow(clippy::expect_used)]
 #[test]
 fn compaction_starts_at_the_threshold_not_at_the_window() {
-    // 결정 79 확인: 창(1000)의 절반(500토큰)에서 이미 압축 대상.
+    // 확인: 창(1000)의 절반(500토큰)에서 이미 압축 대상.
     let config = config();
     let messages = conversation(520 * 4);
 

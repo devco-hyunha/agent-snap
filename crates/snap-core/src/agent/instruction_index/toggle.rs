@@ -1,5 +1,5 @@
-//! 2층 토글. 파일(설정) 층이 기본값이고 세션 층이 강제한다.
-//! 토글 결과에 출처(어느 층에서 왔는지)를 함께 남긴다(리서치 04-2 질문 4, tars 관행).
+//! 2층 토글. 파일(설정) 층이 기본값이고 세션 층이 강제.
+//! 토글 결과에 출처(어느 층에서 왔는지)를 함께 남김.
 
 use crate::consts::instruction_index::toggle::TOGGLE_FILE_DEFAULT;
 use crate::consts::instruction_index::toggle::TOGGLE_SOURCE_FILE;

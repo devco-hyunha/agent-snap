@@ -25,11 +25,8 @@ pub(crate) fn spawn_command(command: &str, working_dir: &Path) -> Result<Spawned
     Ok(Spawned::new(child, group))
 }
 
-/// 백그라운드로 살려 두는 자식 스폰. 부모 종료 시 감시 시그널이 자식을 함께 끝냄.
-///
-/// 감시 스레드 하나가 자식 수명을 맡고, 자식이 끝날 때까지 살아 있음.
-/// 자식은 감시 스레드가 소유권으로 가져가므로 이 묶음에는 트리에 필요한 식별만 남김.
-/// 「만료 뒤에 새로 시작하는 실행」 전용 경로. 지금은 호출부가 없음.
+/// 백그라운드로 살려 두는 자식 스폰(「만료 뒤에 새로 시작하는 실행」 전용 경로).
+/// 부모 종료 시 감시 시그널이 자식을 함께 끝냄. 감시 스레드 하나가 자식 수명을 맡고, 자식은 감시 스레드가 소유권으로 가져가므로 이 묶음에는 트리에 필요한 식별만 남김.
 #[allow(dead_code)]
 pub(crate) fn spawn_background(command: &str, working_dir: &Path) -> Result<Spawned, SpawnError> {
     let mut process = shell_command(command, working_dir);

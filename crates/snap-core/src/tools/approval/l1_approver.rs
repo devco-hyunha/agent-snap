@@ -9,8 +9,7 @@ use crate::tools::approval::rule_type::RuleRow;
 use crate::tools::approval::rule_type::RuleVerdict;
 
 /// 규칙 테이블을 얹은 L1 승인자.
-/// 판정: `deny`는 안 물어보고 거부, `ask`는 안는 승인자에게 확인 요청, `allow`는 승인 처리.
-/// 어디에도 안 걸리면 확인(`ask`)으로 둠(기본 동작은 확인).
+/// 판정: `deny`는 안 물어보고 거부, `ask`는 승인자에게 확인 요청, `allow`는 승인 처리. 어디에도 안 걸리면 확인(`ask`)으로 둠.
 pub struct RuleApprover<'a> {
     /// 규칙 테이블. 저장 시점의 행 목록을 그대로 받음.
     rules: &'a [RuleRow],

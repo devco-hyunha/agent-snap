@@ -1,4 +1,4 @@
-﻿# 04-4 슬래시 커맨드·상태 라인 작업 계획
+# 04-4 슬래시 커맨드·상태 라인 작업 계획
 
 - 상태: 점검 항목 표·작업계획 표·작업 파일 표·tasks 단계 채움. 승인 완료(2026-12-13, 브랜치 `feature/session-commands`). T1 완료(독립 리뷰 PASS). T2 완료(리뷰 지적 4건·재리뷰 지적 2건 보정 후 PASS). T3 완료(독립 리뷰 PASS). T4 완료(독립 리뷰 PASS). T5 완료(독립 리뷰 PASS, 코드 변경 0건). T6 완료(구조 점검 표 산출물, 위반 6건 분리 보정 후 해소). 커밋 직전 검증 완료(게이트 4종·WSL 게이트 3종, 커밋 허락 2026-12-14). 완료(2026-12-14): CI 게이트 2종(ubuntu·windows) 통과, PR #39로 `feature/session` 병합.
 - 하네스 전달: T-파일 `읽을 파일`에 `harness/HARNESS.md`, `AGENTS.md`, `harness/PROJECT_RULES.md`, dev-principles 색인(`.claude/skills/dev-principles/SKILL.md`)을 넣는다.

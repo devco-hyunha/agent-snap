@@ -1,8 +1,9 @@
-﻿//! 도구 실행 컨텍스트 생성자 조합.
+//! 도구 실행 컨텍스트 생성자 조합.
 //! 주입 값 조합마다 생성자를 따로 둠.
 
 use std::path::Path;
 use std::sync::LazyLock;
+use std::sync::OnceLock;
 use std::sync::atomic::AtomicBool;
 use std::sync::atomic::AtomicU8;
 
@@ -56,6 +57,7 @@ impl<'a> ToolContext<'a> {
             plan_mode: AtomicU8::new(plan_mode_code(PlanMode::Off)),
             questions: &DEFAULT_QUESTIONS,
             checkpoints: &DEFAULT_CHECKPOINTS,
+            monitor_state: OnceLock::new(),
         }
     }
 
@@ -83,6 +85,7 @@ impl<'a> ToolContext<'a> {
             plan_mode: AtomicU8::new(plan_mode_code(PlanMode::Off)),
             questions: &DEFAULT_QUESTIONS,
             checkpoints: &DEFAULT_CHECKPOINTS,
+            monitor_state: OnceLock::new(),
         }
     }
 
@@ -110,6 +113,7 @@ impl<'a> ToolContext<'a> {
             plan_mode: AtomicU8::new(plan_mode_code(PlanMode::Off)),
             questions: &DEFAULT_QUESTIONS,
             checkpoints: &DEFAULT_CHECKPOINTS,
+            monitor_state: OnceLock::new(),
         }
     }
 
@@ -138,6 +142,7 @@ impl<'a> ToolContext<'a> {
             plan_mode: AtomicU8::new(plan_mode_code(PlanMode::Off)),
             questions,
             checkpoints: &DEFAULT_CHECKPOINTS,
+            monitor_state: OnceLock::new(),
         }
     }
 
@@ -166,6 +171,7 @@ impl<'a> ToolContext<'a> {
             plan_mode: AtomicU8::new(plan_mode_code(PlanMode::Off)),
             questions: &DEFAULT_QUESTIONS,
             checkpoints,
+            monitor_state: OnceLock::new(),
         }
     }
 
@@ -195,6 +201,7 @@ impl<'a> ToolContext<'a> {
             plan_mode: AtomicU8::new(plan_mode_code(PlanMode::Off)),
             questions: &DEFAULT_QUESTIONS,
             checkpoints,
+            monitor_state: OnceLock::new(),
         }
     }
 
@@ -224,6 +231,7 @@ impl<'a> ToolContext<'a> {
             plan_mode: AtomicU8::new(plan_mode_code(PlanMode::Off)),
             questions,
             checkpoints: &DEFAULT_CHECKPOINTS,
+            monitor_state: OnceLock::new(),
         }
     }
 }

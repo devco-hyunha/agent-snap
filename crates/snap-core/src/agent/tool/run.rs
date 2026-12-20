@@ -21,8 +21,7 @@ use crate::tools::reason_of;
 use crate::tools::support::question::ask_user_call_arguments;
 
 /// 도구 호출 하나를 실행하고 모델에 돌려줄 본문으로 변환.
-/// 미등록·복구 실패·계획 모드 거부·승인 거부는 짧은 오류 한 줄.
-/// 확인(`Rejected`) 거부는 질문 문구를 함께 밝히고 다음 턴에 이어서 물음.
+/// 미등록·복구 실패·계획 모드 거부·승인 거부는 짧은 오류 한 줄. 확인 거부는 질문 문구를 함께 밝힘.
 pub async fn run_call(
     call: &RecordedToolCall,
     registry: &ToolRegistry,

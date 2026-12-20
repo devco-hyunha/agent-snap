@@ -106,7 +106,7 @@ fn stream_route_of_other_project_session_is_not_found() {
     append_turn(other.dir(), "sess-x", &turn(1, "질문", "답변")).expect("append succeeds");
     let current = workspace();
 
-    // 다른 프로젝트 세션 ID는 여기에서 지목할 수 없다(결정 69 계승).
+    // 다른 프로젝트 세션 ID는 여기에서 지목할 수 없다.
     let outcome = stream_route(
         &context(),
         Some("Bearer stream-route-token"),

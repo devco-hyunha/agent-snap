@@ -1,6 +1,5 @@
 //! 승인자 서버 구현체. 도구 확인 요청을 대기 목록에 올리고 결정·거부·만료를 받음.
-//! 승인 판정·규칙 테이블은 복사하지 않고 03 `tools/approval/` 정본(`Approval`·`AsyncApprover`)만 씀.
-//! 만료=거부는 결정 23을 그대로 계승한다(새 만료 상태 없음).
+//! 승인 판정·규칙 테이블은 복사하지 않고 코어 `tools/approval/` 정본만 씀(만료=거부는 계승).
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -42,7 +41,7 @@ impl AsyncApprover for ServerApprover {
         let deadline = self.deadline;
         Box::pin(async move {
             let Ok(key) = board.try_register(&action.description, deadline) else {
-                // 한도 초과: 승인자를 못 물림. 결정 23 대로 거부로 받음.
+                // 한도 초과: 승인자를 못 물림. 거부로 받음.
                 return Approval::Missing;
             };
             wait_decision(&board, &key, deadline).await
@@ -51,12 +50,12 @@ impl AsyncApprover for ServerApprover {
 }
 
 /// 결정·만료 대기. 결정이 확정될 때까지 열쇠를 주기로 확인하고,
-/// 만료 시각이 지나면 결정 23대로 거부로 끝냄.
+/// 만료 시각이 지나면 거부로 끝냄.
 async fn wait_decision(board: &ApprovalBoard, key: &str, deadline: Duration) -> Approval {
     let until = Instant::now() + deadline;
     loop {
         if Instant::now() >= until {
-            // 만료=거부(결정 23 계승). 새 만료 상태를 쓰지 않음. 이미 결정된 건이면 무시.
+            // 만료=거부. 새 만료 상태를 쓰지 않음. 이미 결정된 건이면 무시.
             let _ = board.decide(key, Approval::Rejected);
             return Approval::Rejected;
         }

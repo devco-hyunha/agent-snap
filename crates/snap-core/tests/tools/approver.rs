@@ -1,4 +1,4 @@
-﻿//! 승인자 시험. 가짜 승인자로 승인·거부·만료 왕복 확인.
+//! 승인자 시험. 가짜 승인자로 승인·거부·만료 왕복 확인.
 
 use snap_core::tools::Approval;
 use snap_core::tools::Approver;

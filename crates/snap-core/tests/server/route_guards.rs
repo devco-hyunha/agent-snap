@@ -78,7 +78,7 @@ fn session_route_with_other_project_is_not_found() {
         token: SecretString::new(TOKEN.to_owned()),
     };
 
-    // 세션 있는 다른 프로젝트의 ID를 현재 폴더에서 지목하면 목록에 없어 거부(결정 69 계승).
+    // 세션 있는 다른 프로젝트의 ID를 현재 폴더에서 지목하면 목록에 없어 거부.
     let outcome = session_route(
         &context,
         Some("Bearer route-guard-token"),

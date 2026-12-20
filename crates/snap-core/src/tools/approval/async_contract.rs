@@ -12,10 +12,7 @@ use crate::tools::approval::result::Approval;
 pub type ApprovalFuture<'a> = Pin<Box<dyn Future<Output = Approval> + Send + 'a>>;
 
 /// 비동기 승인자 계약. L1 기본 구현은 `run_command`마다 확인을 부름.
-///
-/// 승인자 미주입은 `ToolContext`에 이 트레이트가 없을 때이고, 게이트는 기다리지 않고 `Missing`을 냄.
-///
-/// `Send + Sync` 초계: `execute` 브리지의 워커 스레드가 컨텍스트째로 승인자를 쓰기 위해 필요함.
+/// 승인자 미주입은 `ToolContext`에 이 트레이트가 없을 때로, 게이트는 `Missing`을 냄. `Send + Sync` 초계는 `execute` 브리지 워커 스레드 사용에 필요함.
 pub trait AsyncApprover: Send + Sync {
     /// 동작 단위 확인을 받고 승인 응답 future를 만듦.
     fn request(&self, action: ApprovalAction) -> ApprovalFuture<'_>;
