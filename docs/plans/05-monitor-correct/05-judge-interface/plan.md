@@ -1,6 +1,6 @@
 # 05-5 판정 모델 수용용 인터페이스 문서화: 상세 기획
 
-- 상태: 계획
+- 상태: 구현 완료 (독립 리뷰·구조 점검 반영까지 완료. 2026-12-20)
 - 상위 문서: [../../05-monitor-correct.md](../../05-monitor-correct.md)
 - 선행: 05-1 `Monitor` 트레이트, 05-4 프로덕션 배선
 - 브랜치: `feature/monitor-judge-doc`(착수 시 이 브랜치에서 진행)
@@ -40,6 +40,8 @@
 | 05-1 잔여 | 인터페이스 문서 주석 자리 | 05-1이 넘긴 자리를 이 세부가 채운다 | 확인 (2026-12-15) | 해당 없음 |
 | 08·09 계획 | 판정 모델 후보·통합 | 다단계 구조가 트레이트에 반영되어야 함 | 확인 (2026-12-15) | 해당 없음 |
 | `.agents/skills/plan-harness/SKILL.md` "상세 plan과 구조 점검" 절 | 계획의 마지막 작업은 순번과 별개로 T-FIN 또는 T-END로 표기한다 | 이 문서의 구조 점검 표기 T2를 T-FIN으로 바꾼다 | 확인 (2026-12-15 사용자 지적) | 해당 없음 |
+| 지금 코드(2026-12-20 재확인) | 등록 경로: `task.rs` `MonitorWire::spawn`, `composite.rs` `CompositeMonitor::push`, `correction/wiring.rs` `CorrectionWiring::new`, `crates/snap-cli` `chat_turn`·`chat_monitor` 경로의 조립부 | 등록 경로를 코드로 확인한 사실만 주석에 씀 | 확인 (2026-12-20) | 해당 없음 |
+| T-FIN(04 구조 점검, 2026-12-18) | 지적 7건(04 `tasks.md` `## 잔여` 이관) | 지적 7건을 이 세부 `tasks.md` `## 잔여` 절로 이관 | 확인 (2026-12-20 위임) | 해당 없음 |
 
 ## 리스크
 
@@ -59,6 +61,9 @@
 | `crates/snap-core/src/monitor/trait.rs` | 판정 모델 수용 주석 보강 |
 | `crates/snap-core/src/monitor/mod.rs` | 확장 지점 선언 정리 |
 | `docs/plans/09-judge-integration.md` | 인계 절에 수용 지점 포인터 반영 |
+| `docs/RESEARCH.md` | 다단계 구조 조사 행 추가 |
+| `docs/tasks/05/05-judge-interface/T1-judge-interface.md` | 라운드 보고 산출물 |
+| `docs/tasks/05/05-judge-interface/T-FIN-structure-check.md` | 구조 점검 표 산출물 |
 
 ## DoD
 

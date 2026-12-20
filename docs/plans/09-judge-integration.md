@@ -6,7 +6,7 @@
 
 ## 근거(선행 계획 잔여)
 - 07 `tasks.md`의 dev/test 라벨 집약, 08 `tasks.md`의 승인 목록 잔여를 포인터로 따라간다. 07·08 잔여 PASS 뒤에 착수한다.
-- 05 산출물 계승: `Monitor` 트레이트에 판정 모델 구현을 얹는다. 02가 넘긴 요청 단위 시각·사용량을 판정 지연·지표로 쓴다.
+- 05 산출물 계승: `Monitor` 트레이트에 판정 모델 구현을 얹는다. 수용 지점 상세는 `crates/snap-core/src/monitor/trait.rs`(`Monitor` 문서 주석과 `on_chunk`·`on_step` 메서드 주석). 들어올 자리는 `crates/snap-core/src/monitor/mod.rs`의 `mod` 선언·재수출 한 줄. 등록 경로는 `task.rs` `MonitorWire::spawn`(감시 태스크), `composite.rs` `CompositeMonitor::push`(감시 조합 합성), `correction/wiring.rs` `CorrectionWiring::new`(프로덕션 배선, 프로덕션 조립은 `crates/snap-cli` `chat_turn` 훅 경로). 다단계 구조(규칙 → 소형 CPU 모델 → 필요할 때만 큰 판정, arXiv 2512.19011)는 `Monitor` 트레이트가 구현체 내부 단계로 받음. 02가 넘긴 요청 단위 시각·사용량을 판정 지연·지표로 쓴다.
 - 07이 넘긴 dev 세션 출력을 평가 재료로 쓰고, test 분할은 이 계획이 읽지 않는다.
 
 ## 목적
