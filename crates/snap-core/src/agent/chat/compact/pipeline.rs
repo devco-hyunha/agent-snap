@@ -1,6 +1,5 @@
 //! 2단 압축 조립. 1단 잘라내기 → 모자라면 요약 → 제약 재부착 → 지시 재주입 순서.
-//! 요약 생성(모델 호출)은 주입한 클로저가 맡고, 여기서는 단계 순서와 판정만 맡음.
-//! 원본은 세션 jsonl에 보존되고 여기서는 전송 맥락만 바꿈(결정 71 코어 3).
+//! 요약 생성은 주입 클로저가 맡고, 원본은 세션 jsonl에 보존.
 
 use crate::agent::chat::compact::attempts::AttemptState;
 use crate::agent::chat::compact::constraints::ConstraintRegistry;
@@ -18,7 +17,7 @@ use crate::session::redact_text;
 /// 2단 압축 파이프라인 결과. 성공 결과나 실패 형태.
 pub type PipelineResult = Result<CompactOutcome, CompactFailure>;
 
-/// 2단 압축을 돌림. 1단 잘라내기로 시작하고, 그래도 창 한도를 넘으면 요약 2단을 탄다.
+/// 2단 압축 실행. 1단 잘라내기 후에도 창 한도를 넘으면 요약 2단 사용.
 /// `summarize`는 압축 대상 대화만 받아 요약 응답을 돌려주는 주입 클로저(모델 호출은 호출부가 결정).
 #[allow(clippy::too_many_arguments)]
 pub fn compact_pipeline(
@@ -34,9 +33,8 @@ pub fn compact_pipeline(
         return Err(CompactFailure::NothingToDo);
     }
     registry.collect_from(messages, &COMPACT_CONSTRAINT_MARKERS);
-    // 전송 맥락 사본만 만든다. 원본 기록은 건드리지 않고 여기서는 목록과 순서만 유지.
-    // 주의: 세션 저장(`append_turn`)은 지금 가리기를 타지 않으므로, 이 전제 위에 선 결론은 아니다.
-    // 저장 경로 가리기는 04-3 서버 연동 시 이 지점에 붙인다(`tasks.md` 잔여 절 정본).
+    // 전송 맥락 사본만 생성. 원본 기록은 건드리지 않고 여기서는 목록과 순서만 유지.
+    // 세션 저장(`append_turn`)은 아직 가리기를 타지 않음 — 서버 연동 시 이 지점에 붙일 것.
     let hidden: Vec<RecordedMessage> = messages
         .iter()
         .map(|message| RecordedMessage::new(message.role, &message.content, &message.tool_calls))
@@ -61,7 +59,7 @@ pub fn compact_pipeline(
     if validate_summary(&summary).is_err() {
         return Err(CompactFailure::SummaryInvalid);
     }
-    // 압축 전송본은 결정 30 가리기를 지난다. 요약 본문에 비밀 조각이 있으면 가린 뒤 판정.
+    // 압축 전송본 가리기. 요약 본문에 비밀 조각이 있으면 가린 뒤 판정.
     let summary = redact_text(&summary);
     if fits_window(&summarized_message(&summary), context_window) {
         return Ok(CompactOutcome {

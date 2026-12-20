@@ -1,4 +1,4 @@
-//! 어림 가리기 시험. 결정 30 규칙(글자 16 이상+혼입, 접두 표식)으로 평문 잔여 없음 확인(AC 6 2차).
+//! 어림 가리기 시험. 규칙(글자 16 이상+혼입, 접두 표식)으로 평문 잔여 없음 확인.
 
 use snap_core::locale::config::SECRET_REDACTED;
 use snap_core::session::append_log_line;

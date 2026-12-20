@@ -1,6 +1,5 @@
 //! `snap.jsonc`의 `endpoints`에 엔드포인트를 추가·수정함.
 //! 저장 검증은 `save_config`, 항목 선택은 `select`. 키 칸은 만들지 않음.
-//! 이름 변경·삭제의 자격 연동 준비는 `linked`.
 
 mod linked;
 

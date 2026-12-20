@@ -1,4 +1,4 @@
-//! 04 지표 연결 확인. 이벤트가 04 세션 파일과 같은 자리에 남고 턴 지표 계산과 함께 읽히는지 본다.
+//! 세션 지표 연결 확인. 이벤트가 세션 파일과 같은 자리에 남고 턴 지표 계산과 함께 읽힘을 확인.
 
 use snap_core::monitor::CorrectionMode;
 use snap_core::monitor::CorrectionOutcome;
@@ -11,7 +11,7 @@ use snap_core::session::session_file_in;
 
 use crate::materials::drift_hit;
 
-/// 이벤트가 04 세션 파일 경로에 그대로 덧붙는지 확인. 같은 파일을 두고 지표를 읽는다.
+/// 이벤트가 세션 파일 경로에 그대로 덧붙는지 확인. 같은 파일을 두고 지표를 읽음.
 #[test]
 fn events_land_on_the_same_path_the_metrics_read() {
     let workspace = tempfile::tempdir().expect("test makes temp dir");
@@ -42,8 +42,8 @@ fn events_land_on_the_same_path_the_metrics_read() {
     );
 }
 
-/// 이벤트 줄이 세션 파일에 있어도 04 턴 지표 계산을 방해하지 않는지 확인.
-/// 이어 가기는 턴 형식이 아닌 줄을 건너뛰고 이유를 밝힘(04 관행).
+/// 이벤트 줄이 세션 파일에 있어도 턴 지표 계산을 방해하지 않는지 확인.
+/// 이어 가기는 턴 형식이 아닌 줄을 건너뛰고 이유를 밝힘.
 #[test]
 fn turn_metrics_still_work_with_event_lines_present() {
     let workspace = tempfile::tempdir().expect("test makes temp dir");
@@ -54,7 +54,7 @@ fn turn_metrics_still_work_with_event_lines_present() {
         &crate::workspace::turn(1, "질문", "답변"),
     )
     .expect("append turn");
-    // 턴 기록과 이벤트가 같은 파일에 섞이는 흐름을 확인한다.
+    // 턴 기록과 이벤트가 같은 파일에 섞이는 흐름 확인.
 
     let log = SessionEventLog::new(
         session_path,

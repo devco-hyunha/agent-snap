@@ -1,7 +1,5 @@
 //! 모의 서버 재실행 확인. 감지 → 중단 → 교정 → 재생성, 상한 초과, 모드별 동작.
-//!
-//! 감시는 별도 태스크에서 도는 감시체로 되고, 자동 모드의 교정 배선이 감지 결과를 받아
-//! 상한 안에서 전략을 적용한다. 서버가 받은 요청 수와 모드별 동작으로 흐름을 확인한다.
+//! 감시는 별도 태스크의 감시체가 맡고, 자동 모드 교정 배선이 상한 안에서 전략을 적용함.
 
 use std::sync::Arc;
 use std::sync::Mutex;
@@ -26,7 +24,7 @@ use crate::script::MockScript;
 use crate::script::StreamStep;
 use crate::server::MockServer;
 
-/// 본문에 든 감지 표식. 이 표식이 있으면 감시로 본다.
+/// 본문에 든 감지 표식. 이 표식이 있으면 감지로 봄.
 const OFFENDING_MARK: &str = "한자 漢字";
 
 /// 배선이 남긴 단계 기록.
@@ -40,7 +38,7 @@ enum Step {
     Stopped,
 }
 
-/// 감시 결과가 오면 기록에 남기는 감시체. 모드·상한으로 교정 루프를 돌린다.
+/// 감시 결과가 오면 기록에 남기는 감시체. 모드·상한으로 교정 루프를 돌림.
 struct MarkMonitor {
     /// 교정 루프(모드·상한).
     loop_: CorrectionLoop,
@@ -86,7 +84,7 @@ impl Monitor for MarkMonitor {
             false
         }) {
             Err(CorrectionError::LimitExceeded) => {
-                // 상한 초과: 사용자에게 알리고 중단(2026-12-16 결정).
+                // 상한 초과: 사용자에게 알리고 중단.
                 self.record(Step::Stopped);
             }
             Ok(_) => {}
@@ -136,7 +134,7 @@ async fn auto_mode_retries_until_limit_then_stops() {
     let (mut monitor, steps) = MarkMonitor::new(CorrectionMode::DetectAndCorrect, 3);
     let client = transport(server.address());
 
-    // 첫 요청을 열어 서버가 실제로 흘린 델타를 감시체에 그대로 넘긴다.
+    // 첫 요청을 열어 서버가 실제로 흘린 델타를 감시체에 그대로 넘김.
     let cancel = CancellationToken::new();
     let mut receiver = client
         .open(&request(), cancel)

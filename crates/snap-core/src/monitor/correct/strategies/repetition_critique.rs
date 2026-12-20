@@ -15,7 +15,7 @@ pub struct CritiqueMessage {
     pub content: String,
 }
 
-/// 감지 결과를 받아 반복 지적 메시지를 만들어 돌려줌.
+/// 감지 결과를 받아 반복 지적 메시지.
 /// 원문 조각(`evidence`)이 1순위이고, 근거 값(`measured`)이 있으면 잘라 함께 싣음.
 #[must_use]
 pub fn critique_message(evidence: &str, measured: Option<&str>) -> CritiqueMessage {

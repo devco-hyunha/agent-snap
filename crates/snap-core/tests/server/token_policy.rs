@@ -19,7 +19,7 @@ fn fixed_mode_reads_token_from_credentials() {
     assert!(policy.has_token());
 }
 
-/// 루프백 정책(결정 75): 토큰이 없으면 정책 확인에서 거부.
+/// 루프백 정책: 토큰이 없으면 정책 확인에서 거부.
 #[test]
 fn missing_token_is_refused_by_checked() {
     let got = TokenPolicy::new(BindPolicy::Loopback, false, config_dir().path())
@@ -54,7 +54,7 @@ fn rotate_mode_makes_different_tokens_each_start() {
     assert_ne!(first.token(), second.token(), "each start gets a new token");
 }
 
-/// 토큰을 바꾸면 전 세션 무효화: 예전 토큰은 새 정책에서 거부됨(결정 75).
+/// 토큰을 바꾸면 전 세션 무효화: 예전 토큰은 새 정책에서 거부됨.
 #[test]
 fn changing_token_invalidates_old_sessions() {
     let new = TokenPolicy::with_token(snap_core::config::SecretString::new("new".to_owned()));

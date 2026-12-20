@@ -1,6 +1,5 @@
 //! 글자 형식 응답에서 도구 호출을 찾는 복원 절차.
 //! 펜 제거·중괄호 추출·파싱·닫힘 기호 복구는 `arguments`의 기존 사슬을 그대로 씀.
-//! 스키마 대조는 `text/schema`에서 부름.
 
 use serde_json::Map;
 use serde_json::Value;
@@ -19,8 +18,7 @@ use crate::locale::agent::TEXT_PROTOCOL_SCHEMA_MISMATCH;
 use crate::locale::agent::TOOL_NOT_REGISTERED;
 use crate::tools::ToolRegistry;
 
-/// 응답 글자에서 도구 호출 하나를 복원함.
-/// 호출 객체가 없는 글자는 최종 답으로 봄.
+/// 응답 글자에서 도구 호출 하나를 복원함. 호출 객체가 없는 글자는 최종 답으로 봄.
 /// 모호·미등록·스키마 불일치는 도구 실행 전에 짧은 오류로 돌려줌.
 pub fn restore_text_call(content: &str, registry: &ToolRegistry) -> TextRestore {
     if !content.contains('{') {

@@ -1,4 +1,4 @@
-//! 언어 혼합 제외 표식 처리. 코드 블록·인라인 코드를 뺀 본문 구간을 찾는다.
+//! 언어 혼합 제외 표식 처리. 코드 블록·인라인 코드를 뺀 본문 구간 찾는 자리.
 
 use crate::consts::monitor::LANGUAGE_MIX_BACKSLASH;
 use crate::consts::monitor::LANGUAGE_MIX_CODE_FENCE;
@@ -26,7 +26,7 @@ pub fn prose_span(text: &str) -> Vec<(usize, usize)> {
 }
 
 /// 코드 자리를 빈칸으로 바꾼 문자열. 표식이 짝이 없으면 끝까지 코드 취급.
-/// 인라인 코드와 코드 블록은 같은 표식이라 켜짐 상태 하나로 함께 제외한다.
+/// 인라인 코드와 코드 블록은 같은 표식이라 켜짐 상태 하나로 함께 제외.
 fn mask_code(text: &str) -> String {
     let mut masked = String::with_capacity(text.len());
     let mut in_code = false;
@@ -74,7 +74,7 @@ fn is_path_mark(ch: char) -> bool {
 
 /// 경로 표식 주변이 경로 자리인지 확인. 앞이 경로 자리 문자이고 뒤가 경로 본문이면 경로 자리.
 fn has_path_context(chars: &[char], index: usize) -> bool {
-    // 앞 글자가 한글이면 슬래시 뒤 한자·가나는 경로가 아니라 본문으로 본다.
+    // 앞 글자가 한글이면 슬래시 뒤 한자·가나는 경로가 아니라 본문으로 봄.
     let before_is_text = index
         .checked_sub(1)
         .is_some_and(|i| chars[i].is_alphanumeric() && !is_hangul(chars[i]));
@@ -82,7 +82,7 @@ fn has_path_context(chars: &[char], index: usize) -> bool {
     before_is_text && after_is_body
 }
 
-/// 한글 글자인지 확인. 패치움·자모·양성 가견을 함께 본다.
+/// 한글 글자인지 확인. 패치움·자모·양성 가견을 함께 봄.
 fn is_hangul(ch: char) -> bool {
     matches!(ch,
         '\u{1100}'..='\u{11FF}'
@@ -91,7 +91,7 @@ fn is_hangul(ch: char) -> bool {
     )
 }
 
-/// 경로 본문에 속할 문자인지 확인. 영숫자와 경로에 흔한 기호만 본문으로 본다.
+/// 경로 본문에 속할 문자인지 확인. 영숫자와 경로에 흔한 기호만 본문으로 봄.
 fn is_path_body(ch: char) -> bool {
     ch.is_alphanumeric()
         || matches!(

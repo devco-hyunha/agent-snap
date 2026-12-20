@@ -16,10 +16,8 @@ use crate::run::session::SessionMaterials;
 use crate::run::session::prepare;
 use crate::tools::load_rules;
 
-/// 설정·과제 원문·작업 폴더로 루프를 한 번 돌림. 모델은 선택 경로로 고름.
-/// 선택 실패·자격 파일 실패는 오류로 드러냄(호출부가 종료 코드로 처리).
-/// 파일 없음만 키 없이 진행.
-/// `auto_approve`가 참이면 전부 통과 승인자를, 거짓이면 규칙 테이블 승인자를 씀.
+/// 설정·과제 원문·작업 폴더로 루프를 한 번 돌림(모델은 선택 경로로 고름).
+/// 선택 실패·자격 파일 실패는 오류로 드러냄. 파일 없음만 키 없이 진행. `auto_approve`가 참이면 전부 통과 승인자, 거짓이면 규칙 테이블 승인자.
 pub async fn run_once(
     config: &Config,
     task: &str,

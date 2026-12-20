@@ -15,8 +15,7 @@ pub enum AutomationStep {
     Level3,
 }
 
-/// 계획 모드 상태. 열려 있으면 쓰기·명령 도구 거부.
-/// 승인 규칙과 별개(모드가 열려도 쓰기는 열리지 않음).
+/// 계획 모드 상태. 열려 있으면 쓰기·명령 도구 거부(승인 규칙과 별개).
 /// 원자 칸에 담아 쓰려고 정수 표현을 탐.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 #[repr(u8)]

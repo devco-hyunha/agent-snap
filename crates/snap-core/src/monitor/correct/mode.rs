@@ -1,6 +1,7 @@
 //! 교정 동작 모드 타입. 모드 3종과 기본값만 담는 데이터 파일.
+//! 이름 매핑(`is_mode_name`·`mode_of_setting`)은 `setting_names`가 맡음.
 
-/// 교정 동작 모드 3종. 2026-12-16 사용자 결정(기본 "감지만").
+/// 교정 동작 모드 3종. 기본 "감지만"(자동 교정은 켤 때만 도는 별도 동작).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum CorrectionMode {
     /// 감지만(기본). 감지와 세션 로그만 남기고 자동 교정은 하지 않음.

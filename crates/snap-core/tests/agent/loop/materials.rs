@@ -1,4 +1,4 @@
-﻿//! 루프 입력 재료. 상수·설정·루프 요청 골격.
+//! 루프 입력 재료. 상수·설정·루프 요청 골격.
 //! 응답 조각은 `tests/agent/response_chunks`, 도구 등록은 `tests/agent/registry`,
 //! 루프 실행은 `loop/run`, 요청 본문 읽기는 `tests/agent/request_body`가 담당.
 

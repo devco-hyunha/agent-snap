@@ -1,4 +1,4 @@
-﻿//! 쓰기 표시 시험. 도구 트레이트의 `executes_writes` 선언만 확인.
+//! 쓰기 표시 시험. 도구 트레이트의 `executes_writes` 선언만 확인.
 
 use snap_core::tools::RenameSymbol;
 use snap_core::tools::ReplaceSymbol;

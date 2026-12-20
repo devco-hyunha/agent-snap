@@ -1,9 +1,9 @@
-//! 언어 혼합 스캔. 대상 언어 밖 문자 구간을 순수 함수로 찾는다.
+//! 언어 혼합 스캔. 대상 언어 밖 문자 구간을 순수 함수로 찾는 자리.
 
 use crate::monitor::language_mixed::marks::prose_span;
 use crate::monitor::language_mixed::types::MixedSpan;
 
-/// 본문 안에서 대상 언어 밖 문자 구간을 찾는다. 구간 위치는 원문 문자 위치.
+/// 본문 안에서 대상 언어 밖 문자 구간을 찾는 자리. 구간 위치는 원문 문자 위치.
 #[must_use]
 pub fn scan_mixed_spans(text: &str) -> Vec<MixedSpan> {
     let chars: Vec<char> = text.chars().collect();
@@ -26,12 +26,12 @@ pub fn scan_mixed_spans(text: &str) -> Vec<MixedSpan> {
     spans
 }
 
-/// 대상 언어 밖 문자인지 확인. 한자·가나 문면만 밖으로 본다.
+/// 대상 언어 밖 문자인지 확인. 한자·가나 문면만 밖으로 봄.
 fn is_outside_script(ch: char) -> bool {
     is_hanzi(ch) || is_kana(ch)
 }
 
-/// 한자 문면인지 확인. 기본 문면과 호환 문면을 함께 본다.
+/// 한자 문면인지 확인. 기본 문면과 호환 문면을 함께 봄.
 fn is_hanzi(ch: char) -> bool {
     matches!(ch,
         '\u{4E00}'..='\u{9FFF}'
@@ -40,7 +40,7 @@ fn is_hanzi(ch: char) -> bool {
     )
 }
 
-/// 가나 문면인지 확인. 히라가나·가타카나와 반가음 조합을 함께 본다.
+/// 가나 문면인지 확인. 히라가나·가타카나와 반가음 조합을 함께 봄.
 fn is_kana(ch: char) -> bool {
     matches!(ch,
         '\u{3041}'..='\u{3096}'
@@ -50,7 +50,7 @@ fn is_kana(ch: char) -> bool {
     )
 }
 
-/// 이어진 밖 문자 구간을 목록에 넣고 모은 값을 되돌린다.
+/// 이어진 밖 문자 구간을 목록에 넣고 모은 값 반환.
 fn flush_run(
     spans: &mut Vec<MixedSpan>,
     run_start: &mut Option<usize>,

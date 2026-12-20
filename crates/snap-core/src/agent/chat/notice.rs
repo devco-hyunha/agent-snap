@@ -1,6 +1,5 @@
 //! 커맨드 표시 조립. 에러 3종·대기·목록을 보여 줄 조각으로 만듦.
-//! 출력은 하지 않고, 문구는 전부 로케일 키만 씀. 콘솔 배치는 호출부가 맡음.
-//! 압축 알림 문구는 `compact_notice`가 맡음.
+//! 출력은 하지 않고 문구는 전부 로케일 키만 씀. 콘솔 배치는 호출부, 압축 알림 문구는 `compact/notice`가 맡음.
 
 use crate::consts::chat::COMMAND_PREFIX;
 use crate::locale::chat::CHAT_COMMAND_ENTRY;

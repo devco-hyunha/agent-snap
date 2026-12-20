@@ -1,4 +1,4 @@
-﻿//! 도구 호출 반복 감시 시험 재료. 감시체와 스텝 실행 도우미만 둔다.
+//! 도구 호출 반복 감시 시험 재료. 감시체와 스텝 실행 도우미만 담는 파일.
 
 use serde_json::Value;
 use snap_core::monitor::Detection;
@@ -12,7 +12,7 @@ pub(crate) fn monitor() -> ToolRepeatMonitor {
     ToolRepeatMonitor::default()
 }
 
-/// 스텝을 감시체에 넣고 첫 감지의 호출 신호 정보를 돌려준다. 감지 없으면 없음.
+/// 스텝을 감시체에 넣고 첫 감지의 호출 신호 정보를 반환. 감지 없으면 없음.
 pub(crate) fn step_hit(
     monitor: &mut ToolRepeatMonitor,
     tool_name: &str,

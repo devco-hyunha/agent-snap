@@ -1,6 +1,5 @@
-//! snap 얇은 실행 파일. `snap run "<과제>" [--model <이름>] [--verify "<명령>"]`,
-//! `snap chat [--model <이름>] [--auto-approve]`, `snap server` 서브명령을 처리한다.
-//! 실행 로직은 `snap-core`가 맡고, 여기서는 파싱과 진입 배선만 맡음. 사람 문구는 로케일이 정본.
+//! snap 얇은 실행 파일. `snap run`·`snap chat`·`snap server` 서브명령 처리.
+//! 실행 로직은 `snap-core`가 맡고 여기서는 파싱과 진입 배선만 맡음. 사람 문구는 로케일이 정본.
 
 use std::env;
 use std::path::Path;
@@ -22,8 +21,17 @@ mod args;
 #[path = "chat_args.rs"]
 mod chat_args;
 #[cfg_attr(test, allow(dead_code))]
+#[path = "chat_command/mod.rs"]
+pub mod chat_command;
+#[cfg_attr(test, allow(dead_code))]
+#[path = "chat_monitor/mod.rs"]
+pub mod chat_monitor;
+#[cfg_attr(test, allow(dead_code))]
 #[path = "chat_run.rs"]
 mod chat_run;
+#[cfg_attr(test, allow(dead_code))]
+#[path = "chat_turn/mod.rs"]
+pub mod chat_turn;
 #[path = "server_args.rs"]
 mod server_args;
 #[cfg_attr(test, allow(dead_code))]
@@ -32,7 +40,10 @@ mod server_ignite;
 #[cfg_attr(test, allow(dead_code))]
 #[path = "server_run.rs"]
 mod server_run;
+#[path = "wiring_pass.rs"]
+pub mod wiring_pass;
 
+#[cfg_attr(test, allow(unused_imports))]
 pub use args::RunArgs;
 pub use args::parse_run_args;
 pub use chat_args::parse_chat_args;

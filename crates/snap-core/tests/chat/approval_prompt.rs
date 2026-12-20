@@ -1,4 +1,4 @@
-//! 승인 프롬프트 표시 항목 시험. 03-6 표시 항목 3종이 그대로 실리고 문구가 로케일 키임을 확인.
+//! 승인 프롬프트 표시 항목 시험. 표시 항목 3종이 그대로 실리고 문구가 로케일 키임을 확인.
 
 use snap_core::agent::chat::approval_prompt_of;
 use snap_core::agent::chat::approval_prompt_text;

@@ -20,6 +20,8 @@
 ### 전략 구현 계약 (T2)
 - 전략 4종은 각각 파일로 둔다(`monitor/correct/strategies/`). 데이터 타입은 `types.rs`, 재수출 골격은 `mod.rs`다.
 - 전략 함수는 재시도를 돌리지 않고 값만 계산한다. 재시도는 `CorrectionLoop::try_apply`의 상한 한 곳만 쓴다(무한 재시도 금지).
+- 재시도 상한 판정 정본 한 곳: 값은 설정 `monitor.correction_max_attempts`(기본 `consts/monitor.rs` `CORRECTION_MAX_ATTEMPTS`, 기본 3)이고, 판정 파일은 `monitor/correct/loop.rs` `CorrectionLoop`이다. 델타 감시 경로(감시 태스크의 `CorrectionWiring`)와 스텝 감시 경로(도구 왕복의 `record_tool_results`)가 이 한 곳을 함께 탄다(05-3 보정 4).
+- 재요청 감싼기(`monitor/correction/retry.rs` `CorrectionRetryClient`)는 자체 상한을 두지 않고, 감시 경로가 상한을 넘겨 세운 초과 표시(`monitor/correction/limit/flag.rs` `LimitExceededFlag`)를 읽어 초과 표시가 서 있으면 재요청하지 않는다(상한 초과 시 알리고 중단).
 - 이어 쓰기 잘림은 `evidence` 원문 조각 기준이고, 신호에 든 표식(`ForeignScript`·`RepeatedSpan`)을 조각 안에서 찾아 그 앞 문장 끝까지만 남긴다. 표식을 조각에서 못 찾거나 비율·도구 신호처럼 좌표가 없으면 잘리지 않는다.
 - 폴백: 이어 쓰기 미지원이면 언어 감시는 샘플링 조정, 그 밖 범주는 재생성으로 넘긴다.
 - 온도 방향: 언어(`LanguageMix`·`LanguageDrift`)=배율로 낮추기, 추론 반복(`CharRepetition`)=더할 값으로 올리기. 조정 결과는 설정 검증과 같은 온도 범위 상수로 자른다.
@@ -30,6 +32,13 @@
 ### 교정 대상
 - 대화 응답뿐 아니라 에이전트가 쓰는 문서도 포함한다.
 - 교정은 사람 검토 없이 자동으로 한다(AC 6, 모의 서버로 확인).
+
+### 교정 배선 연결 지점
+- 감지 경로 2종이 교정 루프·이벤트·재요청 감싼기와 같은 손을 쓴다(05-3 보정 4).
+  - 델타 경로: 표시 경로 델타 훅 → 감시 태스크 → `CorrectionWiring`(감시 태스크 조립은 `snap-cli` `chat_monitor/mode_set.rs`).
+  - 스텝 경로: 도구 호출 왕복 → `agent/loop_record.rs` `record_tool_results` → `CorrectionWiring`.
+- 스텝 경로는 도구 실행 컨텍스트(`tools/context/fields.rs` `ToolContext`)의 감시-교정 상태 칸을 읽는다. 턴 조립(`snap-cli` `chat_turn/turn/assemble.rs`)이 한 번 상태를 만들어 담고(`AgentLoop::arm_monitor`), 도구가 도는 동안 도구 왕복이 그 칸에서 같은 손을 읽어 감지 결과를 재요청·이벤트·상한과 이어 붙인다. 상태 칸이 비어 있으면 감시 조합만 쓴다.
+- 두 경로의 감시-교정 상태 타입 정본은 `monitor/step_context.rs` `StepMonitorContext`이다( 끊기 표시·상한 초과 표시·이벤트 창구·전략 적용 콜백 공유 손).
 
 ### 세션 로그
 - 감지·교정 이벤트를 세션 로그에 남긴다. 04가 남긴 세션 로그 지표와 연결된다(AC 8).

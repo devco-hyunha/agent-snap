@@ -10,8 +10,7 @@ use crate::consts::instruction_index::scan::SCAN_EXTENSIONS;
 use crate::consts::instruction_index::scan::SCAN_FILE_NAMES;
 
 /// 작업 폴더 아래 지시 파일을 스캔해 경로·메타데이터 행을 모음.
-/// 숨김 폴더(`.git`·`.snap` 등)는 거르고, 지시 파일 후보(정해진 확장자·이름)만 남김.
-/// 메타데이터를 못 읽은 파일은 건너뛴다(감지·보존은 요청 경계 쪽 책임).
+/// 숨김 폴더(`.git`·`.snap` 등)는 거르고 지시 파일 후보만 남기며, 메타데이터를 못 읽은 파일은 건너뜀.
 #[must_use]
 pub fn scan_instructions(working_dir: &Path) -> Vec<IndexEntry> {
     let mut builder = WalkBuilder::new(working_dir);

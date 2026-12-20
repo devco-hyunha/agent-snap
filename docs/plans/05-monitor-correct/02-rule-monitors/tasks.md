@@ -1,4 +1,4 @@
-﻿# 05-2 작업 계획 (규칙 감시기 4종)
+# 05-2 작업 계획 (규칙 감시기 4종)
 
 - 상태: 진행 → 완료 (T1~T6·T-FIN 전부 완료. `feature/monitor` 완료(2026-12-16))
 - 하네스 전달: T-파일 `읽을 파일`에 `harness/HARNESS.md`, `AGENTS.md`, `harness/PROJECT_RULES.md`, dev-principles 색인(`.agents/skills/dev-principles/SKILL.md`)을 넣는다.

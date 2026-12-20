@@ -10,5 +10,5 @@ pub const SWITCH_WINDOW_FITS: &str = "새 모델의 창이 커서 압축하지 �
 pub const SWITCH_PRECOMPACT_FAILED: &str =
     "미리 압축에 실패했습니다. 다음 요청에서 다시 시도합니다";
 
-/// 모델 교체 뒤 임시 상태 문서를 갱신했음을 알리는 문구. 경로를 뒤에 붙임(결정 72).
+/// 모델 교체 뒤 임시 상태 문서를 갱신했음을 알리는 문구. 경로를 뒤에 붙임.
 pub const SWITCH_STATE_SAVED: &str = "임시 상태 문서를 갱신했습니다";

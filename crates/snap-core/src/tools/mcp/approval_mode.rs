@@ -1,7 +1,6 @@
 //! 서버별 승인 모드 3종 판별. 모드 이름과 도구 쓰기 힌트로 승인 대상을 정함.
 //!
-//! `allow_list`는 쓰기 도구만 승인, `ask_writes`는 쓰기 도구만 승인, `ask_all`은 전부 승인.
-//! 모드 표 밖 값은 `allow_list`로 둠.
+//! `allow_list`·`ask_writes`는 쓰기 도구만 승인, `ask_all`은 전부 승인. 모드 표 밖 값은 `allow_list`로 둠.
 
 use crate::consts::mcp::MCP_APPROVAL_ALLOW_LIST;
 use crate::consts::mcp::MCP_APPROVAL_ASK_ALL;

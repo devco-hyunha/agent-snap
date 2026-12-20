@@ -1,4 +1,4 @@
-﻿//! 헤더 지연 제어 확인. 늦은 헤더와 즉시 헤더.
+//! 헤더 지연 제어 확인. 늦은 헤더와 즉시 헤더.
 use std::time::Duration;
 
 use tokio::time::Instant;

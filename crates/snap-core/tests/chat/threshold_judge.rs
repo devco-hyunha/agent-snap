@@ -1,4 +1,4 @@
-//! 미리 압축 판정 시험(결정 79). 창을 넘기 전에 더 이른 값(OR)에서 압축 시작을 정함 확인.
+//! 미리 압축 판정 시험. 창을 넘기 전에 더 이른 값(OR)에서 압축 시작을 정함 확인.
 
 use snap_core::agent::RecordedMessage;
 use snap_core::agent::Role;
@@ -23,7 +23,7 @@ fn threshold(percent: u64, tokens: u64) -> CompactThreshold {
 
 #[test]
 fn compaction_starts_before_the_window_is_full() {
-    // 결정 79 목적: 창(1000)을 다 채우기 전에 임계 퍼센트(50%=500)에서 미리 압축.
+    // 목적: 창(1000)을 다 채우기 전에 임계 퍼센트(50%=500)에서 미리 압축.
     let messages = conversation(520 * 4); // 520토큰
     let verdict = threshold_reached(&messages, 1000, &threshold(50, 1_000_000));
 

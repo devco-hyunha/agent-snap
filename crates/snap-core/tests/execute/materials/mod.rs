@@ -1,6 +1,5 @@
 //! `execute` 시험 재료 골격. 선언만 재수출.
-//! 스크립트 실행 호출은 `calls.rs`, 설정·폴더 조립은 `setup.rs`,
-//! 가짜 승인자는 `approver.rs`, 쓰기 판정 도구는 `writer.rs`가 맡음.
+//! 실행 호출은 `calls.rs`, 설정·폴더 조립은 `setup.rs`, 가짜 승인자는 `approver.rs`, 쓰기 판정 도구는 `writer.rs`가 맡음.
 
 mod approver;
 mod calls;

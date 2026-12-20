@@ -5,7 +5,7 @@ use snap_core::agent::MessageRecord;
 use snap_core::agent::Role;
 use snap_core::agent::chat::compact::attempts::AttemptState;
 use snap_core::agent::chat::compact::constraints::ConstraintRegistry;
-use snap_core::agent::chat::compact_connect::run_compact;
+use snap_core::agent::chat::compact::run_compact;
 use snap_core::session::RecordRedactor;
 
 use super::materials::{BIG_WINDOW, SUMMARY_WINDOW, good_summary, started_record};

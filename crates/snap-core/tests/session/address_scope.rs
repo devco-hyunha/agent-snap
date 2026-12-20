@@ -1,4 +1,4 @@
-//! 지목 접근 범위 시험. 지정한 프로젝트 폴더 아래 세션만 허용, 그 밖은 거부 확인(AC 4).
+//! 지목 접근 범위 시험. 지정한 프로젝트 폴더 아래 세션만 허용, 그 밖은 거부 확인.
 
 use snap_core::session::AddressError;
 use snap_core::session::address_session;

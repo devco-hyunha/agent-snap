@@ -1,4 +1,4 @@
-//! 저장-이어 가기 왕복 시험. 저장한 턴을 다시 읽고 이어감 확인(AC 2).
+//! 저장-이어 가기 왕복 시험. 저장한 턴을 다시 읽고 이어감 확인.
 
 use snap_core::session::append_turn;
 use snap_core::session::conversation_of;

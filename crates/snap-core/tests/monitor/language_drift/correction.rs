@@ -1,9 +1,9 @@
-﻿//! 언어 이탈 감시 보정 시험. 짧은 줄·대문자 제외 규칙을 확인한다.
+//! 언어 이탈 감시 보정 시험. 짧은 줄·대문자 제외 규칙을 확인한다.
 
 use super::materials::first_hit;
 use super::materials::monitor;
 
-/// 4어 이하 짧은 줄은 비율에서 빼므로 감지하지 않는다.
+/// 4어 이하 짧은 줄은 비율에서 빠져 감지 없음.
 #[test]
 fn ignores_short_lines() {
     let mut monitor = monitor();
@@ -11,11 +11,11 @@ fn ignores_short_lines() {
     assert_eq!(first_hit(&mut monitor, text), None, "짧은 줄은 제외");
 }
 
-/// 대문자는 고유명사 자리라 비율에서 빼므로, 남은 본문이 한글 우세면 감지하지 않는다.
+/// 대문자는 고유명사 자리라 비율에서 빠지고, 남은 본문이 한글 우세면 감지 없음.
 #[test]
 fn ignores_uppercase_runs() {
     let mut monitor = monitor();
-    // 대문자를 빼면 소문자 6자 + 한글 9자(공백 제외)라 한글이 우세하다.
+    // 대문자를 빼면 소문자 6자 + 한글 9자(공백 제외)라 한글이 우세함.
     let text = "The QUICK BROWN FOX with 한글 문장이 이어지고 한글 비중이 더 크다";
     assert_eq!(
         first_hit(&mut monitor, text),
@@ -24,7 +24,7 @@ fn ignores_uppercase_runs() {
     );
 }
 
-/// 짧은 줄과 대문자를 빼도 남은 본문이 이탈이면 감지한다.
+/// 짧은 줄과 대문자를 빼도 남은 본문이 이탈이면 감지.
 #[test]
 fn detects_after_correction() {
     let mut monitor = monitor();

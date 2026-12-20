@@ -25,7 +25,7 @@ pub fn check_config(root: &Value) -> Result<(), ValidationError> {
     Ok(())
 }
 
-/// 검증 통과 뒤 값 정규화. 지금은 임계 퍼센트 90 상한 클램프(결정 79).
+/// 검증 통과 뒤 값 정규화. 지금은 임계 퍼센트 90 상한 클램프.
 pub fn normalize_values(root: &mut Value) {
     clamp_threshold_percent(root);
 }

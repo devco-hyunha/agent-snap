@@ -1,6 +1,5 @@
 //! 단발 실행 도구 등록·승인자 2종·플래그 교체 시험.
-//! 규칙 테이블 통과/거부, `--auto-approve` 플래그 유무별 승인자 교체를 확인.
-//! 규칙 `action` 열은 동작 단위 영문 고정 키, `resource` 열은 도구 이름과 매칭됨.
+//! 규칙 테이블 통과/거부와 `--auto-approve` 플래그 유무별 승인자 교체(`action`=동작 단위 영문 고정 키, `resource`=도구 이름 매칭)를 확인한다.
 
 use snap_core::run::RejectAll;
 use snap_core::tools::Approval;

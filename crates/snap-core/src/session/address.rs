@@ -1,5 +1,5 @@
 //! 세션 지목 해석. `--session <id>`·`--project <경로>` 결과로 쓸 세션 ID를 정함.
-//! 접근 범위는 지정한 프로젝트 폴더 아래 `.snap/sessions/`만(결정 69). 그 밖 경로는 거부.
+//! 접근 범위는 지정한 프로젝트 폴더 아래 `.snap/sessions/`만. 그 밖 경로는 거부.
 
 use std::path::Path;
 

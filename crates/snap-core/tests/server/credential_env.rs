@@ -59,8 +59,7 @@ fn child_binary() -> std::path::PathBuf {
 }
 
 /// `auth_child` 타깃 실행 파일인지. 해시가 붙은 이름(`auth_child-<해시>`)만 맞음.
-/// 실행 파일 확장자는 OS별로 다름: Windows는 `.exe`, 리눅스는 확장자 없음.
-/// 리눅스 실행 파일은 `.d`·`.rmeta`처럼 접두 뒤에 확장자가 있어 걸러진다.
+/// 실행 파일 확장자는 OS별로 다름: Windows는 `.exe`, 리눅스는 확장자 없음(`.d`·`.rmeta`는 접두 뒤 확장자라 걸러짐).
 fn is_auth_child_exe(path: &std::path::Path) -> bool {
     let ext = path
         .extension()

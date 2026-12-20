@@ -16,6 +16,7 @@ mod record;
 mod request;
 mod round;
 mod run;
+mod step_watch;
 mod support;
 mod text;
 pub mod tool;

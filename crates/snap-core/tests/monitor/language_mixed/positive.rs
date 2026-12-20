@@ -1,9 +1,9 @@
-﻿//! 언어 혼합 감시 양성 시험. 한자·가나가 든 문장에서 감지를 확인한다.
+//! 언어 혼합 감시 양성 시험. 한자·가나가 든 문장에서 감지를 확인한다.
 
 use super::materials::first_hit;
 use super::materials::monitor;
 
-/// 한자 문장이면 구간과 함께 감지한다.
+/// 한자 문장이면 구간과 함께 감지.
 #[test]
 fn detects_hanzi_in_sentence() {
     let mut monitor = monitor();
@@ -11,7 +11,7 @@ fn detects_hanzi_in_sentence() {
     assert_eq!(hit.map(|span| span.2), Some("漢字".to_owned()));
 }
 
-/// 가나 문장이면 구간과 함께 감지한다.
+/// 가나 문장이면 구간과 함께 감지.
 #[test]
 fn detects_kana_in_sentence() {
     let mut monitor = monitor();
@@ -19,7 +19,15 @@ fn detects_kana_in_sentence() {
     assert_eq!(hit.map(|span| span.2), Some("ひらがな".to_owned()));
 }
 
-/// 감지 구간 위치가 원문 문자 위치와 맞다.
+/// 배선 감시체 시험이 쓰는 표식(한자)도 감지.
+#[test]
+fn detects_the_wiring_test_mark() {
+    let mut monitor = monitor();
+    let hit = first_hit(&mut monitor, "한자 漢字");
+    assert_eq!(hit.map(|span| span.2), Some("漢字".to_owned()));
+}
+
+/// 감지 구간 위치가 원문 문자 위치와 같음.
 #[test]
 fn reports_span_positions() {
     let mut monitor = monitor();

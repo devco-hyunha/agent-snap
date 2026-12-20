@@ -1,5 +1,5 @@
 //! 사용자 지시 최상위 배치 시험. 대화 중 사용자가 준 지시가 파일 지시보다
-//! 최상위(맥락 앞)에 놓임을 확인한다(04-1 T4 이관, T4 완료 조건).
+//! 최상위(맥락 앞)에 놓임을 확인한다.
 
 use snap_core::agent::chat::InstructionBlock;
 use snap_core::agent::chat::InstructionKind;

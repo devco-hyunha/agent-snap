@@ -5,7 +5,7 @@ use crate::locale::monitor::CORRECTION_INSTRUCTION_CONTINUATION;
 use crate::monitor::correct::strategies::types::ContinuationPlan;
 use crate::monitor::detect::DetectionSignal;
 
-/// 잘린 본문과 붙일 교정 지시를 만들어 돌려줌.
+/// 잘린 본문과 붙일 교정 지시 반환.
 /// 원문(`evidence`)이 1순위 입력이고, `signal`의 표식은 조각 안에서만 찾아 씀.
 #[must_use]
 pub fn continuation_plan(
@@ -34,8 +34,7 @@ fn unsupported_plan() -> ContinuationPlan {
 }
 
 /// 원문에서 깨끗한 지점까지의 본문. 원문이 없으면 빈 값.
-/// 신호가 가리킨 문제 구간 시작 앞 문장 끝까지를 남김. 문장 끝을 못 찾으면 빈 값(자르지 않음).
-/// 문제 구간은 원문 조각(`evidence`) 안 문자 탐색으로 찾고, 전체 스트림 좌표는 쓰지 않음.
+/// 신호가 가리킨 문제 구간 앞 문장 끝까지만 남김. 문장 끝을 못 찾으면 빈 값(자르지 않음).
 #[must_use]
 pub fn clean_prefix(evidence: &str, signal: &DetectionSignal) -> String {
     if evidence.is_empty() {
@@ -52,8 +51,8 @@ pub fn clean_prefix(evidence: &str, signal: &DetectionSignal) -> String {
     chars[..cut].iter().collect()
 }
 
-/// 신호가 가리킨 문제 구간 시작 위치. 원문 조각(`evidence`) 안 문자 위치.
-/// 신호에 든 표식을 조각 안에서 찾으며 못 찾으면 없음(좌표는 전체 스트림 기준이라 조각에 못 씀).
+/// 신호가 가리킨 문제 구간 시작 위치. 원문 조각(`evidence`) 안 문자 기준.
+/// 신호 표식은 조각 안에서만 찾음(전체 스트림 좌표는 조각에 못 씀). 못 찾으면 없음.
 fn problem_start(chars: &[char], signal: &DetectionSignal) -> Option<usize> {
     match signal {
         DetectionSignal::ForeignScript { text, .. } => find_in_evidence(chars, text),
@@ -62,7 +61,7 @@ fn problem_start(chars: &[char], signal: &DetectionSignal) -> Option<usize> {
     }
 }
 
-/// 표식 문자를 원문 조각 안에서 찾아 첫 등장 위치를 돌려줌. 못 찾으면 없음.
+/// 표식 문자의 첫 등장 위치. 원문 조각 안 기준. 못 찾으면 없음.
 fn find_in_evidence(chars: &[char], marker: &str) -> Option<usize> {
     let marker: Vec<char> = marker.chars().collect();
     if marker.is_empty() {
@@ -73,8 +72,8 @@ fn find_in_evidence(chars: &[char], marker: &str) -> Option<usize> {
         .position(|window| window == marker.as_slice())
 }
 
-/// 반복 단위 글자가 이어진 자리를 원문 조각 안에서 찾아 시작 위치를 돌려줌. 못 찾으면 없음.
-/// 반복 감시체는 정규화(소문자)로 재므로 여기에서도 대소문자 없이 비교한다.
+/// 반복 단위 글자가 이어진 자리(반복 시작)의 원문 조각 안 위치. 못 찾으면 없음.
+/// 반복 감시체는 정규화(소문자)로 재므로 여기에서도 대소문자 없이 비교.
 fn find_repeat_start(chars: &[char], unit: &str) -> Option<usize> {
     let unit: Vec<char> = unit
         .chars()

@@ -1,4 +1,4 @@
-﻿//! 요청 기록 확인. 모의 서버가 메서드·경로·헤더·본문을 남김.
+//! 요청 기록 확인. 모의 서버가 메서드·경로·헤더·본문을 남김.
 use crate::read::RawClient;
 use crate::script::MockScript;
 use crate::server::MockServer;

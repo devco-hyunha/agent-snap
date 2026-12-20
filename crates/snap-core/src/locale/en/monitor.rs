@@ -15,9 +15,13 @@ pub const MONITOR_DETECT_CHAR_REPETITION: &str = "Repeated characters or suffixe
 pub const MONITOR_DETECT_TOOL_REPEAT: &str =
     "The same tool was called with the same arguments in a row";
 
-/// 교정 재시도 상한 초과 문구. 상한을 넘으면 사용자에게 알리고 중단함(2026-12-16 결정).
+/// 교정 재시도 상한 초과 문구. 상한을 넘으면 사용자에게 알리고 중단함.
 pub const CORRECTION_LIMIT_EXCEEDED: &str =
     "Correction attempts exceeded the limit. Stopping and asking for review";
+
+/// 감시 채널 드롭 표시 문구 형식. 이번 턴에 감시로 넘기지 않고 버린 요청 수를 보여 줌.
+pub const MONITOR_CHANNEL_DROP: &str =
+    "{count} monitor requests were dropped because the monitor task could not keep up";
 
 /// 언어 혼합 교정 지시 문구. 대상 언어 문장으로만 다시 쓴다고 알림.
 pub const CORRECTION_INSTRUCTION_LANGUAGE_MIX: &str =

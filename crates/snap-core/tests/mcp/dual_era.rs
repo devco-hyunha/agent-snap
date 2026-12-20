@@ -1,12 +1,6 @@
-﻿//! 이중 시대 연결 폴백 시험. `ClientLifecycleMode::Auto`로 연결할 때
-//! 프로브 실패 시 `initialize`로 폴백하는지 `snap_core` 세션 코드로 확인.
-//!
-//! 세션 연결 코드는 자식 프로세스를 띄움. 자식 명령으로 레거시 서버 중계
-//! 명령(실행 파일 재실행 없는 파이썬 표준 입력 스크립트)을 써서, 자식이 표준
-//! 입출력으로 레거시 서버 재료를 돌림. 레거시 서버는 `server/discover`
-//! 프로브에 오류로 답하므로 폴백 경로가 탐. 연결 후 도구 목록과 호출이
-//! 레거시 서버와 왕복하는지까지 확인. 네트워크 없이 확인.
-
+//! 이중 시대 연결 폴백 시험. `ClientLifecycleMode::Auto` 연결에서 프로브 실패 시 `initialize`로 폴백하는지 확인.
+//! 세션 연결 코드는 자식 프로세스를 띄우고, 자식 명령(실행 파일 재실행 없는 파이썬 표준 입력 스크립트)으로 레거시 서버 재료를 표준 입출력으로 돌림.
+//! 레거시 서버는 `server/discover` 프로브에 오류로 답하므로 폴백 경로가 탐. 도구 목록·호출 왕복까지 확인(네트워크 없이).
 use snap_core::consts::mcp::MCP_APPROVAL_ALLOW_LIST;
 use snap_core::consts::mcp::MCP_TRANSPORT_STDIO;
 use snap_core::locale::mcp::MCP_CONNECT_FAILED;

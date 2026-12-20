@@ -18,7 +18,7 @@ fn input(model: Option<&str>, window: u64, used: u64, warning: bool) -> StatusLi
 
 #[test]
 fn the_line_shows_model_percent_and_window_denominator() {
-    // 결정 79: 사용률 분모는 `context_window`.
+    // 사용률 분모는 `context_window`.
     let line = status_line_of(&input(Some("local-model"), 1000, 250, false));
 
     assert!(!line.hidden, "values are present, the line shows");

@@ -51,3 +51,6 @@ mod roundtrip;
 mod session_log;
 mod shape;
 mod tool_repeat;
+mod wiring_delta;
+mod wiring_sets;
+mod wiring_step;

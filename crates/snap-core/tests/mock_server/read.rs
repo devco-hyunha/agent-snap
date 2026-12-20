@@ -1,6 +1,5 @@
 //! 모의 서버 연결 창구 재료. 요청을 보내고 응답을 읽는 `RawClient`만 맡음.
-//! 요청 원문 조립 재료(`request_line.rs`)를 써서 요청을 보냄.
-//! 응답 머리 읽기는 `head/`, chunked 프래이밍 해체는 `frame/`가 맡음.
+//! 요청 원문 조립 재료(`request_line.rs`)를 써서 요청을 보내고, 응답 머리 읽기는 `head/`, chunked 해체는 `frame/`가 맡음.
 
 use std::net::SocketAddr;
 use std::time::Duration;

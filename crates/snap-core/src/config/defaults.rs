@@ -18,6 +18,9 @@ use crate::consts::defaults::DEFAULT_RETRIES;
 use crate::consts::defaults::DEFAULT_RETRY_AFTER_MAX_SECONDS;
 use crate::consts::defaults::DEFAULT_STREAM_IDLE_SECONDS;
 use crate::consts::defaults::DEFAULT_TOOL_CALL_FORM;
+use crate::consts::monitor::CORRECTION_MAX_ATTEMPTS;
+use crate::consts::monitor::MONITOR_ENABLED_DEFAULT;
+use crate::consts::monitor::MONITOR_RULE_ON_DEFAULT;
 use crate::consts::server::DEFAULT_SERVER_ALLOW_EXTERNAL;
 use crate::consts::server::DEFAULT_SERVER_BIND_ADDRESS;
 use crate::consts::server::DEFAULT_SERVER_PORT;
@@ -120,17 +123,47 @@ pub(crate) const fn default_server_allow_external() -> bool {
     DEFAULT_SERVER_ALLOW_EXTERNAL
 }
 
-/// 서버 기본 토큰 회전 여부. 꺼짐(결정 75).
+/// 서버 기본 토큰 회전 여부. 꺼짐.
 pub(crate) const fn default_server_rotate_token() -> bool {
     DEFAULT_SERVER_ROTATE_TOKEN
 }
 
-/// 압축 임계 퍼센트 기본값(결정 79).
+/// 압축 임계 퍼센트 기본값.
 pub(crate) const fn default_compact_threshold_percent() -> u64 {
     DEFAULT_COMPACT_THRESHOLD_PERCENT
 }
 
-/// 압축 임계 토큰 수치 기본값(결정 79).
+/// 압축 임계 토큰 수치 기본값.
 pub(crate) const fn default_compact_threshold_tokens() -> u64 {
     DEFAULT_COMPACT_THRESHOLD_TOKENS
+}
+
+/// 감시 켬 기본값. 켜짐.
+pub(crate) const fn default_monitor_enabled() -> bool {
+    MONITOR_ENABLED_DEFAULT
+}
+
+/// 교정 재시도 상한 기본값. 상수 상한.
+pub(crate) const fn default_monitor_correction_max_attempts() -> u32 {
+    CORRECTION_MAX_ATTEMPTS
+}
+
+/// 감시기별 켬 기본값. 전부 켜짐.
+pub(crate) const fn default_rule_on() -> bool {
+    MONITOR_RULE_ON_DEFAULT
+}
+
+/// 언어 감시 범주 전략 기본값. 이어 쓰기.
+pub(crate) fn default_strategy_continuation() -> String {
+    "continuation".to_owned()
+}
+
+/// 글자 반복 범주 전략 기본값. 재생성.
+pub(crate) fn default_strategy_regenerate() -> String {
+    "regenerate".to_owned()
+}
+
+/// 도구 호출 반복 범주 전략 기본값. 반복 지적.
+pub(crate) fn default_strategy_repetition_critique() -> String {
+    "repetition_critique".to_owned()
 }

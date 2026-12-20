@@ -1,4 +1,4 @@
-//! 임계치 설정 검증·정규화 시험. 90 초과 퍼센트는 거부하지 않고 90으로 클램프(결정 79).
+//! 임계치 설정 검증·정규화 시험. 90 초과 퍼센트는 거부하지 않고 90으로 클램프.
 
 use std::path::Path;
 
@@ -18,7 +18,7 @@ fn config_with(context: &str) -> String {
 
 #[test]
 fn a_percent_over_ninety_is_clamped_to_ninety() {
-    // 결정 79: 90을 넘는 값은 거부하지 않고 90으로 강제.
+    // 90을 넘는 값은 거부하지 않고 90으로 강제.
     let config = parse(&config_with(r#"{ "compact_percent": 95 }"#))
         .expect("a percent over the cap is clamped, not rejected");
 

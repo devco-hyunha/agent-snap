@@ -1,6 +1,5 @@
 //! 교정 루프 흐름. 감지 → 스트림 중단 → 전략 적용 → 재시도 상한 조립.
-//! 모드 분기와 상한 초과 처리만 맡고, 전략 4종 적용 함수는 밖에서 주입받음.
-//! 세션 로그 기록은 `log.rs`가 이 루프 결과를 받아 세션 파일에 남김.
+//! 모드 분기와 상한 초과 처리만 맡고, 전략 적용 함수는 밖에서 주입받음.
 
 use crate::consts::monitor::CORRECTION_MAX_ATTEMPTS;
 use crate::monitor::correct::error::CorrectionError;
@@ -47,10 +46,8 @@ impl CorrectionLoop {
         self.max_attempts
     }
 
-    /// 감지 결과를 받아 모드에 따라 처리.
-    ///
-    /// `DetectOnly`·`Off`는 전략을 적용하지 않고 감지만 돌려줌.
-    /// `DetectAndCorrect`는 상한 안이면 전략을 적용하고, 상한을 넘으면 `LimitExceeded`를 돌려줌.
+    /// 감지 결과를 받아 모드와 상한에 따라 처리.
+    /// `DetectOnly`·`Off`는 감지만 반환, `DetectAndCorrect`는 상한을 넘으면 `LimitExceeded`를 반환.
     pub fn run<'a>(
         &self,
         detection: &'a Detection,

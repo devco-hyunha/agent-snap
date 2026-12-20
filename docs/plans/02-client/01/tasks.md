@@ -1,4 +1,4 @@
-﻿# 02-1 작업 계획
+# 02-1 작업 계획
 
 - 상태: 완료 (T1~T5 완료, 6차 5차 리뷰 PASS. PR #2 병합으로 `feature/client` 반영 완료)
 - 하네스 전달: T-파일 `읽을 파일`에 `harness/HARNESS.md`, `AGENTS.md`, `harness/PROJECT_RULES.md`, dev-principles 색인(`.agents/skills/dev-principles/SKILL.md`, Cursor·Claude는 `.claude/skills/…`)을 넣는다.

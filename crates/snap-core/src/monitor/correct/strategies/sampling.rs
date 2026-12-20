@@ -1,6 +1,5 @@
 //! 샘플링 조정 전략. 감지 범주로 온도·반복 벌점 조정 값을 정함.
-//! 온도 방향은 범주마다 반대라(언어=낮추기, 추론 반복=올리기) 범주별 분기만 쓴다.
-//! 온도 범위는 설정 검증(`consts/limits.rs`)과 같은 상수로 자른다.
+//! 온도 방향은 범주마다 반대(언어=낮추기, 추론 반복=올리기)라 범주별 분기만 씀.
 
 use crate::config::Sampling;
 use crate::consts::limits::TEMPERATURE_MAX;
@@ -12,7 +11,7 @@ use crate::consts::monitor::SAMPLING_REASONING_TEMPERATURE_BONUS;
 use crate::monitor::correct::strategies::types::SamplingAdjustment;
 use crate::monitor::detect::DetectionCategory;
 
-/// 감지 범주에 맞는 온도·반복 벌점 조정 값을 돌려줌. 범주 밖(기타·도구 반복)은 없음.
+/// 감지 범주에 맞는 온도·반복 벌점 조정 값. 범주 밖(기타·도구 반복)은 없음.
 #[must_use]
 pub const fn adjust_sampling(category: DetectionCategory) -> Option<SamplingAdjustment> {
     match category {
@@ -24,7 +23,7 @@ pub const fn adjust_sampling(category: DetectionCategory) -> Option<SamplingAdju
     }
 }
 
-/// 원래 온도에 조정 값을 적용한 온도. 조정 값이 없으면 원래 온도를 그대로 돌려줌.
+/// 원래 온도에 조정 값을 적용한 온도. 조정 값이 없으면 원래 온도 그대로.
 #[must_use]
 pub fn apply_sampling(category: DetectionCategory, temperature: f64) -> f64 {
     let Some(adjustment) = adjust_sampling(category) else {
@@ -35,7 +34,7 @@ pub fn apply_sampling(category: DetectionCategory, temperature: f64) -> f64 {
 }
 
 /// 요청 샘플링을 교정 값으로 바꿈. 온도 칸이 없으면 온도를 조정하지 않음.
-/// 범주에 조정 값이 없으면 원래 샘플링을 그대로 돌려줌.
+/// 범주에 조정 값이 없으면 원래 샘플링 그대로.
 #[must_use]
 pub fn corrected_sampling(category: DetectionCategory, sampling: &Sampling) -> Sampling {
     match adjust_sampling(category) {

@@ -1,6 +1,6 @@
-﻿# 05 감시 지점, 규칙 감시, 교정 루프
+# 05 감시 지점, 규칙 감시, 교정 루프
 
-- 상태: 진행 (05-1 완료(`feature/monitor` 완료 2026-12-16), 05-2 완료(`feature/monitor` 완료 2026-12-16), 05-3 완료(`feature/monitor` 완료 2026-12-18), 05-4 대기)
+- 상태: 진행 (05-1 완료(`feature/monitor` 완료 2026-12-16), 05-2 완료(`feature/monitor` 완료 2026-12-16), 05-3 완료(`feature/monitor` 완료 2026-12-18), 05-4 완료(`feature/monitor` 완료 2026-12-20), 05-5 인터페이스 문서화 대기)
 
 ## 근거(선행 계획 잔여)
 - 04 `tasks.md`의 `## 잔여` 절과 04 계획의 인계 절을 포인터로 따라간다. 04 잔여 PASS 뒤에 착수한다.
@@ -49,11 +49,12 @@
 - 훅 3층(청크·스텝·턴) 관행: `Monitor` 트레이트가 청크 감시와 스텝 감시를 모두 받도록 설계 근거로 기록(Cloudflare Think lifecycle-hooks, TanStack AI 미들웨어).
 
 ## 세부 작업
-세부 작업마다 plan.md·spec.md·tasks.md를 `docs/plans/05-monitor-correct/<세부>/`에 둔다. 폴더: `01-monitor-trait`·`02-rule-monitors`·`03-correction-loop`·`04-judge-interface`.
+세부 작업마다 plan.md·spec.md·tasks.md를 `docs/plans/05-monitor-correct/<세부>/`에 둔다. 폴더: `01-monitor-trait`·`02-rule-monitors`·`03-correction-loop`·`04-wiring`·`05-judge-interface`.
 - 05-1 `Monitor` 트레이트와 스트림 감시 지점(별도 태스크, 표시 지연 없는 경로) — 구현 브랜치 `feature/monitor-trait`(완료, 커밋 대기)
 - 05-2 규칙 감시기 4종(언어 혼합·이탈, 글자 반복, 도구 호출 반복) — 구현 브랜치 `feature/monitor-rules`
 - 05-3 교정 루프(4전략)와 재시도 상한, 세션 로그 이벤트 기록 — 구현 브랜치 `feature/monitor-correct`
-- 05-4 판정 모델 수용용 인터페이스 문서화 — 구현 브랜치 `feature/monitor-judge-doc`(주석 전용이면 브랜치 없이 진행 가능)
+- 05-4 프로덕션 배선(표시 경로 훅 → 감시 태스크 → 교정 루프 → 설정 연동) — 구현 브랜치 `feature/monitor-wiring`. 05-1 "표시 경로와 채널 연결"과 05-3 "상위 조립(설정 연동)"으로 넘긴 배선을 여기서 닫는다.
+- 05-5 판정 모델 수용용 인터페이스 문서화 — 구현 브랜치 `feature/monitor-judge-doc`(주석 전용이면 브랜치 없이 진행 가능). 05-4 배선이 끝난 뒤 착수한다.
 
 ### 세부 작업 공통 기준
 각 세부 작업의 tasks.md는 이 절을 따른다.

@@ -14,11 +14,8 @@ use crate::materials::CheckpointMaterials;
 use crate::materials::registry_with_checkpoint;
 use crate::materials::restore_call;
 
-/// 승인 통과 시 직전 체크포인트로 파일이 되돌아감.
-///
-/// `run_call`의 기록 후킹은 "실행 직전 현재 상태"를 담으므로, 되돌리기 대상이
-/// 되돌림과 같은 상태가 됨(파일 변화가 없음). 되돌리기 동작 자체는
-/// 승인 통과 뒤 실행되는 `restore_now` 경로로 확인.
+/// 승인 통과 시 직전 체크포인트로 파일이 되돌아감(`run_call` 기록 후킹은 "실행 직전 현재 상태"를 담아
+/// 되돌리기 대상이 되돌림과 같은 상태가 됨). 되돌리기 동작 자체는 승인 통과 뒤 실행되는 `restore_now` 경로로 확인.
 #[tokio::test]
 async fn approved_restore_rolls_back_files() {
     let materials = CheckpointMaterials::new();

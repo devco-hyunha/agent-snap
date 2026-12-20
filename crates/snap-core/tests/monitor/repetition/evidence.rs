@@ -7,7 +7,7 @@ use snap_core::monitor::RepetitionMonitor;
 
 use super::materials::chunk;
 
-/// 감지하면 반복 구간과 앞뒤 문맥이 붙은 원문 조각이 실린다.
+/// 감지 시 반복 구간과 앞뒤 문맥이 붙은 원문 조각이 실림.
 #[test]
 fn carries_sentence_text_with_repeat() {
     let mut monitor = RepetitionMonitor;
@@ -20,7 +20,7 @@ fn carries_sentence_text_with_repeat() {
     assert_eq!(hit.rule, RULE_REPEATED_SPAN);
 }
 
-/// 구분자 반복도 원문 문장 조각이 함께 실린다.
+/// 구분자 반복도 원문 문장 조각이 함께 실림.
 #[test]
 fn carries_text_for_punctuation_repeat() {
     let mut monitor = RepetitionMonitor;

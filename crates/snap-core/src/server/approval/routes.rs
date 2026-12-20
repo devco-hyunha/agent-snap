@@ -1,6 +1,5 @@
 //! 승인 요청 라우트 진입. `POST` 결정 요청을 받아 가드를 거친 뒤 대기 목록에 결정을 정함.
-//! 확인 순서: 토큰 인증 → 본문 해석 → 열쇠 확인 → 결정 확정 → 대기 통보 변환.
-//! 리스너 점화·Axum 배선은 범위 밖이고 신호(인자→결과) 함수만 둠.
+//! 확인 순서: 토큰 인증 → 본문 해석 → 열쇠 확인 → 결정 확정 → 대기 통보 변환. 리스너 점화·Axum 배선은 범위 밖.
 
 use crate::server::approval::board::DecideError;
 use crate::server::approval::body::parse_decision_body;

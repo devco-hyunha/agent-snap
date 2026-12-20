@@ -1,4 +1,4 @@
-//! 2단 압축 파이프라인 시험. 1단→요약 순서, 보존 목록, 상한·폴백, 원본 불변 확인(AC 1).
+//! 2단 압축 파이프라인 시험. 1단→요약 순서, 보존 목록, 상한·폴백, 원본 불변 확인.
 //! 요약 생성은 주입 클로저로 대체하고 네트워크는 쓰지 않음.
 
 use snap_core::agent::RecordedMessage;
@@ -266,8 +266,8 @@ fn original_messages_are_never_mutated() {
 
 #[test]
 fn default_context_window_fits_after_stage_one() {
-    // 결정 20 기본 창(65536) 기준으로 1단 압축 후 창 안에 드는지 확인.
-    // 창을 넘는 긴 대화를 만들어도 1단 잘라내기만으로 AC 1(전송 맥락이 창 이내)을 맞추는 경로.
+    // 기본 창(65536) 기준으로 1단 압축 후 창 안에 드는지 확인.
+    // 창을 넘는 긴 대화를 만들어도 1단 잘라내기만으로 전송 맥락이 창 안에 드는지 확인하는 경로.
     let mut state = AttemptState::new();
     let mut registry = ConstraintRegistry::new();
     let mut messages = vec![system_message("규범"), user_message("과제")];
@@ -304,7 +304,7 @@ fn default_context_window_fits_after_stage_one() {
 
 #[test]
 fn summary_is_redacted_before_it_is_kept() {
-    // 결정 30: 압축 전송본의 요약 본문에 비밀 조각이 있으면 가린 뒤 결과에 실음.
+    // 압축 전송본의 요약 본문에 비밀 조각이 있으면 가린 뒤 결과에 실음.
     let mut state = AttemptState::new();
     let mut registry = ConstraintRegistry::new();
     // 1단만으로는 창 안쪽에 못 들게 도구 결과를 여러 개 붙여 요약을 타게 만든다.
@@ -345,9 +345,8 @@ fn summary_is_redacted_before_it_is_kept() {
 
 #[test]
 fn tool_call_identity_survives_the_pipeline() {
-    // 작업 문서 "호출 신원·오류 상태·스필 참조는 보존" 확인.
-    // 본문 가리기를 지나도 어시스턴트 메시지의 도구 호출 목록은 원본 그대로 남는다.
-    // 요약기에 도착한 대화도 함께 모아 검증한다(클로저는 `Cell`로 상태를 넘김).
+    // 본문 가리기를 지나도 어시스턴트 메시지의 도구 호출 목록은 원본 그대로 남음.
+    // 요약기에 도착한 대화도 함께 모아 검증(클로저는 `Cell`로 상태를 넘김).
     let mut state = AttemptState::new();
     let mut registry = ConstraintRegistry::new();
     let messages = vec![

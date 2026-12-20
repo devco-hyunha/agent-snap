@@ -1,4 +1,4 @@
-//! 교정 이벤트 기록 확인. 모드 행·시도 회차·상한 초과 표시가 참인지 본다.
+//! 교정 이벤트 기록 확인. 모드 행·시도 회차·상한 초과 표시가 참인지 확인.
 
 use snap_core::monitor::CorrectionMode;
 use snap_core::monitor::CorrectionOutcome;
