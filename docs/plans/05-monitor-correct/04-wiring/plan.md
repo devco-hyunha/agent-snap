@@ -1,6 +1,6 @@
 # 05-4 프로덕션 배선: 상세 기획
 
-- 상태: 계획
+- 상태: 완료 (T1~T3 구현·리뷰 PASS, T-FIN 구조 점검·보정 라운드 닫음. PR #47로 `feature/monitor` 병합, 2026-12-20)
 - 상위 문서: [../../05-monitor-correct.md](../../05-monitor-correct.md)
 - 선행: 05-1 `Monitor` 트레이트, 05-2 규칙 감시기, 05-3 교정 루프 (컴포넌트 완료)
 - 브랜치: `feature/monitor-wiring`(착수 시 이 브랜치에서 진행)

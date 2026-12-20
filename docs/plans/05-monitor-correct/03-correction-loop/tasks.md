@@ -1,6 +1,6 @@
 # 05-3 작업 계획 (교정 루프)
 
-- 상태: 진행 (T1·T2·T3·T-FIN 완료. 재리뷰 지적 7건과 보정 라운드는 독립 리뷰로 닫음 — 기록: `docs/reviews/05/03-correction-loop-remediation.md`)
+- 상태: 완료 (T1·T2·T3·T-FIN 전부 완료. 재리뷰 지적 7건과 보정 라운드는 독립 리뷰로 닫음 — 기록: `docs/reviews/05/03-correction-loop-remediation.md`. `feature/monitor` 병합)
 - 하네스 전달: T-파일 `읽을 파일`에 `harness/HARNESS.md`, `AGENTS.md`, `harness/PROJECT_RULES.md`, dev-principles 색인(`.agents/skills/dev-principles/SKILL.md`)을 넣는다.
 - 지정 잎(build·review 11종): solid·dry·kiss-yagni·separation·naming·errors·security·testing·comments·workflow·constants-locale.
 - 작업 방식: 세부 작업 하나는 한 번 위임하고 한 번 코드 리뷰로 끝낸다.
@@ -21,7 +21,7 @@
 - 산출물: `docs/tasks/05/03-correction-loop/T1-correction-loop.md` 라운드 보고
 
 ### T2 전략 4종 구현
-- 상태: 진행 (구현 완료, 독립 리뷰 대기).
+- 상태: 완료 (구현·독립 리뷰·보정 재리뷰까지 닫음).
 - 근거: 상위 05 계획 "전략" 절, 리서치(온도 방향 상충, logit_bias).
 - 범위: 이어 쓰기·재생성·샘플링 조정·반복 지적 4종.
 - 금지: 전략 로직 재구현(02 클라이언트 재사용), 상한 없는 무한 재시도.

@@ -1,6 +1,6 @@
 # 05-1 작업 계획 (Monitor 트레이트와 스트림 감시 지점)
 
-- 상태: 완료 (T1·T2 구현·독립 리뷰 PASS, T3 구조 점검 위반 0건, 잔여 이관 0건. 커밋 대기)
+- 상태: 완료 (T1·T2 구현·독립 리뷰 PASS, T3 구조 점검 위반 0건, 잔여 이관 0건. `feature/monitor` 병합)
 - 하네스 전달: T-파일 `읽을 파일`에 `harness/HARNESS.md`, `AGENTS.md`, `harness/PROJECT_RULES.md`, dev-principles 색인(`.agents/skills/dev-principles/SKILL.md`)을 넣는다.
 - 지정 잎(build·review 11종): solid·dry·kiss-yagni·separation·naming·errors·security·testing·comments·workflow·constants-locale.
 - 작업 방식: 세부 작업 하나는 한 번 위임하고 한 번 코드 리뷰로 끝낸다.

@@ -1,6 +1,6 @@
 # 05-4 명세와 AC
 
-- 상태: 계획
+- 상태: 완료 (AC 전부 충족. PR #47로 `feature/monitor` 병합, 2026-12-20)
 - 상위 문서: [plan.md](plan.md), [../../05-monitor-correct.md](../../05-monitor-correct.md)
 
 ## 형식
