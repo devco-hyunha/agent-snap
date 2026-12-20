@@ -9,10 +9,16 @@ description = "snap 얇은 실행 파일"
 
 [dependencies]
 snap-core = { path = "../snap-core" }
+# 감시 트레이트 계약(`on_step` 인자 타입)을 프로덕션 조립부에서도 쓰므로 일반 의존성에 둔다.
+serde_json = "1.0.154"
 # 루프 실행은 비동기 경로라 현재 스레드 런타임 하나만 켬.
 tokio = { version = "1.54.1", default-features = false, features = ["rt"] }
 # 턴 취소 토큰은 코어 루프와 같은 취소 창구를 씀.
 tokio-util = { version = "0.7.20", default-features = false }
+
+[dev-dependencies]
+# 감시 태스크는 별도 태스크에서 도므로 시험도 매개변수 없는 비동기 시험을 쓴다.
+tokio = { version = "1.54.1", default-features = false, features = ["macros", "rt"] }
 
 [lints]
 workspace = true

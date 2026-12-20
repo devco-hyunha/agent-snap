@@ -49,7 +49,7 @@ impl Monitor for ScriptedMonitor {
     }
 }
 
-/// 코드 위치 신호로 "여기만 제외" 판정을 표현할 수 있음(05-2 연동 전제).
+/// 코드 위치 신호로 "여기만 제외" 판정을 표현할 수 있음.
 #[test]
 fn exclusion_is_representable_as_detection_result() {
     let mut monitor = ScriptedMonitor {

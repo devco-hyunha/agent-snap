@@ -1,7 +1,5 @@
 //! 웹 쓰기 도구 승인 규칙 시험. 승인 통과 시 업로드, 거부 시 미전송을 확인.
-//!
-//! 도구는 동기 실행이라 모의 서버는 별도 스레드 런타임에서 띄움.
-//! 승인 판별은 루프의 승인 계약(`run_call`)이 맡으므로 시험도 `run_call` 경로를 씀.
+//! 승인 판별은 루프의 승인 계약(`run_call`)이 맡으므로 시험도 `run_call` 경로를 씀(모의 서버는 별도 스레드 런타임).
 
 use snap_core::agent::run_call;
 use snap_core::locale::agent::TOOL_APPROVAL_REJECTED;

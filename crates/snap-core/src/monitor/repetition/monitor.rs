@@ -1,4 +1,4 @@
-//! 글자 반복 감시체. 델타 본문의 반복 후보를 잴 임계값을 넘으면 감지 결과를 돌려준다.
+//! 글자 반복 감시체. 델타 본문의 반복 후보를 잴 임계값을 넘으면 감지 결과를 반환.
 
 use crate::consts::monitor::REPETITION_MIN_COUNT;
 use crate::llm::ChunkDelta;
@@ -13,12 +13,12 @@ use crate::monitor::monitor_rule::RULE_REPEATED_SPAN;
 use crate::monitor::repetition::char_scan::scan_char_repeats;
 use crate::monitor::repetition::punct_scan::scan_punctuation_repeats;
 
-/// 글자 반복 감시체. 접미·구분자·구조적 반복을 자체 감지로 본다.
+/// 글자 반복 감시체. 접미·구분자·구조적 반복을 자체 감지로 봄.
 #[derive(Debug, Default)]
 pub struct RepetitionMonitor;
 
 impl Monitor for RepetitionMonitor {
-    /// 델타 본문의 반복 후보를 찾고, 임계값을 넘는 첫 후보를 감지로 돌려준다.
+    /// 델타 본문의 반복 후보를 찾고, 임계값을 넘는 첫 후보를 감지로 반환.
     fn on_chunk(&mut self, chunk: &ChunkDelta) -> Detection {
         let text = match &chunk.content {
             FieldText::Text(text) => text.as_str(),
@@ -28,7 +28,7 @@ impl Monitor for RepetitionMonitor {
         candidates.extend(scan_punctuation_repeats(text));
         let Some(candidate) = candidates
             .into_iter()
-            // 문자는 이어진 글자 수, 구분자 묶음은 이어진 횟수로 각각 판정한다.
+            // 문자는 이어진 글자 수, 구분자 묶음은 이어진 횟수로 각각 판정.
             .find(|candidate| candidate.length >= REPETITION_MIN_COUNT)
         else {
             return Detection::None;
@@ -47,7 +47,7 @@ impl Monitor for RepetitionMonitor {
         }))
     }
 
-    /// 스텝 감시는 도구 호출 반복 감시기가 맡으므로 글자 반복 감시기는 감지하지 않는다.
+    /// 스텝 감시는 도구 호출 반복 감시기가 맡으므로 글자 반복 감시기는 감지 없음.
     fn on_step(&mut self, _tool_name: &str, _arguments: &serde_json::Value) -> Detection {
         Detection::None
     }

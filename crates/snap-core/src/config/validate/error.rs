@@ -21,6 +21,7 @@ use crate::locale::validate::CONFIG_MODEL_ID_EMPTY;
 use crate::locale::validate::CONFIG_MODEL_NAME_DUPLICATE;
 use crate::locale::validate::CONFIG_MODEL_NAME_EMPTY;
 use crate::locale::validate::CONFIG_MODEL_NAME_MISSING;
+use crate::locale::validate::CONFIG_MONITOR_REJECTED;
 use crate::locale::validate::CONFIG_NAME_SEPARATOR;
 use crate::locale::validate::CONFIG_REASONING_REJECTED;
 use crate::locale::validate::CONFIG_SAMPLING_REJECTED;
@@ -203,6 +204,13 @@ pub enum ValidationError {
     /// `search` 항목 이름과 값 오류. 입력 값은 미포함.
     #[error("{CONFIG_SEARCH_REJECTED}: {item}")]
     SearchRejected {
+        /// 항목 이름.
+        item: String,
+    },
+
+    /// `monitor` 항목 이름과 값 오류. 입력 값은 미포함.
+    #[error("{CONFIG_MONITOR_REJECTED}: {item}")]
+    MonitorRejected {
         /// 항목 이름.
         item: String,
     },

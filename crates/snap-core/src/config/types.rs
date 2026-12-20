@@ -1,5 +1,5 @@
 //! snap 설정 타입. 검증 규칙은 검증 코드.
-//! 기본값 창구는 `config::defaults`.
+//! 기본값 창구는 `config::defaults`, 교정 루프 조립은 `config::monitor_loop`.
 
 use serde::Deserialize;
 
@@ -26,6 +26,7 @@ use crate::config::defaults::default_server_rotate_token;
 use crate::config::defaults::default_stream_idle_seconds;
 use crate::config::defaults::default_tool_call_form;
 use crate::config::defaults::default_wake_interval_seconds;
+use crate::config::monitor_types::types::MonitorSettings;
 use crate::config::secret_string::SecretString;
 
 /// 최상위 설정. 생략한 목록은 빈 배열.
@@ -52,12 +53,15 @@ pub struct Config {
     /// 서버 설정. 생략하면 기본값.
     #[serde(default)]
     pub server: ServerSettings,
-    /// 컨텍스트 압축 임계치(결정 79). 생략하면 기본값.
+    /// 컨텍스트 압축 임계치. 생략하면 기본값.
     #[serde(default)]
     pub context: ContextSettings,
+    /// 감시·자동 교정 설정. 생략하면 기본값.
+    #[serde(default)]
+    pub monitor: MonitorSettings,
 }
 
-/// 압축 임계치 설정 값(결정 79). 두 값 중 더 이른 값 기준으로 미리 압축.
+/// 압축 임계치 설정 값. 두 값 중 더 이른 값 기준으로 미리 압축.
 #[derive(Debug, Deserialize)]
 pub struct ContextSettings {
     /// 창 대비 사용률 퍼센트(1~90, 상한 초과분은 90으로 클램프).
@@ -232,10 +236,10 @@ pub struct ServerSettings {
     /// 서버가 받아들을 포트. 기본값 상수.
     #[serde(default = "default_server_port")]
     pub port: u16,
-    /// 외부 인터페이스 바인딩 켜기. 기본 꺼짐(결정 2).
+    /// 외부 인터페이스 바인딩 켜기. 기본 꺼짐.
     #[serde(default = "default_server_allow_external")]
     pub allow_external: bool,
-    /// 시작마다 토큰 재발급 켜기. 기본 꺼짐=고정 토큰(결정 75).
+    /// 시작마다 토큰 재발급 켜기. 기본 꺼짐=고정 토큰.
     #[serde(default = "default_server_rotate_token")]
     pub rotate_token: bool,
     /// 로컬 CA·인증서를 둘 폴더 경로. 생략하면 설정 폴더 아래 `tls/`.

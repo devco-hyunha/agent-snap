@@ -1,4 +1,4 @@
-//! 세션 지표 시험. 대화별·세션별 평균 계산과 추정 표시(AC 5).
+//! 세션 지표 시험. 대화별·세션별 평균 계산과 추정 표시.
 
 use snap_core::session::conversation_metrics;
 use snap_core::session::session_metrics;

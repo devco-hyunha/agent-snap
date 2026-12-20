@@ -1,4 +1,4 @@
-﻿//! 서버 쪽 연결 정리 표시 확인. 연결이 끝나면 표시가 켜짐.
+//! 서버 쪽 연결 정리 표시 확인. 연결이 끝나면 표시가 켜짐.
 use std::time::Duration;
 
 use crate::read::RawClient;

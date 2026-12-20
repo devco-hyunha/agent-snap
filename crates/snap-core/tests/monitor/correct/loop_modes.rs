@@ -81,7 +81,7 @@ fn detect_and_correct_applies_strategies_until_success() {
     );
 }
 
-/// 자동 교정 모드에서 전략이 상한을 넘으면 상한 초과 오류로 중단하는지 확인(2026-12-16 결정).
+/// 자동 교정 모드에서 전략이 상한을 넘으면 상한 초과 오류로 중단하는지 확인.
 #[test]
 fn exceeding_the_limit_stops_with_error() {
     let loop_ = CorrectionLoop::with_limit(CorrectionMode::DetectAndCorrect, 2);

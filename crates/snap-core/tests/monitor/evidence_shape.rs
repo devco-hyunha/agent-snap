@@ -6,7 +6,7 @@ use snap_core::monitor::DetectionSignal;
 use snap_core::monitor::RULE_LANGUAGE_DRIFT_RATIO;
 use snap_core::monitor::RULE_LANGUAGE_MIX_FOREIGN_SCRIPT;
 
-/// 감지 결과에 원문 조각·규칙·근거 세 필드가 모두 담기는지 확인(AC 4 타입 조건).
+/// 감지 결과에 원문 조각·규칙·근거 세 필드가 모두 담기는지 확인.
 #[test]
 fn hit_carries_evidence_rule_and_measured() {
     let hit = DetectionHit {

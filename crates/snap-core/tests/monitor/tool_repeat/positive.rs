@@ -1,10 +1,10 @@
-﻿//! 도구 호출 반복 감시 양성 시험. 같은 도구·같은 인자 연속에서 감지를 확인한다.
+//! 도구 호출 반복 감시 양성 시험. 같은 도구·같은 인자 연속에서 감지를 확인한다.
 
 use super::materials::monitor;
 use super::materials::step_hit;
 use serde_json::json;
 
-/// 같은 도구·같은 인자가 임계값까지 이어지면 감지한다.
+/// 같은 도구·같은 인자가 임계값까지 이어지면 감지.
 #[test]
 fn detects_same_call_run() {
     let mut monitor = monitor();
@@ -41,7 +41,7 @@ fn detects_key_reordered_call() {
     assert_eq!(streak_step, 0, "첫 스텝부터 이어진 연쇄");
 }
 
-/// 연쇄가 더 이어지면 반복 횟수가 커진 감지를 돌려준다.
+/// 연쇄가 더 이어지면 반복 횟수가 커진 감지를 반환.
 #[test]
 fn reports_growing_repeat_count() {
     let mut monitor = monitor();

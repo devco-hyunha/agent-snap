@@ -1,9 +1,9 @@
-﻿//! 언어 혼합 감시 제외 시험. 코드 블록·인라인 코드·경로의 한자·영어는 감지하지 않는다.
+//! 언어 혼합 감시 제외 시험. 코드 블록·인라인 코드·경로의 한자·영어는 감지하지 않는다.
 
 use super::materials::first_hit;
 use super::materials::monitor;
 
-/// 코드 블록 안의 한자·영어는 감지하지 않는다(AC 1).
+/// 코드 블록 안의 한자·영어는 감지하지 않음.
 #[test]
 fn ignores_code_block() {
     let mut monitor = monitor();
@@ -11,7 +11,7 @@ fn ignores_code_block() {
     assert_eq!(first_hit(&mut monitor, text), None, "코드 블록은 제외");
 }
 
-/// 인라인 코드 안의 한자·영어는 감지하지 않는다.
+/// 인라인 코드 안의 한자·영어는 감지 없음.
 #[test]
 fn ignores_inline_code() {
     let mut monitor = monitor();
@@ -19,7 +19,7 @@ fn ignores_inline_code() {
     assert_eq!(first_hit(&mut monitor, text), None, "인라인 코드는 제외");
 }
 
-/// 코드 블록 밖 본문에 한자가 있으면 코드 블록은 제외하고 본문을 감지한다.
+/// 코드 블록 밖 본문에 한자가 있으면 코드 블록은 제외하고 본문만 감지.
 #[test]
 fn detects_outside_code_block() {
     let mut monitor = monitor();
@@ -31,7 +31,7 @@ fn detects_outside_code_block() {
     );
 }
 
-/// 문장 중간의 슬래시 뒤 한자도 감지를 유지한다. 경로 자리가 아니면 제외되지 않는다.
+/// 문장 중간의 슬래시 뒤 한자도 감지 유지. 경로 자리가 아니면 제외되지 않음.
 #[test]
 fn keeps_detection_after_mid_sentence_slash() {
     let mut monitor = monitor();
@@ -43,7 +43,7 @@ fn keeps_detection_after_mid_sentence_slash() {
     );
 }
 
-/// 경로 안의 한자·영어는 감지하지 않는다.
+/// 경로 안의 한자·영어는 감지 없음.
 #[test]
 fn ignores_paths() {
     let mut monitor = monitor();

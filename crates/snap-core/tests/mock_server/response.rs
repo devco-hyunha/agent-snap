@@ -11,10 +11,8 @@ use crate::script::MockScript;
 /// 기본 콘텐츠 타입. 스크립트가 같은 헤더를 주지 않으면 이 값을 씀.
 const DEFAULT_CONTENT_TYPE: &str = "text/event-stream";
 
-/// 응답 스크립트를 axum 응답으로 바꿈. 헤더 지연은 핸들러가 먼저 처리함.
-///
-/// 콘텐츠 타입은 스크립트가 정하면 그 값을 쓰고, 정하지 않았을 때만 기본값을 씀.
-/// 헤더를 추가만 하면 기본값이 남아 두 개로 나가므로 콘텐츠 타입은 걸러 냄.
+/// 응답 스크립트를 axum 응답으로 바꿈(헤더 지연은 핸들러가 먼저 처리).
+/// 콘텐츠 타입은 스크립트가 정하면 그 값, 정하지 않았을 때만 기본값을 씀. 헤더를 추가만 하면 기본값이 남아 두 개로 나가므로 콘텐츠 타입은 걸러 냄.
 pub fn build_response(script: &MockScript) -> axum::response::Response {
     let Ok(status) = StatusCode::from_u16(script.status) else {
         return Response::new(Body::empty()).into_response();

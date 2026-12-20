@@ -29,8 +29,7 @@ pub(super) fn push_tool(record: &mut MessageRecord, id: &str, body: &str) {
 }
 
 /// 기록 하나를 시작 상태로 채움.
-/// 도구 결과(짧은 것·긴 것)와 1단 뒤에도 창을 넘는 긴 사용자 행을 섞어
-/// 1단 잘라내기만으로는 창 안에 못 드는 재료를 만듦.
+/// 도구 결과(짧은 것·긴 것)와 창을 넘는 긴 사용자 행을 섞어 1단 잘라내기만으로는 창 안에 못 드는 재료를 만듦.
 pub(super) fn started_record() -> MessageRecord {
     let mut record = MessageRecord::new();
     record.start("규범", None, "과제");

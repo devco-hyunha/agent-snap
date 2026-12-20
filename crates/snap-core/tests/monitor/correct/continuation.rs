@@ -122,7 +122,7 @@ fn ratio_signal_finds_no_clean_point() {
 }
 
 /// 조각 안에 표식이 없으면 잘린 자료가 빈 값인지 확인.
-/// 신호 좌표는 전체 스트림 기준이라 원문 조각에 쓸 수 없어, 조각 안에서 표식을 찾는다.
+/// 신호 좌표는 전체 스트림 기준이라 원문 조각에 쓸 수 없어, 조각 안에서 표식을 찾음.
 #[test]
 fn marker_absent_from_evidence_leaves_empty_prefix() {
     let evidence = "감사합니다.";

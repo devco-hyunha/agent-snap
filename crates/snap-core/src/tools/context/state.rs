@@ -4,6 +4,7 @@
 use std::sync::atomic::Ordering;
 
 use crate::consts::plan_mode::PlanMode;
+use crate::monitor::StepMonitorContext;
 
 use super::fields::ToolContext;
 
@@ -70,5 +71,17 @@ impl<'a> ToolContext<'a> {
     /// 현재 계획 모드 단계를 봄.
     pub fn plan_mode(&self) -> PlanMode {
         plan_mode_of_code(self.plan_mode.load(Ordering::SeqCst))
+    }
+
+    /// 감시-교정 상태를 봄. 턴 조립이 담아 둔 손을 도구 왕복이 읽는 창구.
+    #[must_use]
+    pub fn monitor_state(&self) -> Option<&StepMonitorContext> {
+        self.monitor_state.get()
+    }
+
+    /// 감시-교정 상태를 담음. 턴마다 한 번, 감시가 도는 모드일 때만 부름.
+    /// 이미 담긴 턴 상태는 바꾸지 않음(첫 담기가 정본).
+    pub fn set_monitor_state(&self, state: StepMonitorContext) {
+        let _ = self.monitor_state.set(state);
     }
 }

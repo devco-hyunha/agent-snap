@@ -5,11 +5,8 @@ use serde_json::Value;
 use crate::tools::context::ToolContext;
 use crate::tools::result::ToolOutcome;
 
-/// 도구 하나가 지켜야 할 계약. 구현 하나당 파일 하나.
-/// 등록 목록 조회 키는 `name`.
-///
-/// `Send + Sync` 초계: 등록 목록을 워커 스레드로 넘길 때 옮기기 위한 요구.
-/// `#[async_trait]`가 `execute`를 `Send` future로 만들어 동적 호출(`Box<dyn Tool>`)을 열게 함.
+/// 도구 하나가 지켜야 할 계약(구현 하나당 파일 하나, 등록 목록 조회 키는 `name`).
+/// `Send + Sync` 초계는 등록 목록을 워커 스레드로 넘길 때 옮기기 위한 요구. `#[async_trait]`가 `execute`를 `Send` future로 만들어 동적 호출(`Box<dyn Tool>`)을 열게 함.
 #[async_trait::async_trait]
 pub trait Tool: Send + Sync {
     /// 화면 표시용 도구 이름. 등록 목록 조회 키.

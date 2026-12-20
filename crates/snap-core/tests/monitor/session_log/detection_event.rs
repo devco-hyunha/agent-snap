@@ -1,4 +1,4 @@
-//! 감지 이벤트 기록 확인. 세션 파일에 한 줄 json으로 남고 필드가 참인지 본다.
+//! 감지 이벤트 기록 확인. 세션 파일에 한 줄 json으로 남고 필드가 참인지 확인.
 
 use snap_core::monitor::CorrectionMode;
 use snap_core::monitor::EVENT_KIND_DETECT;

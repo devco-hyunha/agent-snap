@@ -1,9 +1,9 @@
-﻿//! 언어 이탈 감시 오탐 사례 시험. 사용자가 요청한 다른 언어 문장·용어가 있어도 감지하지 않는다(AC 7).
+//! 언어 이탈 감시 오탐 사례 시험. 사용자가 요청한 다른 언어 문장·용어가 있어도 감지하지 않음.
 
 use super::materials::first_hit;
 use super::materials::monitor;
 
-/// 다른 언어 인용 문장이 섞여 있어도 한글 본문이 우세하면 감지하지 않는다.
+/// 다른 언어 인용 문장이 섞여도 한글 본문이 우세하면 감지 없음.
 #[test]
 fn passes_mixed_quote_session() {
     let mut monitor = monitor();
@@ -12,7 +12,7 @@ fn passes_mixed_quote_session() {
     assert_eq!(first_hit(&mut monitor, text), None, "인용 섞림은 감지 없음");
 }
 
-/// 영어 용어가 긴 문장에 섞여 있어도 감지하지 않는다.
+/// 영어 용어가 긴 문장에 섞여도 감지 없음.
 #[test]
 fn passes_latin_term_heavy_session() {
     let mut monitor = monitor();
@@ -21,7 +21,7 @@ fn passes_latin_term_heavy_session() {
     assert_eq!(first_hit(&mut monitor, text), None, "용어 밀집은 감지 없음");
 }
 
-/// 짧은 다른 언어 요청 문장만으로 감지하지 않는다.
+/// 짧은 다른 언어 요청 문장만으로는 감지 없음.
 #[test]
 fn passes_short_foreign_request() {
     let mut monitor = monitor();

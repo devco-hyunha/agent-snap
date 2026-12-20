@@ -1,5 +1,5 @@
 //! 턴 취소. 현재 턴의 스트림만 끊고 대화 기록은 남김.
-//! 토큰 감지와 끊김 결과를 묶음. 세션 저장은 T2 범위라 여기 없음.
+//! 토큰 감지와 끊김 결과만 맡고 세션 저장은 하지 않음.
 
 use std::sync::atomic::AtomicBool;
 use std::sync::atomic::Ordering;

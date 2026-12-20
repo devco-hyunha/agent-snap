@@ -27,10 +27,7 @@ pub struct CheckVerdict {
 }
 
 /// 세션 재확인 결과와 등록 항목으로 판단을 만듦.
-///
-/// 종료 + 출력 완결이면 종료 코드·마지막 출력·표준 오류를 결과 하나로 만듦.
-/// 미종료 + 출력 증가면 `실행 중`으로 되살리고 출력 증가분만 넘김.
-/// 변화가 없으면 상태는 그대로 두고 결과도 넘기지 않음.
+/// 종료 + 출력 완결이면 종료 코드·마지막 출력·표준 오류를 결과 하나로 만들고, 미종료 + 출력 증가면 `실행 중`으로 되살려 증가분만 넘김. 변화가 없으면 상태 그대로, 결과도 넘기지 않음.
 pub fn judge(entry: &BackgroundEntry, reading: &SessionReading) -> CheckVerdict {
     let total = reading.stdout.chars().count() + reading.stderr.chars().count();
     match reading.exit_code {

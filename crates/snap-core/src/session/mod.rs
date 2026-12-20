@@ -1,7 +1,5 @@
 //! 세션 저장·이어 가기 모듈 선언과 재수출.
-//! 저장은 `store`, 이어 가기는 `resume`, 대화 재조립은 `conversation`,
-//! 턴 지표는 `metrics`, 입력 토큰 추정은 `estimate`, 기록 가리기는 `redact`,
-//! 로그 가리기는 `log`, 지목·범위는 `address`가 맡는다.
+//! 저장·이어 가기·대화 재조립·턴 지표·입력 토큰 추정·기록 가리기·지목 범위는 각 파일이 맡음.
 
 mod address;
 mod conversation;

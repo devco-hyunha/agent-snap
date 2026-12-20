@@ -1,4 +1,4 @@
-﻿//! 도구 호출 반복 감시 음성 시험. 다른 인자·다른 도구 미감지와 끊김 리셋을 확인한다.
+//! 도구 호출 반복 감시 음성 시험. 다른 인자·다른 도구 미감지와 끊김 리셋을 확인한다.
 
 use super::materials::monitor;
 use super::materials::step_hit;
@@ -22,7 +22,7 @@ fn passes_different_arguments() {
     );
 }
 
-/// 다른 도구 호출은 인자가 같아도 감지하지 않는다.
+/// 다른 도구 호출은 인자가 같아도 감지 없음.
 #[test]
 fn passes_different_tool_name() {
     let mut monitor = monitor();
@@ -31,14 +31,14 @@ fn passes_different_tool_name() {
     assert_eq!(step_hit(&mut monitor, "search", json!({})), None);
 }
 
-/// 다른 호출이 끼면 연쇄가 끊겨 다시 세므로 임계값 전에 감지하지 않는다.
+/// 다른 호출이 끼면 연쇄가 끊겨 다시 세므로 임계값 전까지 감지 없음.
 #[test]
 fn resets_streak_on_break() {
     let mut monitor = monitor();
     let value = json!({"path": "a.txt"});
     step_hit(&mut monitor, "read_file", value.clone());
     step_hit(&mut monitor, "read_file", value.clone());
-    // 다른 호출이 끼어 연쇄가 끊긴 뒤, 이어진 호출은 다시 1부터 센다.
+    // 다른 호출이 끼어 연쇄가 끊긴 뒤, 이어진 호출은 다시 1부터 셈.
     assert_eq!(
         step_hit(&mut monitor, "read_file", json!({"path": "z.txt"})),
         None
@@ -51,7 +51,7 @@ fn resets_streak_on_break() {
     );
 }
 
-/// 빈 인자 객체도 정규화 후 같은 호출이면 이어 세므로 리셋 규칙만 맞으면 된다.
+/// 빈 인자 객체도 정규화 후 같은 호출이면 이어 세므로 리셋 규칙만 맞음.
 #[test]
 fn passes_below_threshold_only() {
     let mut monitor = monitor();

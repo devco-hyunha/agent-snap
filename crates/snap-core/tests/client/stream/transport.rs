@@ -1,4 +1,4 @@
-﻿//! 전송 통합 시험. 모의 SSE 조각을 수신자에 넣어 복원.
+//! 전송 통합 시험. 모의 SSE 조각을 수신자에 넣어 복원.
 
 use std::time::Duration;
 use std::time::Instant;

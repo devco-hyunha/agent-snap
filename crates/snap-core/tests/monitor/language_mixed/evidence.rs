@@ -1,4 +1,4 @@
-﻿//! 언어 혼합 감시 원문 싣기 시험. 감지 시 문장 원문 조각이 실리는지 확인.
+//! 언어 혼합 감시 원문 싣기 시험. 감지 시 문장 원문 조각이 실리는지 확인.
 
 use snap_core::consts::monitor::EVIDENCE_SNIPPET_MAX_CHARS;
 use snap_core::monitor::Detection;
@@ -9,7 +9,7 @@ use snap_core::monitor::RULE_LANGUAGE_MIX_FOREIGN_SCRIPT;
 
 use super::materials::chunk;
 
-/// 감지하면 원문 문장 조각이 함께 실린다. 잘린 조각이 아니라 원문 그대로.
+/// 감지 시 원문 문장 조각이 함께 실림. 잘린 조각이 아니라 원문 그대로.
 #[test]
 fn carries_original_sentence_text() {
     let mut monitor = LanguageMixedMonitor;

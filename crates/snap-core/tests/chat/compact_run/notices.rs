@@ -32,7 +32,7 @@ fn push_tool(record: &mut MessageRecord, id: &str, body: &str) {
 
 #[test]
 fn success_notices_use_locale_keys() {
-    // 압축 이벤트 알림(결정 71): 잘라내기·요약·재주입 문구가 로케일 키에서 나오는지.
+    // 압축 이벤트 알림: 잘라내기·요약·재주입 문구가 로케일 키에서 나오는지.
     let mut record = MessageRecord::new();
     record.start("규범", None, "과제");
     push_tool(&mut record, "call-0", &"나".repeat(3000));

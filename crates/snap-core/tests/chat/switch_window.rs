@@ -1,4 +1,4 @@
-//! 모델 교체 창 재계산 판정 시험. 새 모델 `context_window`로 압축 필요 여부 확인(결정 20).
+//! 모델 교체 창 재계산 판정 시험. 새 모델 `context_window`로 압축 필요 여부 확인.
 
 use snap_core::agent::RecordedMessage;
 use snap_core::agent::Role;
@@ -11,7 +11,7 @@ const BIG_WINDOW: u64 = 1_000_000;
 /// 창 한도를 아주 작게 잡은 시험 값.
 const TINY_WINDOW: u64 = 1;
 
-/// 기본 창 크기(결정 20).
+/// 기본 창 크기.
 const DEFAULT_WINDOW: u64 = 65_536;
 
 /// 긴 도구 결과 하나.

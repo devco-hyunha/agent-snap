@@ -1,5 +1,5 @@
 //! 승인 대기 통보 신호를 SSE 서식 이벤트로 바꾸는 포맷터.
-//! 이벤트 이름은 대기 통보·결정 통보로 나누고, T4 SSE 이벤트 형식을 그대로 재사용함.
+//! 이벤트 이름은 대기 통보·결정 통보로 나누고, 스트림 SSE 이벤트 형식을 그대로 재사용.
 
 use crate::consts::server::APPROVAL_STATE_DECIDED;
 use crate::consts::server::APPROVAL_STATE_PENDING;

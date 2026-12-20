@@ -1,10 +1,5 @@
 //! 진단 심각도 필터 동작 시험. 최소 심각도 인자가 어떤 진단을 남기는지 확인.
-//!
-//! 필터는 `file_diagnostics`의 순수 함수라 언어 서버 없이 직접 확인.
-//! 서버 기동·거부 경로는 `diagnostics_timeout.rs`와 `boundary.rs`가 맡음.
-//!
-//! LSP 심각도 숫자는 1(오류)·2(경고)·3(정보)·4(힌트)라 큰 숫자가 더 약한 신호임.
-//! 그래서 "최소 심각도"는 숫자 이하가 아니라 같거나 큰 값만 남기는 비교임.
+//! 필터는 `file_diagnostics`의 순수 함수라 언어 서버 없이 직접 확인. 서버 기동·거부 경로는 `diagnostics_timeout.rs`와 `boundary.rs`가 맡음.
 
 use snap_core::tools::symbol::file_diagnostics::filter::filter_diagnostics;
 use snap_core::tools::symbol::types::DiagnosticHit;

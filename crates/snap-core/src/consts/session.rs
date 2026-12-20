@@ -9,8 +9,8 @@ pub const SESSION_FILE_EXT: &str = "jsonl";
 /// 입력 토큰 어림 나누기 값. 글자 수를 이 값으로 나눠 토큰 수로 어림.
 pub const CHARS_PER_TOKEN_DIVISOR: usize = 4;
 
-/// 임시 상태 문서 저장 폴더 이름. 작업 폴더 아래에 씀(결정 72).
+/// 임시 상태 문서 저장 폴더 이름. 작업 폴더 아래에 씀.
 pub const SNAP_DIR_NAME: &str = ".snap";
 
-/// 임시 상태 문서 파일 이름. 프로젝트별 단일 파일(결정 72).
+/// 임시 상태 문서 파일 이름. 프로젝트별 단일 파일.
 pub const STATE_FILE_NAME: &str = "state.md";

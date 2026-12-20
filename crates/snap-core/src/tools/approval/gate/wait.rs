@@ -1,7 +1,6 @@
 //! 승인 대기. 승인자 응답·승인 기한·취소를 `select!`로 함께 듣음.
 //!
-//! 승인자 미주입은 기다리지 않고 `Missing`. 기한 내 응답 없으면 `Expired`. 취소는 `Cancelled`.
-//! 응답 값은 `Approval` 한 타입을 그대로 씀.
+//! 승인자 미주입은 `Missing`, 기한 내 응답 없음은 `Expired`, 취소는 `Cancelled`. 응답 값은 `Approval` 한 타입.
 
 use std::time::Duration;
 

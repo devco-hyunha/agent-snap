@@ -144,7 +144,7 @@ fn decision_route_reports_decision() {
     assert!(text.contains("\"approved\":true"));
 }
 
-/// 토큰 없는 요청은 401(결정 75).
+/// 토큰 없는 요청은 401.
 #[test]
 fn routes_reject_without_token() {
     let ws = workspace();

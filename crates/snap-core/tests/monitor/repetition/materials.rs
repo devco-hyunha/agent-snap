@@ -1,4 +1,4 @@
-﻿//! 글자 반복 감시 시험 재료. 델타 본문 조각과 감시체 실행 도우미만 둔다.
+//! 글자 반복 감시 시험 재료. 델타 본문 조각과 감시체 실행 도우미만 담는 파일.
 
 use snap_core::llm::ChunkDelta;
 use snap_core::llm::FieldText;
@@ -25,7 +25,7 @@ pub(crate) fn monitor() -> RepetitionMonitor {
     RepetitionMonitor
 }
 
-/// 델타를 감시체에 넣고 첫 감지의 반복 구간 정보를 돌려준다. 감지 없으면 없음.
+/// 델타를 감시체에 넣고 첫 감지의 반복 구간 정보를 반환. 감지 없으면 없음.
 pub(crate) fn first_hit(
     monitor: &mut RepetitionMonitor,
     text: &str,

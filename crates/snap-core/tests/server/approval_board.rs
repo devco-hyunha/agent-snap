@@ -93,7 +93,7 @@ fn decide_twice_reports_first_result() {
 #[test]
 fn expired_request_is_swept_to_rejected() {
     let board = board();
-    // 기한 0: 등록하자마자 만료. 잠금 잡는 모든 동작이 정리를 먼저 함(결정 23).
+    // 기한 0: 등록하자마자 만료. 잠금 잡는 모든 동작이 정리를 먼저 함.
     let key = board
         .try_register("만료될 요청", Duration::ZERO)
         .expect("register succeeds");

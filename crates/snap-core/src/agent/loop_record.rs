@@ -2,6 +2,8 @@
 
 use crate::agent::record::MessageRecord;
 use crate::agent::request::LoopRequest;
+use crate::agent::step_watch::step_step_monitor;
+use crate::agent::step_watch::watch_tool_step;
 use crate::agent::tool::run_call;
 use crate::agent::types::RecordedToolCall;
 use crate::llm::Delta;
@@ -55,9 +57,8 @@ fn execute_record_line(registry: &ToolRegistry, name: &str) -> Option<String> {
     (!lines.is_empty()).then(|| lines.join("\n"))
 }
 
-/// 도구 호출마다 실행 결과를 기록에 쌓음.
-/// `tools` 배열 형식은 `role: tool`, 글자 형식은 도구 결과를 `role: user` 글자로 붙임.
-/// `execute`의 호출 기록 줄은 요청 기록에만 남김.
+/// 자동 모드면 스텝 감지를 교정 배선 감시체로 감싸 감지 → 교정 루프 → 재요청을 이음.
+/// 컨텍스트의 감시-교정 상태 칸을 읽어 자동 모드 교정 루프에 이어 붙임.
 pub async fn record_tool_results(
     record: &mut MessageRecord,
     calls: &[RecordedToolCall],
@@ -65,7 +66,9 @@ pub async fn record_tool_results(
     context: &ToolContext<'_>,
     is_text: bool,
 ) {
+    let mut monitor = step_step_monitor(context);
     for call in calls {
+        watch_tool_step(&mut monitor, call);
         let content = run_call(call, registry, context).await;
         let execute_line = execute_record_line(registry, &call.name);
         if is_text {

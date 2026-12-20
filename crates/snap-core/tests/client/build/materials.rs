@@ -69,6 +69,7 @@ pub(crate) fn config_with_kind(server: &MockServer, kind: &str) -> Config {
         search: None,
         server: ServerSettings::default(),
         context: ContextSettings::default(),
+        monitor: snap_core::config::MonitorSettings::default(),
     }
 }
 

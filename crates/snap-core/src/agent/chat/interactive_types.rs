@@ -2,9 +2,9 @@
 
 use crate::agent::chat::CommandQueue;
 use crate::agent::chat::TurnMetrics;
-use crate::agent::chat::instruction_connect_types::InstructionConnectState;
+use crate::agent::chat::instruction::InstructionConnectState;
 
-/// 대화형 루프 한 턴의 지표 행. 턴이 끝날 때마다 만든다.
+/// 대화형 루프 한 턴의 지표 행. 턴이 끝날 때마다 생성.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TurnMetric {
     /// 이번 턴에 쓴 모델 이름. 표시용 이름 그대로.
@@ -45,7 +45,7 @@ pub struct LoopState {
     /// 턴 지표 기록부(`interactive_metrics` 정본).
     pub metrics: TurnMetrics,
 
-    /// 요청 경계 지시 갱신 상태(`instruction_connect` 정본).
+    /// 요청 경계 지시 갱신 상태(`instruction/connect` 정본).
     pub instructions: InstructionConnectState,
 
     /// 지금 턴이 응답 중인지(응답 중 입력 판정 재료).

@@ -6,7 +6,7 @@ use snap_core::agent::RecordedMessage;
 use snap_core::agent::chat::CompactConnectFailure;
 use snap_core::agent::chat::compact::attempts::AttemptState;
 use snap_core::agent::chat::compact::constraints::ConstraintRegistry;
-use snap_core::agent::chat::compact_connect::run_compact;
+use snap_core::agent::chat::compact::run_compact;
 use snap_core::config::SecretString;
 use snap_core::session::RecordRedactor;
 

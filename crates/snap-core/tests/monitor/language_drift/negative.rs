@@ -1,13 +1,13 @@
-﻿//! 언어 이탈 감시 음성 시험. 정상 한국어 문장에서 감지 없음을 확인한다.
+//! 언어 이탈 감시 음성 시험. 정상 한국어 문장에서 감지 없음을 확인한다.
 
 use super::materials::first_hit;
 use super::materials::monitor;
 
-/// 정상 한국어 문장이면 감지하지 않는다.
+/// 정상 한국어 문장이면 감지 없음.
 #[test]
 fn passes_plain_korean_paragraph() {
     let mut monitor = monitor();
-    let text = "감시기는 규칙 기반으로 문장을 살피고 결과를 돌려준다.\
+    let text = "감시기는 규칙 기반으로 문장을 살피고 결과를 반환한다.\
                 스트림 표시 경로를 막지 않게 별도 태스크로 돈다.";
     assert_eq!(
         first_hit(&mut monitor, text),
@@ -16,7 +16,7 @@ fn passes_plain_korean_paragraph() {
     );
 }
 
-/// 한글과 영어 용어가 섞인 문장도 이탈이 절반을 넘지 않으면 감지하지 않는다.
+/// 한글과 영어 용어가 섞인 문장도 이탈이 절반을 넘지 않으면 감지 없음.
 #[test]
 fn passes_korean_with_latin_terms() {
     let mut monitor = monitor();
@@ -25,7 +25,7 @@ fn passes_korean_with_latin_terms() {
     assert_eq!(first_hit(&mut monitor, text), None, "용어 섞림은 감지 없음");
 }
 
-/// 숫자만 있는 문장은 감지하지 않는다.
+/// 숫자만 있는 문장은 감지 없음.
 #[test]
 fn passes_digit_only_line() {
     let mut monitor = monitor();

@@ -9,8 +9,8 @@ use crate::locale::monitor::CORRECTION_INSTRUCTION_TOOL_REPEAT;
 use crate::monitor::correct::strategies::types::RegeneratePlan;
 use crate::monitor::detect::DetectionCategory;
 
-/// 교정 지시만 담아 다시 생성할 계획을 만들어 돌려줌.
-/// 범주별 문구를 `locale/`에서 고르고, 근거 값(`measured`)은 지시 뒤에 붙임.
+/// 교정 지시만 담아 다시 생성할 계획.
+/// 범주별 문구는 `locale/`에서 고르고, 근거 값(`measured`)은 지시 뒤에 붙임.
 #[must_use]
 pub fn regenerate_plan(category: DetectionCategory, measured: Option<&str>) -> RegeneratePlan {
     let instruction = match category {

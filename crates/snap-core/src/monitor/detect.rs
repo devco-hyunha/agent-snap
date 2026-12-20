@@ -22,13 +22,13 @@ pub struct DetectionHit {
     /// 감지 신호. 규격 감시기는 코드 위치를 넣음.
     pub signal: DetectionSignal,
 
-    /// 문제 원문 조각. 문장/줄 단위 원문 그대로, 길면 상수 길이로 제한(05-3 입력·로그용).
+    /// 문제 원문 조각. 문장/줄 단위 원문 그대로, 길면 상수 길이로 제한.
     pub evidence: String,
 
     /// 감지에 쓴 규칙 이름. 정답지·재현에 씀.
     pub rule: String,
 
-    /// 판정 근거 값(비율·횟수·폭 등). 신호에 없는 값은 여기에만 둔다.
+    /// 판정 근거 값(비율·횟수·폭 등). 신호에 없는 값은 여기에만 담음.
     pub measured: Option<String>,
 }
 

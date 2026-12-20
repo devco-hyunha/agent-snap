@@ -1,6 +1,5 @@
 //! Axum 라우터 배선. 라우트 5종 함수를 경로에 붙이고 요청을 신호로 바꿔 부름.
-//! 신호 변환 정본(`session`·`stream`·`approval`)은 복사하지 않고 그대로 부름(결정 77·78).
-//! 경로 표는 이 조립 파일만 맡고, 서버 모듈은 신호 변환 정본을 유지함.
+//! 신호 변환 정본(`session`·`stream`·`approval`)은 복사하지 않고 그대로 부름.
 
 use std::path::PathBuf;
 use std::sync::Arc;

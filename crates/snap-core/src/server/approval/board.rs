@@ -115,7 +115,7 @@ impl ApprovalBoard {
             .collect()
     }
 
-    /// 만료된 대기 건을 거부로 확정함(결정 23). 잠금은 호출부가 잡은 상태.
+    /// 만료된 대기 건을 거부로 확정함. 잠금은 호출부가 잡은 상태.
     fn sweep(&self, entries: &mut [(Key, Entry)]) {
         for (_, entry) in entries.iter_mut() {
             if entry.is_expired() {

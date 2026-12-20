@@ -1,6 +1,5 @@
 //! 대화형 루프 입력 순환 조립. 한 줄 입력 → 커맨드 판정 → 큐·즉시 실행의 순서만 잇음.
-//! 입력 판정(`interactive_input`), 커맨드 판정(`dispatch`), 취급 표시(`interactive_busy`),
-//! 턴 실행(`interactive_turn_run`)은 정본이고 여기서는 부르는 순서만 맡음.
+//! 입력 판정·커맨드 판정·취급 표시·턴 실행은 각 정본이고 여기서는 부르는 순서만 맡음.
 
 use crate::agent::chat::BusyHandling;
 use crate::agent::chat::ClassifiedInput;

@@ -1,6 +1,22 @@
-//! 전략 데이터 타입. 교정 루프 요청·전략 결과·샘플링 조정 값만 담는 파일.
+//! 전략 데이터 타입. 교정 루프 요청·전략 결과·샘플링 조정 값·전략 종류 열거형만 담는 파일.
 
 use crate::monitor::DetectionHit;
+
+/// 교정 전략 종류 4종. 범위(이어 쓰기·재생성·샘플링·반복 지적)만 밝힘.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CorrectionStrategy {
+    /// 이어 쓰기: 깨끗한 지점까지 자르고 교정 지시를 붙여 이어 씀.
+    Continuation,
+
+    /// 재생성: 교정 지시를 붙여 다시 생성함.
+    Regenerate,
+
+    /// 샘플링 조정: 온도·반복 벌점을 조정해 다시 돌림.
+    Sampling,
+
+    /// 반복 지적: 반복 지적 메시지를 넣고 다시 돌림.
+    RepetitionCritique,
+}
 
 /// 교정 루프가 전략에 넘기는 요청 하나. 감지 결과와 재시도 회차만 담음.
 #[derive(Debug, Clone, PartialEq)]

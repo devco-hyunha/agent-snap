@@ -1,6 +1,5 @@
 //! 훅 실행 스크립트 엔진. `rquickjs` 재사용 범위만 씀(신규 엔진 도입 금지).
 //! 스크립트는 전역 객체 `input`을 읽고 결과 한 줄만 내는 곳. 시간 상한 초과·거부 표식은 그 호출만 거부.
-//! 거부는 문구가 아니라 종류(`HookDenialKind`)로 함께 표시.
 
 use std::time::Duration;
 use std::time::Instant;

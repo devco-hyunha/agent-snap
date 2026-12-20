@@ -1,4 +1,4 @@
-//! 서버 승인자 계약 시험. 확인 요청 대기·결정 반영·거부 반영·만료=거부(결정 23).
+//! 서버 승인자 계약 시험. 확인 요청 대기·결정 반영·거부 반영·만료=거부.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -77,7 +77,7 @@ async fn decision_rejects_request() {
 
 #[tokio::test]
 async fn expiry_returns_rejected_without_new_state() {
-    // 기한이 지나면 결정 23대로 거부로 끝남. 새 만료 상태를 쓰지 않음.
+    // 기한이 지나면 거부로 끝남. 새 만료 상태를 쓰지 않음.
     let (_board, approver) = approver(Duration::ZERO);
 
     let approval = tokio::time::timeout(

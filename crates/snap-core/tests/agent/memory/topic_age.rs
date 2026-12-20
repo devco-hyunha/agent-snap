@@ -1,4 +1,4 @@
-//! 나이 표기와 색인 상한 시험. 수정 시각 기반 나이 표시, 상한 판정 확인(결정 73).
+//! 나이 표기와 색인 상한 시험. 수정 시각 기반 나이 표시, 상한 판정 확인.
 
 use snap_core::agent::memory::age::age_mark;
 use snap_core::agent::memory::age::indexed_line_with_age;

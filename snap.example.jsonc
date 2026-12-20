@@ -51,6 +51,38 @@
   // 샘플링 기본값. temperature 0~2, top_p 0(제외)~1, max_tokens 1 이상.
   "sampling": { "temperature": 0.5, "top_p": 0.9, "max_tokens": 2048 },
 
+  // 응답 감시 설정. 인정 키 5종과 기본값:
+  // enabled true(켜짐), mode "detect-only",
+  // correction_max_attempts 3(1~10 정수), rules 아래 켜기 4종 기본 참,
+  // strategy 아래 범주별 전략 4종 기본값(이어 쓰기·재생성·반복 지적).
+  // mode 허용값 3종: detect-only(감지만), detect-and-correct(교정까지), off(끄기).
+  // strategy 허용값 4종: continuation(이어 쓰기), regenerate(재생성),
+  // sampling(샘플링 조정), repetition_critique(반복 지적).
+  // 이 예시에는 감시 키 값을 넣지 않음. 전부 기본값으로 읽힘.
+  "monitor": {
+    // 감시 켜기. 기본 참.
+    "enabled": true,
+    // 교정 모드. 위 허용값 3종 중 하나.
+    "mode": "detect-only",
+    // 교정 재시도 상한. 1~10 정수. 기본 3.
+    "correction_max_attempts": 3,
+    // 감시 규칙별 켜기. 기본 모두 참.
+    "rules": {
+      "language_mix": true,
+      "language_drift": true,
+      "repetition": true,
+      "tool_repeat": true
+    },
+    // 범주별 교정 전략. 기본값: 언어는 이어 쓰기, 글자 반복은 재생성,
+    // 도구 반복은 반복 지적. 위 허용값 4종 중 하나.
+    "strategy": {
+      "language_mix": "continuation",
+      "language_drift": "continuation",
+      "repetition": "regenerate",
+      "tool_repeat": "repetition_critique"
+    }
+  },
+
   // 시간·재시도 값. 인정 키 9종과 기본값:
   // retries 3, backoff_min 1, backoff_max 30, retry_after_max 60,
   // connect_seconds 10, header_wait_seconds 300, stream_idle_seconds 120,

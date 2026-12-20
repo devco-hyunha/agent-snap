@@ -1,4 +1,4 @@
-﻿//! 본문 멈춤 확인. 대기 멈춤·규칙 멈춤·급히 끊기.
+//! 본문 멈춤 확인. 대기 멈춤·규칙 멈춤·급히 끊기.
 use std::time::Duration;
 
 use crate::frame::ChunkRead;

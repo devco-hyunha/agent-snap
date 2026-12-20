@@ -1,4 +1,4 @@
-//! 언어 이탈 스캔. 서술 문장의 문자 체계 비율을 순수 함수로 잰다.
+//! 언어 이탈 스캔. 서술 문장의 문자 체계 비율을 순수 함수로 재는 자리.
 //! 보정: 4어 이하 짧은 줄·대문자·숫자는 기준 문자로 세지 않는다(fastText LID 관행).
 
 use crate::consts::monitor::LANGUAGE_DRIFT_MIN_WORDS;
@@ -6,13 +6,13 @@ use crate::monitor::language_drift::scripts::is_measured;
 use crate::monitor::language_drift::scripts::is_target_script;
 use crate::monitor::language_drift::types::DriftRatio;
 
-/// 본문에서 문자 체계 비율을 잰다. 짧은 줄·대문자는 비율에서 뺀다.
+/// 본문에서 문자 체계 비율을 재는 자리. 짧은 줄·대문자는 비율에서 제외.
 #[must_use]
 pub fn scan_ratio(text: &str) -> DriftRatio {
     let mut measured = 0;
     let mut outside = 0;
     for line in text.lines() {
-        // 4어 이하 짧은 줄은 문맥이 없어 비율에서 뺀다.
+        // 4어 이하 짧은 줄은 문맥이 없어 비율에서 제외.
         if is_short_line(line) {
             continue;
         }

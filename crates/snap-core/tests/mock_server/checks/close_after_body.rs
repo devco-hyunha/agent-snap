@@ -1,4 +1,4 @@
-﻿//! 응답 후 연결 닫힘 규칙 확인. 조각 후 닫힘·조각 없이 닫힘.
+//! 응답 후 연결 닫힘 규칙 확인. 조각 후 닫힘·조각 없이 닫힘.
 use std::time::Duration;
 
 use crate::frame::ChunkRead;

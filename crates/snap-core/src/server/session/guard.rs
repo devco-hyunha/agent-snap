@@ -1,5 +1,5 @@
 //! 세션 라우트 요청 가드. 토큰 인증과 접근 범위를 요청 처리 전에 확인함.
-//! 세션 동작은 04-1 `session/`이 맡고 여기서는 확인만 함.
+//! 세션 동작 정본은 코어 `session` 모듈이고 여기서는 확인만 함.
 
 use std::path::Path;
 
@@ -18,8 +18,8 @@ pub fn check_token(header_value: Option<&str>, expected: &SecretString) -> Resul
     }
 }
 
-/// 접근 범위 확인. 지정한 프로젝트 폴더 아래 세션 ID만 허용(결정 69).
-/// 04-1 지목 함수의 거부 상태를 그대로 가드 결과로 옮김.
+/// 접근 범위 확인. 지정한 프로젝트 폴더 아래 세션 ID만 허용.
+/// 지목 함수의 거부 상태를 그대로 가드 결과로 옮김.
 pub fn check_scope(project_dir: &Path, session_id: &str) -> Result<(), Rejection> {
     match address_session(project_dir, session_id) {
         Ok(_) => Ok(()),

@@ -1,7 +1,5 @@
 //! 서버 승인 모드와 도구 쓰기 판정의 결합.
-//!
-//! 판정: 읽기 도구는 자동 통과, 쓰기 도구와 `ask_all` 모드 도구는 승인 대상.
-//! 규칙 테이블 판정(거부→물어봄→허용 첫 매칭)은 `judge`가 그대로 맡음.
+//! 판정: 읽기 도구는 자동 통과, 쓰기 도구와 `ask_all` 모드 도구는 승인 대상(규칙 테이블 판정은 `judge`가 맡음).
 
 use crate::consts::mcp::MCP_TOOL_ACTION;
 use crate::consts::mcp::MCP_TOOL_WILDCARD_SUFFIX;
@@ -13,8 +11,7 @@ use crate::tools::mcp::approval_mode::ServerApprovalMode;
 use crate::tools::mcp::approval_mode::approval_target;
 
 /// 모드와 규칙 목록이 정한 이 도구의 승인 여부.
-/// `judge`(거부→물어봄→허용 첫 매칭)에 와일드카드 걸림 판정을 얹어 규칙을 판정함.
-/// 거부(`Deny`)는 승인 대상을 끄고, 허락(`Allow`)은 켬.
+/// `judge`(거부→물어봄→허용 첫 매칭)에 와일드카드 걸림 판정을 얹음. 거부(`Deny`)는 끄고 허락(`Allow`)은 켬.
 #[must_use]
 pub fn approval_required(
     mode: ServerApprovalMode,

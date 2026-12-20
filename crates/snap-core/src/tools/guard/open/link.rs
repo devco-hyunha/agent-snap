@@ -9,8 +9,7 @@ use super::names_match;
 
 /// 심볼릭 링크가 작업 폴더 밖으로 나가는지 확인.
 ///
-/// 없는 경로 앞 쓰기도 잡으려고 가장 깊은 조상까지 표준화하고 남은 이름을 붙임.
-/// 표준화 실패는 열 자리를 확정할 수 없어 밖으로 봄.
+/// 없는 경로 앞 쓰기도 잡으려고 가장 깊은 조상까지 표준화하고 남은 이름을 붙임(실패는 밖으로 간주).
 #[must_use]
 pub(super) fn escapes_symlink(working_dir: &Path, path: &Path) -> bool {
     let root = resolve_root(working_dir);

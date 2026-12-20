@@ -92,3 +92,9 @@ pub const CONFIG_SEARCH_REJECTED: &str = "search 항목이 허용 범위 밖이�
 
 /// 오류 문구에 쓰는 `search` 블록 이름. 블록 자체가 객체가 아닐 때 씀.
 pub const SEARCH_BLOCK: &str = "search";
+
+/// `monitor` 항목 거부 문구. 항목 이름만 붙임.
+pub const CONFIG_MONITOR_REJECTED: &str = "monitor 항목이 허용 범위 밖이거나 모르는 항목입니다";
+
+/// 오류 문구에 쓰는 `monitor` 블록 이름. 블록 자체가 객체가 아닐 때 씀.
+pub const MONITOR_BLOCK: &str = "monitor";

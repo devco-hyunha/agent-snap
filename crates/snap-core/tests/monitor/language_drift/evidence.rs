@@ -1,4 +1,4 @@
-﻿//! 언어 이탈 감시 원문 싣기 시험. 감지 시 비율이 넘은 줄 원문이 실리는지 확인.
+//! 언어 이탈 감시 원문 싣기 시험. 감지 시 비율이 넘은 줄 원문이 실리는지 확인.
 
 use snap_core::monitor::Detection;
 use snap_core::monitor::LanguageDriftMonitor;
@@ -7,7 +7,7 @@ use snap_core::monitor::RULE_LANGUAGE_DRIFT_RATIO;
 
 use super::materials::chunk;
 
-/// 감지하면 이탈 문자가 든 첫 줄 원문이 함께 실린다.
+/// 감지 시 이탈 문자가 든 첫 줄 원문이 함께 실림.
 #[test]
 fn carries_offending_line_text() {
     let mut monitor = LanguageDriftMonitor;
@@ -22,7 +22,7 @@ fn carries_offending_line_text() {
     assert_eq!(hit.rule, RULE_LANGUAGE_DRIFT_RATIO);
 }
 
-/// 근거 값에 이탈 문자 수와 기준 문자 수를 싣는다.
+/// 근거 값에 이탈 문자 수와 기준 문자 수를 싣음.
 #[test]
 fn carries_ratio_measured_value() {
     let mut monitor = LanguageDriftMonitor;

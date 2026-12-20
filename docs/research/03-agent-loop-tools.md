@@ -1,4 +1,4 @@
-﻿# 작업 03 에이전트 루프·도구 조사
+# 작업 03 에이전트 루프·도구 조사
 
 - 인덱스: [docs/RESEARCH.md](../RESEARCH.md) 03 절
 - 역할: 조사 상세. 규범 정본이 아니다. 정책은 `docs/decisions/`와 `docs/DECISIONS.md`.

@@ -14,7 +14,7 @@ pub enum EntryState {
     Decided(Approval),
 }
 
-/// 대기 중인 승인 요청 한 건. 만료 시각은 등록 시각에 승인 기한을 더해 정함(결정 23).
+/// 대기 중인 승인 요청 한 건. 만료 시각은 등록 시각에 승인 기한을 더해 정함.
 #[derive(Debug, Clone)]
 pub struct Entry {
     /// 확인 요청 동작 단위 설명.

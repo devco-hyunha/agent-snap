@@ -1,6 +1,5 @@
 //! MCP 서버 도구의 `Tool` 트레이트 구현. 등록 목록 참여와 실행 연결만 맡음.
-//! 이름·설명·인자 스키마는 서버가 밝힌 값 그대로 등록.
-//! 실행은 브리지(`session_bridge`)를 통해 세션 런타임으로 요청만 보냄.
+//! 이름·설명·인자 스키마는 서버가 밝힌 값 그대로 등록하고, 실행은 브리지(`session_bridge`)로 세션 런타임에 보냄.
 
 use std::sync::Arc;
 
@@ -77,8 +76,7 @@ impl Tool for McpTool {
     }
 
     /// 도구 실행 한 번. 호출은 브리지 스레드의 세션 런타임으로 가고,
-    /// 이 경로는 시간 상한(웹 업로드 보내기와 같은 120초 관례) 안에서 결과를 기다림.
-    /// 채널 대기는 블록킹이라 워커 스레드로 넘겨 실행함.
+    /// 이 경로는 시간 상한 안에서 결과를 기다림(채널 대기는 블록킹이라 워커 스레드로 넘겨 실행).
     async fn execute(&self, _context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
         let bridge = Arc::clone(&self.bridge);
         let name = self.name.clone();

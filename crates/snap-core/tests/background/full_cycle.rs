@@ -1,6 +1,5 @@
 //! 점검 전 구간 시험. 가짜 시간으로 「도달→판단→wake」 전 구간을 확인.
-//! 항목은 제품 등록 경로(실행 기한 만료 → 백그라운드 전환)로 세션 있는 항목을 만들고,
-//! 점검 시각만 가짜 시간(`advance_to`)으로 옮김.
+//! 항목은 제품 등록 경로(실행 기한 만료 → 백그라운드 전환)로 만들고 점검 시각만 가짜 시간(`advance_to`)으로 옮김.
 
 use std::thread;
 use std::time::Duration;
@@ -19,10 +18,7 @@ use crate::materials::CheckWorkspace;
 use crate::materials::config_for_full_cycle;
 
 /// 점검 시각 도달 전에는 확인하지 않고, 도달 후 「판정→wake」까지 한 번에 이어지는지.
-///
-/// 등록은 제품 경로와 같음: 기한(1초)을 넘긴 명령은 만료 전환으로 세션 있는 항목이 되고,
-/// 점검 시각은 고정 시계(등록 시각 + 주기)에 정해짐. 가짜 시간을 너머로 옮기면
-/// 점검 경로가 세션을 재확인하고 종료 결과 한 줄을 기록에 쌓음.
+/// 등록은 제품 경로와 같음: 기한(1초)을 넘긴 명령은 만료 전환으로 세션 있는 항목이 되고, 점검 시각은 고정 시계(등록 시각 + 주기)에 정해짐. 가짜 시간을 넘기면 점검 경로가 세션을 재확인하고 종료 결과를 기록에 쌓음.
 #[tokio::test]
 async fn full_cycle_reaches_judgment_and_wakes_at_check_time() {
     let workspace = CheckWorkspace::new();

@@ -1,9 +1,9 @@
-//! 글자 반복 스캔 도우미. 정규화 글자 표에서 단위 폭과 반복 횟수를 재는 순수 함수만 둔다.
+//! 글자 반복 스캔 도우미. 정규화 글자 표에서 단위 폭과 반복 횟수를 재는 순수 함수만 담는 파일.
 
 use crate::monitor::repetition::normalize::GlyphTable;
 
-/// 자리에서 반복되는 단위 폭을 찾는다. 없는 폭은 없다.
-/// 후보 단위 중 반복 총 글자 수가 가장 큰 폭을 고른다. 그래야 "aaaa"가 "aa" 두 번으로 갈라지지 않음.
+/// 자리에서 반복되는 단위 폭을 찾는 자리. 없는 폭은 없음.
+/// 후보 단위 중 반복 총 글자 수가 가장 큰 폭을 고름. 그래야 "aaaa"가 "aa" 두 번으로 갈라지지 않음.
 #[must_use]
 pub(crate) fn longest_unit_width(table: &GlyphTable, index: usize) -> Option<usize> {
     let longest = table.len().checked_sub(index + 1)?;

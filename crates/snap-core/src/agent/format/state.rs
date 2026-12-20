@@ -21,9 +21,8 @@ pub struct FormatState {
 }
 
 impl FormatState {
-    /// 선언 값과 직전 텍스트 후보로 상태 만들기.
-    /// `auto`는 감지 전까지 `tools` 배열 형식으로 시작함. 선언(`openai`·`text`)은 선언대로 씀.
-    /// `auto` + 직전 후보는 텍스트 2회 연속이 확정된 값이라 글자 형식으로 시작하고 그 한 줄을 남김.
+    /// 선언 값과 직전 텍스트 후보로 상태 만들기. `auto`는 감지 전까지 `tools` 배열 형식,
+    /// 선언(`openai`·`text`)은 선언대로, `auto` + 텍스트 2회 연속 확정은 글자 형식.
     pub fn new(declaration: ToolCallFormat, prior_text: bool) -> Self {
         let is_auto = declaration == ToolCallFormat::Auto;
         let is_confirmed = is_auto && prior_text;

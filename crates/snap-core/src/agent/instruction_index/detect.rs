@@ -1,5 +1,5 @@
 //! 요청 경계 변경 감지. 스냅샷과 지금 스캔 결과를 비교해 바뀐 파일만 가림.
-//! 감지 기준은 수정 시각(빠른 확인)과 내용 해시(확정) 병용 — 리서치 04-2 질문 4 관행.
+//! 감지 기준은 수정 시각(빠른 확인)과 내용 해시(확정) 병용.
 
 use crate::agent::instruction_index::content_hash::content_hash;
 use crate::agent::instruction_index::snapshot::Snapshot;
