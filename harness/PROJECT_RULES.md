@@ -102,7 +102,7 @@
 - 브랜치 흐름: `feature/<작업명>` → `feature/<플랜명>` → `develop` 병합(PASS·CI 초록), `develop` → `main` 승격은 계획 단위 작업이 모두 끝난 시점에만 한다. 기획 문서는 `main`을 기준으로 삼고, 코드는 `develop`에서 이어간다.
 - PR CI 매트릭스 전체가 초록이 아니면 머지하지 않는다. `ubuntu-latest`·`windows-latest` 모두 초록이어야 한다.
 - 로컬은 현재 OS에서 검증하고, 나머지 OS는 WSL로 검증한다. Windows에서는 `wsl -d Ubuntu -- bash -lc`로 게이트 3종을 실행하고, Linux에서는 `wsl`을 쓰지 않고 로컬 게이트로 확인한다. OS별 실경로 시험(`config_dir` 같은 OS 고유 경로 확인)이 한쪽 OS에만 있으면 같은 책임을 양쪽에서 확인하도록 시험을 함께 둔다. CI는 최종 확인으로 두고, 로컬 검증은 커밋 전에 마친다.
-- 트리를 대상 브랜치에 그대로 복사해 붙이지 않는다. `git merge-base --is-ancestor <PR head SHA> <대상 SHA>`로 확인한다.
+- PR 머지로 병합 커밋을 남긴다. 트리를 대상 브랜치에 그대로 복사해 붙이지 않는다. `git merge-base --is-ancestor <PR head SHA> <대상 SHA>`로 확인한다.
 
 ## 파일 삭제 규칙 (스냅 보충)
 
