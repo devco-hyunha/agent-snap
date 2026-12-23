@@ -55,3 +55,58 @@ fn approval_mark_consumes_on_take() {
         "second take has no mark to consume"
     );
 }
+
+#[test]
+fn context_starts_with_empty_tool_notice() {
+    let working_dir = test_dir();
+    let config_dir = test_config_dir();
+    let config = config();
+    let approver = approver();
+    let background = BackgroundList::new();
+    let context = ToolContext::new(
+        working_dir.as_path(),
+        config_dir.as_path(),
+        &config,
+        &approver,
+        CancellationToken::new(),
+        &background,
+    );
+
+    // 구독자가 없어도 알림을 보내도 실행 경로가 막히지 않는다.
+    context
+        .tool_notice()
+        .notify(snap_core::tools::ToolMoment::After, "list_dir");
+}
+
+#[test]
+fn context_tool_notice_reaches_subscriber() {
+    let working_dir = test_dir();
+    let config_dir = test_config_dir();
+    let config = config();
+    let approver = approver();
+    let background = BackgroundList::new();
+    let context = ToolContext::new(
+        working_dir.as_path(),
+        config_dir.as_path(),
+        &config,
+        &approver,
+        CancellationToken::new(),
+        &background,
+    );
+
+    let seen = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let hook = std::sync::Arc::new({
+        let seen = std::sync::Arc::clone(&seen);
+        move |name: &str| seen.lock().expect("lock is held").push(name.to_owned())
+    });
+    context.add_tool_notice(snap_core::tools::ToolMoment::After, hook);
+    context
+        .tool_notice()
+        .notify(snap_core::tools::ToolMoment::After, "list_dir");
+
+    assert_eq!(
+        *seen.lock().expect("lock is held"),
+        vec!["list_dir".to_owned()],
+        "subscriber on the context gets the tool name"
+    );
+}

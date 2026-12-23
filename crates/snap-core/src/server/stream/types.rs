@@ -4,6 +4,7 @@ use crate::config::secret_string::SecretString;
 use crate::llm::Delta;
 use crate::llm::SseError;
 use crate::server::session::rejection::Rejection;
+use crate::server::stream::live_board::LiveBoard;
 
 /// 스트리밍 라우터가 매 요청에 넘기는 문맥. 요청마다 확인하는 토큰 자격만 담음.
 #[derive(Debug, Clone)]
@@ -36,6 +37,15 @@ pub struct FormattedEvent {
 
     /// `data:` 줄 내용 한 줄.
     pub data: String,
+}
+
+/// 실시간 세션 스트림 라우터가 매 요청에 넘기는 문맥. 토큰 자격과 실행 중 이벤트 보관 자리를 함께 담음.
+pub struct LiveContext<'a> {
+    /// 기대 토큰. Debug에 값이 나오지 않음.
+    pub token: &'a SecretString,
+
+    /// 실행 중 쌓인 이벤트 보관 자리.
+    pub board: &'a LiveBoard,
 }
 
 /// 표시 신호. 클라이언트로 보내는 단위 이벤트 하나.

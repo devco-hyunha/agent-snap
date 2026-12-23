@@ -9,6 +9,7 @@ use crate::agent::types::RecordedToolCall;
 use crate::llm::Delta;
 use crate::tools::ExecuteScript;
 use crate::tools::ToolContext;
+use crate::tools::ToolMoment;
 use crate::tools::ToolRegistry;
 
 /// 규범·AGENTS.md·과제를 순서대로 쌓은 기록을 만듦.
@@ -69,7 +70,10 @@ pub async fn record_tool_results(
     let mut monitor = step_step_monitor(context);
     for call in calls {
         watch_tool_step(&mut monitor, call);
+        // 도구를 쓰기 직전과 실행이 끝난 직후를 알림 채널로 알림(구독자가 없으면 아무것도 하지 않음).
+        context.tool_notice().notify(ToolMoment::Before, &call.name);
         let content = run_call(call, registry, context).await;
+        context.tool_notice().notify(ToolMoment::After, &call.name);
         let execute_line = execute_record_line(registry, &call.name);
         if is_text {
             record.push_text_tool_result(&content);

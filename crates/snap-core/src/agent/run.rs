@@ -53,6 +53,12 @@ impl<'a, C: LlmClient> AgentLoop<'a, C> {
         self.context.set_monitor_state(state);
     }
 
+    /// 도구 실행 컨텍스트를 읽음. 감시 상태 확인창과 같은 취지(실행 동작은 바꾸지 않음).
+    #[must_use]
+    pub const fn context(&self) -> &ToolContext<'a> {
+        &self.context
+    }
+
     /// 루프를 끝까지 돌림.
     /// 도구 라운드 카운터는 시작 때 0으로 리셋.
     pub async fn run(&self, request: &LoopRequest, cancel: CancellationToken) -> LoopOutcome {

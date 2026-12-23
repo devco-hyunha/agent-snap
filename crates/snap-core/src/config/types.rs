@@ -15,6 +15,7 @@ use crate::config::defaults::default_header_wait_seconds;
 use crate::config::defaults::default_health_poll_seconds;
 use crate::config::defaults::default_health_wait_seconds;
 use crate::config::defaults::default_language;
+use crate::config::defaults::default_queue_depth;
 use crate::config::defaults::default_retries;
 use crate::config::defaults::default_retry_after_max;
 use crate::config::defaults::default_run_command_seconds;
@@ -199,7 +200,7 @@ impl Default for HttpSettings {
     }
 }
 
-/// 에이전트 동작 값. 키 4종만 인정.
+/// 에이전트 동작 값. 키 5종만 인정.
 #[derive(Debug, Deserialize)]
 pub struct AgentSettings {
     /// `run_command` 실행 기한 초.
@@ -214,6 +215,9 @@ pub struct AgentSettings {
     /// 백그라운드 주기 점검 간격 초.
     #[serde(default = "default_wake_interval_seconds")]
     pub wake_interval_seconds: u64,
+    /// 중간 지시 큐 깊이 상한. 이 수를 넘기면 새 지시를 거부함.
+    #[serde(default = "default_queue_depth")]
+    pub queue_depth: usize,
 }
 
 impl Default for AgentSettings {
@@ -223,6 +227,7 @@ impl Default for AgentSettings {
             approval_deadline: default_approval_seconds(),
             script_timeout_seconds: default_script_timeout_seconds(),
             wake_interval_seconds: default_wake_interval_seconds(),
+            queue_depth: default_queue_depth(),
         }
     }
 }

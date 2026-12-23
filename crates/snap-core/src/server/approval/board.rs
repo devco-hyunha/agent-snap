@@ -2,13 +2,12 @@
 //! 승인 판정·규칙 테이블·거부 변환 로직은 복사하지 않고 03 `tools/approval/` 정본만 부름.
 
 use std::sync::Mutex;
-use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering;
 use std::time::Duration;
 use std::time::Instant;
 
 use crate::server::approval::entry::Entry;
 use crate::server::approval::entry::EntryState;
+use crate::server::approval::request_notice::ApprovalRequestNotice;
 use crate::tools::Approval;
 
 /// 대기 중인 승인 요청 한 건의 열쇠. 클라이언트가 `POST` 결정에 그대로 실어 보냄.
@@ -18,10 +17,13 @@ pub type Key = String;
 const BOARD_LIMIT: usize = 64;
 
 /// 대기 중인 승인 요청 목록 창구. 스레드 사이에서 공유되므로 잠금 칸으로 감쌈.
-#[derive(Debug, Default)]
+#[derive(Default)]
 pub struct ApprovalBoard {
     /// 열쇠→대기 건. 등록 순서를 유지하기 위해 벡터로 보관.
     entries: Mutex<Vec<(Key, Entry)>>,
+
+    /// 등록 성공 뒤 부를 알림 채널. 구독자가 없으면 아무것도 하지 않음.
+    notice: ApprovalRequestNotice,
 }
 
 /// 결정 요청 실패 이유.
@@ -51,9 +53,11 @@ impl ApprovalBoard {
         Self::default()
     }
 
-    /// 승인 요청을 등록하고 열쇠를 받음. 대기 한도를 넘으면 `Err(LimitExceeded)`.
+    /// 승인 요청을 등록하고 열쇠를 받음. 이 건은 지정한 세션에 속함.
+    /// 대기 한도를 넘으면 `Err(LimitExceeded)`.
     pub fn try_register(
         &self,
+        session_id: &str,
         description: &str,
         deadline: Duration,
     ) -> Result<Key, RegisterError> {
@@ -68,12 +72,21 @@ impl ApprovalBoard {
         entries.push((
             key.clone(),
             Entry {
+                session_id: session_id.to_owned(),
                 description: description.to_owned(),
                 expires_at: Instant::now() + deadline,
                 state: EntryState::Waiting,
             },
         ));
+        drop(entries);
+        self.notice.notify(&key, description);
         Ok(key)
+    }
+
+    /// 알림 채널 창구. 확인 요청이 올라갔음을 알릴 구독자는 호출부가 달음.
+    #[must_use]
+    pub const fn notice(&self) -> &ApprovalRequestNotice {
+        &self.notice
     }
 
     /// 열쇠에 맞는 대기 건에 결정을 정함. 없으면 `Err(NotFound)`, 이미 확정됐으면 `Err(AlreadyDecided)`.
@@ -102,7 +115,7 @@ impl ApprovalBoard {
             .map(|(_, entry)| entry.state.clone())
     }
 
-    /// 현재 대기 중인(미결정·미만료) 목록. 클라이언트에 통보할 때 씀.
+    /// 현재 대기 중인(미결정·미만료) 목록. 전 세션을 싣고 클라이언트에 통보할 때 씀.
     #[must_use]
     pub fn pending(&self) -> Vec<(Key, String)> {
         let Ok(entries) = self.entries.lock() else {
@@ -115,6 +128,35 @@ impl ApprovalBoard {
             .collect()
     }
 
+    /// 지정한 세션의 대기 중(미결정·미만료) 첫 건의 열쇠. 등록 순서 그대로 첫 번째 건을 고름.
+    /// 다른 세션의 건은 고르지 않음. 그 세션에 대기 건이 없으면 없음.
+    #[must_use]
+    pub fn first_pending_of(&self, session_id: &str) -> Option<Key> {
+        let Ok(entries) = self.entries.lock() else {
+            return None;
+        };
+        entries
+            .iter()
+            .find(|(_, entry)| entry.is_pending() && entry.session_id == session_id)
+            .map(|(key, _)| key.clone())
+    }
+
+    /// 지정한 세션에서 가장 나중에 확정된 건의 열쇠와 그 결과. 그 세션에 건이 하나도 없으면 없음.
+    #[must_use]
+    pub fn last_decided_of(&self, session_id: &str) -> Option<(Key, Approval)> {
+        let Ok(entries) = self.entries.lock() else {
+            return None;
+        };
+        entries
+            .iter()
+            .filter(|(_, entry)| entry.session_id == session_id)
+            .rev()
+            .find_map(|(key, entry)| match entry.state {
+                EntryState::Decided(given) => Some((key.clone(), given)),
+                EntryState::Waiting => None,
+            })
+    }
+
     /// 만료된 대기 건을 거부로 확정함. 잠금은 호출부가 잡은 상태.
     fn sweep(&self, entries: &mut [(Key, Entry)]) {
         for (_, entry) in entries.iter_mut() {
@@ -125,12 +167,7 @@ impl ApprovalBoard {
     }
 }
 
-/// 새 열쇠. 나노초 시각과 등록 카운터를 섞어 겹치지 않게 함.
+/// 새 열쇠. 세션 ID와 같은 나초+카운터 조립을 재사용해 겹치지 않게 함(결: 구별 접두 없음).
 fn new_key() -> Key {
-    static COUNTER: AtomicU64 = AtomicU64::new(0);
-    let seed = COUNTER.fetch_add(1, Ordering::Relaxed);
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |since| since.as_nanos());
-    format!("{now:x}-{seed:x}")
+    crate::session::new_session_id()
 }

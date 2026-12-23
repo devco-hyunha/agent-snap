@@ -40,3 +40,13 @@ fn sampling_keeps_missing_options_none() {
     assert_eq!(sampling.top_p, None);
     assert_eq!(sampling.max_tokens, None);
 }
+
+/// 중간 지시 큐 깊이는 설정하지 않으면 5.
+#[test]
+fn queue_depth_defaults_to_five() {
+    let text = "{}";
+
+    let config = config_from_str(text, Path::new(PATH)).expect("test reads empty config");
+
+    assert_eq!(config.agent.queue_depth, 5, "기본 큐 깊이는 5");
+}

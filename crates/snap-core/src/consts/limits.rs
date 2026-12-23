@@ -79,11 +79,12 @@ pub const ALLOWED_SEARCH_KEYS: [&str; 3] = ["url", "service_url", "key"];
 pub const ALLOWED_CONTEXT_KEYS: [&str; 2] = ["compact_percent", "compact_tokens"];
 
 /// 허용 `agent` 키. 이 목록 밖은 모르는 키로 거부.
-pub const ALLOWED_AGENT_KEYS: [&str; 4] = [
+pub const ALLOWED_AGENT_KEYS: [&str; 5] = [
     "run_command_deadline",
     "approval_deadline",
     "script_timeout_seconds",
     "wake_interval_seconds",
+    "queue_depth",
 ];
 
 /// 허용 `monitor` 키. 이 목록 밖은 모르는 키로 거부.

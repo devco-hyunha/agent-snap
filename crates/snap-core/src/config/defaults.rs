@@ -3,6 +3,7 @@
 
 use crate::agent::format::ToolCallFormat;
 use crate::consts::agent::DEFAULT_APPROVAL_SECONDS;
+use crate::consts::agent::DEFAULT_QUEUE_DEPTH;
 use crate::consts::agent::DEFAULT_RUN_COMMAND_SECONDS;
 use crate::consts::agent::DEFAULT_SCRIPT_TIMEOUT_SECONDS;
 use crate::consts::agent::DEFAULT_WAKE_INTERVAL_SECONDS;
@@ -106,6 +107,11 @@ pub(crate) const fn default_script_timeout_seconds() -> u64 {
 /// 백그라운드 주기 점검 간격 기본값.
 pub(crate) const fn default_wake_interval_seconds() -> u64 {
     DEFAULT_WAKE_INTERVAL_SECONDS
+}
+
+/// 중간 지시 큐 깊이 기본값.
+pub(crate) const fn default_queue_depth() -> usize {
+    DEFAULT_QUEUE_DEPTH
 }
 
 /// 서버 수신 기본 주소. 로컬 루프백.

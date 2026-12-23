@@ -104,7 +104,7 @@ fn waiting_route_lists_pending_approvals() {
     // 서버가 볼 창구를 미리 만들어 점화에 넘김: 등록한 건이 라우트에서 보여야 함.
     let board = Arc::new(ApprovalBoard::new());
     let key = board
-        .try_register("파일 쓰기 확인", Duration::from_secs(60))
+        .try_register(SESSION_OF_LIST, "파일 쓰기 확인", Duration::from_secs(60))
         .expect("register approval");
     let fixture = ignite(
         &loopback_settings(free_port()),
@@ -127,7 +127,7 @@ fn decision_route_reports_decision() {
     // 서버가 볼 같은 창구에 등록해야 결정 라우트가 그 건을 찾음.
     let board = Arc::new(ApprovalBoard::new());
     let key = board
-        .try_register("명령 실행 확인", Duration::from_secs(60))
+        .try_register(SESSION_OF_LIST, "명령 실행 확인", Duration::from_secs(60))
         .expect("register approval");
     let fixture = ignite(
         &loopback_settings(free_port()),
@@ -143,6 +143,128 @@ fn decision_route_reports_decision() {
     assert!(text.contains("\"state\":\"decided\""));
     assert!(text.contains("\"approved\":true"));
 }
+
+/// 대기 목록 라우트: `/approvals`가 `make_router` 배선을 타고 대기 중 건을 싣고 옴.
+#[test]
+fn approvals_list_route_wired_through_router() {
+    let board = Arc::new(ApprovalBoard::new());
+    let key = board
+        .try_register(SESSION_OF_LIST, "확인 요청", Duration::from_secs(60))
+        .expect("register approval");
+    let fixture = ignite(
+        &loopback_settings(free_port()),
+        &fixed_token(TOKEN),
+        None,
+        std::path::Path::new("."),
+        &board,
+    );
+
+    let text = sse_text(&fixture.addr, "/approvals");
+
+    assert!(text.contains("event: approval"));
+    assert!(text.contains(&key));
+    assert!(text.contains("pending"));
+}
+
+/// 중간 지시 라우트: `/sessions/{id}/message`이 `make_router` 배선을 타고 지시를 쌓음.
+#[test]
+fn queue_route_wired_through_router() {
+    let ws = workspace();
+    append_turn(ws.dir(), "sess-1", &turn(1, "질문", "답변")).expect("append succeeds");
+    let board = Arc::new(ApprovalBoard::new());
+    let fixture = ignite(
+        &loopback_settings(free_port()),
+        &fixed_token(TOKEN),
+        None,
+        ws.dir(),
+        &board,
+    );
+
+    let response = send_request(
+        &fixture.addr,
+        "POST",
+        "/sessions/sess-1/message",
+        Some(r#"{"message":"중간 지시"}"#),
+    );
+
+    assert_eq!(response.status, 200);
+    assert_eq!(response.body["queued"], true);
+}
+
+/// 중간 지시 라우트: 없는 세션은 배선을 타고도 404가 옴.
+#[test]
+fn queue_route_of_missing_session_is_not_found() {
+    let board = Arc::new(ApprovalBoard::new());
+    let fixture = ignite(
+        &loopback_settings(free_port()),
+        &fixed_token(TOKEN),
+        None,
+        std::path::Path::new("."),
+        &board,
+    );
+
+    let status = send_status(
+        &fixture.addr,
+        "POST",
+        "/sessions/no-such/message",
+        Some(r#"{"message":"중간 지시"}"#),
+        Some(&bearer(TOKEN)),
+    );
+
+    assert_eq!(status, 404);
+}
+
+/// 세션 승인 회신 라우트: `/sessions/{id}/approval`이 `make_router` 배선을 타고 회신을 받음.
+#[test]
+fn session_approval_route_wired_through_router() {
+    let ws = workspace();
+    append_turn(ws.dir(), "sess-1", &turn(1, "질문", "답변")).expect("append succeeds");
+    let board = Arc::new(ApprovalBoard::new());
+    let key = board
+        .try_register("sess-1", "파일 쓰기 확인", Duration::from_secs(60))
+        .expect("register approval");
+    let fixture = ignite(
+        &loopback_settings(free_port()),
+        &fixed_token(TOKEN),
+        None,
+        ws.dir(),
+        &board,
+    );
+
+    let text = approval_reply(&fixture.addr, "sess-1", r#"{"decision":"allow"}"#);
+
+    assert!(text.contains("event: decision"));
+    assert!(text.contains(&key));
+    assert!(text.contains("\"approved\":true"));
+}
+
+/// 세션 승인 회신 라우트: 그 세션에 대기 건이 없으면 배선을 타고도 404가 옴.
+#[test]
+fn session_approval_route_without_waiting_request_is_not_found() {
+    let ws = workspace();
+    append_turn(ws.dir(), "sess-1", &turn(1, "질문", "답변")).expect("append succeeds");
+    let board = Arc::new(ApprovalBoard::new());
+    let fixture = ignite(
+        &loopback_settings(free_port()),
+        &fixed_token(TOKEN),
+        None,
+        ws.dir(),
+        &board,
+    );
+
+    let status = send_status(
+        &fixture.addr,
+        "POST",
+        "/sessions/sess-1/approval",
+        Some(r#"{"decision":"allow"}"#),
+        Some(&bearer(TOKEN)),
+    );
+
+    assert_eq!(status, 404);
+}
+
+/// `/approvals` 대기 등록에 쓰는 세션 ID. 목록 라우트는 세션을 보지 않으므로 한 값으로 둔다.
+const SESSION_OF_LIST: &str = "sess-approvals-list";
 
 /// 토큰 없는 요청은 401.
 #[test]
@@ -265,6 +387,19 @@ fn sse_text(addr: &str, path: &str) -> String {
     let response = client
         .get(format!("http://{addr}{path}"))
         .header("Authorization", bearer(TOKEN))
+        .send()
+        .expect("send request");
+    response.text().expect("read response")
+}
+
+/// 세션 승인 회신 라우트 요청. 본문 문자열을 돌려줌.
+#[allow(clippy::expect_used)]
+fn approval_reply(addr: &str, session_id: &str, body: &str) -> String {
+    let client = reqwest::blocking::Client::new();
+    let response = client
+        .post(format!("http://{addr}/sessions/{session_id}/approval"))
+        .header("Authorization", bearer(TOKEN))
+        .body(body.to_owned())
         .send()
         .expect("send request");
     response.text().expect("read response")

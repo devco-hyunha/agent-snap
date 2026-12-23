@@ -35,8 +35,26 @@ pub const SESSION_BODY_FAILED: &str = "요청 본문을 해석할 수 없습니�
 /// 세션 라우트 프로젝트 경로가 비어 있을 때 문구.
 pub const SESSION_PROJECT_MISSING: &str = "요청 본문에 project 폴더 경로가 없습니다";
 
+/// 턴 라우트 프롬프트가 비어 있을 때 문구.
+pub const TURN_PROMPT_MISSING: &str = "요청 본문에 prompt 과제 문장이 없습니다";
+
+/// 턴 실행 중 모델을 준비하지 못했을 때 문구.
+pub const TURN_PREPARE_FAILED: &str = "턴 실행에 필요한 모델을 준비할 수 없습니다";
+
+/// 턴 실행 결과가 저장되지 못했을 때 문구.
+pub const TURN_STORE_FAILED: &str = "턴 실행 결과를 저장할 수 없습니다";
+
 /// 승인 결정 요청 본문을 해석하지 못했을 때 문구.
 pub const APPROVAL_BODY_FAILED: &str = "결정 요청 본문을 해석할 수 없습니다";
+
+/// 중간 지시 요청 본문을 해석하지 못했을 때 문구.
+pub const QUEUE_BODY_FAILED: &str = "지시 요청 본문을 해석할 수 없습니다";
+
+/// 중간 지시 문장이 비어 있을 때 문구.
+pub const QUEUE_MESSAGE_MISSING: &str = "요청 본문에 지시 문장이 없습니다";
+
+/// 중간 지시 큐가 가득 찼을 때 문구. 한도 수치는 붙이지 않음.
+pub const QUEUE_FULL: &str = "지시 큐가 가득 차서 새 지시를 받지 못했습니다";
 
 /// 승인 결정 값이 허락·거부 중 하나일 때 문구.
 pub const APPROVAL_DECISION_INVALID: &str = "결정 값은 allow 또는 deny 중 하나여야 합니다";

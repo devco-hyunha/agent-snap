@@ -22,6 +22,19 @@ pub fn session_file_in(working_dir: &Path, session_id: &str) -> PathBuf {
     session_dir_in(working_dir).join(format!("{session_id}.{SESSION_FILE_EXT}"))
 }
 
+/// 새 세션 파일을 만듦(빈 파일). 폴더가 없으면 함께 만듦. 이미 있으면 그대로 둠.
+pub fn create_session_file(working_dir: &Path, session_id: &str) -> Result<(), SessionStoreError> {
+    let path = session_file_in(working_dir, session_id);
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&path)?;
+    Ok(())
+}
+
 /// 턴 기록 한 건을 세션 파일 끝에 한 줄로 덧붙임. 폴더가 없으면 함께 만듦.
 pub fn append_turn(
     working_dir: &Path,

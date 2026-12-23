@@ -5,6 +5,7 @@ use std::time::Duration;
 
 use snap_core::server::approval::ApprovalBoard;
 use snap_core::server::approval::ServerApprover;
+use snap_core::server::session::InterruptBoard;
 use snap_core::tools::Approval;
 use snap_core::tools::ApprovalAction;
 use snap_core::tools::AsyncApprover;
@@ -24,9 +25,18 @@ const DEADLINE: Duration = Duration::from_secs(60);
 
 fn approver(deadline: Duration) -> (Arc<ApprovalBoard>, ServerApprover) {
     let board = Arc::new(ApprovalBoard::new());
-    let approver = ServerApprover::new(Arc::clone(&board), deadline);
+    let interrupts = Arc::new(InterruptBoard::new());
+    let approver = ServerApprover::new(
+        Arc::clone(&board),
+        deadline,
+        Arc::clone(&interrupts),
+        SESSION_ID.to_owned(),
+    );
     (board, approver)
 }
+
+/// 시험용 세션 ID.
+const SESSION_ID: &str = "sess-approval-test";
 
 #[tokio::test]
 async fn request_registers_pending_entry() {
@@ -115,14 +125,39 @@ async fn full_board_returns_missing() {
     let board = Arc::new(ApprovalBoard::new());
     for index in 0..64 {
         board
-            .try_register(&format!("요청 {index}"), DEADLINE)
+            .try_register(SESSION_ID, &format!("요청 {index}"), DEADLINE)
             .expect("fill the board");
     }
-    let approver = ServerApprover::new(Arc::clone(&board), DEADLINE);
+    let interrupts = Arc::new(InterruptBoard::new());
+    let approver = ServerApprover::new(
+        Arc::clone(&board),
+        DEADLINE,
+        Arc::clone(&interrupts),
+        SESSION_ID.to_owned(),
+    );
 
     let approval = approver.request(action("한도 초과 요청")).await;
 
     assert_eq!(approval, Approval::Missing);
+}
+
+/// interrupt 표시가 서면 대기 중인 요청은 취소로 끝남(결정을 안 받음).
+#[tokio::test]
+async fn interrupt_halt_cancels_pending_request() {
+    let board = Arc::new(ApprovalBoard::new());
+    let interrupts = Arc::new(InterruptBoard::new());
+    let approver = ServerApprover::new(
+        Arc::clone(&board),
+        Duration::from_secs(60),
+        Arc::clone(&interrupts),
+        SESSION_ID.to_owned(),
+    );
+
+    let handle = tokio::spawn(async move { approver.request(action("확인 요청")).await });
+    wait_pending(&board).await;
+    interrupts.hold(SESSION_ID);
+
+    assert_eq!(handle.await.expect("join succeeds"), Approval::Cancelled);
 }
 
 /// 등록이 대기 목록에 나타날 때까지 조금씩 확인함.

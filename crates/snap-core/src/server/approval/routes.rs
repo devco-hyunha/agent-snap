@@ -10,7 +10,10 @@ use crate::server::approval::types::ApprovalOutcome;
 use crate::server::approval::types::ApprovalRejection;
 use crate::server::approval::types::ApprovalSignal;
 use crate::server::approval::types::DecisionRequest;
+use crate::server::approval::types::ReplyContext;
+use crate::server::session::guard::check_scope;
 use crate::server::session::guard::check_token;
+use crate::server::session::rejection::Rejection;
 use crate::server::stream::types::FormattedEvent;
 use crate::tools::Approval;
 
@@ -58,6 +61,62 @@ pub fn waiting_route(context: &ApprovalContext, header_value: Option<&str>) -> A
         .map(|(key, description)| ApprovalSignal::Waiting { key, description })
         .collect();
     allowed_with_events(signals)
+}
+
+/// 세션 단위 승인 회신 라우트. 토큰 인증·접근 범위 뒤 그 세션의 대기 중 건에 결정을 정함.
+/// 열쇠 없이 보내도 그 세션의 대기 중 첫 건에 결정을 정한다(세션 단위 회신 형식).
+/// 다른 세션의 건은 고르지 않으며, 그 세션에 대기 건이 없으면 `NotFound`로 거부한다.
+/// 가드 거부는 세션 라우트 구분을 그대로 실음(인증 401·범위 403·세션 없음 404).
+#[must_use]
+pub fn session_approval_route(
+    context: &ReplyContext<'_>,
+    header_value: Option<&str>,
+    session_id: &str,
+    project_dir: &std::path::Path,
+    body_text: &str,
+) -> ApprovalOutcome {
+    let guarded = check_token(header_value, context.token)
+        .and_then(|()| check_scope(project_dir, session_id));
+    if let Err(rejection) = guarded {
+        return rejected(session_rejection_of(rejection), Vec::new());
+    }
+    let request = match parse_decision_body(body_text) {
+        Ok(request) => request,
+        Err(_) => return rejected(ApprovalRejection::BodyRejected, Vec::new()),
+    };
+    let approval = match request {
+        DecisionRequest::Allow => Approval::Approved,
+        DecisionRequest::Deny => Approval::Rejected,
+    };
+    // 그 세션에 걸린 대기 중 건만 고름. 다른 세션의 건이 결정되는 일이 없게 함.
+    // 그 세션에 대기 중 건이 없으면 그 세션의 마지막 결정 결과를 알려 주고, 아무것도 없으면 없음을 알림.
+    let Some(key) = context.board.first_pending_of(session_id) else {
+        return match context.board.last_decided_of(session_id) {
+            Some((key, given)) => rejected(
+                ApprovalRejection::AlreadyDecided,
+                decided_events(&key, given),
+            ),
+            None => rejected(ApprovalRejection::NotFound, Vec::new()),
+        };
+    };
+    match context.board.decide(&key, approval) {
+        Ok(given) => allowed(vec![decided_event(&key, given)]),
+        Err(DecideError::AlreadyDecided(given)) => rejected(
+            ApprovalRejection::AlreadyDecided,
+            decided_events(&key, given),
+        ),
+        Err(DecideError::NotFound) => rejected(ApprovalRejection::NotFound, Vec::new()),
+    }
+}
+
+/// 세션 라우트 가드 거부를 승인 쪽 거부로 옮김. 세션 구분이 그대로 살도록 구분마다 대응.
+const fn session_rejection_of(rejection: Rejection) -> ApprovalRejection {
+    match rejection {
+        Rejection::AuthRejected => ApprovalRejection::AuthRejected,
+        Rejection::ScopeRejected => ApprovalRejection::ScopeRejected,
+        Rejection::NotFound => ApprovalRejection::NotFound,
+        _ => ApprovalRejection::NotFound,
+    }
 }
 
 /// 통과 결과. 서식 이벤트 목록을 붙여 돌려줌.

@@ -29,9 +29,10 @@ pub fn run_server() {
         process::exit(1);
     };
     // 점화와 구동을 같은 런타임에서 진행함(리스너 소스 소유권 규칙).
+    let config = std::sync::Arc::new(config);
     let result = runtime.block_on(async {
         let ignited = super::server_ignite::ignite(&super::server_ignite::IgniteInput {
-            config: &config,
+            config: std::sync::Arc::clone(&config),
             config_dir: &config_dir,
             project: &std::path::PathBuf::from("."),
         })
@@ -39,6 +40,8 @@ pub fn run_server() {
         // 주소·전송 방식만 밝힘. 토큰 값은 어디에도 내지 않음.
         println!("{SERVER_STARTED}: {} ({})", ignited.addr, ignited.https);
         // 서비스는 `IntoFuture`이라 먼저 Future로 바꿔 구동함(감쌈은 `ServerService` 정본).
+        // `live`는 구동이 끝날 때까지 들고 있어야 라우트가 쓰는 자리가 살아 있음.
+        let _live = ignited.live;
         ignited.service.into_future().await;
         Ok::<(), snap_core::server::listener::BindError>(())
     });

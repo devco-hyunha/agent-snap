@@ -23,6 +23,12 @@ pub enum Rejection {
 
     /// 세션 파일을 읽지 못함.
     ReadFailed,
+
+    /// 턴 실행 재료를 준비하지 못함.
+    TurnPrepareFailed,
+
+    /// 턴 결과를 저장하지 못함.
+    TurnStoreFailed,
 }
 
 /// 거부 구분별 HTTP 상태 코드. 변환 표의 코드 쪽 정본.
@@ -34,5 +40,7 @@ pub const fn status_of(rejection: Rejection) -> u16 {
         Rejection::NotFound => SESSION_NOT_FOUND_STATUS,
         Rejection::BodyRejected => SESSION_BODY_FAILED_STATUS,
         Rejection::ReadFailed => SESSION_READ_FAILED_STATUS,
+        Rejection::TurnPrepareFailed => SESSION_READ_FAILED_STATUS,
+        Rejection::TurnStoreFailed => SESSION_READ_FAILED_STATUS,
     }
 }

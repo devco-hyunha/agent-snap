@@ -68,3 +68,15 @@ pub const SAMPLING_REASONING_REPETITION_PENALTY: f64 = 1.0;
 /// 교정 메시지에 싣는 근거 값 글자 상한. 이 수를 넘으면 잘라 싣음.
 /// 반복 지적 본문과 재생성 지시 접미가 같은 상한을 씀(같은 지식: 근거 값은 짧게만 싣음).
 pub const CORRECTION_MEASURED_MAX_CHARS: usize = 60;
+
+/// 실시간 감사 기록 파일 확장자. 세션 폴더 아래 `<세션 ID>.audit.jsonl`에 씀.
+pub const AUDIT_FILE_EXT: &str = "audit.jsonl";
+
+/// 감사 기록 한 줄의 단계 식별자 키. 도구 호출과 상태 변화를 구분해 싣음.
+pub const AUDIT_FIELD_STEP: &str = "step";
+
+/// 감사 기록 한 줄의 도구 이름 키.
+pub const AUDIT_FIELD_TOOL: &str = "tool";
+
+/// 감사 기록 한 줄의 상태 변화 이름 키.
+pub const AUDIT_FIELD_STATE: &str = "state";

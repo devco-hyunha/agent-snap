@@ -83,11 +83,17 @@ async fn https_service(settings: &BindSettings<'_>) -> Result<HttpsService, Bind
 }
 
 /// 요청 상태까지 찬 라우터를 만듦. 배선 정본은 `routes`가 맡음.
-/// 토큰 정책·승인 창구는 점화 설정에서 그대로 받아야 요청 토큰과 비교가 맞고 등록한 승인이 보임.
+/// 토큰 정책·승인 창구·실행 재료는 점화 설정에서 그대로 받아야 요청 토큰과 비교가 맞고
+/// 등록한 승인이 보이며 턴 실실행이 실제로 돌아감.
 fn stateful_router(settings: &BindSettings<'_>) -> FilledRouter {
     make_router().with_state(AppState {
         token: Arc::new(settings.token.clone()),
         board: Arc::clone(settings.board),
         project: settings.project.to_path_buf(),
+        config: Arc::clone(settings.config),
+        config_dir: settings.config_dir.to_path_buf(),
+        live: Arc::clone(settings.live),
+        interrupts: Arc::clone(settings.interrupts),
+        queues: Arc::clone(settings.queues),
     })
 }

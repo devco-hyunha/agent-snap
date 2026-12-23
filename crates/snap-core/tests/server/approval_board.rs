@@ -1,4 +1,4 @@
-//! 승인 대기 목록 창구 시험. 등록·결정·이미 결정·만료 정리·대기 목록 조회.
+﻿//! 승인 대기 목록 창구 시험. 등록·결정·이미 결정·만료 정리·대기 목록 조회.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -11,6 +11,9 @@ use snap_core::tools::Approval;
 
 const DEADLINE: Duration = Duration::from_secs(60);
 
+/// 목록 창구 시험에 쓰는 세션 ID. 세션 범위 확인은 전용 시험이 맡음.
+const SESSION_ID: &str = "sess-approval-board";
+
 fn board() -> ApprovalBoard {
     ApprovalBoard::new()
 }
@@ -20,10 +23,10 @@ fn register_gives_unique_keys() {
     let board = board();
 
     let first = board
-        .try_register("첫 번째", DEADLINE)
+        .try_register(SESSION_ID, "첫 번째", DEADLINE)
         .expect("register succeeds");
     let second = board
-        .try_register("두 번째", DEADLINE)
+        .try_register(SESSION_ID, "두 번째", DEADLINE)
         .expect("register succeeds");
 
     assert_ne!(first, second, "두 요청의 열쇠는 달라야 함");
@@ -33,7 +36,7 @@ fn register_gives_unique_keys() {
 fn registered_request_starts_waiting() {
     let board = board();
     let key = board
-        .try_register("확인 요청", DEADLINE)
+        .try_register(SESSION_ID, "확인 요청", DEADLINE)
         .expect("register succeeds");
 
     assert_eq!(board.state_of(&key), Some(EntryState::Waiting));
@@ -43,7 +46,7 @@ fn registered_request_starts_waiting() {
 fn decide_settles_waiting_request() {
     let board = board();
     let key = board
-        .try_register("확인 요청", DEADLINE)
+        .try_register(SESSION_ID, "확인 요청", DEADLINE)
         .expect("register succeeds");
 
     let given = board
@@ -70,7 +73,7 @@ fn decide_missing_key_is_not_found() {
 fn decide_twice_reports_first_result() {
     let board = board();
     let key = board
-        .try_register("확인 요청", DEADLINE)
+        .try_register(SESSION_ID, "확인 요청", DEADLINE)
         .expect("register succeeds");
     board
         .decide(&key, Approval::Rejected)
@@ -95,7 +98,7 @@ fn expired_request_is_swept_to_rejected() {
     let board = board();
     // 기한 0: 등록하자마자 만료. 잠금 잡는 모든 동작이 정리를 먼저 함.
     let key = board
-        .try_register("만료될 요청", Duration::ZERO)
+        .try_register(SESSION_ID, "만료될 요청", Duration::ZERO)
         .expect("register succeeds");
     std::thread::sleep(Duration::from_millis(5));
 
@@ -112,13 +115,13 @@ fn expired_request_is_swept_to_rejected() {
 fn pending_lists_only_undecided_unexpired() {
     let board = board();
     let waiting = board
-        .try_register("대기 중", DEADLINE)
+        .try_register(SESSION_ID, "대기 중", DEADLINE)
         .expect("register succeeds");
     let decided = board
-        .try_register("이미 결정", DEADLINE)
+        .try_register(SESSION_ID, "이미 결정", DEADLINE)
         .expect("register succeeds");
     let expired = board
-        .try_register("만료됨", Duration::ZERO)
+        .try_register(SESSION_ID, "만료됨", Duration::ZERO)
         .expect("register succeeds");
     board
         .decide(&decided, Approval::Approved)
@@ -138,12 +141,12 @@ fn register_beyond_limit_is_refused() {
     let board = board();
     for index in 0..64 {
         board
-            .try_register(&format!("요청 {index}"), DEADLINE)
+            .try_register(SESSION_ID, &format!("요청 {index}"), DEADLINE)
             .expect("register within limit succeeds");
     }
 
     // 대기 한도(64)를 넘기면 새 요청을 받지 않음.
-    let outcome = board.try_register("한도 초과 요청", DEADLINE);
+    let outcome = board.try_register(SESSION_ID, "한도 초과 요청", DEADLINE);
 
     assert_eq!(outcome, Err(RegisterError::LimitExceeded));
 }
@@ -153,7 +156,7 @@ fn expiry_only_touches_waiting_entries() {
     let board = board();
     // 결정된 건은 만료 정리가 건드리지 않음.
     let decided = board
-        .try_register("확인 요청", DEADLINE)
+        .try_register(SESSION_ID, "확인 요청", DEADLINE)
         .expect("register succeeds");
     board
         .decide(&decided, Approval::Approved)
@@ -173,7 +176,7 @@ fn board_is_shareable_across_threads() {
     let worker = Arc::clone(&board);
     let handle = std::thread::spawn(move || {
         worker
-            .try_register("스레드에서 등록", DEADLINE)
+            .try_register(SESSION_ID, "스레드에서 등록", DEADLINE)
             .expect("register succeeds")
     });
     let key = handle.join().expect("thread joins");

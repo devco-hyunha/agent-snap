@@ -17,6 +17,9 @@ pub enum EntryState {
 /// 대기 중인 승인 요청 한 건. 만료 시각은 등록 시각에 승인 기한을 더해 정함.
 #[derive(Debug, Clone)]
 pub struct Entry {
+    /// 이 건이 속한 세션 ID 문자열. 세션 단위 회신이 자기 세션 건만 고르는 기준.
+    pub session_id: String,
+
     /// 확인 요청 동작 단위 설명.
     pub description: String,
 

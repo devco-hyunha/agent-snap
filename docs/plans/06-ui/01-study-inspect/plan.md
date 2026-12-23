@@ -103,12 +103,12 @@ CLI 전용 대상(제외): Codex CLI, Gemini CLI, Cursor CLI, Claude Code.
 
 | 파일 | 작업 | 상태 |
 |---|---|---|
-| `docs/RESEARCH.md` | 분석 결과 행 추가 | 계획 |
-| `docs/plans/06-ui.md` | 「재현 검토 결과」 절 채우기 | 계획 |
-| `docs/tasks/06/01-study-inspect/T1-study.md` | 라운드 보고 | 계획 |
-| `docs/tasks/06/01-study-inspect/T2-compare.md` | 라운드 보고 | 계획 |
-| `docs/tasks/06/01-study-inspect/T3-document.md` | 라운드 보고 | 계획 |
-| `docs/tasks/06/01-study-inspect/T-FIN-structure-check.md` | 구조 점검 표 | 계획 |
+| `docs/RESEARCH.md` | 분석 결과 행 추가 | 완료 |
+| `docs/plans/06-ui.md` | 「재현 검토 결과」 절 채우기 | 완료 |
+| `docs/tasks/06/01-study-inspect/T1-study.md` | 라운드 보고 | 완료 |
+| `docs/tasks/06/01-study-inspect/T2-compare.md` | 라운드 보고 | 완료 |
+| `docs/tasks/06/01-study-inspect/T3-document.md` | 라운드 보고 | 완료 |
+| `docs/tasks/06/01-study-inspect/T-FIN-structure-check.md` | 구조 점검 표 | 완료 |
 
 ## DoD
 

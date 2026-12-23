@@ -1,0 +1,268 @@
+//! 턴 실실행 조립. 코어 세션 준비 정본으로 모델을 준비하고 `AgentLoop`를 실제로 돌림.
+//! 턴 실행 정본은 코어 `agent`·`run` 모듈이고 여기서는 서버 재료로 잇기만 함.
+
+use std::path::Path;
+use std::sync::Arc;
+use std::time::SystemTime;
+
+use tokio_util::sync::CancellationToken;
+
+use crate::agent::LoopOutcome;
+use crate::config::types::Config;
+use crate::locale::server::TURN_PREPARE_FAILED;
+use crate::locale::server::TURN_STORE_FAILED;
+use crate::monitor::BreakFlag;
+use crate::monitor::CorrectionEvent;
+use crate::monitor::EventSinkHandle;
+use crate::monitor::LimitExceededFlag;
+use crate::monitor::StepMonitorContext;
+use crate::run::AsyncRuleApprover;
+use crate::run::SessionMaterials;
+use crate::run::build_request;
+use crate::run::prepare;
+use crate::server::approval::ApprovalBoard;
+use crate::server::approval::ServerApprover;
+use crate::server::audit::AuditRecorder;
+use crate::server::audit::MonitorBroadcaster;
+use crate::server::session::InterruptBoard;
+use crate::server::session::live_wiring::LiveTurnWiring;
+use crate::server::session::live_wiring::attach_tool_notices;
+use crate::server::session::live_wiring::delta_watcher;
+use crate::server::session::live_wiring::push_session_end;
+use crate::server::session::live_wiring::subscribe_approval;
+use crate::server::session::queue_board::QueueBoard;
+use crate::server::session::queued_prompt::join_queued;
+use crate::server::session::turn_body::TurnRequestBody;
+use crate::server::session::types::TurnRouteMaterials;
+use crate::server::stream::live_board::LiveBoard;
+use crate::session::RecordRedactor;
+use crate::session::StoredTurn;
+use crate::session::append_turn;
+use crate::session::estimate_prompt_tokens;
+use crate::session::redact_text;
+use crate::session::resume_session;
+use crate::tools::load_rules;
+
+/// interrupt 표시 확인 주기. 표시가 서면 취소 토큰을 발동함.
+const INTERRUPT_POLL_INTERVAL: std::time::Duration = std::time::Duration::from_millis(100);
+
+/// 턴 실행 실패 이유. 값 대신 이유만 밝힘.
+#[derive(Debug, thiserror::Error)]
+pub enum TurnRunError {
+    /// 실행에 필요한 모델·클라이언트를 준비하지 못함.
+    #[error("{TURN_PREPARE_FAILED}")]
+    PrepareFailed,
+
+    /// 턴 결과를 저장하지 못함.
+    #[error("{TURN_STORE_FAILED}")]
+    StoreFailed,
+}
+
+/// 턴 실실행 재료. 실행에 쓰는 경로와 설정, 실시간 이벤트 자리를 담음.
+pub struct TurnRunMaterials<'a> {
+    /// 프로그램 설정.
+    pub config: &'a Config,
+
+    /// 사용자 설정 폴더 경로.
+    pub config_dir: &'a Path,
+
+    /// 도구 실행 기준 작업 폴더.
+    pub working_dir: &'a Path,
+
+    /// 실행 중 이벤트를 쌓을 자리. 실시간 스트림이 여기서 읽음.
+    pub board: Arc<LiveBoard>,
+
+    /// 확인 요청을 올릴 대기 목록. 요청 발생 알림을 여기에 단다.
+    pub approval: Arc<ApprovalBoard>,
+
+    /// 세션별 interrupt 표시 자리. 실행 중 멈춤 요청을 이 자리로 읽는다.
+    pub interrupts: Arc<InterruptBoard>,
+
+    /// 세션별 중간 지시 큐 자리. 턴 끝에 앞부터 가져가 다음 턴 과제 앞에 붙인다.
+    pub queues: Arc<QueueBoard>,
+}
+
+impl<'a> TurnRunMaterials<'a> {
+    /// 라우트 재료를 실행 재료로 옮김. 칸 이동은 이 한 곳에서만 함.
+    #[must_use]
+    pub fn from_route(materials: &TurnRouteMaterials<'a>) -> Self {
+        Self {
+            config: materials.config,
+            config_dir: materials.config_dir,
+            working_dir: materials.project_dir,
+            board: Arc::clone(&materials.live),
+            approval: Arc::clone(&materials.approval),
+            interrupts: Arc::clone(&materials.interrupts),
+            queues: Arc::clone(&materials.queues),
+        }
+    }
+}
+
+/// 턴 하나를 실제로 돌리고 세션 파일에 저장함. 저장된 턴 기록을 돌려줌.
+pub async fn run_and_store_turn(
+    materials: &TurnRunMaterials<'_>,
+    session_id: &str,
+    body: &TurnRequestBody,
+) -> Result<StoredTurn, TurnRunError> {
+    let resumed = resume_session(materials.working_dir, session_id)
+        .map_err(|_| TurnRunError::PrepareFailed)?;
+    let index = resumed.turns.len() as u64 + 1;
+    let started_at = now_seconds();
+    // 중간에 쌓인 지시가 있으면 앞부터 가져와 과제 앞에 붙임.
+    let queued = materials.queues.drain(session_id);
+    let task = join_queued(&body.prompt, &queued);
+    let outcome = run_loop(materials, session_id, body, &task).await?;
+    let ended_at = now_seconds();
+    let turn = StoredTurn {
+        index,
+        started_at,
+        ended_at,
+        input: redact_text(&body.prompt),
+        output: redact_text(&answer_text(&outcome)),
+        completion_tokens: completion_tokens(&outcome),
+        prompt_tokens: estimate_prompt_tokens(&[&body.prompt]),
+        tokens_estimated: !outcome_usage_known(&outcome),
+        model: model_id(materials, body),
+    };
+    append_turn(materials.working_dir, session_id, &turn).map_err(|_| TurnRunError::StoreFailed)?;
+    Ok(turn)
+}
+
+/// 코어 세션 준비 정본으로 모델을 준비하고 루프를 실제로 돌림.
+async fn run_loop(
+    materials: &TurnRunMaterials<'_>,
+    session_id: &str,
+    body: &TurnRequestBody,
+    task: &str,
+) -> Result<LoopOutcome, TurnRunError> {
+    let session = prepare(&SessionMaterials {
+        config: materials.config,
+        config_dir: materials.config_dir,
+        working_dir: materials.working_dir,
+        model: body.model.as_deref(),
+        auto_approve: false,
+    })
+    .map_err(|_| TurnRunError::PrepareFailed)?;
+    let mut request = build_request(task, materials.working_dir);
+    request.model_id = session.bundle().model_id.clone();
+    // 규칙 승인자는 이 함수가 수명을 지킴(컨텍스트가 이 자리를 가리킴).
+    let rules = load_rules(materials.config_dir).map_err(|_| TurnRunError::PrepareFailed)?;
+    // 확인 요청(Ask)은 대기 목록에 올리고 클라이언트 회신을 기다림. 기한 내 회신 없으면 만료,
+    // interrupt 표시가 서면 취소로 끝냄(승인 기한은 설정값이 게이트가 함께 감쌈).
+    let server_approver = ServerApprover::new(
+        Arc::clone(&materials.approval),
+        std::time::Duration::from_secs(materials.config.agent.approval_deadline),
+        Arc::clone(&materials.interrupts),
+        session_id.to_owned(),
+    );
+    let rule_approver = AsyncRuleApprover::new(&rules, &server_approver);
+    // 실시간 배선: 델타 관찰과 도구·승인 요청 알림을 이벤트 자리에 이음.
+    // 감사 기록 자리는 턴 실행 동안 단계 번호를 세므로 여기서 하나 만들어 함께 씀.
+    let audit = Arc::new(AuditRecorder::new(
+        materials.working_dir,
+        session_id,
+        Arc::new(RecordRedactor::new()),
+    ));
+    let wiring = LiveTurnWiring {
+        board: &materials.board,
+        approval: &materials.approval,
+        audit: &audit,
+    };
+    // 승인 요청 구독자는 이 턴이 끝날 때까지만 산다(다음 턴에 겹치지 않게).
+    let approval_subscriber = subscribe_approval(&wiring, session_id);
+    let watcher = delta_watcher(&wiring, session_id);
+    let client = watcher.hooked_client(&session.bundle().client);
+    let agent = session.agent_with_client(
+        materials.working_dir,
+        materials.config_dir,
+        materials.config,
+        &rule_approver,
+        &client,
+    );
+    attach_tool_notices(&agent, &wiring, session_id);
+    // 감시-교정 상태를 심어 감시 이벤트가 스트림과 감사 기록 양쪽에 남게 함.
+    // 감시가 도는 모드에서만 심고, 그 밖 모드는 감시 자체가 돌지 않으므로 빈 자리(05 관행과 같은 기준).
+    if materials.config.monitor.monitoring_active() {
+        // 감시 이벤트를 스트림과 감사 기록 양쪽에 남기는 창구(정본은 `MonitorBroadcaster`).
+        let broadcaster: EventSinkHandle = Arc::new(MonitorBroadcaster::new(
+            Arc::clone(&materials.board),
+            session_id.to_owned(),
+            Arc::clone(&audit),
+        ));
+        agent.arm_monitor(StepMonitorContext {
+            break_flag: Arc::new(BreakFlag::new()),
+            limit: Arc::new(LimitExceededFlag::new()),
+            events: broadcaster,
+            handler: Arc::new(|_: &CorrectionEvent| true),
+        });
+    }
+    // interrupt 표시를 듣는 실행 창구. 표시가 서면 취소 토큰이 함께 발동해 실행이 멈춤.
+    let cancel = CancellationToken::new();
+    let interrupt_watch = watch_interrupt(
+        Arc::clone(&materials.interrupts),
+        session_id.to_owned(),
+        cancel.clone(),
+    );
+    // interrupt 감시 작업은 결과가 나면 버림(취소 토큰이 이미 발동했으므로 실행은 멈춤).
+    let outcome = agent.run(&request, cancel).await;
+    drop(interrupt_watch);
+    // interrupt 표시는 이 턴이 끝날 때 비움(다음 턴에 겹치지 않게).
+    materials.interrupts.release(session_id);
+    approval_subscriber.detach();
+    push_session_end(&wiring, session_id);
+    Ok(outcome)
+}
+
+/// interrupt 표시가 서면 취소 토큰을 발동하는 감시 창구.
+/// 표시가 없으면 참을 기다리고, 세우면 참이 되어 취소 토큰이 함께 발동한다(실행은 멈춤).
+async fn watch_interrupt(
+    interrupts: Arc<InterruptBoard>,
+    session_id: String,
+    cancel: tokio_util::sync::CancellationToken,
+) {
+    loop {
+        if interrupts.halted_of(&session_id) {
+            cancel.cancel();
+            return;
+        }
+        tokio::time::sleep(INTERRUPT_POLL_INTERVAL).await;
+    }
+}
+
+/// 유닉 초 현재 시각.
+fn now_seconds() -> u64 {
+    SystemTime::now()
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .map_or(0, |since| since.as_secs())
+}
+
+/// 결과에서 보여 줄 응답 본문. 정상 응답이면 내용, 그 밖은 빈 글자.
+fn answer_text(outcome: &LoopOutcome) -> String {
+    match outcome {
+        LoopOutcome::Answered(answer) => answer.content.clone(),
+        _ => String::new(),
+    }
+}
+
+/// 결과에서 생성 토큰 수. 서버가 안 주면 0.
+fn completion_tokens(outcome: &LoopOutcome) -> u64 {
+    match outcome {
+        LoopOutcome::Answered(answer) => answer.tokens_predicted.unwrap_or(0),
+        _ => 0,
+    }
+}
+
+/// 서버가 사용량을 주었는지. 정상이면 참.
+fn outcome_usage_known(outcome: &LoopOutcome) -> bool {
+    matches!(outcome, LoopOutcome::Answered(_))
+}
+
+/// 턴에 쓴 모델 식별 값. 요청 모델 이름이 있으면 그 값, 없으면 설정 첫 모델.
+fn model_id(materials: &TurnRunMaterials<'_>, body: &TurnRequestBody) -> String {
+    match &body.model {
+        Some(name) => name.clone(),
+        None => crate::run::select_first_target(materials.config)
+            .map(|target| target.model.id.clone())
+            .unwrap_or_default(),
+    }
+}
