@@ -5,11 +5,16 @@ pub mod board;
 pub mod body;
 pub mod entry;
 pub mod rejection;
+pub mod request_notice;
 pub mod routes;
 pub mod signal;
+pub mod subscriber;
 pub mod types;
 
 pub use approver::ServerApprover;
 pub use board::ApprovalBoard;
+pub use request_notice::ApprovalRequestHook;
+pub use request_notice::ApprovalRequestNotice;
 pub use routes::decision_route;
 pub use routes::waiting_route;
+pub use subscriber::ApprovalSubscriber;

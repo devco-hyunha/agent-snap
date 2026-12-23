@@ -15,6 +15,7 @@ use crate::tools::ask_user::QuestionList;
 use crate::tools::background::BackgroundList;
 use crate::tools::background::clock::Clock;
 use crate::tools::checkpoint::CheckpointStore;
+use crate::tools::tool_notice::ToolNotice;
 
 /// 도구 실행에 주입하는 값.
 /// 승인자는 `Approver` 트레이트로만 받음.
@@ -63,4 +64,7 @@ pub struct ToolContext<'a> {
     /// 감시-교정 상태. 턴마다 한 번 만들어 담고, 도구 왕복은 이 칸을 읽음.
     /// 감시가 도는 모드에서 감지 결과를 재요청·이벤트·상한과 이어 붙이는 데 씀. 빈 자리면 감시 조합만 사용.
     pub(crate) monitor_state: OnceLock<StepMonitorContext>,
+
+    /// 도구 왕복 알림 채널. 세팅하지 않으면 빈 채널이라 알림이 나가지 않음(실행 동작 불변).
+    pub(crate) tool_notice: ToolNotice,
 }

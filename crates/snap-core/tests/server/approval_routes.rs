@@ -21,11 +21,14 @@ fn context() -> ApprovalContext {
     }
 }
 
+/// 대기 건 등록에 쓰는 세션 ID. 결정 라우트는 세션을 보지 않으므로 한 값으로 둔다.
+const SESSION_ID: &str = "sess-approval-routes";
+
 #[allow(clippy::expect_used)] // 시험 재료 준비. 실패하면 그 자체가 결함이다.
 fn register(context: &ApprovalContext, description: &str) -> String {
     context
         .board
-        .try_register(description, DEADLINE)
+        .try_register(SESSION_ID, description, DEADLINE)
         .expect("register succeeds")
 }
 

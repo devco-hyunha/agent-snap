@@ -46,3 +46,6 @@ pub const TEXT_PROTOCOL_NAME_MISSING: &str = "The call JSON has no tool field";
 
 /// 글자 형식 호출 인자가 스키마와 어긋났을 때 돌려주는 짧은 오류.
 pub const TEXT_PROTOCOL_SCHEMA_MISMATCH: &str = "The call arguments do not match the tool schema";
+
+/// 중간에 쌓인 지시를 과제 앞에 붙일 때 쓰는 표시 문구.
+pub const QUEUED_MESSAGES_MARK: &str = "Queued messages";

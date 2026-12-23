@@ -37,8 +37,26 @@ pub const SESSION_BODY_FAILED: &str = "The request body could not be parsed";
 /// Message when the session route request body has no project folder path.
 pub const SESSION_PROJECT_MISSING: &str = "The request body has no project folder path";
 
+/// Message when the turn route prompt is empty.
+pub const TURN_PROMPT_MISSING: &str = "The request body has no prompt text";
+
+/// Message when the model could not be prepared for a turn.
+pub const TURN_PREPARE_FAILED: &str = "The model needed for the turn could not be prepared";
+
+/// Message when the turn result could not be stored.
+pub const TURN_STORE_FAILED: &str = "The turn result could not be stored";
+
 /// Message when the approval decision request body cannot be parsed.
 pub const APPROVAL_BODY_FAILED: &str = "The decision request body could not be parsed";
+
+/// Message when the queued message request body cannot be parsed.
+pub const QUEUE_BODY_FAILED: &str = "The message request body could not be parsed";
+
+/// Message when the queued message text is empty.
+pub const QUEUE_MESSAGE_MISSING: &str = "The request body has no message text";
+
+/// Message when the message queue is full. No depth number appended.
+pub const QUEUE_FULL: &str = "The message queue is full, so the new message was not accepted";
 
 /// Message when the decision value is not allow or deny.
 pub const APPROVAL_DECISION_INVALID: &str = "The decision must be either allow or deny";

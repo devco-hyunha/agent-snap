@@ -5,6 +5,9 @@ use std::sync::atomic::Ordering;
 
 use crate::consts::plan_mode::PlanMode;
 use crate::monitor::StepMonitorContext;
+use crate::tools::ToolDoneHook;
+use crate::tools::ToolMoment;
+use crate::tools::ToolNotice;
 
 use super::fields::ToolContext;
 
@@ -83,5 +86,17 @@ impl<'a> ToolContext<'a> {
     /// 이미 담긴 턴 상태는 바꾸지 않음(첫 담기가 정본).
     pub fn set_monitor_state(&self, state: StepMonitorContext) {
         let _ = self.monitor_state.set(state);
+    }
+
+    /// 고른 시점의 알림 구독자를 하나 더함.
+    /// 세팅하지 않으면 빈 채널이라 알림이 나가지 않음(기존 실행 동작 불변).
+    pub fn add_tool_notice(&self, moment: ToolMoment, hook: ToolDoneHook) {
+        self.tool_notice.add(moment, hook);
+    }
+
+    /// 도구 왕복 알림 채널. 도구를 쓰기 직전·끝난 직후에 이름을 알림.
+    #[must_use]
+    pub const fn tool_notice(&self) -> &ToolNotice {
+        &self.tool_notice
     }
 }

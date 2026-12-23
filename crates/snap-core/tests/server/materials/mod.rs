@@ -1,4 +1,4 @@
-//! 리스너 점화 시험 재료. 점화 결과와 임시 설정 폴더만 둠.
+﻿//! 리스너 점화 시험 재료. 점화 결과와 임시 설정 폴더만 둠.
 
 use std::future::IntoFuture;
 use std::net::TcpListener as StdTcpListener;
@@ -6,6 +6,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use snap_core::config::ServerSettings;
+use snap_core::config::config_from_str;
 use snap_core::server::approval::ApprovalBoard;
 use snap_core::server::listener::BindError;
 use snap_core::server::listener::BindSettings;
@@ -21,6 +22,9 @@ pub struct ListenerFixture {
 
     /// HTTPS로 뜨는지.
     pub https: bool,
+
+    /// 실행 중 쌓인 실시간 이벤트 자리.
+    pub live: Arc<snap_core::server::stream::LiveBoard>,
 
     /// 점화에 쓴 런타임(드롭으로 끝냄).
     runtime: tokio::runtime::Runtime,
@@ -47,6 +51,9 @@ pub fn ignite(
     board: &Arc<ApprovalBoard>,
 ) -> ListenerFixture {
     let runtime = tokio::runtime::Runtime::new().expect("test creates runtime");
+    let live = Arc::new(snap_core::server::stream::LiveBoard::new());
+    let interrupts = Arc::new(snap_core::server::session::InterruptBoard::new());
+    let queues = Arc::new(snap_core::server::session::QueueBoard::new());
     let server = runtime
         .block_on(start(&BindSettings {
             settings,
@@ -54,6 +61,11 @@ pub fn ignite(
             tls,
             project,
             board,
+            config: &Arc::new(test_config()),
+            config_dir: std::path::Path::new("."),
+            live: &live,
+            interrupts: &interrupts,
+            queues: &queues,
         }))
         .expect("test ignites listener");
     let addr = server.local_addr.clone();
@@ -70,6 +82,7 @@ pub fn ignite(
     ListenerFixture {
         addr,
         https,
+        live,
         runtime,
     }
 }
@@ -148,6 +161,9 @@ pub fn start_error(
 ) -> Result<(), BindError> {
     let runtime = tokio::runtime::Runtime::new().expect("test creates runtime");
     let board = Arc::new(ApprovalBoard::new());
+    let live = Arc::new(snap_core::server::stream::LiveBoard::new());
+    let interrupts = Arc::new(snap_core::server::session::InterruptBoard::new());
+    let queues = Arc::new(snap_core::server::session::QueueBoard::new());
     runtime
         .block_on(start(&BindSettings {
             settings,
@@ -155,6 +171,17 @@ pub fn start_error(
             tls,
             project: std::path::Path::new("."),
             board: &board,
+            config: &Arc::new(test_config()),
+            config_dir: std::path::Path::new("."),
+            live: &live,
+            interrupts: &interrupts,
+            queues: &queues,
         }))
         .map(|_| ())
+}
+
+/// 빈 시험 설정.
+#[allow(clippy::expect_used)]
+pub fn test_config() -> snap_core::config::Config {
+    config_from_str("{}", std::path::Path::new("snap.jsonc")).expect("test config parses")
 }

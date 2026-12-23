@@ -44,7 +44,7 @@ fn detect_only_does_not_apply_strategies() {
 }
 
 /// 완전 끄기 모드에서도 감지만 돌려주고 전략은 적용하지 않는지 확인.
-/// (감시 자체가 돌지 않는 것은 배선 단계 결정이라 여기서는 루프 동작만 확인.)
+/// 감시 자체가 돌지 않는 것은 배선 단계 일이라 여기서는 루프 동작만 확인.
 #[test]
 fn off_mode_does_not_apply_strategies() {
     let loop_ = CorrectionLoop::new(CorrectionMode::Off);

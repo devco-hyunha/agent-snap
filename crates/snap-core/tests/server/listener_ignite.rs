@@ -90,6 +90,9 @@ fn external_with_tls_ignites_https() {
     // 소스는 런타임 안에서 열어야 하므로 런타임에서 점화함.
     let runtime = tokio::runtime::Runtime::new().expect("test creates runtime");
     let board = Arc::new(ApprovalBoard::new());
+    let live = Arc::new(snap_core::server::stream::LiveBoard::new());
+    let interrupts = Arc::new(snap_core::server::session::InterruptBoard::new());
+    let queues = Arc::new(snap_core::server::session::QueueBoard::new());
     let server = runtime
         .block_on(start(&BindSettings {
             settings: &settings,
@@ -97,6 +100,11 @@ fn external_with_tls_ignites_https() {
             tls: Some(&tls),
             project: std::path::Path::new("."),
             board: &board,
+            config: &Arc::new(crate::materials::test_config()),
+            config_dir: std::path::Path::new("."),
+            live: &live,
+            interrupts: &interrupts,
+            queues: &queues,
         }))
         .expect("test ignites https listener");
 

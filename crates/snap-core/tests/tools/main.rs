@@ -9,3 +9,4 @@ mod materials;
 mod registry;
 mod result;
 mod static_approver;
+mod tool_notice;

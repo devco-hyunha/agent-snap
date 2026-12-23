@@ -1,13 +1,13 @@
 # 06-2 서버 확장: 작업 목록
 
-- 상태: 계획
+- 상태: done (2026-12-23, T1~T6·T-FIN 완료)
 - 상위: [plan.md](plan.md) · [spec.md](spec.md)
 - 점검 항목 표 정본 포인터: [plan.md](plan.md) `## 착수 전 점검 항목 표` 절. 이 문서에는 표를 다시 쓰지 않는다.
 
 ## T1: 세션·턴 실행 배선
 
 - 근거: spec 2절, 결정 82(한 크레이트 fullstack).
-- 범위: `POST /sessions`, `POST /sessions/{id}/turn`에서 `AgentLoop`를 실제로 돌린다. 기존 목업 스트림 경로를 제거한다.
+- 범위: `POST /sessions`, `POST /sessions/{id}/turn`에서 `AgentLoop`를 실제로 돌린다. 기존 목업 스트림 경로는 저장된 실제 턴을 재생하게 하고, 실시간 SSE화와 이벤트 5종은 T2로 둔다.
 - 금지: 클라이언트 코드, 승인 모델 변경.
 - 확인: 턴이 실제로 실행되고 세션이 저장된다.
 - 검증: `cargo build`, 서버 기동, `POST /sessions`, `POST /sessions/{id}/turn`.
@@ -65,6 +65,12 @@
 - 테스트: 없음.
 - 검증: 파일·함수·폴더 단위로 책임·100줄 트리거·분리 판단 확인.
 - 확인: 구조 점검 표 작성(`docs/tasks/06/02-server-live/T-FIN-structure-check.md`).
+
+## 잔여
+
+- 없음. T-FIN 구조 점검 위반 5건(major 1·minor 4)과 `audit/` 접두 되풀이는 2026-12-23 보정에서 모두 해소했다(상세: `docs/reviews/06/02-server-live/T-FIN-report.md` "조치됨" 표시).
+- 06-3에 넘길 자리: 06-2가 확정한 서버 계약(엔드포인트 8종·스트림 이벤트 8종)은 `docs/plans/06-ui.md` 「잔여」 절이 정본이고, 이 문서는 그대로 따른다.
+- 남긴 판단(잔여로 넘기지 않음): 제품 배선의 감사 가리기가 빈 목록으로 시작한다(알고 있는 키 1차 가리기가 비어 어림 가리기만 걸린다). 05 관행 `turn_event_log`와 같은 수준이라 06-2 범위 밖으로 두었다. 근거: `docs/reviews/06/02-server-live/T6-review.md` 참고 메모.
 
 ## 테스트 계획
 

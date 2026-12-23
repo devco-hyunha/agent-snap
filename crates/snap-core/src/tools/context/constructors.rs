@@ -18,6 +18,7 @@ use crate::tools::background::BackgroundList;
 use crate::tools::background::clock::Clock;
 use crate::tools::background::clock::SystemClock;
 use crate::tools::checkpoint::CheckpointStore;
+use crate::tools::tool_notice::ToolNotice;
 
 use super::fields::ToolContext;
 use super::state::plan_mode_code;
@@ -58,6 +59,7 @@ impl<'a> ToolContext<'a> {
             questions: &DEFAULT_QUESTIONS,
             checkpoints: &DEFAULT_CHECKPOINTS,
             monitor_state: OnceLock::new(),
+            tool_notice: ToolNotice::new(),
         }
     }
 
@@ -86,6 +88,7 @@ impl<'a> ToolContext<'a> {
             questions: &DEFAULT_QUESTIONS,
             checkpoints: &DEFAULT_CHECKPOINTS,
             monitor_state: OnceLock::new(),
+            tool_notice: ToolNotice::new(),
         }
     }
 
@@ -114,6 +117,7 @@ impl<'a> ToolContext<'a> {
             questions: &DEFAULT_QUESTIONS,
             checkpoints: &DEFAULT_CHECKPOINTS,
             monitor_state: OnceLock::new(),
+            tool_notice: ToolNotice::new(),
         }
     }
 
@@ -143,6 +147,7 @@ impl<'a> ToolContext<'a> {
             questions,
             checkpoints: &DEFAULT_CHECKPOINTS,
             monitor_state: OnceLock::new(),
+            tool_notice: ToolNotice::new(),
         }
     }
 
@@ -172,6 +177,7 @@ impl<'a> ToolContext<'a> {
             questions: &DEFAULT_QUESTIONS,
             checkpoints,
             monitor_state: OnceLock::new(),
+            tool_notice: ToolNotice::new(),
         }
     }
 
@@ -202,6 +208,7 @@ impl<'a> ToolContext<'a> {
             questions: &DEFAULT_QUESTIONS,
             checkpoints,
             monitor_state: OnceLock::new(),
+            tool_notice: ToolNotice::new(),
         }
     }
 
@@ -232,6 +239,7 @@ impl<'a> ToolContext<'a> {
             questions,
             checkpoints: &DEFAULT_CHECKPOINTS,
             monitor_state: OnceLock::new(),
+            tool_notice: ToolNotice::new(),
         }
     }
 }

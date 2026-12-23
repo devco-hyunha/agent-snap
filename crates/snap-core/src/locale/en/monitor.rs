@@ -52,3 +52,6 @@ pub const CORRECTION_REPETITION_FEEDBACK: &str =
 
 /// 반복 지적 근거 값 접두 문구. 감지 근거 값(`measured`)을 표시할 때 씀.
 pub const CORRECTION_REPETITION_MEASURED_PREFIX: &str = "Measured";
+
+/// 실시간 감사 기록을 파일에 남기지 못했을 때 문구.
+pub const AUDIT_WRITE_FAILED: &str = "The audit record could not be kept";

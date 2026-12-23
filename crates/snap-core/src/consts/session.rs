@@ -14,3 +14,6 @@ pub const SNAP_DIR_NAME: &str = ".snap";
 
 /// 임시 상태 문서 파일 이름. 프로젝트별 단일 파일.
 pub const STATE_FILE_NAME: &str = "state.md";
+
+/// interrupt로 멈춘 지점 표시 파일 확장자. 세션 ID 뒤에 붙여 씀.
+pub const INTERRUPT_MARK_FILE_EXT: &str = "interrupted.json";

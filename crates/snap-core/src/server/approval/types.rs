@@ -17,6 +17,19 @@ pub struct ApprovalContext {
     pub board: Arc<ApprovalBoard>,
 }
 
+/// 세션 단위 승인 회신 라우터가 매 요청에 넘기는 문맥.
+/// 토큰 자격과 대기 목록 창구, 지목 범위 확인에 쓸 프로젝트 폴더를 함께 담음.
+pub struct ReplyContext<'a> {
+    /// 기대 토큰. Debug에 값이 나오지 않음.
+    pub token: &'a SecretString,
+
+    /// 대기 목록 창구. 세션의 대기 중 첫 건에 결정을 정함.
+    pub board: &'a ApprovalBoard,
+
+    /// 세션을 확인할 프로젝트 폴더. 접근 범위 확인에 씀.
+    pub project_dir: &'a std::path::Path,
+}
+
 /// 승인 라우트 거부 구분. 승인 쪽 상태만 두고 세션 라우트 거부와 섞지 않음.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ApprovalRejection {
@@ -25,6 +38,9 @@ pub enum ApprovalRejection {
 
     /// 지정한 ID가 대기 목록에 없음.
     NotFound,
+
+    /// 세션 단위 회신에서 지정한 세션이 접근 범위 밖.
+    ScopeRejected,
 
     /// 요청 본문을 해석하지 못했거나 결정 값이 잘못됨.
     BodyRejected,

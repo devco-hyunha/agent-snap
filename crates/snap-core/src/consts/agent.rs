@@ -29,3 +29,6 @@ pub const DEFAULT_SCRIPT_TIMEOUT_SECONDS: u64 = 30;
 
 /// 백그라운드 주기 점검 간격 기본값 초.
 pub const DEFAULT_WAKE_INTERVAL_SECONDS: u64 = 30;
+
+/// 중간 지시 큐 깊이 기본값. 이 수를 넘기면 새 지시를 거부함.
+pub const DEFAULT_QUEUE_DEPTH: usize = 5;

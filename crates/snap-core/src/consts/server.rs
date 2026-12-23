@@ -36,6 +36,39 @@ pub const SESSION_BODY_FAILED_STATUS: u16 = 400;
 /// 스트리밍 표시 SSE 이벤트 이름: 델타 조각.
 pub const STREAM_EVENT_DELTA: &str = "delta";
 
+/// 실시간 세션 스트림 경로. 세션 ID는 경로 인자.
+pub const LIVE_STREAM_ROUTE_PATH: &str = "/sessions/{session_id}/stream";
+
+/// 실시간 세션 스트림 이벤트 이름: 어시스턴트 델타.
+pub const LIVE_EVENT_ASSISTANT_TEXT: &str = "assistant_text";
+
+/// 실시간 세션 스트림 이벤트 이름: 도구 호출.
+pub const LIVE_EVENT_TOOL_CALL: &str = "tool_call";
+
+/// 실시간 세션 스트림 이벤트 이름: 도구 결과.
+pub const LIVE_EVENT_TOOL_RESULT: &str = "tool_result";
+
+/// 실시간 세션 스트림 이벤트 이름: 승인 요청.
+pub const LIVE_EVENT_APPROVAL_REQUEST: &str = "approval_request";
+
+/// 실시간 세션 스트림 이벤트 이름: 세션 종료.
+pub const LIVE_EVENT_SESSION_END: &str = "session_end";
+
+/// 실시간 세션 스트림 이벤트 이름: interrupt로 실행이 멈춤. 세션 종료가 아님.
+pub const LIVE_EVENT_TURN_INTERRUPTED: &str = "turn_interrupted";
+
+/// 실시간 세션 스트림 이벤트의 세션 커서 필드 이름.
+pub const LIVE_EVENT_AFTER_FIELD: &str = "after";
+
+/// 실시간 세션 스트림 이벤트의 세션 식별 필드 이름.
+pub const LIVE_EVENT_SESSION_FIELD: &str = "session_id";
+
+/// 실시간 세션 스트림 재연결 기준 시작 번호.
+pub const LIVE_STREAM_FIRST_AFTER: u64 = 1;
+
+/// 실시간 세션 스트림 세션별 이벤트 보관 한도. 이 수를 넘기면 가장 오래된 것부터 버림.
+pub const LIVE_STREAM_LIST_CAPACITY: usize = 256;
+
 /// 스트리밍 표시 SSE 이벤트 이름: 종료.
 pub const STREAM_EVENT_END: &str = "end";
 
@@ -72,8 +105,14 @@ pub const APPROVAL_DECISION_ALLOW: &str = "allow";
 /// 결정 값: 거부.
 pub const APPROVAL_DECISION_DENY: &str = "deny";
 
+/// 새 세션 생성 라우트 경로.
+pub const SESSION_CREATE_ROUTE_PATH: &str = "/sessions";
+
 /// 지목 라우트 경로. 세션 ID는 경로 인자.
 pub const SESSION_ROUTE_PATH: &str = "/session/{session_id}";
+
+/// 턴 실행 라우트 경로.
+pub const TURN_ROUTE_PATH: &str = "/sessions/{session_id}/turn";
 
 /// 이어 가기 라우트 경로.
 pub const CONTINUE_ROUTE_PATH: &str = "/session/{session_id}/continue";
@@ -87,11 +126,41 @@ pub const WAITING_ROUTE_PATH: &str = "/approval/waiting";
 /// 승인 결정 라우트 경로. 열쇠는 경로 인자.
 pub const DECISION_ROUTE_PATH: &str = "/approval/{key}/decision";
 
+/// 세션 승인 회신 라우트 경로. 도구 확인 요청에 승인·거부를 회신함.
+pub const SESSION_APPROVAL_ROUTE_PATH: &str = "/sessions/{session_id}/approval";
+
+/// 세션 실행 멈춤 라우트 경로. 실행을 멈추고 멈춘 지점을 저장함(세션 종료 아님).
+pub const SESSION_INTERRUPT_ROUTE_PATH: &str = "/sessions/{session_id}/interrupt";
+
+/// 승인 대기 목록 라우트 경로. 전 세션의 대기 중 승인 요청을 싣음.
+pub const APPROVALS_LIST_ROUTE_PATH: &str = "/approvals";
+
+/// 중간 지시 라우트 경로. 실행 중 보낸 지시를 큐에 쌓음.
+pub const SESSION_QUEUE_ROUTE_PATH: &str = "/sessions/{session_id}/message";
+
+/// interrupt 라우트 거부 상태: 멈춘 지점을 저장하지 못함.
+pub const INTERRUPT_STORE_FAILED_STATUS: u16 = 500;
+
+/// 지시 라우트 거부 상태: 큐가 가득 차서 새 지시를 쌓지 못함.
+pub const QUEUE_FULL_STATUS: u16 = 503;
+
+/// 실시간 세션 스트림 이벤트 이름: 중간 지시가 큐에 쌓임.
+pub const LIVE_EVENT_MESSAGE_QUEUED: &str = "message_queued";
+
+/// 실시간 세션 스트림 이벤트 이름: 중간 지시가 큐 한도로 거부됨.
+pub const LIVE_EVENT_MESSAGE_REJECTED: &str = "message_rejected";
+
+/// 실시간 세션 스트림 이벤트 이름: 감시가 감지 하나를 알림.
+pub const LIVE_EVENT_MONITOR_DETECTED: &str = "monitor_detected";
+
 /// 스트림 응답 콘텐츠 타입.
 pub const SSE_CONTENT_TYPE: &str = "text/event-stream";
 
 /// 재연결 대기 시간 헤더 이름.
 pub const RETRY_HEADER: &str = "retry";
+
+/// 재연결 복구 기준 커서를 담는 요청 헤더 이름. 값은 마지막에 받은 `after` 번호.
+pub const LAST_EVENT_ID_HEADER: &str = "last-event-id";
 
 /// 로컬 CA 파일 이름. 설정 폴더 안 `tls/` 아래.
 pub const TLS_CA_CERT_FILE: &str = "ca-cert.pem";

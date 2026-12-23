@@ -84,3 +84,37 @@ pub fn continue_body(session_id: &str, result: &ResumeResult) -> ContinueRespons
         skipped_reasons: result.skipped_reasons.clone(),
     }
 }
+
+/// 새 세션 생성 응답 본문. 세션 ID 한 칸.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct CreateResponseBody {
+    /// 새로 만든 세션 ID.
+    pub session_id: String,
+}
+
+/// 턴 실행 응답 본문. 세션 ID·저장된 턴 한 건.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct TurnResponseBody {
+    /// 턴이 저장된 세션 ID.
+    pub session_id: String,
+
+    /// 실행이 끝나 저장한 턴 기록.
+    pub turn: StoredTurn,
+}
+
+/// 생성 결과를 응답 본문으로 바꿈.
+#[must_use]
+pub fn create_body(session_id: &str) -> CreateResponseBody {
+    CreateResponseBody {
+        session_id: session_id.to_owned(),
+    }
+}
+
+/// 턴 실행 결과를 응답 본문으로 바꿈.
+#[must_use]
+pub fn turn_body(session_id: &str, turn: &StoredTurn) -> TurnResponseBody {
+    TurnResponseBody {
+        session_id: session_id.to_owned(),
+        turn: turn.clone(),
+    }
+}
