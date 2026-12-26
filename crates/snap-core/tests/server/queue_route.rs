@@ -1,12 +1,14 @@
-//! 중간 지시 큐 라우트 시험. 쌓임·거부 4종·큐 초과 거부 이벤트 확인.
+//! 중간 지시 큐 라우트 시험. 쌓임·거부 4종·큐 초과 거부 이벤트·수정·취소 확인.
 
 use std::sync::Arc;
 
 use snap_core::config::SecretString;
 use snap_core::server::session::QueueBoard;
+use snap_core::server::session::queue_delete_route;
 use snap_core::server::session::queue_route;
 use snap_core::server::session::queue_types::QueueContext;
 use snap_core::server::session::queue_types::QueueRejection;
+use snap_core::server::session::queue_update_route;
 use snap_core::server::stream::LiveBoard;
 use snap_core::server::stream::live_contract::LiveEvent;
 use snap_core::session::create_session_file;
@@ -282,4 +284,126 @@ fn queued_outcome_carries_no_reason() {
     );
 
     assert_eq!(outcome.reason, None, "쌓인 지시에는 이유 없음");
+}
+
+/// 큐 지시 수정 성공: 해당 인덱스 지시가 바뀌고 200이 돌아옴.
+#[test]
+fn queue_update_route_replaces_message() {
+    let ws = workspace();
+    create_session_file(ws.dir(), "sess-1").expect("session file created");
+    let queues = QueueBoard::new();
+    let live = Arc::new(LiveBoard::new());
+    queue_route(
+        &context(&token(), &queues, &live),
+        Some("Bearer queue-route-token"),
+        "sess-1",
+        ws.dir(),
+        r#"{"message": "원본 지시"}"#,
+    );
+
+    let outcome = queue_update_route(
+        &context(&token(), &queues, &live),
+        Some("Bearer queue-route-token"),
+        "sess-1",
+        0,
+        ws.dir(),
+        r#"{"message": "수정 지시"}"#,
+    );
+
+    assert_eq!(outcome.status, 200);
+    assert_eq!(
+        queues.drain("sess-1"),
+        vec!["수정 지시"],
+        "인덱스 지시가 수정됨"
+    );
+}
+
+/// 없는 인덱스 수정: 404 지목 거부.
+#[test]
+fn queue_update_beyond_index_is_not_found() {
+    let ws = workspace();
+    create_session_file(ws.dir(), "sess-1").expect("session file created");
+    let queues = QueueBoard::new();
+    let live = Arc::new(LiveBoard::new());
+    queue_route(
+        &context(&token(), &queues, &live),
+        Some("Bearer queue-route-token"),
+        "sess-1",
+        ws.dir(),
+        r#"{"message": "원본 지시"}"#,
+    );
+
+    let outcome = queue_update_route(
+        &context(&token(), &queues, &live),
+        Some("Bearer queue-route-token"),
+        "sess-1",
+        5,
+        ws.dir(),
+        r#"{"message": "수정 지시"}"#,
+    );
+
+    assert_eq!(outcome.status, 404);
+    assert_eq!(outcome.rejection, Some(QueueRejection::NotFound));
+    assert_eq!(queues.depth_of("sess-1"), 1, "거부되면 큐는 그대로");
+}
+
+/// 큐 지시 취소 성공: 해당 인덱스 지시가 빠지고 200이 돌아옴.
+#[test]
+fn queue_delete_route_removes_message() {
+    let ws = workspace();
+    create_session_file(ws.dir(), "sess-1").expect("session file created");
+    let queues = QueueBoard::new();
+    let live = Arc::new(LiveBoard::new());
+    for message in ["첫째 지시", "둘째 지시"] {
+        queue_route(
+            &context(&token(), &queues, &live),
+            Some("Bearer queue-route-token"),
+            "sess-1",
+            ws.dir(),
+            &format!(r#"{{"message": "{message}"}}"#),
+        );
+    }
+
+    let outcome = queue_delete_route(
+        &context(&token(), &queues, &live),
+        Some("Bearer queue-route-token"),
+        "sess-1",
+        1,
+        ws.dir(),
+    );
+
+    assert_eq!(outcome.status, 200);
+    assert_eq!(
+        queues.drain("sess-1"),
+        vec!["첫째 지시"],
+        "취소된 인덱스만 빠짐"
+    );
+}
+
+/// 없는 인덱스 취소: 404 지목 거부.
+#[test]
+fn queue_delete_beyond_index_is_not_found() {
+    let ws = workspace();
+    create_session_file(ws.dir(), "sess-1").expect("session file created");
+    let queues = QueueBoard::new();
+    let live = Arc::new(LiveBoard::new());
+    queue_route(
+        &context(&token(), &queues, &live),
+        Some("Bearer queue-route-token"),
+        "sess-1",
+        ws.dir(),
+        r#"{"message": "첫째 지시"}"#,
+    );
+
+    let outcome = queue_delete_route(
+        &context(&token(), &queues, &live),
+        Some("Bearer queue-route-token"),
+        "sess-1",
+        5,
+        ws.dir(),
+    );
+
+    assert_eq!(outcome.status, 404);
+    assert_eq!(outcome.rejection, Some(QueueRejection::NotFound));
+    assert_eq!(queues.depth_of("sess-1"), 1, "거부되면 큐는 그대로");
 }

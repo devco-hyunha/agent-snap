@@ -143,3 +143,21 @@ fn resumed_stream_keeps_numbering() {
         "new events keep counting from where the buffer is"
     );
 }
+
+/// 한도를 넘긴 뒤 재접속하면 남아 있는 이벤트 전부가 이어진 번호로 옴.
+/// 커서가 보관 목록 밖(한도로 밀려 나간 자리)이면 건너뛰지 않고 목록 앞부터 보냄.
+#[test]
+fn reconnect_after_capacity_sends_all_remaining_events() {
+    let board = LiveBoard::new();
+    let material = recovery();
+    // 한도(256)를 넘는 600개를 쌓으면 앞 344개가 버려지고 커서 300은 목록 밖이 됨.
+    for index in 0..600 {
+        board.push("sess-1", delta(&index.to_string()));
+    }
+
+    assert_eq!(
+        connect(&board, Some("300"), &material),
+        (345..=600u64).collect::<Vec<u64>>(),
+        "every retained event comes back after capacity overflow"
+    );
+}

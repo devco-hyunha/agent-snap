@@ -5,6 +5,7 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::SystemTime;
 
+use serde_json::Value;
 use tokio_util::sync::CancellationToken;
 
 use crate::agent::LoopOutcome;
@@ -32,7 +33,9 @@ use crate::server::session::live_wiring::push_session_end;
 use crate::server::session::live_wiring::subscribe_approval;
 use crate::server::session::queue_board::QueueBoard;
 use crate::server::session::queued_prompt::join_queued;
-use crate::server::session::turn_body::TurnRequestBody;
+use crate::server::session::turn_attachment::image_blocks;
+use crate::server::session::turn_attachment::split_attachments;
+use crate::server::session::turn_body_types::TurnRequestBody;
 use crate::server::session::types::TurnRouteMaterials;
 use crate::server::stream::live_board::LiveBoard;
 use crate::session::RecordRedactor;
@@ -111,7 +114,11 @@ pub async fn run_and_store_turn(
     // 중간에 쌓인 지시가 있으면 앞부터 가져와 과제 앞에 붙임.
     let queued = materials.queues.drain(session_id);
     let task = join_queued(&body.prompt, &queued);
-    let outcome = run_loop(materials, session_id, body, &task).await?;
+    // 첨부를 검증해 이미지 블록과 미첨부 안내로 가른다. 첨부가 없으면 안내도 없음.
+    let split = split_attachments(&body.attachments);
+    let attachments = image_blocks(&split.accepted).map(Value::Array);
+    let task = with_attachment_notice(&task, &split.notice());
+    let outcome = run_loop(materials, session_id, body, &task, attachments).await?;
     let ended_at = now_seconds();
     let turn = StoredTurn {
         index,
@@ -134,6 +141,7 @@ async fn run_loop(
     session_id: &str,
     body: &TurnRequestBody,
     task: &str,
+    attachments: Option<Value>,
 ) -> Result<LoopOutcome, TurnRunError> {
     let session = prepare(&SessionMaterials {
         config: materials.config,
@@ -144,6 +152,7 @@ async fn run_loop(
     })
     .map_err(|_| TurnRunError::PrepareFailed)?;
     let mut request = build_request(task, materials.working_dir);
+    request.set_attachments(attachments);
     request.model_id = session.bundle().model_id.clone();
     // 규칙 승인자는 이 함수가 수명을 지킴(컨텍스트가 이 자리를 가리킴).
     let rules = load_rules(materials.config_dir).map_err(|_| TurnRunError::PrepareFailed)?;
@@ -211,6 +220,15 @@ async fn run_loop(
     approval_subscriber.detach();
     push_session_end(&wiring, session_id);
     Ok(outcome)
+}
+
+/// 검증이 만든 미첨부 안내를 과제 문장 끝에 한 줄로 붙임. 안내가 없으면 원문 그대로.
+#[must_use]
+pub fn with_attachment_notice(task: &str, notice: &Option<String>) -> String {
+    match notice {
+        Some(text) => format!("{task}\n{text}"),
+        None => task.to_owned(),
+    }
 }
 
 /// interrupt 표시가 서면 취소 토큰을 발동하는 감시 창구.

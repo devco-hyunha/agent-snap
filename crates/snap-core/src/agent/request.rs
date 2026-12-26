@@ -60,11 +60,14 @@ pub struct LoopRequest {
 
     /// 선언된 도구 호출 형식. `auto`일 때만 감지를 씀.
     pub tool_call_format: ToolCallFormat,
+
+    /// 사용자 첨부 이미지 콘텐츠 블록 목록. 검증해 조립한 값이며 없으면 없음.
+    pub attachments: Option<serde_json::Value>,
 }
 
 impl LoopRequest {
     /// 기본 상한과 규범으로 루프 입력 만들기. 형식 선언은 `openai` 기본.
-    /// AGENTS.md 원문과 읽기 표시는 `project` 창구 결과를 채워 넣는 쪽에서 넘김.
+    /// AGENTS.md 원문과 읽기 표시는 `project` 창구 결과를 채워 넣는 쪽에서 넘김. 첨부는 없음.
     pub fn new(model_id: &str, task: &str, norms: &str, working_dir: &Path) -> Self {
         Self {
             model_id: model_id.to_owned(),
@@ -75,7 +78,13 @@ impl LoopRequest {
             working_dir: working_dir.to_path_buf(),
             limits: LoopLimits::default(),
             tool_call_format: ToolCallFormat::default(),
+            attachments: None,
         }
+    }
+
+    /// 검증·조립이 끝난 사용자 첨부 이미지 블록을 루프 입력에 채움.
+    pub fn set_attachments(&mut self, attachments: Option<serde_json::Value>) {
+        self.attachments = attachments;
     }
 
     /// AGENTS.md 읽기 결과를 루프 입력에 채움. 원문·표시를 함께 넣음.

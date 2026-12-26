@@ -1,0 +1,92 @@
+// 프롬프트 정본 타입. 상태기계·전송 계층·입력 뷰가 함께 쓴다.
+import type { ChatRow } from "./stream.types";
+
+/** 입력 상태기계 단계(OpenCode 패턴 7). 비어 있음·작성·전송 중. */
+export type PromptPhase = "empty" | "draft" | "sending";
+
+/** 승인 결정 값(consts/server.rs의 APPROVAL_DECISION_allow·deny 대응). */
+export type ApprovalDecision = "allow" | "deny";
+
+/** 재전송할 수 있는 실패한 턴. 원문과 첨부를 그대로 담아 다시 보낸다. */
+export interface FailedTurn {
+  /** 실패한 턴의 원문. */
+  text: string;
+  /** 실패한 턴에 실려 있던 첨부 목록. */
+  attachments: PromptAttachment[];
+}
+
+/** 입력 상태기계 전체. 초안 문장·첨부 목록·거부 이유·단계를 한곳에서 관리. */
+export interface PromptState {
+  /** 입력 중인 초안 문장. */
+  text: string;
+  /** 붙인 첨부 목록. 큐 요청에는 실지 않음. */
+  attachments: PromptAttachment[];
+  /** 직전 첨부가 거부된 이유 키 목록. 뷰가 문구로 표시. */
+  rejections: PromptAttachmentReject[];
+  /** 현재 단계. 전송 중에는 버튼·Enter를 억제. */
+  phase: PromptPhase;
+  /** 실행 중 여부. 실행 중이면 전송이 큐로 간다. */
+  isRunning: boolean;
+  /** 큐에 쌓인 개수. 0이면 표시 안 함. */
+  queueCount: number;
+  /** 재시도 가능한 직전 실패 턴. 없으면 없음. */
+  lastFailed: FailedTurn | null;
+}
+
+/** 서버 첨부 계약 한 칸. base64는 인코딩된 이미지 바이트. */
+export interface PromptAttachment {
+  /** 원본 파일 이름. 칩 표시 재료. */
+  name: string;
+  /** 서버 정본 `AttachmentBody`의 `media_type` 열쇠와 같은 모양. 매직바이트 판별 매체 이름(png·jpeg·gif·webp). */
+  media_type: string;
+  /** base64로 인코딩한 이미지 바이트. */
+  data: string;
+}
+
+/** 정본이 없는 파일(드롭·붙여넣기)에 붙이는 칩 표시 이름과 원본 바이트. */
+export interface PromptAttachmentItem {
+  /** 파일 객체에서 뽑은 이름. 없으면 붙여넣기 기본 이름. */
+  name: string;
+  /** 파일 원본 바이트. 매직바이트·상한 검증에 씀. */
+  bytes: Uint8Array;
+}
+
+/** 첨부 거부 이유 로케일 키. 정본은 로케일 문구 파일. */
+export type PromptAttachmentReject =
+  | "ATTACH_REJECT_UNSUPPORTED"
+  | "ATTACH_REJECT_OVER_LIMIT";
+
+/** 입력 뷰가 store에서 읽는 값과 부르는 동작. */
+export interface PromptStore {
+  readonly state: PromptState;
+  setText: (text: string) => void;
+  addFiles: (files: PromptAttachmentItem[]) => void;
+  removeAttachment: (index: number) => void;
+  submit: () => Promise<void>;
+  /** 실행 중 멈춤 요청. POST /sessions/{id}/interrupt. */
+  interrupt: () => Promise<void>;
+  /** 큐 개수 갱신. 스트림에서 message_queued·rejected 수신 시 부름. */
+  updateQueueCount: (count: number) => void;
+  /** 큐 마지막 항목 수정. PUT /sessions/{id}/queue/{index}. */
+  updateQueuedMessage: (message: string) => Promise<void>;
+  /** 큐 마지막 항목 취소. DELETE /sessions/{id}/queue/{index}. */
+  cancelQueuedMessage: () => Promise<void>;
+  /** 입력 초안만 비우는 로컬 동작. 서버 큐 취소는 cancelQueuedMessage. */
+  clearQueuedText: () => void;
+  /** 직전 실패 턴의 원문과 첨부를 그대로 재전송한다. */
+  retryFailedTurn: () => Promise<void>;
+  /** 승인·거부 회신. POST /approval/{key}/decision(열쇠로 회신). */
+  replyApproval: (key: string, decision: ApprovalDecision) => Promise<void>;
+  /** 스트림 이벤트 하나를 실행 상태·큐 개수에 반영한다. */
+  applyStreamEvent: (event: ChatRow["kind"]) => void;
+  /** 세션 전환 시 실행 상태와 큐 개수를 초기화한다. */
+  resetRunState: () => void;
+}
+
+/** 프롬프트 store가 밖에서 받는 환경. send는 연동 계층 함수만 주입. */
+export interface PromptContext {
+  sessionId: () => string;
+  send: (path: string, body: unknown) => Promise<void>;
+  sendPut: (path: string, body: unknown) => Promise<void>;
+  sendDelete: (path: string) => Promise<void>;
+}

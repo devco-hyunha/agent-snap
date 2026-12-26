@@ -11,7 +11,7 @@ use snap_core::server::approval::ApprovalBoard;
 use snap_core::server::session::InterruptBoard;
 use snap_core::server::session::QueueBoard;
 use snap_core::server::session::queue_board::PushError;
-use snap_core::server::session::turn_body::TurnRequestBody;
+use snap_core::server::session::turn_body_types::TurnRequestBody;
 use snap_core::server::session::turn_run::TurnRunMaterials;
 use snap_core::server::session::turn_run::run_and_store_turn;
 use snap_core::server::stream::LiveBoard;
@@ -105,6 +105,7 @@ async fn queued_messages_reach_the_next_turn_prompt() {
     let body = TurnRequestBody {
         prompt: "첫 과제".to_owned(),
         model: None,
+        attachments: Vec::new(),
     };
 
     // 첫 턴은 큐가 비어 있는 상태로 돌림.

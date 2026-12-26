@@ -1,0 +1,29 @@
+[package]
+name = "snap-app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "snap 데스크톱 앱 셸(Tauri 코어 프로세스 + Axum 점화)"
+
+[lib]
+name = "snap_app"
+path = "src/lib.rs"
+
+[[bin]]
+name = "snap-app"
+path = "src/main.rs"
+
+[dependencies]
+snap-core = { path = "../snap-core" }
+# Tauri 셸. 데스크톱 기본 기능(wry 런타임)만 켜고 플러그인은 추가하지 않음.
+tauri = { version = "2.13.1", features = [] }
+# 앱 런타임. 코어 Axum 구동에 멀티 스레드 런타임이 필요함.
+tokio = { version = "1.54.1", default-features = false, features = ["rt-multi-thread", "sync"] }
+
+[build-dependencies]
+tauri-build = { version = "2.8.1", default-features = false }
+
+[lints]
+workspace = true

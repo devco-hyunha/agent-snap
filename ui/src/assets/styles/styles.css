@@ -1,0 +1,11 @@
+@import "tailwindcss";
+@import "normalize.css";
+
+/* 색상·간격 토큰. 하네스 6절: 색상·크기·간격 하드코딩 금지. */
+@theme {
+  --color-surface: #09090b;
+  --color-ink: #f4f4f5;
+  --color-ink-muted: #71717a;
+  --color-ink-soft: #a1a1aa;
+  --color-line: #27272a;
+}

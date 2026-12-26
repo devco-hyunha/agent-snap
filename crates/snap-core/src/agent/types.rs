@@ -1,5 +1,7 @@
 //! 루프가 쓰는 역할·기록 메시지·도구 호출 타입.
 
+use serde_json::Value;
+
 use crate::llm::ChatMessage;
 use crate::llm::ToolCall;
 
@@ -77,23 +79,39 @@ pub struct RecordedMessage {
 
     /// 어시스턴트 응답의 도구 호출 목록. 그 밖의 역할은 빈 목록.
     pub tool_calls: Vec<RecordedToolCall>,
+
+    /// 사용자 첨부 이미지 콘텐츠 블록 목록. 그 밖의 역할과 첨부 없는 경우는 없음.
+    pub attachments: Option<Value>,
 }
 
 impl RecordedMessage {
-    /// 역할·본문·호출 목록으로 메시지 만들기.
+    /// 역할·본문·호출 목록으로 메시지 만들기. 첨부는 없음.
     pub fn new(role: Role, content: &str, tool_calls: &[RecordedToolCall]) -> Self {
         Self {
             role,
             content: content.to_owned(),
             tool_calls: tool_calls.to_vec(),
+            attachments: None,
         }
     }
 
-    /// 요청 본문용 메시지로 옮김. 호출 목록은 본문에만 담음.
+    /// 역할·본문·첨부 이미지 블록으로 메시지 만들기. 호출 목록은 빈 목록.
+    #[must_use]
+    pub fn with_attachments(role: Role, content: &str, attachments: Option<Value>) -> Self {
+        Self {
+            role,
+            content: content.to_owned(),
+            tool_calls: Vec::new(),
+            attachments,
+        }
+    }
+
+    /// 요청 본문용 메시지로 옮김. 호출 목록과 첨부는 본문으로 그대로 옮김.
     pub fn chat_message(&self) -> ChatMessage {
         ChatMessage {
             role: self.role.as_str().to_owned(),
             content: self.content.clone(),
+            attachments: self.attachments.clone(),
         }
     }
 }

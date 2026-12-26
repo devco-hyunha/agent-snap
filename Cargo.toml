@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/snap-core", "crates/snap-cli"]
+members = ["crates/snap-core", "crates/snap-cli", "crates/snap-app"]
 
 [workspace.package]
 version = "0.0.0"
