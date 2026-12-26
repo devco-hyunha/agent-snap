@@ -54,6 +54,7 @@ pub(crate) fn user_message() -> ChatMessage {
     ChatMessage {
         role: "user".to_owned(),
         content: "hello".to_owned(),
+        attachments: None,
     }
 }
 

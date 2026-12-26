@@ -102,5 +102,6 @@ fn push_assistant(request: &mut ChatRequest, content: &str) {
     request.messages.push(ChatMessage {
         role: Role::Assistant.as_str().to_owned(),
         content: content.to_owned(),
+        attachments: None,
     });
 }

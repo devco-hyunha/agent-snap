@@ -1,0 +1,112 @@
+// SSE 원시 이벤트 → 대화 행 변환. after 번호를 순서 권위로 씀.
+import {
+  AFTER_FIELD,
+  EVENT_APPROVAL_REQUEST,
+  EVENT_ASSISTANT_TEXT,
+  EVENT_MESSAGE_QUEUED,
+  EVENT_MESSAGE_REJECTED,
+  EVENT_MONITOR_DETECTED,
+  EVENT_SESSION_END,
+  EVENT_TOOL_CALL,
+  EVENT_TOOL_RESULT,
+  EVENT_TURN_INTERRUPTED,
+} from "../../../constants/stream.constants.ts";
+import type { StreamEventName, EventPayload, ChatRow, RowMeta } from "../../../types/stream.types";
+import type { EventConverter, EventDescriber } from "../../../types/stream-function.types.ts";
+
+/**
+ * 원시 SSE 이벤트를 대화 행으로 변환한다.
+ *
+ * @param raw - 원시 이벤트
+ * @returns 변환된 행 또는 변환 실패 시 null
+ */
+export const rawEventToRow: EventConverter = (raw) => {
+  let payload: EventPayload;
+  try {
+    payload = JSON.parse(raw.data) as EventPayload;
+  } catch {
+    return null;
+  }
+  const after = typeof payload[AFTER_FIELD] === "number" ? payload[AFTER_FIELD] : 0;
+  const name = raw.event as StreamEventName;
+  const text = describeEvent(name, payload);
+  if (!text && name === EVENT_ASSISTANT_TEXT && !imageDataOf(payload)) return null;
+  const row: ChatRow = { after, kind: name, text: text || imageDataOf(payload) };
+  const meta = rowMetaOf(name, payload);
+  return meta ? { ...row, meta } : row;
+};
+
+/**
+ * 이벤트 이름과 페이로드를 사람이 읽을 수 있는 설명 문자열로 변환한다.
+ *
+ * @param name - 이벤트 이름
+ * @param p - 이벤트 페이로드
+ * @returns 설명 문자열
+ */
+const describeEvent: EventDescriber = (name, p) => {
+  switch (name) {
+    case EVENT_ASSISTANT_TEXT:
+      return typeof p.text === "string" ? p.text : "";
+    case EVENT_TOOL_CALL:
+      return `도구 호출: ${String(p.name ?? "")}`;
+    case EVENT_TOOL_RESULT:
+      return `도구 결과: ${String(p.name ?? "")} / ${String(p.result ?? "")}`;
+    case EVENT_APPROVAL_REQUEST:
+      return `승인 요청: ${String(p.description ?? "")}`;
+    case EVENT_TURN_INTERRUPTED:
+      return "실행이 멈췄습니다.";
+    case EVENT_MESSAGE_QUEUED:
+      return "지시가 큐에 쌓였습니다.";
+    case EVENT_MESSAGE_REJECTED:
+      return `큐 거부: ${String(p.reason ?? "")}`;
+    case EVENT_MONITOR_DETECTED:
+      return `감지: ${String(p.category ?? "")} / ${String(p.rule ?? "")}`;
+    case EVENT_SESSION_END:
+      return "세션이 종료되었습니다.";
+    default:
+      return rawEventToRowFallback(p);
+  }
+};
+
+/**
+ * 이벤트 페이로드에서 카드 재료를 분리한다. 문자열 파싱 대신 정본 필드로 전달한다.
+ *
+ * @param name - 이벤트 이름
+ * @param p - 이벤트 페이로드
+ * @returns 카드 재료 또는 없음
+ */
+const rowMetaOf = (name: StreamEventName, p: EventPayload): RowMeta | undefined => {
+  if (name === EVENT_APPROVAL_REQUEST && typeof p.key === "string") {
+    return { approvalKey: p.key };
+  }
+  if (name === EVENT_TOOL_CALL) {
+    const target = typeof p.target === "string" ? p.target : "";
+    return { target, status: "loading" };
+  }
+  return undefined;
+};
+
+/**
+ * 페이로드에서 data URI 이미지 데이터를 찾는다.
+ *
+ * @param p - 이벤트 페이로드
+ * @returns data URI 문자열 또는 빈 문자열
+ */
+const imageDataOf = (p: EventPayload): string => {
+  for (const field of ["text", "data", "image"] as const) {
+    const value = p[field];
+    if (typeof value === "string" && value.startsWith("data:image/")) return value;
+  }
+  return "";
+};
+
+/**
+ * 이벤트 설명 기본값. after가 존재하면 빈 문자열을 반환.
+ *
+ * @param p - 이벤트 페이로드
+ * @returns 설명 기본값
+ */
+const rawEventToRowFallback = (p: EventPayload): string => {
+  const after = p[AFTER_FIELD];
+  return after !== undefined ? "" : "";
+};

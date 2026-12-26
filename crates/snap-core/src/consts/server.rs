@@ -105,6 +105,9 @@ pub const APPROVAL_DECISION_ALLOW: &str = "allow";
 /// 결정 값: 거부.
 pub const APPROVAL_DECISION_DENY: &str = "deny";
 
+/// 세션 목록 조회 라우트 경로.
+pub const SESSION_LIST_ROUTE_PATH: &str = "/sessions";
+
 /// 새 세션 생성 라우트 경로.
 pub const SESSION_CREATE_ROUTE_PATH: &str = "/sessions";
 
@@ -132,11 +135,26 @@ pub const SESSION_APPROVAL_ROUTE_PATH: &str = "/sessions/{session_id}/approval";
 /// 세션 실행 멈춤 라우트 경로. 실행을 멈추고 멈춘 지점을 저장함(세션 종료 아님).
 pub const SESSION_INTERRUPT_ROUTE_PATH: &str = "/sessions/{session_id}/interrupt";
 
+/// 세션 이름 변경 라우트 경로. 메타데이터 파일에 이름을 씀.
+pub const SESSION_RENAME_ROUTE_PATH: &str = "/sessions/{session_id}";
+
+/// 세션 아카이브 라우트 경로. 세션 파일을 아카이브 폴더로 옮김.
+pub const SESSION_ARCHIVE_ROUTE_PATH: &str = "/sessions/{session_id}";
+
+/// 설정 읽기 라우트 경로. 적용된 큐 깊이를 싣음.
+pub const SETTINGS_READ_ROUTE_PATH: &str = "/settings";
+
+/// 설정 쓰기 라우트 경로. 큐 깊이를 받아 설정 파일에 씀.
+pub const SETTINGS_WRITE_ROUTE_PATH: &str = "/settings";
+
 /// 승인 대기 목록 라우트 경로. 전 세션의 대기 중 승인 요청을 싣음.
 pub const APPROVALS_LIST_ROUTE_PATH: &str = "/approvals";
 
 /// 중간 지시 라우트 경로. 실행 중 보낸 지시를 큐에 쌓음.
 pub const SESSION_QUEUE_ROUTE_PATH: &str = "/sessions/{session_id}/message";
+
+/// 큐 지시 수정·취소 라우트 경로. 인덱스는 경로 인자.
+pub const SESSION_QUEUE_ITEM_ROUTE_PATH: &str = "/sessions/{session_id}/queue/{index}";
 
 /// interrupt 라우트 거부 상태: 멈춘 지점을 저장하지 못함.
 pub const INTERRUPT_STORE_FAILED_STATUS: u16 = 500;

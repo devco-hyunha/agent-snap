@@ -1,6 +1,7 @@
 //! 세션 라우트 모듈 선언과 재수출.
 //! 지목·이어 가기를 HTTP 신호로 노출하는 층만 두고, 세션 동작 정본은 코어 `session` 모듈.
 pub mod body;
+pub mod body_types;
 pub mod guard;
 pub mod interrupt_board;
 pub mod interrupt_reject;
@@ -15,18 +16,28 @@ pub mod rejection;
 pub mod routes;
 pub mod routes_interrupt;
 pub mod routes_queue;
+pub mod turn_attachment;
+pub mod turn_attachment_types;
 pub mod turn_body;
+pub mod turn_body_types;
 pub mod turn_run;
 pub mod types;
 
 pub use interrupt_board::InterruptBoard;
 pub use queue_board::QueueBoard;
+pub use routes::archive_session_route;
 pub use routes::continue_route;
 pub use routes::create_session_route;
+pub use routes::list_sessions_route;
+pub use routes::read_settings_route;
+pub use routes::rename_session_route;
 pub use routes::session_route;
 pub use routes::turn_route;
+pub use routes::write_settings_route;
 pub use routes_interrupt::interrupt_route;
+pub use routes_queue::queue_delete_route;
 pub use routes_queue::queue_route;
+pub use routes_queue::queue_update_route;
 pub use types::RouteBody;
 pub use types::RouteOutcome;
 pub use types::RouterContext;

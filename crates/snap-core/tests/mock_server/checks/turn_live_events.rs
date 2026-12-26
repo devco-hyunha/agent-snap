@@ -14,7 +14,7 @@ use snap_core::server::session::InterruptBoard;
 use snap_core::server::session::QueueBoard;
 use snap_core::server::session::live_wiring::LiveTurnWiring;
 use snap_core::server::session::live_wiring::subscribe_approval;
-use snap_core::server::session::turn_body::TurnRequestBody;
+use snap_core::server::session::turn_body_types::TurnRequestBody;
 use snap_core::server::session::turn_run::TurnRunMaterials;
 use snap_core::server::session::turn_run::run_and_store_turn;
 use snap_core::server::stream::LiveBoard;
@@ -54,6 +54,7 @@ async fn turn_run_pushes_deltas_then_session_end() {
     let body = TurnRequestBody {
         prompt: "과제".to_owned(),
         model: None,
+        attachments: Vec::new(),
     };
 
     run_and_store_turn(&materials, SESSION_ID, &body)
@@ -107,6 +108,7 @@ async fn turn_run_keeps_events_of_its_own_session() {
     let body = TurnRequestBody {
         prompt: "과제".to_owned(),
         model: None,
+        attachments: Vec::new(),
     };
 
     run_and_store_turn(&materials, SESSION_ID, &body)
@@ -182,6 +184,7 @@ async fn turn_run_pushes_tool_call_then_tool_result() {
     let body = TurnRequestBody {
         prompt: "과제".to_owned(),
         model: None,
+        attachments: Vec::new(),
     };
 
     run_and_store_turn(&materials, SESSION_ID, &body)
@@ -248,6 +251,7 @@ async fn turn_run_writes_tool_calls_to_the_audit_file() {
     let body = TurnRequestBody {
         prompt: "과제".to_owned(),
         model: None,
+        attachments: Vec::new(),
     };
 
     run_and_store_turn(&materials, SESSION_ID, &body)

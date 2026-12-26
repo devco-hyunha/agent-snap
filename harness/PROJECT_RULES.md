@@ -149,3 +149,12 @@
 
 - 게이트 3종: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`
 - 게이트 4종: 게이트 3종에 `cargo deny check`를 더한다. 세부 작업과 작업 단위 검증은 게이트 3종, 커밋 직전과 저장소 전체 확인은 게이트 4종을 쓴다.
+
+## 프론트엔드 개발 규칙 (src/**)
+
+- **적용 범위**: `ui/src/**`만. Rust 백엔드와 공유하지 않는다.
+- **코드 작성 표준**: `.cursor/rules/code-conventions.mdc`를 따른다 (명명 규칙, 타입 분리, 화살표 함수 통일).
+- **품질 검증**: `.cursor/rules/quality-verification.mdc`를 따른다 (린트, 타입 검사, 테스트 작성 기준).
+- **공통 개발 규칙**: 위 「개발 규칙」 절(Rust)과 함께 적용된다. 프론트 전용 규칙이 더 엄격하면 프론트 전용이 우선한다.
+- **UI 패키지 정본**: 결정 101(결정 100 2번 정정)에 따라 `@kobalte/core` 2.1.2를 쓴다. `solid-ui`는 SolidOS 전용 키트라 쓰지 않는다. 추가·제거는 사용자 결정 후에만 한다.
+- **컴포넌트 스타일**: Tailwind CSS 유틸로 스타일을 입힌다(결정 100 1번). 스타일 참고용 예시로 [kobatalab](https://kobatalab.net) 컴포넌트 화면을 쓴다. [solid-ui.com](https://www.solid-ui.com/)은 SolidOS 사이트 전용 키트 문서이므로 snap UI의 스타일 기준이 아니다.

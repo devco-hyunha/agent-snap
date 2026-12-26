@@ -3,7 +3,7 @@
 use snap_core::config::SecretString;
 use snap_core::server::session::RouteBody;
 use snap_core::server::session::RouterContext;
-use snap_core::server::session::body::AddressResponseBody;
+use snap_core::server::session::body_types::AddressResponseBody;
 use snap_core::server::session::continue_route;
 use snap_core::server::session::rejection::Rejection;
 use snap_core::server::session::session_route;

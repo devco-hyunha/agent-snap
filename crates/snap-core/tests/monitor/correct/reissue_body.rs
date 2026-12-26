@@ -101,6 +101,7 @@ fn base_request() -> ChatRequest {
         messages: vec![ChatMessage {
             role: "user".to_owned(),
             content: "hello".to_owned(),
+            attachments: None,
         }],
         tools: Vec::new(),
         sampling: snap_core::config::Sampling {

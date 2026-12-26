@@ -6,10 +6,13 @@ use std::sync::Arc;
 use crate::config::secret_string::SecretString;
 use crate::config::types::Config;
 use crate::server::approval::ApprovalBoard;
-use crate::server::session::body::AddressResponseBody;
-use crate::server::session::body::ContinueResponseBody;
-use crate::server::session::body::CreateResponseBody;
-use crate::server::session::body::TurnResponseBody;
+use crate::server::session::body_types::AddressResponseBody;
+use crate::server::session::body_types::ContinueResponseBody;
+use crate::server::session::body_types::CreateResponseBody;
+use crate::server::session::body_types::ListResponseBody;
+use crate::server::session::body_types::RenameResponseBody;
+use crate::server::session::body_types::SettingsResponseBody;
+use crate::server::session::body_types::TurnResponseBody;
 use crate::server::session::interrupt_board::InterruptBoard;
 use crate::server::session::rejection::Rejection;
 use crate::server::stream::live_board::LiveBoard;
@@ -69,8 +72,20 @@ pub enum RouteBody {
     /// 이어 가기(`POST /session/:id/continue`) 결과 본문.
     Continued(ContinueResponseBody),
 
+    /// 세션 목록 조회(`GET /sessions`) 결과 본문.
+    Listed(ListResponseBody),
+
     /// 새 세션 생성(`POST /sessions`) 결과 본문.
     Created(CreateResponseBody),
+
+    /// 세션 이름 변경(`PATCH /sessions/:id`) 결과 본문.
+    Renamed(RenameResponseBody),
+
+    /// 세션 아카이브(`DELETE /sessions/:id`) 결과 본문. 이름 한 칸만 싣음.
+    Archived(RenameResponseBody),
+
+    /// 설정 조회(`GET /settings`) 결과 본문.
+    Settings(SettingsResponseBody),
 
     /// 턴 실행(`POST /sessions/:id/turn`) 결과 본문.
     Turned(TurnResponseBody),
