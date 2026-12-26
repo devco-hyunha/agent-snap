@@ -8,7 +8,7 @@ use std::path::PathBuf;
 
 use snap_core::config::Config;
 use snap_core::config::config_from_str;
-use snap_core::server::session::turn_body::TurnRequestBody;
+use snap_core::server::session::turn_body_types::TurnRequestBody;
 use snap_core::server::session::turn_run::TurnRunMaterials;
 use snap_core::server::session::turn_run::run_and_store_turn;
 use snap_core::server::stream::LiveBoard;
@@ -47,6 +47,7 @@ async fn run_and_store_turn_saves_answer_from_server() {
     let body = TurnRequestBody {
         prompt: "과제".to_owned(),
         model: None,
+        attachments: Vec::new(),
     };
 
     let turn = run_and_store_turn(&materials, SESSION_ID, &body)

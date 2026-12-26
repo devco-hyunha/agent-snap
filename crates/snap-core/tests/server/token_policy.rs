@@ -3,7 +3,6 @@
 use snap_core::consts::auth::AUTH_TOKEN_KEY;
 use snap_core::server::auth::policy::BindPolicy;
 use snap_core::server::listener::TokenPolicy;
-use snap_core::server::listener::TokenPolicyError;
 
 use crate::materials::config_dir;
 
@@ -20,12 +19,57 @@ fn fixed_mode_reads_token_from_credentials() {
 }
 
 /// 루프백 정책: 토큰이 없으면 정책 확인에서 거부.
+/// 부모 프로세스의 환경 변수 잔여가 시험을 오염시키지 않게 자식 프로세스로 돌린다
+/// (자식 실행 파일 찾는 방식은 credential 시험과 같음).
 #[test]
 fn missing_token_is_refused_by_checked() {
-    let got = TokenPolicy::new(BindPolicy::Loopback, false, config_dir().path())
-        .expect_err("test expects refusal");
+    let dir = tempfile::tempdir().expect("test creates temp dir");
 
-    assert_eq!(got, TokenPolicyError::CredentialFailed);
+    let got = run_child_without_env(dir.path());
+
+    assert_eq!(got.trim(), "missing");
+}
+
+/// 자식 프로세스로 토큰 읽기를 돌림. 부모 환경 변수 잔여가 시험을 오염시키지 않게
+/// 변수를 지운 환경으로 실행(자식 실행 파일 찾는 방식은 credential 시험과 같음).
+#[allow(clippy::expect_used)] // 시험 재료 준비. 실패하면 그 자체가 결함이다.
+fn run_child_without_env(dir: &std::path::Path) -> String {
+    let mut command = std::process::Command::new(child_binary());
+    command
+        .arg(dir)
+        .env_remove(snap_core::consts::auth::AUTH_TOKEN_ENV_KEY);
+    let output = command.output().expect("test runs child process");
+    String::from_utf8_lossy(&output.stdout).to_string()
+}
+
+/// 자식 프로세스 실행 파일(`auth_child` 시험 타깃) 경로. 실행 파일만 고름.
+#[allow(clippy::expect_used)] // 시험 재료 준비. 실패하면 그 자체가 결함이다.
+fn child_binary() -> std::path::PathBuf {
+    let current = std::env::current_exe().expect("test finds its own binary");
+    let parent = current.parent().expect("test binary lives in a folder");
+    let found = std::fs::read_dir(parent)
+        .expect("test reads its binary folder")
+        .filter_map(|entry| entry.ok())
+        .map(|entry| entry.path())
+        .find(|path| is_auth_child_exe(path));
+    found.expect("auth_child binary must exist next to this test")
+}
+
+/// `auth_child` 타깃 실행 파일인지. 해시가 붙은 이름(`auth_child-<해시>`)만 맞음.
+fn is_auth_child_exe(path: &std::path::Path) -> bool {
+    let ext = path
+        .extension()
+        .map(|ext| ext.to_string_lossy().to_string());
+    let is_executable = match ext.as_deref() {
+        Some("exe") => cfg!(windows),
+        None => cfg!(not(windows)),
+        _ => false,
+    };
+    let stem = path
+        .file_stem()
+        .map(|stem| stem.to_string_lossy().to_string())
+        .unwrap_or_default();
+    is_executable && stem.starts_with("auth_child")
 }
 
 /// 재발급 모드: 자격 파일 없이도 시작마다 새 난수 토큰.

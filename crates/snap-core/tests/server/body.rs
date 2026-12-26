@@ -1,9 +1,9 @@
 //! 세션 라우트 본문 변환 시험. 요청 본문 해석과 응답 본문 모양.
 
-use snap_core::server::session::body::BodyError;
 use snap_core::server::session::body::address_body;
 use snap_core::server::session::body::continue_body;
 use snap_core::server::session::body::parse_continue_body;
+use snap_core::server::session::body_types::BodyError;
 use snap_core::session::ResumeResult;
 
 #[test]

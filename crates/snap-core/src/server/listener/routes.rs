@@ -10,8 +10,11 @@ use axum::extract::State;
 use axum::http::HeaderMap;
 use axum::http::header::AUTHORIZATION;
 use axum::response::Response;
+use axum::routing::delete;
 use axum::routing::get;
+use axum::routing::patch;
 use axum::routing::post;
+use axum::routing::put;
 
 use crate::config::types::Config;
 use crate::server::approval::ApprovalBoard;
@@ -27,14 +30,21 @@ use crate::server::session::InterruptBoard;
 use crate::server::session::QueueBoard;
 use crate::server::session::RouterContext;
 use crate::server::session::TurnRouteMaterials;
+use crate::server::session::archive_session_route;
 use crate::server::session::continue_route;
 use crate::server::session::create_session_route;
 use crate::server::session::interrupt_route;
 use crate::server::session::interrupt_types::InterruptContext;
+use crate::server::session::list_sessions_route;
+use crate::server::session::queue_delete_route;
 use crate::server::session::queue_route;
 use crate::server::session::queue_types::QueueContext;
+use crate::server::session::queue_update_route;
+use crate::server::session::read_settings_route;
+use crate::server::session::rename_session_route;
 use crate::server::session::session_route;
 use crate::server::session::turn_route;
+use crate::server::session::write_settings_route;
 use crate::server::stream::LiveBoard;
 use crate::server::stream::StreamContext;
 use crate::server::stream::live_stream_route;
@@ -81,6 +91,10 @@ pub fn make_router() -> Router<AppState> {
             post(continue_handler),
         )
         .route(
+            crate::consts::server::SESSION_LIST_ROUTE_PATH,
+            get(list_handler),
+        )
+        .route(
             crate::consts::server::SESSION_CREATE_ROUTE_PATH,
             post(create_handler),
         )
@@ -114,8 +128,32 @@ pub fn make_router() -> Router<AppState> {
             post(queue_handler),
         )
         .route(
+            crate::consts::server::SESSION_QUEUE_ITEM_ROUTE_PATH,
+            put(queue_update_handler),
+        )
+        .route(
+            crate::consts::server::SESSION_QUEUE_ITEM_ROUTE_PATH,
+            delete(queue_delete_handler),
+        )
+        .route(
             crate::consts::server::APPROVALS_LIST_ROUTE_PATH,
             get(waiting_handler),
+        )
+        .route(
+            crate::consts::server::SESSION_RENAME_ROUTE_PATH,
+            patch(rename_handler),
+        )
+        .route(
+            crate::consts::server::SESSION_ARCHIVE_ROUTE_PATH,
+            delete(archive_handler),
+        )
+        .route(
+            crate::consts::server::SETTINGS_READ_ROUTE_PATH,
+            get(read_settings_handler),
+        )
+        .route(
+            crate::consts::server::SETTINGS_WRITE_ROUTE_PATH,
+            post(write_settings_handler),
         )
 }
 
@@ -154,6 +192,22 @@ async fn continue_handler(
         header_of(&headers),
         &session_id,
         &body,
+    );
+    let body = outcome
+        .body
+        .map(|body| serde_json::to_value(&body).unwrap_or_default())
+        .unwrap_or_default();
+    status_response(outcome.status, body)
+}
+
+/// 세션 목록 조회 라우트 핸들러. 토큰 확인 뒤 프로젝트 폴더의 세션 목록을 돌려줌.
+async fn list_handler(State(state): State<AppState>, headers: HeaderMap) -> Response {
+    let outcome = list_sessions_route(
+        &RouterContext {
+            token: state.token.token().clone(),
+        },
+        header_of(&headers),
+        &state.project,
     );
     let body = outcome
         .body
@@ -348,6 +402,140 @@ async fn queue_handler(
         "queued": outcome.rejection.is_none(),
         "reason": outcome.reason,
     });
+    status_response(outcome.status, body)
+}
+
+/// 큐 지시 수정 라우트 핸들러. 해당 인덱스 지시를 새 메시지로 바꿈.
+async fn queue_update_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Path((session_id, index)): Path<(String, usize)>,
+    body: String,
+) -> Response {
+    let outcome = queue_update_route(
+        &QueueContext {
+            token: state.token.token(),
+            queues: &state.queues,
+            live: &state.live,
+            depth: state.config.agent.queue_depth,
+        },
+        header_of(&headers),
+        &session_id,
+        index,
+        &state.project,
+        &body,
+    );
+    let body = serde_json::json!({
+        "session_id": session_id,
+        "updated": outcome.rejection.is_none(),
+    });
+    status_response(outcome.status, body)
+}
+
+/// 큐 지시 취소 라우트 핸들러. 해당 인덱스 지시를 큐에서 뺌.
+async fn queue_delete_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Path((session_id, index)): Path<(String, usize)>,
+) -> Response {
+    let outcome = queue_delete_route(
+        &QueueContext {
+            token: state.token.token(),
+            queues: &state.queues,
+            live: &state.live,
+            depth: state.config.agent.queue_depth,
+        },
+        header_of(&headers),
+        &session_id,
+        index,
+        &state.project,
+    );
+    let body = serde_json::json!({
+        "session_id": session_id,
+        "removed": outcome.rejection.is_none(),
+    });
+    status_response(outcome.status, body)
+}
+
+/// 세션 이름 변경 라우트 핸들러. 메타데이터 파일에 이름을 씀.
+async fn rename_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Path(session_id): Path<String>,
+    body: String,
+) -> Response {
+    let outcome = rename_session_route(
+        &RouterContext {
+            token: state.token.token().clone(),
+        },
+        header_of(&headers),
+        &session_id,
+        &state.project,
+        &body,
+    );
+    let body = outcome
+        .body
+        .map(|body| serde_json::to_value(&body).unwrap_or_default())
+        .unwrap_or_default();
+    status_response(outcome.status, body)
+}
+
+/// 세션 아카이브 라우트 핸들러. 세션 파일을 아카이브 폴더로 옮김.
+async fn archive_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Path(session_id): Path<String>,
+) -> Response {
+    let outcome = archive_session_route(
+        &RouterContext {
+            token: state.token.token().clone(),
+        },
+        header_of(&headers),
+        &session_id,
+        &state.project,
+    );
+    let body = outcome
+        .body
+        .map(|body| serde_json::to_value(&body).unwrap_or_default())
+        .unwrap_or_default();
+    status_response(outcome.status, body)
+}
+
+/// 설정 조회 라우트 핸들러. 적용된 큐 깊이를 싣음.
+async fn read_settings_handler(State(state): State<AppState>, headers: HeaderMap) -> Response {
+    let outcome = read_settings_route(
+        &RouterContext {
+            token: state.token.token().clone(),
+        },
+        header_of(&headers),
+        &state.project,
+        state.config.agent.queue_depth,
+    );
+    let body = outcome
+        .body
+        .map(|body| serde_json::to_value(&body).unwrap_or_default())
+        .unwrap_or_default();
+    status_response(outcome.status, body)
+}
+
+/// 설정 쓰기 라우트 핸들러. 큐 깊이를 받아 설정 파일에 씀.
+async fn write_settings_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    body: String,
+) -> Response {
+    let outcome = write_settings_route(
+        &RouterContext {
+            token: state.token.token().clone(),
+        },
+        header_of(&headers),
+        &body,
+        &state.project,
+    );
+    let body = outcome
+        .body
+        .map(|body| serde_json::to_value(&body).unwrap_or_default())
+        .unwrap_or_default();
     status_response(outcome.status, body)
 }
 

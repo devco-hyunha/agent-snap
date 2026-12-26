@@ -11,7 +11,7 @@
 
 ## 근거(선행 계획 잔여)
 
-- 상위 06 계획 「서버 연동」 절(결정 75~78 계승, 결정 80 관행 추가)을 이 세부이 받는다.
+- 상위 06 계획 「서버 연동」 절(결정 75~78 계승, 결정 80 관행 추가)을 이 세부 계획이 받는다.
 - 선행 06-1 분석 결과(`docs/tasks/06/01-study-inspect/T2-compare.md`): 18종 전원가 가진 최소 스펙과 지시 주입 관행.
 - 기존 `crates/snap-core/src/server/`(Axum 라우팅·토큰 인증·TLS·목업 스트림)를 본 서버로 승격한다.
 - 리서치: `.local/research/2026-12-21-06-monitor-stream.md`(SSE 커서·interrupt·복구 관행, Kaitoi·Qwen·render, 열람 확인분).

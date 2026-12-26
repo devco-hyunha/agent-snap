@@ -37,6 +37,9 @@ pub const SESSION_BODY_FAILED: &str = "The request body could not be parsed";
 /// Message when the session route request body has no project folder path.
 pub const SESSION_PROJECT_MISSING: &str = "The request body has no project folder path";
 
+/// Message when the session rename body has an empty name (decision 106).
+pub const SESSION_NAME_MISSING: &str = "The request body has no name";
+
 /// Message when the turn route prompt is empty.
 pub const TURN_PROMPT_MISSING: &str = "The request body has no prompt text";
 
@@ -96,3 +99,15 @@ pub const TLS_CACHE_WRITE_FAILED: &str = "Failed to write the TLS cache files";
 
 /// Message when a new certificate cannot be issued.
 pub const TLS_ISSUE_FAILED: &str = "Failed to issue the certificate";
+
+/// Prefix for the turn attachment notice. Prefixed once before the reason texts.
+pub const ATTACHMENT_MARK: &str = "[attachment]";
+
+/// Message when an attachment could not be decoded from base64.
+pub const ATTACHMENT_BASE64_FAILED: &str = "attachment removed: base64 decoding failed";
+
+/// Message when an attachment is not png, jpeg, gif, or webp.
+pub const ATTACHMENT_UNSUPPORTED_TYPE: &str = "attachment removed: not a png/jpeg/gif/webp image";
+
+/// Message when an image exceeded the size limit. No size number appended.
+pub const ATTACHMENT_OVER_LIMIT: &str = "attachment removed: image size over the limit";

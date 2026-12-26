@@ -1,0 +1,114 @@
+//! 세션 라우트 요청·응답 본문 타입. HTTP 본문과 내부 자료 사이의 모양만 정의.
+
+use serde::Deserialize;
+use serde::Serialize;
+
+use crate::locale::server::SESSION_BODY_FAILED;
+use crate::locale::server::SESSION_NAME_MISSING;
+use crate::locale::server::SESSION_PROJECT_MISSING;
+use crate::session::StoredTurn;
+
+/// 이어 가기 요청 본문. 프로젝트 폴더 경로 한 칸만 받음.
+#[derive(Debug, Deserialize)]
+pub struct ContinueBody {
+    /// 세션이 속한 프로젝트 폴더 경로 문자열.
+    pub project: String,
+}
+
+/// 지목 응답 본문. 세션 ID 한 칸.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct AddressResponseBody {
+    /// 지목이 확정된 세션 ID.
+    pub session_id: String,
+}
+
+/// 이어 가기 응답 본문. 세션 ID·턴 목록·건너뛴 줄 이유.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct ContinueResponseBody {
+    /// 이어 간 세션 ID.
+    pub session_id: String,
+
+    /// 마지막 턴까지 조립된 턴 목록.
+    pub turns: Vec<StoredTurn>,
+
+    /// 건너뛴 줄의 이유 목록.
+    pub skipped_reasons: Vec<String>,
+}
+
+/// 세션 이름 변경 요청 본문. 이름 한 칸만 받음.
+#[derive(Debug, Deserialize)]
+pub struct RenameBody {
+    /// 바꿀 이름.
+    pub name: String,
+}
+
+/// 설정 쓰기 요청 본문. 큐 깊이 한 칸만 받음.
+#[derive(Debug, Deserialize)]
+pub struct SettingsBody {
+    /// 바꿀 큐 깊이.
+    pub queue_depth: usize,
+}
+
+/// 설정 읽기 응답 본문. 적용된 큐 깊이 한 칸.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct SettingsResponseBody {
+    /// 현재 큐 깊이.
+    pub queue_depth: usize,
+}
+
+/// 세션 이름 변경 응답 본문. 바꾼 이름 한 칸.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct RenameResponseBody {
+    /// 적용된 세션 이름.
+    pub name: String,
+}
+
+/// 세션 목록 조회 응답 본문. 세션 ID 목록.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct ListResponseBody {
+    /// 프로젝트 폴더의 세션 ID 목록.
+    pub session_ids: Vec<String>,
+}
+
+/// 새 세션 생성 응답 본문. 세션 ID 한 칸.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct CreateResponseBody {
+    /// 새로 만든 세션 ID.
+    pub session_id: String,
+}
+
+/// 턴 실행 응답 본문. 세션 ID·저장된 턴 한 건.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct TurnResponseBody {
+    /// 턴이 저장된 세션 ID.
+    pub session_id: String,
+
+    /// 실행이 끝나 저장한 턴 기록.
+    pub turn: StoredTurn,
+}
+
+/// 본문 해석 실패 이유.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum BodyError {
+    /// 본문을 json으로 해석하지 못함.
+    Unparsable,
+
+    /// 프로젝트 폴더 경로가 비어 있음.
+    EmptyProject,
+
+    /// 세션 이름이 비어 있음.
+    EmptyName,
+}
+
+impl std::fmt::Display for BodyError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Unparsable => write!(f, "{SESSION_BODY_FAILED}"),
+            Self::EmptyProject => write!(f, "{SESSION_PROJECT_MISSING}"),
+            Self::EmptyName => write!(f, "{SESSION_NAME_MISSING}"),
+        }
+    }
+}
+
+/// 표준 오류 구현. 문구는 로케일 상수만 씀.
+impl std::error::Error for BodyError {}

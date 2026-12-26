@@ -52,6 +52,37 @@ impl QueueBoard {
         queue.drain(..).collect()
     }
 
+    /// 세션 큐의 해당 인덱스 지시를 새 메시지로 수정.
+    pub fn update(&self, session_id: &str, index: usize, message: &str) -> Result<(), UpdateError> {
+        let Ok(mut queues) = self.queues.lock() else {
+            return Err(UpdateError::BoardLocked);
+        };
+        let Some(queue) = queue_row_mut(&mut queues, session_id) else {
+            return Err(UpdateError::IndexOutOfRange);
+        };
+        match queue.get_mut(index) {
+            Some(slot) => {
+                *slot = message.to_owned();
+                Ok(())
+            }
+            None => Err(UpdateError::IndexOutOfRange),
+        }
+    }
+
+    /// 세션 큐의 해당 인덱스 지시를 빼고 빼낸 지시를 돌려줌.
+    pub fn remove(&self, session_id: &str, index: usize) -> Result<String, RemoveError> {
+        let Ok(mut queues) = self.queues.lock() else {
+            return Err(RemoveError::BoardLocked);
+        };
+        let Some(queue) = queue_row_mut(&mut queues, session_id) else {
+            return Err(RemoveError::IndexOutOfRange);
+        };
+        if index >= queue.len() {
+            return Err(RemoveError::IndexOutOfRange);
+        }
+        queue.remove(index).ok_or(RemoveError::IndexOutOfRange)
+    }
+
     /// 세션에 쌓인 지시 개수. 잠금 실패·세션 없음은 0으로 받음.
     #[must_use]
     pub fn depth_of(&self, session_id: &str) -> usize {
@@ -83,5 +114,25 @@ pub enum PushError {
     Full,
 
     /// 큐 자리의 잠금을 못 얻음. 한도 초과가 아님.
+    BoardLocked,
+}
+
+/// 큐 지시를 수정하지 못한 이유.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UpdateError {
+    /// 지정한 인덱스가 큐에 없음.
+    IndexOutOfRange,
+
+    /// 큐 자리의 잠금을 못 얻음.
+    BoardLocked,
+}
+
+/// 큐 지시를 빼내지 못한 이유.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RemoveError {
+    /// 지정한 인덱스가 큐에 없음.
+    IndexOutOfRange,
+
+    /// 큐 자리의 잠금을 못 얻음.
     BoardLocked,
 }

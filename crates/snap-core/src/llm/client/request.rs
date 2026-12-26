@@ -28,6 +28,7 @@ pub struct ChatRequest {
 }
 
 /// 대화 메시지 하나. 역할과 본문.
+/// 첨부 칸은 멀티모달 이미지 블록 목록. 본문 조립만 이 칸을 읽음.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ChatMessage {
     /// 메시지 역할. `system`·`user`·`assistant`·`tool`.
@@ -35,6 +36,21 @@ pub struct ChatMessage {
 
     /// 본문 텍스트.
     pub content: String,
+
+    /// 이미지 콘텐츠 블록 목록. 없으면 본문 문자열만 보냄.
+    pub attachments: Option<Value>,
+}
+
+impl ChatMessage {
+    /// 역할·본문으로 메시지 만들기. 첨부는 없음.
+    #[must_use]
+    pub fn new(role: &str, content: &str) -> Self {
+        Self {
+            role: role.to_owned(),
+            content: content.to_owned(),
+            attachments: None,
+        }
+    }
 }
 
 /// 생각 강도 값. 설정이 허용하는 네 값만.

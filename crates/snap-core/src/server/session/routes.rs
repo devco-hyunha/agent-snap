@@ -7,7 +7,12 @@ use crate::server::session::body::address_body;
 use crate::server::session::body::continue_body;
 use crate::server::session::body::create_body;
 use crate::server::session::body::parse_continue_body;
+use crate::server::session::body::parse_rename_body;
+use crate::server::session::body::parse_settings_body;
 use crate::server::session::body::turn_body;
+use crate::server::session::body_types::ListResponseBody;
+use crate::server::session::body_types::RenameResponseBody;
+use crate::server::session::body_types::SettingsResponseBody;
 use crate::server::session::guard::check_scope;
 use crate::server::session::guard::check_token;
 use crate::server::session::rejection::Rejection;
@@ -20,9 +25,13 @@ use crate::server::session::types::RouteBody;
 use crate::server::session::types::RouteOutcome;
 use crate::server::session::types::RouterContext;
 use crate::server::session::types::TurnRouteMaterials;
+use crate::session::archive_session;
 use crate::session::create_session_file;
+use crate::session::list_sessions;
 use crate::session::new_session_id;
+use crate::session::read_session_name;
 use crate::session::resume_session;
+use crate::session::write_session_name;
 
 /// 지목 라우트. 토큰 인증 뒤 세션 ID 존재 확인까지만 함.
 #[must_use]
@@ -65,6 +74,20 @@ pub fn continue_route(
     }
 }
 
+/// 세션 목록 조회 라우트. 토큰 인증 뒤 프로젝트 폴더의 세션 ID 목록을 돌려줌.
+#[must_use]
+pub fn list_sessions_route(
+    context: &RouterContext,
+    header_value: Option<&str>,
+    project_dir: &Path,
+) -> RouteOutcome {
+    if let Err(rejection) = check_token(header_value, &context.token) {
+        return rejected(rejection);
+    }
+    let ids = list_sessions(project_dir);
+    allowed(RouteBody::Listed(ListResponseBody { session_ids: ids }))
+}
+
 /// 새 세션 생성 라우트. 토큰 인증 뒤 세션 파일을 만들고 새 세션 ID를 돌려줌.
 #[must_use]
 pub fn create_session_route(
@@ -80,6 +103,51 @@ pub fn create_session_route(
         Ok(()) => allowed(RouteBody::Created(create_body(&session_id))),
         Err(_) => rejected(Rejection::TurnStoreFailed),
     }
+}
+
+/// 세션 이름 변경 라우트. 토큰 인증·접근 범위 뒤 메타데이터 파일에 이름을 씀.
+#[must_use]
+pub fn rename_session_route(
+    context: &RouterContext,
+    header_value: Option<&str>,
+    session_id: &str,
+    project_dir: &Path,
+    body_text: &str,
+) -> RouteOutcome {
+    let guarded = check_token(header_value, &context.token)
+        .and_then(|()| check_scope(project_dir, session_id));
+    if let Err(rejection) = guarded {
+        return rejected(rejection);
+    }
+    let body = match parse_rename_body(body_text) {
+        Ok(body) => body,
+        Err(_) => return rejected(Rejection::BodyRejected),
+    };
+    if write_session_name(project_dir, session_id, &body.name).is_err() {
+        return rejected(Rejection::TurnStoreFailed);
+    }
+    allowed(RouteBody::Renamed(RenameResponseBody { name: body.name }))
+}
+
+/// 세션 아카이브 라우트. 토큰 인증·접근 범위 뒤 세션 파일을 아카이브 폴더로 옮김.
+/// 영구 삭제가 아니라 기록을 남기고 목록에서 빼는 동작.
+#[must_use]
+pub fn archive_session_route(
+    context: &RouterContext,
+    header_value: Option<&str>,
+    session_id: &str,
+    project_dir: &Path,
+) -> RouteOutcome {
+    let guarded = check_token(header_value, &context.token)
+        .and_then(|()| check_scope(project_dir, session_id));
+    if let Err(rejection) = guarded {
+        return rejected(rejection);
+    }
+    let name = read_session_name(project_dir, session_id).unwrap_or_else(|| session_id.to_owned());
+    if archive_session(project_dir, session_id).is_err() {
+        return rejected(Rejection::TurnStoreFailed);
+    }
+    allowed(RouteBody::Archived(RenameResponseBody { name }))
 }
 
 /// 턴 실행 라우트. 토큰 인증 뒤 본문을 해석하고 지목을 거친 뒤 `AgentLoop`를 실제로 돌림.
@@ -107,6 +175,87 @@ pub async fn turn_route(
         Err(TurnRunError::PrepareFailed) => rejected(Rejection::TurnPrepareFailed),
         Err(TurnRunError::StoreFailed) => rejected(Rejection::TurnStoreFailed),
     }
+}
+
+/// 설정 조회 라우트. 토큰 인증 뒤 설정 파일에서 큐 깊이를 다시 읽어 싣음.
+/// 파일이 없거나 해석되지 않으면 시작 시 로드한 메모리 값을 대신 싣음.
+#[must_use]
+pub fn read_settings_route(
+    context: &RouterContext,
+    header_value: Option<&str>,
+    project_dir: &Path,
+    fallback_depth: usize,
+) -> RouteOutcome {
+    if let Err(rejection) = check_token(header_value, &context.token) {
+        return rejected(rejection);
+    }
+    let queue_depth =
+        read_queue_depth_file(&project_dir.join("snap.jsonc")).unwrap_or(fallback_depth);
+    allowed(RouteBody::Settings(SettingsResponseBody { queue_depth }))
+}
+
+/// 설정 파일에서 큐 깊이만 꺼냄. 파일이 없거나 해석되지 않으면 없음.
+fn read_queue_depth_file(config_path: &Path) -> Option<usize> {
+    let text = std::fs::read_to_string(config_path).ok()?;
+    let value = serde_json::from_str::<serde_json::Value>(&text).ok()?;
+    value
+        .get("agent")?
+        .get("queue_depth")?
+        .as_u64()
+        .map(|v| v as usize)
+}
+
+/// 설정 쓰기 라우트. 토큰 인증 뒤 큐 깊이를 받아 설정 파일에 병합해 씀.
+/// 기존 파일의 다른 값을 덮어쓰지 않고 읽어서 합친 뒤 저장한다.
+#[must_use]
+pub fn write_settings_route(
+    context: &RouterContext,
+    header_value: Option<&str>,
+    body_text: &str,
+    project_dir: &Path,
+) -> RouteOutcome {
+    if let Err(rejection) = check_token(header_value, &context.token) {
+        return rejected(rejection);
+    }
+    let body = match parse_settings_body(body_text) {
+        Ok(body) => body,
+        Err(_) => return rejected(Rejection::BodyRejected),
+    };
+    let config_path = project_dir.join("snap.jsonc");
+    if std::fs::write(
+        &config_path,
+        merged_settings_json(&config_path, body.queue_depth),
+    )
+    .is_err()
+    {
+        return rejected(Rejection::TurnStoreFailed);
+    }
+    allowed(RouteBody::Settings(SettingsResponseBody {
+        queue_depth: body.queue_depth,
+    }))
+}
+
+/// 기존 설정 파일을 읽고 큐 깊이만 갈아 끼운 json 문구를 만든다.
+/// 파일이 없거나 해석되지 않으면 큐 깊이만 담은 새 문리로 시작한다.
+fn merged_settings_json(config_path: &Path, queue_depth: usize) -> String {
+    let existing = std::fs::read_to_string(config_path)
+        .ok()
+        .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
+        .filter(serde_json::Value::is_object)
+        .unwrap_or_else(|| serde_json::json!({}));
+    let mut root = existing;
+    let has_agent_section = matches!(root.get("agent"), Some(serde_json::Value::Object(_)));
+    if has_agent_section {
+        if let serde_json::Value::Object(agent) = &mut root["agent"] {
+            agent.insert("queue_depth".to_owned(), serde_json::json!(queue_depth));
+        }
+    } else if let serde_json::Value::Object(map) = &mut root {
+        map.insert(
+            "agent".to_owned(),
+            serde_json::json!({ "queue_depth": queue_depth }),
+        );
+    }
+    serde_json::to_string_pretty(&root).unwrap_or_default()
 }
 
 /// 통과 결과.
