@@ -82,7 +82,7 @@ CLI 전용 대상(제외): Codex CLI, Gemini CLI, Cursor CLI, Claude Code.
 | `docs/DECISIONS.md` | 결정 75~79(서버 형상) | UI가 그대로 계승(결정 75~78) + 커서·interrupt·복구 관행 추가(결정 80) | 확인 (2026-12-21) | 계승: 결정 75~78, 추가: 결정 80 |
 | `craft-anything-cli doctor` | 엔진 상태 확인 완료 | - | 확인 (2026-12-21) | 해당 없음 |
 | `.local/research/2026-12-21-06-monitor-stream.md` | SSE 커서·interrupt·복구 관행(Kaitoi·Qwen·render) | 세션 커서(`after`), 중간 interrupt, `Last-Event-ID` 복구 | 확인 (2026-12-21) | 결정 80 |
-| Dioxus 릴리스 페이지 | 0.7.10 vs 0.8.0-alpha.4 | 기능 동일, 0.7.10 안정판 사용 | 확인 (2026-12-21) | 결정 81 |
+| Dioxus 릴리스 페이지 | 0.7.10 vs 0.8.0-alpha.4 | 기능 동일, 0.7.10 안정판 사용 → 2026-12-23 결정 94로 스택 자체가 Tauri + SolidJS로 바뀜 | 확인 (2026-12-21) | 결정 81 → 결정 94 |
 
 ## 리스크
 

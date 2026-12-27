@@ -6,6 +6,12 @@ pub const SESSION_DIR_NAME: &str = ".snap/sessions";
 /// 세션 파일 형식. 한 턴마다 한 줄(jsonl).
 pub const SESSION_FILE_EXT: &str = "jsonl";
 
+/// 세션 메타데이터 파일 접미사. 이름 한 칸만 담는 json.
+pub const SESSION_META_SUFFIX: &str = "meta.json";
+
+/// 아카이브 폴더 이름. 세션 파일을 여기서 보존하고 목록에서 뺀다.
+pub const SESSION_ARCHIVE_DIR_NAME: &str = ".snap/sessions-archive";
+
 /// 입력 토큰 어림 나누기 값. 글자 수를 이 값으로 나눠 토큰 수로 어림.
 pub const CHARS_PER_TOKEN_DIVISOR: usize = 4;
 

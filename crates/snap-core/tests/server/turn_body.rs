@@ -1,7 +1,7 @@
 //! 턴 라우트 본문 해석 시험. json→과제 문장·모델 이름, 빈 과제·형식 오류 거부.
 
-use snap_core::server::session::turn_body::TurnBodyError;
 use snap_core::server::session::turn_body::parse_turn_body;
+use snap_core::server::session::turn_body_types::TurnBodyError;
 
 /// 정상 본문: 과제 문장과 모델 이름이 그대로 읽힘.
 #[test]

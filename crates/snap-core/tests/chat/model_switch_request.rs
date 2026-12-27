@@ -107,11 +107,13 @@ async fn next_request_uses_new_model_and_history_survives() {
     let mut history = vec![ChatMessage {
         role: "user".to_owned(),
         content: "첫 질문".to_owned(),
+        attachments: None,
     }];
     send_turn(&transport, current.model_id(), history.clone()).await;
     history.push(ChatMessage {
         role: "assistant".to_owned(),
         content: "첫 답".to_owned(),
+        attachments: None,
     });
 
     // `/models` 목록 뒤 교체: 대화 기록은 그대로, 다음 요청 모델만 바뀜.
@@ -129,6 +131,7 @@ async fn next_request_uses_new_model_and_history_survives() {
     history.push(ChatMessage {
         role: "user".to_owned(),
         content: "둘째 질문".to_owned(),
+        attachments: None,
     });
     send_turn(&transport, current.model_id(), history).await;
 

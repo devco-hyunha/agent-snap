@@ -16,10 +16,11 @@ use crate::tools::ToolRegistry;
 /// AGENTS.md 읽기 표시가 있으면 같은 기록에 함께 남김.
 pub fn start_record(request: &LoopRequest) -> MessageRecord {
     let mut record = MessageRecord::new();
-    record.start(
+    record.start_with_attachments(
         &request.norms,
         request.project_rules.as_deref(),
         &request.task,
+        request.attachments.clone(),
     );
     if let Some(notice) = &request.project_rules_notice {
         record.append_system_notice(notice);

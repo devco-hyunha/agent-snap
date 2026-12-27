@@ -13,3 +13,9 @@ docs/notes/
 __pycache__/
 .cursor/
 *.log
+
+# Tauri 빌드가 만드는 스키마 산출물. 커밋하지 않는다(빌드마다 다시 생긴다).
+crates/snap-app/gen/
+
+# 실행 중 쌓이는 세션 기록. 런타임 데이터라 커밋하지 않는다.
+.snap/sessions/*.jsonl

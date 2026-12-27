@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "코어 기본 권한. 창 표시와 이벤트 루프에만 씀.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

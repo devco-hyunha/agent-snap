@@ -1,7 +1,9 @@
-//! 중간 지시 큐 자리(`QueueBoard`) 단위 시험. 쌓음·한도·가져 감·개수 세션별 분리 확인.
+//! 중간 지시 큐 자리(`QueueBoard`) 단위 시험. 쌓음·한도·가져 감·수정·취소·개수 세션별 분리 확인.
 
 use snap_core::server::session::queue_board::PushError;
 use snap_core::server::session::queue_board::QueueBoard;
+use snap_core::server::session::queue_board::RemoveError;
+use snap_core::server::session::queue_board::UpdateError;
 
 /// 깊이 한도 시험에 쓰는 기본 값.
 const DEPTH: usize = 5;
@@ -74,4 +76,56 @@ fn missing_session_has_empty_queue() {
 
     assert_eq!(board.depth_of("no-such"), 0, "개수는 0");
     assert!(board.drain("no-such").is_empty(), "가져 올 것도 없음");
+}
+
+/// 해당 인덱스 지시가 새 메시지로 제자리에서 바뀐다.
+#[test]
+fn updates_message_in_place() {
+    let board = QueueBoard::new();
+    board.push("sess-1", "원본", DEPTH).expect("push");
+
+    board.update("sess-1", 0, "수정본").expect("update");
+
+    assert_eq!(board.drain("sess-1"), vec!["수정본"], "제자리에서 수정됨");
+}
+
+/// 없는 인덱스 수정은 범위 밖 오류로 끝나고 큐는 그대로다.
+#[test]
+fn update_beyond_index_is_out_of_range() {
+    let board = QueueBoard::new();
+    board.push("sess-1", "원본", DEPTH).expect("push");
+
+    assert_eq!(
+        board.update("sess-1", 5, "수정본"),
+        Err(UpdateError::IndexOutOfRange),
+        "없는 인덱스"
+    );
+    assert_eq!(board.depth_of("sess-1"), 1, "수정 실패 시 큐는 그대로");
+}
+
+/// 해당 인덱스 지시가 빠지고 빼낸 지시가 돌려온다.
+#[test]
+fn removes_message_at_index() {
+    let board = QueueBoard::new();
+    board.push("sess-1", "첫째", DEPTH).expect("push 1");
+    board.push("sess-1", "둘째", DEPTH).expect("push 2");
+
+    let removed = board.remove("sess-1", 1).expect("remove");
+
+    assert_eq!(removed, "둘째", "인덱스 지시가 돌려옴");
+    assert_eq!(board.drain("sess-1"), vec!["첫째"], "나머지는 남음");
+}
+
+/// 없는 인덱스 취소는 범위 밖 오류로 끝나고 큐는 그대로다.
+#[test]
+fn remove_beyond_index_is_out_of_range() {
+    let board = QueueBoard::new();
+    board.push("sess-1", "첫째", DEPTH).expect("push");
+
+    assert_eq!(
+        board.remove("sess-1", 3),
+        Err(RemoveError::IndexOutOfRange),
+        "없는 인덱스"
+    );
+    assert_eq!(board.depth_of("sess-1"), 1, "취소 실패 시 큐는 그대로");
 }

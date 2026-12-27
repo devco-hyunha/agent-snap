@@ -2,7 +2,7 @@
 
 - 상태: 계획
 - 상위 문서: [../../06-ui.md](../../06-ui.md)
-- 선행: 06-3 Dioxus 클라이언트
+- 선행: 06-3 클라이언트(Tauri 2 + SolidJS, 결정 94)
 - 브랜치: `feature/agent-voice`
 
 ## 목적
@@ -11,7 +11,7 @@
 
 ## 근거(선행 계획 잔여)
 
-- 상위 06 계획 「재현 검토 결과」 절의 결정 85 행과 결정 85 원문을 이 세부이 받는다.
+- 상위 06 계획 「재현 검토 결과」 절의 결정 85 행과 결정 85 원문을 이 세부 계획이 받는다.
 - 결정 85: Cohere Transcribe 2.0 Nano(Apache-2.0, 450M, ONNX q4 286MB, 실시간 스트리밍). llama-server는 비-STT라 배제.
 - 결정 87: 받아쓰기 AI 정제 + 용어 사전(orca식).
 - 리서치: `.local/research/06-analysis/voice/asr-model-compare.md`(벤치마크 표), Earshot 구조(이식 대상).
@@ -34,7 +34,7 @@
 
 ## 설계 요약
 
-- 워커는 별도 JS 모듈로 두고 Dioxus에서는 그 워커를 부른다. 모델 로딩·추론은 워커가 owns한다.
+- 워커는 별도 JS 모듈로 두고 프론트(SolidJS)에서 그 워커를 부른다. 모델 로딩·추론은 워커가 owns한다.
 - WebGPU가 없으면 WASM 폴백으로 돌고, 폴백 여부를 UI에 밝힌다.
 - 정제는 옵트인 설정이다. 꺼져 있으면 STT 원문이 그대로 입력창에 간다.
 - 용어 사전은 파일로 두고 사용자가 고친다(하드코딩 금지).
@@ -72,7 +72,7 @@
 
 | 파일 | 작업 | 상태 |
 |---|---|---|
-| `crates/snap-core/src/client/voice/` | 음성 워커 연동 Dioxus 측 | 계획 |
+| `crates/snap-core/src/client/voice/` | 음성 워커 연동(프론트 브리지 측) | 계획 |
 | `crates/snap-core/client-assets/voice/` | ONNX 워커 JS 모듈·용어 사전 | 계획 |
 | `docs/tasks/06/05-voice/T1-voice-worker.md` | 라운드 보고 | 계획 |
 | `docs/tasks/06/05-voice/T2-dictation.md` | 라운드 보고 | 계획 |

@@ -35,6 +35,9 @@ pub const SESSION_BODY_FAILED: &str = "요청 본문을 해석할 수 없습니�
 /// 세션 라우트 프로젝트 경로가 비어 있을 때 문구.
 pub const SESSION_PROJECT_MISSING: &str = "요청 본문에 project 폴더 경로가 없습니다";
 
+/// 세션 라우트 이름이 비어 있을 때 문구.
+pub const SESSION_NAME_MISSING: &str = "요청 본문에 name 이름이 없습니다";
+
 /// 턴 라우트 프롬프트가 비어 있을 때 문구.
 pub const TURN_PROMPT_MISSING: &str = "요청 본문에 prompt 과제 문장이 없습니다";
 
@@ -94,3 +97,15 @@ pub const TLS_CACHE_WRITE_FAILED: &str = "TLS 캐시 파일을 쓰지 못했습�
 
 /// 새 인증서를 발급하지 못했을 때 문구.
 pub const TLS_ISSUE_FAILED: &str = "인증서를 발급하지 못했습니다";
+
+/// 턴 첨부 안내 접두. 미첨부 사유 문구 앞에 한 번 붙임.
+pub const ATTACHMENT_MARK: &str = "[첨부]";
+
+/// base64로 디코딩하지 못했다는 문구.
+pub const ATTACHMENT_BASE64_FAILED: &str = "첨부를 base64로 디코딩할 수 없어 빼했습니다";
+
+/// png·jpeg·gif·webp가 아니라는 문구.
+pub const ATTACHMENT_UNSUPPORTED_TYPE: &str = "이미지(png·jpeg·gif·webp)가 아닌 첨부는 빼했습니다";
+
+/// 이미지 상한을 넘겨서 빼했다는 문구. 크기 수치는 붙이지 않음.
+pub const ATTACHMENT_OVER_LIMIT: &str = "이미지 크기가 기준을 넘어 빼했습니다";

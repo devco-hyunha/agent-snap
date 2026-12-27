@@ -47,6 +47,7 @@ mod stream_guard;
 mod stream_route;
 mod stream_signals;
 mod token_policy;
+mod turn_attachment;
 mod turn_body;
 mod turn_route_reject;
 mod workspace;

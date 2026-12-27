@@ -29,9 +29,21 @@ impl MessageRecord {
 
     /// 규범·AGENTS.md·사용자 과제를 순서대로 쌓음.
     pub fn start(&mut self, norms: &str, project_rules: Option<&str>, task: &str) {
+        self.start_with_attachments(norms, project_rules, task, None);
+    }
+
+    /// 규범·AGENTS.md·사용자 과제와 사용자 첨부를 순서대로 쌓음.
+    /// 첨부는 검증해 조립한 이미지 블록 목록이며, 사용자 메시지 한 줄에만 붙임.
+    pub fn start_with_attachments(
+        &mut self,
+        norms: &str,
+        project_rules: Option<&str>,
+        task: &str,
+        attachments: Option<serde_json::Value>,
+    ) {
         let system = system_text(norms, project_rules);
         self.add(Role::System, &system, &[]);
-        self.add(Role::User, task, &[]);
+        self.push_user(task, attachments);
     }
 
     /// AGENTS.md 읽기 표시를 시스템 메시지 끝에 한 줄로 더함.
@@ -77,6 +89,15 @@ impl MessageRecord {
     fn add(&mut self, role: Role, content: &str, tool_calls: &[RecordedToolCall]) {
         self.messages
             .push(RecordedMessage::new(role, content, tool_calls));
+    }
+
+    /// 첨부를 얹은 사용자 메시지 하나를 추가 순서대로 넣음. 첨부가 없으면 일반 메시지.
+    fn push_user(&mut self, content: &str, attachments: Option<serde_json::Value>) {
+        let message = match attachments {
+            Some(blocks) => RecordedMessage::with_attachments(Role::User, content, Some(blocks)),
+            None => RecordedMessage::new(Role::User, content, &[]),
+        };
+        self.messages.push(message);
     }
 
     /// 기록을 요청 본문용 메시지로 옮김.

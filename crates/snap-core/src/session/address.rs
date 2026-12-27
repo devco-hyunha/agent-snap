@@ -6,6 +6,7 @@ use std::path::Path;
 use crate::consts::session::SESSION_FILE_EXT;
 use crate::locale::session::SESSION_ID_NOT_FOUND;
 use crate::locale::session::SESSION_OUT_OF_SCOPE;
+use crate::session::store::read_session_name;
 use crate::session::store::session_dir_in;
 
 /// 세션 지목 해석 결과. 이어 갈 세션 ID.
@@ -35,7 +36,7 @@ pub fn address_session(
 }
 
 /// 프로젝트 폴더 아래 세션 목록. `.snap/sessions/` 안 jsonl 파일의 세션 ID만 모음.
-/// 폴더가 없으면 빈 목록.
+/// 메타데이터 이름이 있으면 그 이름을, 없으면 세션 ID를 싣는다. 폴더가 없으면 빈 목록.
 #[must_use]
 pub fn list_sessions(project_dir: &Path) -> Vec<String> {
     let dir = session_dir_in(project_dir);
@@ -44,10 +45,19 @@ pub fn list_sessions(project_dir: &Path) -> Vec<String> {
     };
     let mut ids: Vec<String> = entries
         .filter_map(Result::ok)
-        .filter_map(|entry| session_id_of(&entry.path()))
+        .filter_map(|entry| {
+            let id = session_id_of(&entry.path())?;
+            Some(session_label(project_dir, &id))
+        })
         .collect();
     ids.sort();
     ids
+}
+
+/// 목록에 싣는 한 줄 이름. 메타데이터 이름이 있으면 그 이름, 없으면 세션 ID.
+#[must_use]
+pub fn session_label(project_dir: &Path, session_id: &str) -> String {
+    read_session_name(project_dir, session_id).unwrap_or_else(|| session_id.to_owned())
 }
 
 /// 지정 프로젝트가 실제로 세션 저장 폴더를 품고 있는지 확인함.

@@ -1,0 +1,20 @@
+// 레이아웃 상태 단일 객체의 모양. 열 너비·패널 열림·선택 세션을 한자리에 모은다.
+export interface LayoutState {
+  leftWidth: number;
+  leftCollapsed: boolean;
+  rightWidth: number;
+  rightCollapsed: boolean;
+  selectedSession: string | null;
+}
+
+// 레이아웃 상태 store가 노출하는 면. 액션과 읽기 전용 상태를 함께 담는다.
+export interface LayoutStore {
+  readonly layout: LayoutState;
+  toggleLeftCollapsed: () => void;
+  toggleRightCollapsed: () => void;
+  selectSession: (id: string | null) => void;
+  onSessionChange: (listener: (id: string | null) => void) => () => void;
+  resizeLeft: (baseWidth: number, delta: number) => void;
+  resizeRight: (baseWidth: number, delta: number) => void;
+  fitToWindow: () => void;
+}
