@@ -36,6 +36,16 @@ export const App = (props: AppProps) => {
     send: postJson,
     sendPut: putJson,
     sendDelete: deleteJson,
+    reconnectStream: () => {
+      const sessionId = store.layout.selectedSession;
+      if (sessionId) {
+        // 메시지 전송 후 스트림 재연결
+        channel().port.close();
+        const next = makeChannel();
+        setChannel(next);
+        next.port.open(sessionId);
+      }
+    },
   });
   const seam = `${RESIZE_HANDLE_PX}px`;
 
@@ -161,7 +171,13 @@ export const App = (props: AppProps) => {
           collapsed={store.layout.rightCollapsed}
           onResize={store.resizeRight}
         />
-        <SidePanel show={store.layout.rightCollapsed} onToggle={() => store.toggleRightCollapsed()} />
+        <SidePanel
+          show={store.layout.rightCollapsed}
+          onToggle={() => store.toggleRightCollapsed()}
+          activeTab={store.layout.rightPanelTab}
+          onSelectTab={store.selectPanelTab}
+          getSessionId={() => store.layout.selectedSession ?? ""}
+        />
       </div>
       <ToastContainer />
       <CommandPalette store={paletteStore} />

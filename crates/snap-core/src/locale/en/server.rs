@@ -61,6 +61,9 @@ pub const QUEUE_MESSAGE_MISSING: &str = "The request body has no message text";
 /// Message when the message queue is full. No depth number appended.
 pub const QUEUE_FULL: &str = "The message queue is full, so the new message was not accepted";
 
+/// Prefix for inline comment queue injection. Prepended when a comment is injected into the session message queue as a system message.
+pub const DIFF_COMMENT_QUEUE_PREFIX: &str = "[inline comment]";
+
 /// Message when the decision value is not allow or deny.
 pub const APPROVAL_DECISION_INVALID: &str = "The decision must be either allow or deny";
 
@@ -111,3 +114,12 @@ pub const ATTACHMENT_UNSUPPORTED_TYPE: &str = "attachment removed: not a png/jpe
 
 /// Message when an image exceeded the size limit. No size number appended.
 pub const ATTACHMENT_OVER_LIMIT: &str = "attachment removed: image size over the limit";
+
+/// Message when the side chat message text is empty.
+pub const SIDE_MESSAGE_MISSING: &str = "The request body has no side chat message text";
+
+/// Message when the model could not be prepared for a side chat.
+pub const SIDE_PREPARE_FAILED: &str = "The model needed for the side chat could not be prepared";
+
+/// Message when the side chat result could not be stored.
+pub const SIDE_STORE_FAILED: &str = "The side chat result could not be stored";

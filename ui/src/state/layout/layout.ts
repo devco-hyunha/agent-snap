@@ -22,6 +22,7 @@ export const createLayoutStore = (): LayoutStore => {
     rightWidth: DEFAULT_RIGHT_WIDTH,
     rightCollapsed: false,
     selectedSession: null,
+    rightPanelTab: "files",
   });
 
   const windowWidth = () => (typeof window === "undefined" ? 1200 : window.innerWidth);
@@ -58,6 +59,9 @@ export const createLayoutStore = (): LayoutStore => {
       setLayout((state) => { state.selectedSession = id; });
       // 선택 변경을 구독자에게 알린다. 반응형 쓰기 금지 환경에서 스트림 재설정 트리거로 쓴다.
       for (const listener of sessionListeners) listener(id);
+    },
+    selectPanelTab: (tab) => {
+      setLayout((state) => { state.rightPanelTab = tab; });
     },
     onSessionChange: (listener) => {
       sessionListeners.add(listener);

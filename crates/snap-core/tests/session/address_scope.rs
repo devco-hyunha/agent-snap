@@ -87,6 +87,23 @@ fn listing_ignores_files_that_are_not_sessions() {
 }
 
 #[test]
+fn listing_excludes_audit_files() {
+    let workspace = workspace();
+    append_turn(workspace.dir(), "sess-a", &turn(1, "질문", "답변")).expect("append succeeds");
+    let audit_path =
+        session_file_in(workspace.dir(), "sess-a").with_file_name("sess-a.audit.jsonl");
+    std::fs::write(&audit_path, "{\"step\":\"tool\"}\n").expect("write audit file");
+
+    let ids = list_sessions(workspace.dir());
+
+    assert_eq!(
+        ids,
+        vec!["sess-a"],
+        "audit files are not listed as sessions"
+    );
+}
+
+#[test]
 fn missing_sessions_folder_lists_nothing() {
     let workspace = workspace();
 

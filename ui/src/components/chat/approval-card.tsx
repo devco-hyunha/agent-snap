@@ -7,11 +7,14 @@ export const ApprovalCard = (props: ApprovalCardProps) => {
   const t = getLocale();
 
   const handleKeyDown = (event: KeyboardEvent) => {
-    if (event.key === "Escape") {
+    if (event.key === "Escape" && props.card.state === "pending") {
       event.preventDefault();
       props.card.onReject();
     }
   };
+
+  const decided = props.card.state !== "pending";
+  const decidedLabel = props.card.state === "approved" ? t.APPROVAL_DECIDED_APPROVED : t.APPROVAL_DECIDED_DENIED;
 
   return (
     <div
@@ -21,20 +24,24 @@ export const ApprovalCard = (props: ApprovalCardProps) => {
       onKeyDown={handleKeyDown}
     >
       <p class="text-sm font-medium text-ink">{props.card.description}</p>
-      <div class="mt-2 flex gap-2">
-        <Button
-          class="rounded border border-line bg-green-600 px-3 py-1 text-xs text-white"
-          onClick={props.card.onApprove}
-        >
-          {t.BTN_APPROVE}
-        </Button>
-        <Button
-          class="rounded border border-line bg-red-600 px-3 py-1 text-xs text-white"
-          onClick={props.card.onReject}
-        >
-          {t.BTN_REJECT}
-        </Button>
-      </div>
+      {decided ? (
+        <p class="mt-2 text-xs text-ink-soft">{decidedLabel}</p>
+      ) : (
+        <div class="mt-2 flex gap-2">
+          <Button
+            class="rounded border border-line bg-green-600 px-3 py-1 text-xs text-white"
+            onClick={props.card.onApprove}
+          >
+            {t.BTN_APPROVE}
+          </Button>
+          <Button
+            class="rounded border border-line bg-red-600 px-3 py-1 text-xs text-white"
+            onClick={props.card.onReject}
+          >
+            {t.BTN_REJECT}
+          </Button>
+        </div>
+      )}
     </div>
   );
 };

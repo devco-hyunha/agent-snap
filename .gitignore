@@ -18,4 +18,15 @@ __pycache__/
 crates/snap-app/gen/
 
 # 실행 중 쌓이는 세션 기록. 런타임 데이터라 커밋하지 않는다.
-.snap/sessions/*.jsonl
+.snap/
+
+# 브라우저 테스트 때 남긴 임시 요청·응답 스냅샷.
+api_test.json
+chat_response.json
+models.json
+models_check.json
+new_session.json
+session_detail.json
+sessions.json
+sessions_check.json
+turn_response.json

@@ -4,15 +4,18 @@ import { getLocale } from "../../constants/locale";
 import { useAutoScroll } from "../../hooks/scroll";
 import { computeVirtualWindow, TAIL_ROWS } from "./virtual-list";
 import { toChatRowView } from "../../state/chat/chat-row-view.ts";
+import { useToast } from "../../state/toast/toast.ts";
 import { ApprovalCard } from "./approval-card";
 import { ImageAttachment } from "./image-attachment";
 import { ToolCard } from "./tool-card";
 import type { ChatViewProps } from "../../types/chat-view.types";
 import type { ChatRow } from "../../types/stream.types";
 import type { ChatRowView } from "../../state/chat/chat-row-view.ts";
+import type { ApprovalDecision } from "../../types/prompt.types";
 
 export const ChatView = (props: ChatViewProps) => {
   const t = getLocale();
+  const toast = useToast();
   const { autoScroll, handleScroll } = useAutoScroll();
   const [scrollTop, setScrollTop] = createSignal(0);
   const [viewportHeight, setViewportHeight] = createSignal(0);
@@ -54,10 +57,18 @@ export const ChatView = (props: ChatViewProps) => {
   const viewOf = (row: ChatRow): ChatRowView => {
     const view = toChatRowView(row, () => {}, () => {});
     if (view.approval) {
-      view.approval.onApprove = () =>
-        void props.promptStore.replyApproval(view.approval!.key, "allow");
-      view.approval.onReject = () =>
-        void props.promptStore.replyApproval(view.approval!.key, "deny");
+      // 회신은 늘 같은 after의 살아 있는 행에서 키를 다시 읽으므로 낡은 화면이 낡은 키를 보내지 않음.
+      const reply = (decision: ApprovalDecision): void => {
+        const live = props.store.state.rows.find((item) => item.after === row.after);
+        const key = live?.meta?.approvalKey ?? view.approval?.key ?? "";
+        if (key.length === 0) return;
+        void props.promptStore
+          .replyApproval(key, decision)
+          .then(() => props.store.resolveApproval(key, decision === "allow"))
+          .catch(() => toast.showError(t.APPROVAL_REPLY_FAILED));
+      };
+      view.approval.onApprove = () => reply("allow");
+      view.approval.onReject = () => reply("deny");
     }
     return view;
   };

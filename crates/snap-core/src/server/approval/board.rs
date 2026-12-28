@@ -115,6 +115,16 @@ impl ApprovalBoard {
             .map(|(_, entry)| entry.state.clone())
     }
 
+    /// 열쇠에 맞는 대기 건이 속한 세션 ID. 없으면 없음. 결정 이벤트를 라이브 보드에 푸시할 때 씀.
+    #[must_use]
+    pub fn session_of(&self, key: &str) -> Option<String> {
+        let entries = self.entries.lock().ok()?;
+        entries
+            .iter()
+            .find(|(found, _)| found == key)
+            .map(|(_, entry)| entry.session_id.clone())
+    }
+
     /// 현재 대기 중인(미결정·미만료) 목록. 전 세션을 싣고 클라이언트에 통보할 때 씀.
     #[must_use]
     pub fn pending(&self) -> Vec<(Key, String)> {

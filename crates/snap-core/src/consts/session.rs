@@ -9,6 +9,9 @@ pub const SESSION_FILE_EXT: &str = "jsonl";
 /// 세션 메타데이터 파일 접미사. 이름 한 칸만 담는 json.
 pub const SESSION_META_SUFFIX: &str = "meta.json";
 
+/// 사이드 채팅 별도 스레드 파일 접미사. 세션 ID 뒤에 붙여 `<세션 ID>-side.jsonl`로 씀.
+pub const SIDE_THREAD_SUFFIX: &str = "-side";
+
 /// 아카이브 폴더 이름. 세션 파일을 여기서 보존하고 목록에서 뺀다.
 pub const SESSION_ARCHIVE_DIR_NAME: &str = ".snap/sessions-archive";
 

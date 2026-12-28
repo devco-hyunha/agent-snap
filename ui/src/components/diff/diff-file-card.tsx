@@ -1,0 +1,92 @@
+// 파일 카드 컴포넌트. 파일별 아코디언과 나란히 행, 라인 인라인 코멘트를 그린다.
+import { For, Show } from "@solidjs/web";
+import { createSignal } from "solid-js";
+import { getLocale } from "../../constants/locale";
+import { DIFF_MAX_LINES_PER_FILE } from "../../constants/diff.constants.ts";
+import { countFileLines, overflowLines } from "../../state/diff/diff.ts";
+import { DiffCommentBox } from "./diff-comment-box.tsx";
+import type { DiffFileCardProps } from "./changes-panel.types.ts";
+import type { DiffLineView } from "../../types/diff.types.ts";
+
+const rowClasses: Record<DiffLineView["kind"], string> = {
+  context: "text-ink-muted",
+  deleted: "bg-red-500/10 text-red-400",
+  added: "bg-green-500/10 text-green-400",
+};
+
+/**
+ * 파일 하나분의 diff 카드를 그린다. 헤더를 누르면 아코디언이 펼쳐진다.
+ *
+ * @param props - 파일 재료와 펼침·상한·코멘트 액션
+ * @returns 파일 카드
+ */
+export const DiffFileCard = (props: DiffFileCardProps) => {
+  const t = getLocale();
+  const total = countFileLines(props.file.hunks);
+  const hidden = overflowLines(total);
+  const limit = props.overflowShown ? total : DIFF_MAX_LINES_PER_FILE;
+  const [commentLine, setCommentLine] = createSignal<number | null>(null);
+
+  return (
+    <div class="border border-line">
+      <button
+        type="button"
+        class="flex w-full items-center justify-between px-2 py-1 text-left text-xs text-ink hover:bg-line"
+        aria-expanded={props.collapsed ? "false" : "true"}
+        onClick={props.onToggle}
+      >
+        <span class="truncate">{props.file.path}</span>
+        <span class="text-ink-muted">{t.DIFF_FILE_LINES.replace("{count}", String(total))}</span>
+      </button>
+      <Show when={!props.collapsed}>
+        <div class="max-h-96 overflow-auto">
+          <For each={props.file.hunks}>
+            {(hunk) => (
+              <div>
+                <p class="bg-line px-2 py-0.5 text-[10px] text-ink-muted">{hunk.header}</p>
+                <For each={hunk.lines.slice(0, limit)}>
+                  {(line) => (
+                    <div class={`grid grid-cols-2 gap-1 px-2 font-mono text-[11px] ${rowClasses[line.kind]}`}>
+                      <span class="truncate">
+                        {line.old_number ?? ""} {line.text}
+                      </span>
+                      <Show when={line.new_number !== null}>
+                        <span class="truncate">
+                          {line.new_number} {line.text}
+                          <button
+                            type="button"
+                            class="ml-1 text-ink-muted hover:text-ink"
+                            onClick={() => setCommentLine(line.new_number)}
+                          >
+                            {t.BTN_DIFF_COMMENT}
+                          </button>
+                        </span>
+                      </Show>
+                    </div>
+                  )}
+                </For>
+              </div>
+            )}
+          </For>
+          <Show when={hidden > 0 && !props.overflowShown}>
+            <div class="px-2 py-1">
+              <p class="text-[10px] text-ink-muted">{t.DIFF_COLLAPSED.replace("{count}", String(hidden))}</p>
+              <button type="button" class="text-[10px] text-ink hover:underline" onClick={props.onShowMore}>
+                {t.BTN_DIFF_SHOW_MORE}
+              </button>
+            </div>
+          </Show>
+          <Show when={commentLine() !== null}>
+            <DiffCommentBox
+              onSubmit={(text) => {
+                const line = commentLine();
+                return line === null ? Promise.resolve() : props.onComment(line, text);
+              }}
+              onClose={() => setCommentLine(null)}
+            />
+          </Show>
+        </div>
+      </Show>
+    </div>
+  );
+};

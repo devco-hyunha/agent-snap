@@ -33,7 +33,8 @@ export const ToolCard = (props: ToolCardProps) => {
           onClick={() => {
             void navigator.clipboard
               .writeText(props.card.result!)
-              .then(() => toast.showInfo(t.COPIED_TOAST));
+              .then(() => toast.showInfo(t.COPIED_TOAST))
+              .catch(() => toast.showError(t.COPY_FAILED));
           }}
         >
           {t.BTN_COPY}

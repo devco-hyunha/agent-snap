@@ -74,6 +74,7 @@ const approvalCardOf = (
   key: row.meta?.approvalKey ?? extractApprovalKey(row.text),
   kind: approvalKindOf(row.text),
   description: row.text,
+  state: row.meta?.approvalState ?? "pending",
   onApprove,
   onReject,
 });

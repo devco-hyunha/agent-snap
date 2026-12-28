@@ -4,7 +4,7 @@
 pub const DEFAULT_SERVER_BIND_ADDRESS: &str = "127.0.0.1";
 
 /// 서버 기본 포트.
-pub const DEFAULT_SERVER_PORT: u16 = 8737;
+pub const DEFAULT_SERVER_PORT: u16 = 55344;
 
 /// 서버 기본 외부 바인딩 여부. 기본은 꺼짐.
 pub const DEFAULT_SERVER_ALLOW_EXTERNAL: bool = false;
@@ -50,6 +50,9 @@ pub const LIVE_EVENT_TOOL_RESULT: &str = "tool_result";
 
 /// 실시간 세션 스트림 이벤트 이름: 승인 요청.
 pub const LIVE_EVENT_APPROVAL_REQUEST: &str = "approval_request";
+
+/// 실시간 세션 스트림 이벤트 이름: 승인 결정.
+pub const LIVE_EVENT_APPROVAL_DECISION: &str = "decision";
 
 /// 실시간 세션 스트림 이벤트 이름: 세션 종료.
 pub const LIVE_EVENT_SESSION_END: &str = "session_end";
@@ -141,6 +144,12 @@ pub const SESSION_RENAME_ROUTE_PATH: &str = "/sessions/{session_id}";
 /// 세션 아카이브 라우트 경로. 세션 파일을 아카이브 폴더로 옮김.
 pub const SESSION_ARCHIVE_ROUTE_PATH: &str = "/sessions/{session_id}";
 
+/// 사이드 채팅 라우트 경로. 같은 세션의 별도 스레드(결정 91).
+pub const SIDE_CHAT_ROUTE_PATH: &str = "/sessions/{session_id}/side";
+
+/// 사이드 채팅 라우트 거부 상태: 사이드 메시지 모델 실행 실패.
+pub const SIDE_MODEL_FAILED_STATUS: u16 = 500;
+
 /// 설정 읽기 라우트 경로. 적용된 큐 깊이를 싣음.
 pub const SETTINGS_READ_ROUTE_PATH: &str = "/settings";
 
@@ -153,8 +162,47 @@ pub const APPROVALS_LIST_ROUTE_PATH: &str = "/approvals";
 /// 중간 지시 라우트 경로. 실행 중 보낸 지시를 큐에 쌓음.
 pub const SESSION_QUEUE_ROUTE_PATH: &str = "/sessions/{session_id}/message";
 
+/// 터미널 WebSocket 라우트 경로. 접속마다 PTY 하나를 만들고 연결이 끝나면 함께 정리함.
+pub const TERMINAL_WS_ROUTE_PATH: &str = "/terminals";
+
+/// 터미널 WebSocket 인증 토큰 쿼리 이름. 브라우저는 WebSocket에 헤더를 못 보내 쿼리로 받음.
+pub const TERMINAL_TOKEN_QUERY: &str = "token";
+
 /// 큐 지시 수정·취소 라우트 경로. 인덱스는 경로 인자.
 pub const SESSION_QUEUE_ITEM_ROUTE_PATH: &str = "/sessions/{session_id}/queue/{index}";
+
+/// 파일 조회 라우트 경로. 프로젝트 폴더 아래 상대 경로를 쿼리로 받음.
+pub const FILES_ROUTE_PATH: &str = "/files";
+
+/// 변경사항 diff 조회 라우트 경로. 프로젝트의 git 워킹 트리 변경을 받음.
+pub const DIFF_ROUTE_PATH: &str = "/diff";
+
+/// 인라인 코멘트 등록 라우트 경로. diff 라인에 코멘트를 단다(결정 87).
+pub const COMMENTS_ROUTE_PATH: &str = "/comments";
+
+/// diff hunk 위아래 문맥 줄 수. unified diff 관행 기본값과 같다.
+pub const DIFF_CONTEXT_LINES: usize = 3;
+
+/// diff 라우트 거부 상태: 토큰 인증 거부.
+pub const DIFF_AUTH_STATUS: u16 = 401;
+
+/// 코멘트 라우트 거부 상태: 요청 본문을 해석하지 못했거나 필수 값이 비었음.
+pub const COMMENTS_BODY_FAILED_STATUS: u16 = 400;
+
+/// 파일 라우트 거부 상태: 토큰 인증 거부.
+pub const FILES_AUTH_STATUS: u16 = 401;
+
+/// 파일 라우트 거부 상태: 요청 경로가 프로젝트 폴더 밖으로 이탈.
+pub const FILES_OUT_OF_SCOPE_STATUS: u16 = 403;
+
+/// 파일 라우트 거부 상태: 지정한 경로가 없음.
+pub const FILES_NOT_FOUND_STATUS: u16 = 404;
+
+/// 파일 라우트 거부 상태: 파일 내용을 읽지 못함.
+pub const FILES_READ_FAILED_STATUS: u16 = 500;
+
+/// 파일 내용 표시 상한(바이트). 초과분은 잘라내고 그 사실을 클라이언트에 알림.
+pub const FILES_CONTENT_LIMIT_BYTES: usize = 512 * 1024;
 
 /// interrupt 라우트 거부 상태: 멈춘 지점을 저장하지 못함.
 pub const INTERRUPT_STORE_FAILED_STATUS: u16 = 500;
