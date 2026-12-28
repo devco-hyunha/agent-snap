@@ -18,17 +18,26 @@ use snap_core::locale::run::RUN_USAGE;
 
 #[path = "args.rs"]
 mod args;
+#[cfg_attr(test, allow(dead_code))]
+#[path = "chat_approver/mod.rs"]
+pub mod chat_approver;
 #[path = "chat_args.rs"]
 mod chat_args;
 #[cfg_attr(test, allow(dead_code))]
 #[path = "chat_command/mod.rs"]
 pub mod chat_command;
 #[cfg_attr(test, allow(dead_code))]
+#[path = "chat_loop.rs"]
+mod chat_loop;
+#[cfg_attr(test, allow(dead_code))]
 #[path = "chat_monitor/mod.rs"]
 pub mod chat_monitor;
 #[cfg_attr(test, allow(dead_code))]
 #[path = "chat_run.rs"]
 mod chat_run;
+#[cfg_attr(test, allow(dead_code))]
+#[path = "chat_session/mod.rs"]
+pub mod chat_session;
 #[cfg_attr(test, allow(dead_code))]
 #[path = "chat_turn/mod.rs"]
 pub mod chat_turn;
@@ -93,13 +102,19 @@ fn main() {
         process::exit(1);
     };
     // 모델 선택 실패는 오류 문구와 함께 종료 코드 1.
-    let outcome = match runtime.block_on(snap_core::run::run_once(
+    let plan_mode = if parsed.plan {
+        snap_core::consts::plan_mode::PlanMode::On
+    } else {
+        snap_core::consts::plan_mode::PlanMode::Off
+    };
+    let outcome = match runtime.block_on(snap_core::run::run_once_with_plan(
         &config,
         &parsed.task,
         parsed.model.as_deref(),
         &working_dir,
         &config_dir,
         parsed.auto_approve,
+        plan_mode,
     )) {
         Ok(outcome) => outcome,
         Err(error) => {

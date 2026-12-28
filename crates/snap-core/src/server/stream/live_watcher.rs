@@ -33,14 +33,27 @@ impl LiveWatcher {
         &self,
         client: &RetryClient<HttpTransport, SystemRandomSource>,
     ) -> RetryClient<HttpTransport, SystemRandomSource> {
+        let transport = self.hooked_transport(client, None);
+        client.clone().with_inner(transport)
+    }
+
+    /// 델타 훅과 선택 감시 배선을 함께 얹은 전송 클라이언트를 만듦.
+    /// 조각마다 실시간 자리에 본문을 쌓고, 감시 배선이 있으면 사본도 넘김.
+    pub fn hooked_transport(
+        &self,
+        client: &RetryClient<HttpTransport, SystemRandomSource>,
+        wire: Option<crate::monitor::MonitorWire>,
+    ) -> HttpTransport {
         let board = Arc::clone(&self.board);
         let session_id = self.session_id.clone();
-        let transport = client.inner().clone().with_delta_hook(move |chunk| {
+        client.inner().clone().with_delta_hook(move |chunk| {
             if let Some(text) = grown_text(chunk) {
                 board.push(&session_id, LiveEvent::AssistantText { text });
             }
-        });
-        client.clone().with_inner(transport)
+            if let Some(wire) = &wire {
+                wire.send(chunk);
+            }
+        })
     }
 }
 

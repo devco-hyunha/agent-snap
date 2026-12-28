@@ -14,3 +14,6 @@ pub const WEB_WRITE_TOOL_NAME: &str = "web_write";
 
 /// 웹 쓰기 업로드 시간 상한 초. 읽기 헤더 대기와 같은 값을 씀.
 pub const WEB_UPLOAD_TIMEOUT_SECONDS: f64 = WEB_HEADER_WAIT_SECONDS;
+
+/// 웹 읽기 리다이렉트 추적 상한. 순환 리다이렉트를 막음.
+pub const WEB_MAX_REDIRECTS: usize = 10;

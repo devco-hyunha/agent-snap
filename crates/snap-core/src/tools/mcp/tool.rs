@@ -5,14 +5,17 @@ use std::sync::Arc;
 
 use serde_json::Value;
 
+use crate::locale::agent::TOOL_APPROVAL_REJECTED;
 use crate::locale::mcp::MCP_CALL_FAILED;
 use crate::tools::RuleRow;
+use crate::tools::RuleVerdict;
 use crate::tools::Tool;
 use crate::tools::ToolContext;
 use crate::tools::ToolOutcome;
 use crate::tools::failure;
 use crate::tools::mcp::approval_mode::mode_of_name;
 use crate::tools::mcp::mode_rules::approval_required;
+use crate::tools::mcp::mode_rules::tool_verdict;
 use crate::tools::mcp::session_bridge::BridgeSession;
 
 /// MCP 서버 도구가 루프에 참여하는 창구. 트레이트 구현 하나당 파일 하나 규칙을 따름.
@@ -40,6 +43,18 @@ pub struct McpTool {
 }
 
 impl McpTool {
+    /// 모드와 규칙 목록이 정한 이 도구의 최종 판정.
+    #[must_use]
+    pub fn verdict(&self) -> RuleVerdict {
+        tool_verdict(
+            mode_of_name(&self.server.approval_mode),
+            &self.name,
+            &self.server.name,
+            self.writes,
+            &self.rules,
+        )
+    }
+
     /// 모드와 규칙 목록이 정한 이 도구의 승인 여부.
     #[must_use]
     pub fn approval_required(&self) -> bool {
@@ -71,6 +86,10 @@ impl Tool for McpTool {
         self.approval_required()
     }
 
+    fn is_denied(&self) -> bool {
+        self.verdict() == RuleVerdict::Deny
+    }
+
     fn as_any(&self) -> &dyn std::any::Any {
         self
     }
@@ -78,6 +97,9 @@ impl Tool for McpTool {
     /// 도구 실행 한 번. 호출은 브리지 스레드의 세션 런타임으로 가고,
     /// 이 경로는 시간 상한 안에서 결과를 기다림(채널 대기는 블록킹이라 워커 스레드로 넘겨 실행).
     async fn execute(&self, _context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome {
+        if self.verdict() == RuleVerdict::Deny {
+            return failure(format!("{TOOL_APPROVAL_REJECTED}: {}", self.name));
+        }
         let bridge = Arc::clone(&self.bridge);
         let name = self.name.clone();
         let arguments = arguments.clone();

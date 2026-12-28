@@ -137,6 +137,23 @@ fn pending_lists_only_undecided_unexpired() {
 }
 
 #[test]
+fn decided_entries_evicted_when_board_reaches_limit() {
+    let board = board();
+    for index in 0..64 {
+        let key = board
+            .try_register(SESSION_ID, &format!("요청 {index}"), DEADLINE)
+            .expect("register within limit succeeds");
+        board
+            .decide(&key, Approval::Approved)
+            .expect("decide succeeds");
+    }
+
+    // 모두 완료된 상태에서는 오래된 완료 건을 비우고 새 요청을 받음.
+    let next = board.try_register(SESSION_ID, "새 요청", DEADLINE);
+    assert!(next.is_ok(), "board should not stay permanently saturated");
+}
+
+#[test]
 fn register_beyond_limit_is_refused() {
     let board = board();
     for index in 0..64 {

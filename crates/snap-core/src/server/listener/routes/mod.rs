@@ -1,0 +1,98 @@
+//! Axum 라우터 조립. 상태 타입과 도메인별 핸들러 및 CORS 미들웨어 연결.
+
+mod approval;
+pub(crate) mod cors;
+mod helpers;
+mod interrupt;
+mod panel;
+mod queue;
+mod session;
+mod settings;
+mod side;
+mod state;
+mod stream;
+mod turn;
+
+use axum::Router;
+use axum::middleware::from_fn;
+use axum::routing::delete;
+use axum::routing::get;
+use axum::routing::patch;
+use axum::routing::post;
+use axum::routing::put;
+
+use crate::consts::server as paths;
+use crate::server::terminal::bridge::terminal_ws_route;
+
+pub use state::AppState;
+
+/// 요청 상태를 받는 전체 Axum 라우터 조립.
+pub fn make_router() -> Router<AppState> {
+    Router::<AppState>::new()
+        .route(paths::SESSION_ROUTE_PATH, get(session::session_handler))
+        .route(paths::CONTINUE_ROUTE_PATH, post(session::continue_handler))
+        .route(paths::SESSION_LIST_ROUTE_PATH, get(session::list_handler))
+        .route(
+            paths::SESSION_CREATE_ROUTE_PATH,
+            post(session::create_handler),
+        )
+        .route(paths::TURN_ROUTE_PATH, post(turn::turn_handler))
+        .route(paths::STREAM_ROUTE_PATH, get(stream::stream_handler))
+        .route(
+            paths::LIVE_STREAM_ROUTE_PATH,
+            get(stream::live_stream_handler),
+        )
+        .route(paths::WAITING_ROUTE_PATH, get(approval::waiting_handler))
+        .route(paths::DECISION_ROUTE_PATH, post(approval::decision_handler))
+        .route(
+            paths::SESSION_APPROVAL_ROUTE_PATH,
+            post(approval::session_approval_handler),
+        )
+        .route(
+            paths::SESSION_INTERRUPT_ROUTE_PATH,
+            post(interrupt::interrupt_handler),
+        )
+        .route(paths::SESSION_QUEUE_ROUTE_PATH, post(queue::queue_handler))
+        .route(
+            paths::SESSION_QUEUE_ITEM_ROUTE_PATH,
+            put(queue::queue_update_handler),
+        )
+        .route(
+            paths::SESSION_QUEUE_ITEM_ROUTE_PATH,
+            delete(queue::queue_delete_handler),
+        )
+        .route(
+            paths::APPROVALS_LIST_ROUTE_PATH,
+            get(approval::waiting_handler),
+        )
+        .route(
+            paths::SESSION_RENAME_ROUTE_PATH,
+            patch(session::rename_handler),
+        )
+        .route(
+            paths::SESSION_ARCHIVE_ROUTE_PATH,
+            delete(session::archive_handler),
+        )
+        .route(
+            paths::SETTINGS_READ_ROUTE_PATH,
+            get(settings::read_settings_handler),
+        )
+        .route(
+            paths::SETTINGS_WRITE_ROUTE_PATH,
+            post(settings::write_settings_handler),
+        )
+        .route(paths::TERMINAL_WS_ROUTE_PATH, get(terminal_ws_route))
+        .route(paths::FILES_ROUTE_PATH, get(panel::files_handler))
+        .route(paths::DIFF_ROUTE_PATH, get(panel::diff_handler))
+        .route(
+            paths::COMMENTS_ROUTE_PATH,
+            get(panel::comments_list_handler),
+        )
+        .route(
+            paths::COMMENTS_ROUTE_PATH,
+            post(panel::comments_post_handler),
+        )
+        .route(paths::SIDE_CHAT_ROUTE_PATH, get(side::side_get_handler))
+        .route(paths::SIDE_CHAT_ROUTE_PATH, post(side::side_post_handler))
+        .layer(from_fn(cors::allow_origin_middleware))
+}

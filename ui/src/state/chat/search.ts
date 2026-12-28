@@ -19,7 +19,11 @@ export const createChatSearchStore = (rowsSignal: () => ChatRow[]): ChatSearchSt
       s.matches = query
         ? rowsSignal()
             .map((row, idx) => ({ row, idx }))
-            .filter(({ row }) => row.text.toLowerCase().includes(query.toLowerCase()))
+            .filter(
+              ({ row }) =>
+                !row.text.startsWith("data:image/") &&
+                row.text.toLowerCase().includes(query.toLowerCase()),
+            )
             .map(({ idx }) => idx)
         : [];
       s.currentIndex = s.matches.length > 0 ? 0 : -1;

@@ -29,6 +29,7 @@ fn command_input(kind: CommandKind) -> ClassifiedInput {
         CommandKind::Session => "/session sess-a",
         CommandKind::Compact => "/compact",
         CommandKind::Help => "/help",
+        CommandKind::Plan => "/plan",
     };
     #[allow(clippy::expect_used)]
     match classify_input(input) {

@@ -1,6 +1,7 @@
 // diff 라인 인라인 코멘트 입력 상자. 초안 상태와 전송만 맡는다.
 import { createSignal } from "solid-js";
 import { getLocale } from "../../constants/locale";
+import { isImeKeyEvent } from "../shortcuts/input/is-ime-event.ts";
 
 /**
  * 코멘트 입력 상자를 그린다. 전송을 누르면 채운 본문만 콜백으로 내보낸다.
@@ -28,7 +29,7 @@ export const DiffCommentBox = (props: {
         placeholder={t.DIFF_COMMENT_PLACEHOLDER}
         value={draft()}
         onInput={(e) => setDraft(e.currentTarget.value)}
-        onKeyDown={(e) => { if (e.key === "Enter") void submit(); }}
+        onKeyDown={(e) => { if (!isImeKeyEvent(e) && e.key === "Enter") void submit(); }}
       />
       <button type="button" class="text-[11px] text-ink hover:underline" onClick={() => void submit()}>
         {t.BTN_SEND}

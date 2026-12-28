@@ -6,6 +6,12 @@ pub const SYSTEM_NORMS: &str = "You are a coding task agent. Use only the provid
 /// AGENTS.md 원문을 붙일 때 쓰는 구분 문구.
 pub const SYSTEM_PROJECT_RULES_MARK: &str = "Project instructions";
 
+/// 메모리 색인·상시 제약을 붙일 때 쓰는 구분 문구.
+pub const SYSTEM_MEMORY_MARK: &str = "Project memory";
+
+/// 지시 파일 색인을 붙일 때 쓰는 구분 문구.
+pub const SYSTEM_INSTRUCTION_INDEX_MARK: &str = "Instruction file index";
+
 /// AGENTS.md가 작업 폴더 루트에 없을 때 문구.
 pub const PROJECT_RULES_MISSING: &str = "AGENTS.md file is missing";
 

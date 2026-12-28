@@ -22,4 +22,5 @@ test("승인 행은 카드 재료, base64 이미지는 이미지 재료로 나�
   assert.equal(approval.approval?.description, "삭제 확인");
   const image = toChatRowView(row("assistant_text", "data:image/png,AAAA"), () => {}, () => {});
   assert.equal(image.image?.mediaType, "image/png");
+  assert.equal(image.text, "");
 });

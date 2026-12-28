@@ -16,6 +16,15 @@ pub async fn register_decls(
     decls: &[McpServerDecl],
     rules: &[RuleRow],
 ) {
+    register_decls_sync(registry, decls, rules);
+}
+
+/// 동기 컨텍스트용 MCP 선언 등록. 연결 실패·중복 이름은 건너뛰고 세션을 막지 않음.
+pub fn register_decls_sync(
+    registry: &mut ToolRegistry,
+    decls: &[McpServerDecl],
+    rules: &[RuleRow],
+) {
     for decl in decls {
         // 브리지는 전용 스레드 런타임에서 연결·목록 조회를 끝내고 준비 결과를 보내므로
         // 여기서는 도구 목록이 딸린 브리지 받음만 기다림.

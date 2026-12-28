@@ -1,9 +1,10 @@
 // 사이드 채팅 탭 패널. 별도 스레드 메시지 목록과 입력창을 그린다.
 import { For, Show } from "@solidjs/web";
-import { createSignal } from "solid-js";
+import { createEffect, createSignal } from "solid-js";
 import { createSideChatStore } from "../../state/side-chat/side-chat.ts";
 import { fetchSideMessages, postSideMessage } from "../../services/side-chat.ts";
 import { getLocale } from "../../constants/locale";
+import { isImeKeyEvent } from "../shortcuts/input/is-ime-event.ts";
 import type { SideChatPanelProps } from "./side-chat-panel.types.ts";
 
 /**
@@ -24,11 +25,13 @@ export const SideChatPanel = (props: SideChatPanelProps) => {
     setDraft("");
   };
 
-  // SolidJS 2: 소유 스코프 안 반응형 쓰기는 금지되므로 마이크로태스크로 미룬다.
-  queueMicrotask(() => {
-    const sessionId = props.getSessionId();
-    if (sessionId !== "") void store.refresh(sessionId);
-  });
+  // 선택 세션이 바뀔 때마다 해당 세션의 사이드 채팅 목록을 다시 불러온다.
+  createEffect(
+    () => props.getSessionId(),
+    (sessionId) => {
+      if (sessionId !== "") void store.refresh(sessionId);
+    },
+  );
 
   return (
     <div class="flex h-full min-h-0 flex-col" aria-label={t.ARIA_SIDE_CHAT}>
@@ -57,7 +60,7 @@ export const SideChatPanel = (props: SideChatPanelProps) => {
           value={draft()}
           aria-label={t.ARIA_SIDE_CHAT_INPUT}
           onInput={(e) => setDraft(e.currentTarget.value)}
-          onKeyDown={(e) => { if (e.key === "Enter") void handleSend(); }}
+          onKeyDown={(e) => { if (!isImeKeyEvent(e) && e.key === "Enter") void handleSend(); }}
         />
         <button
           type="button"

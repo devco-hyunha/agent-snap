@@ -7,6 +7,7 @@ export interface StreamStoreInternals {
   readonly state: StreamState;
   pushRow: (row: ChatRow) => void;
   resolveApproval: (key: string, approved: boolean) => void;
+  setConnected: (connected: boolean) => void;
   close: () => void;
 }
 
@@ -44,16 +45,21 @@ export const createStreamStore = (): StreamStoreInternals => {
     });
   };
 
+  const setConnected = (connected: boolean) => {
+    setState((prev) => {
+      prev.connected = connected;
+    });
+  };
+
   return {
     get state() {
       return state;
     },
     pushRow,
     resolveApproval,
+    setConnected,
     close: () => {
-      setState((prev) => {
-        prev.connected = false;
-      });
+      setConnected(false);
     },
   };
 };

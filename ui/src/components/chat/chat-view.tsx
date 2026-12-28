@@ -1,6 +1,7 @@
 // 중앙 대화 뷰. 보이는 행만 가상화하고 꼬리 행은 항상 그린다. 행 변환은 chat-row-view가 맡는다.
 import { For, Show, createEffect, createSignal, onCleanup } from "solid-js";
 import { getLocale } from "../../constants/locale";
+import { ROW_HEIGHT } from "../../constants/chat.constants";
 import { useAutoScroll } from "../../hooks/scroll";
 import { computeVirtualWindow, TAIL_ROWS } from "./virtual-list";
 import { toChatRowView } from "../../state/chat/chat-row-view.ts";
@@ -21,13 +22,32 @@ export const ChatView = (props: ChatViewProps) => {
   const [viewportHeight, setViewportHeight] = createSignal(0);
   const [container, setContainer] = createSignal<HTMLElement | undefined>(undefined);
 
+  // 자동 스크롤 활성 상태에서 행 수 또는 최신 after 커서 변경 시 하단 이동.
   createEffect(
-    () => autoScroll(),
-    (shouldScroll) => {
-      if (shouldScroll) {
-        const el = document.getElementById("chat-scroll-container");
-        if (el) el.scrollTop = el.scrollHeight;
-      }
+    () => (autoScroll() ? `${props.store.state.rows.length}:${props.store.state.lastAfter}` : ""),
+    (token) => {
+      if (!token) return;
+      const el = document.getElementById("chat-scroll-container");
+      if (el) el.scrollTop = el.scrollHeight;
+    },
+  );
+
+  // 검색 일치 행이 바뀌면 해당 행 위치로 스크롤 이동.
+  const activeMatchIndex = () => {
+    const search = props.searchStore?.state;
+    if (!search || search.currentIndex < 0) return -1;
+    return search.matches[search.currentIndex] ?? -1;
+  };
+  const isMatchedIndex = (index: number) =>
+    props.searchStore?.state.matches.includes(index) ?? false;
+
+  createEffect(
+    () => activeMatchIndex(),
+    (matchIdx) => {
+      if (matchIdx < 0) return;
+      const el = document.getElementById("chat-scroll-container");
+      if (!el) return;
+      el.scrollTop = Math.max(0, matchIdx * ROW_HEIGHT - viewportHeight() / 2);
     },
   );
 
@@ -91,14 +111,32 @@ export const ChatView = (props: ChatViewProps) => {
         <p class="text-sm text-ink-muted">{t.CHAT_EMPTY}</p>
       </Show>
       <Show when={props.store.state.rows.length > 0}>
-        <div style={{ height: `${windowInfo().padTop}px` }} />
+        <div class="shrink-0" style={{ height: `${windowInfo().padTop}px` }} />
         <For each={props.store.state.rows.slice(windowInfo().start, windowInfo().end)}>
-          {(row) => <ChatRowItem view={viewOf(row)} />}
+          {(row, idx) => {
+            const absoluteIndex = () => windowInfo().start + idx();
+            return (
+              <ChatRowItem
+                view={viewOf(row)}
+                matched={isMatchedIndex(absoluteIndex())}
+                activeMatch={activeMatchIndex() === absoluteIndex()}
+              />
+            );
+          }}
         </For>
+        <div class="shrink-0" style={{ height: `${windowInfo().padBottom}px` }} />
         <For each={props.store.state.rows.slice(tailStart())}>
-          {(row) => <ChatRowItem view={viewOf(row)} />}
+          {(row, idx) => {
+            const absoluteIndex = () => tailStart() + idx();
+            return (
+              <ChatRowItem
+                view={viewOf(row)}
+                matched={isMatchedIndex(absoluteIndex())}
+                activeMatch={activeMatchIndex() === absoluteIndex()}
+              />
+            );
+          }}
         </For>
-        <div style={{ height: `${windowInfo().padBottom}px` }} />
         <Show when={props.promptStore.state.lastFailed !== null}>
           <button
             type="button"
@@ -116,22 +154,41 @@ export const ChatView = (props: ChatViewProps) => {
   );
 };
 
-const ChatRowItem = (props: { readonly view: ChatRowView }) => (
-  <div class="border-b border-line py-1 text-sm text-ink">
-    <Show when={props.view.approval} fallback={<RowText after={props.view.after} text={props.view.text} />}>
-      <ApprovalCard card={props.view.approval!} />
-    </Show>
-    <Show when={props.view.toolCall}>
-      <ToolCard card={props.view.toolCall!} />
-    </Show>
-    <Show when={props.view.toolResult}>
-      <ToolCard card={props.view.toolResult!} />
-    </Show>
-    <Show when={props.view.image}>
-      <ImageAttachment image={props.view.image!} />
-    </Show>
-  </div>
-);
+const ChatRowItem = (props: {
+  readonly view: ChatRowView;
+  readonly matched: boolean;
+  readonly activeMatch: boolean;
+}) => {
+  const hasCard = () =>
+    Boolean(props.view.approval || props.view.toolCall || props.view.toolResult || props.view.image);
+  const highlightClass = () => {
+    if (props.activeMatch) return "bg-amber-500/20 ring-1 ring-amber-400/70";
+    if (props.matched) return "bg-amber-500/10";
+    return "";
+  };
+  return (
+    <div
+      data-row-after={props.view.after}
+      class={`border-b border-line py-1 text-sm text-ink ${highlightClass()}`}
+    >
+      <Show when={props.view.approval}>
+        <ApprovalCard card={props.view.approval!} />
+      </Show>
+      <Show when={props.view.toolCall}>
+        <ToolCard card={props.view.toolCall!} />
+      </Show>
+      <Show when={props.view.toolResult}>
+        <ToolCard card={props.view.toolResult!} />
+      </Show>
+      <Show when={props.view.image}>
+        <ImageAttachment image={props.view.image!} />
+      </Show>
+      <Show when={!hasCard()}>
+        <RowText after={props.view.after} text={props.view.text} />
+      </Show>
+    </div>
+  );
+};
 
 const RowText = (props: { readonly after: number; readonly text: string }) => (
   <span>

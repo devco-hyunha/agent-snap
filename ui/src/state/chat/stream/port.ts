@@ -32,22 +32,32 @@ export const createStreamPort = (
   };
 
   const attempt = async (sessionId: string, retryCount: number) => {
-    const url = await resolveRequestUrl(`/sessions/${encodeURIComponent(sessionId)}/stream`);
     const signal = controller?.signal;
+    if (!signal || signal.aborted) return;
+    const url = await resolveRequestUrl(`/sessions/${encodeURIComponent(sessionId)}/stream`);
+    if (signal.aborted) return;
     try {
       const res = await fetch(url, {
         headers: await buildStreamHeaders(getToken, store.state.lastAfter),
         signal,
       });
+      if (signal.aborted) return;
       if (!res.ok || !res.body) {
+        store.setConnected(false);
         scheduleRetry(sessionId, retryCount);
         return;
       }
+      store.setConnected(true);
       const baseMs = retryHeaderMs(res) ?? DEFAULT_RETRY_MS;
       await consumeStreamBody(res.body, store);
-      scheduleRetry(sessionId, retryCount, baseMs);
+      if (signal.aborted) return;
+      store.setConnected(false);
+      // 정상 EOF에서는 재시도 카운터를 초기화해 지수 백오프가 누적되지 않게 한다.
+      scheduleRetry(sessionId, 0, baseMs);
     } catch {
-      if (signal && !signal.aborted) scheduleRetry(sessionId, retryCount);
+      if (signal.aborted) return;
+      store.setConnected(false);
+      scheduleRetry(sessionId, retryCount);
     }
   };
 
@@ -57,6 +67,7 @@ export const createStreamPort = (
     baseMs: number = DEFAULT_RETRY_MS,
   ) => {
     clearRetry();
+    if (controller?.signal.aborted) return;
     const ms = Math.min(baseMs * 2 ** retryCount, MAX_RETRY_MS);
     retryTimer = setTimeout(() => void attempt(sessionId, retryCount + 1), ms);
   };
@@ -72,6 +83,7 @@ export const createStreamPort = (
       clearRetry();
       controller?.abort();
       controller = null;
+      store.setConnected(false);
     },
   };
 };

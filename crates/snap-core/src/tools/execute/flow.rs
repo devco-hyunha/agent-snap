@@ -1,47 +1,17 @@
 //! 워커 흐름 전용 칸 채움·비움·가드. 흐름이 채우고 흐름만 읽음.
+//! 스크립트 안 도구 호출 기록 칸은 `flow_calls`가 맡음.
 #![allow(unsafe_code)]
 
 use std::cell::Cell;
-use std::cell::RefCell;
 
 use crate::tools::ToolContext;
 use crate::tools::ToolRegistry;
-use crate::tools::execute::types::ScriptCall;
-use crate::tools::execute::types::ScriptOutcome;
+pub(super) use crate::tools::execute::flow_calls::record_call;
+pub(super) use crate::tools::execute::flow_calls::wrap;
 
 thread_local! {
     /// 워커 스레드가 채우고 워커 스레드가 읽는 등록 목록·컨텍스트 칸.
     static FLOW: FlowSlot = const { FlowSlot::NEW };
-
-    /// 워커 스레드가 쌓는 스크립트 안 도구 호출 목록. 워커가 끝나기 전에 읽음.
-    static CALLS: RefCell<Vec<ScriptCall>> = const { RefCell::new(Vec::new()) };
-}
-
-/// 흐름 칸에 도구 호출 하나를 쌓음. 흐름이 끝나기 전에 같은 워커가 읽음.
-pub(super) fn record_call(name: &str, text: &str) {
-    CALLS.with(|calls| {
-        if let Ok(mut calls) = calls.try_borrow_mut() {
-            calls.push(ScriptCall {
-                name: name.to_owned(),
-                text: text.to_owned(),
-            });
-        }
-    });
-}
-
-/// 흐름 칸의 호출 목록을 읽어서 비움. 같은 워커 흐름에서만 읽음.
-fn take_calls() -> Vec<ScriptCall> {
-    CALLS.with(|calls| {
-        calls
-            .try_borrow_mut()
-            .map(|mut calls| calls.drain(..).collect())
-            .unwrap_or_default()
-    })
-}
-
-/// 워커가 결과를 만들 때 호출 목록을 같은 흐름에서 함께 거둠.
-pub(super) fn wrap(outcome: ScriptOutcome) -> (ScriptOutcome, Vec<ScriptCall>) {
-    (outcome, take_calls())
 }
 
 /// 흐름 칸에서 채운 등록 목록·컨텍스트를 읽음. 흐름 안에서만 읽음.
@@ -53,14 +23,9 @@ pub(super) fn read_slot() -> Option<(&'static ToolRegistry, &'static ToolContext
 struct FlowSlot {
     /// 읽기 전용 등록 목록. 없음은 빈 칸 표시.
     registry: Cell<Option<&'static ToolRegistry>>,
-
     /// 도구 실행 컨텍스트. 없음은 빈 칸 표시.
     context: Cell<Option<&'static ToolContext<'static>>>,
 }
-
-// 워커 스레드 안에서만 만들고 워커 안에서만 읽는 칸이라 스레드 간 공유 대상이 아님.
-// `thread_local!` 정적 정합성에 필요함.
-unsafe impl Sync for FlowSlot {}
 
 impl FlowSlot {
     /// 빈 칸 상수. `thread_local!`의 `const` 블록에 쓰므로 상수로 둠.
@@ -72,7 +37,6 @@ impl FlowSlot {
     };
 
     /// 흐름이 등록 목록·컨텍스트로 칸을 채움.
-    ///
     /// `Running::begin`만 부름. 가드가 사라지기 전에 같은 흐름이 `end`로 비움.
     fn begin(&self, registry: &ToolRegistry, context: &ToolContext<'_>) {
         let registry: &'static ToolRegistry = unsafe { std::mem::transmute(registry) };
@@ -88,19 +52,27 @@ impl FlowSlot {
     }
 
     /// 흐름이 채운 칸에서 등록 목록·컨텍스트를 읽음.
-    ///
-    /// 이 흐름이 채운 주소만 담겨 있고, 읽는 흐름은 채운 흐름과 같음.
     pub(super) fn read(&self) -> Option<(&'static ToolRegistry, &'static ToolContext<'static>)> {
         Some((self.registry.get()?, self.context.get()?))
     }
 }
 
-/// 스크립트가 끝나면 흐름 칸을 비우는 가드.
-pub(super) struct Running;
+/// 클로저 스코프 동안만 흐름 칸을 채우고 종료·패닉 시 반드시 비움.
+pub(super) fn with_flow<R>(
+    registry: &ToolRegistry,
+    context: &ToolContext<'_>,
+    f: impl FnOnce() -> R,
+) -> R {
+    let _guard = Running::begin(registry, context);
+    f()
+}
+
+/// 스크립트가 끝나면 흐름 칸을 비우는 내부 가드.
+struct Running;
 
 impl Running {
-    /// 흐름 칸을 채우고 가드를 만듦.
-    pub(super) fn begin(registry: &ToolRegistry, context: &ToolContext<'_>) -> Self {
+    /// 흐름 칸을 채우고 가드를 만듦. `with_flow` 내부에서만 사용함.
+    fn begin(registry: &ToolRegistry, context: &ToolContext<'_>) -> Self {
         FLOW.with(|slot| slot.begin(registry, context));
         Self
     }

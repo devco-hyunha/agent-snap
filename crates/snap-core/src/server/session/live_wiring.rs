@@ -2,11 +2,14 @@
 
 pub mod approval;
 pub mod delta;
+pub mod monitor;
 pub mod tool;
 pub mod types;
 
 pub use approval::subscribe_approval;
 pub use delta::delta_watcher;
 pub use delta::push_session_end;
+pub use monitor::MonitoredServerClient;
+pub use monitor::attach_server_monitor;
 pub use tool::attach_tool_notices;
 pub use types::LiveTurnWiring;

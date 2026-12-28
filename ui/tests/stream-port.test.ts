@@ -120,3 +120,30 @@ test("세션 전환 시 직전 연결을 중단하고 새 세션으로 이어 �
   assert.equal(calls[1].url, "/sessions/s2/stream");
   port.close();
 });
+
+test("정상 EOF 뒤에는 retryCount가 초기화되어 백오프가 누적되지 않는다", async () => {
+  mock.timers.enable({ apis: ["setTimeout"] });
+  recordAndAnswer(() =>
+    Promise.resolve(
+      sseResponse(['event: assistant_text\nid: 1\ndata: {"after":1,"text":"가"}'], "1000"),
+    ),
+  );
+  const store = createStreamStore();
+  const port = createStreamPort(store, async () => "tok");
+
+  port.open("s1");
+  await flush();
+  await flush();
+  assert.equal(calls.length, 1);
+  assert.equal(store.state.connected, false);
+  // 정상 EOF 후 매번 1000ms 간격으로 재연결되어야 한다(2000ms로 늘어나면 안 됨).
+  mock.timers.tick(1000);
+  await flush();
+  await flush();
+  assert.equal(calls.length, 2);
+  mock.timers.tick(1000);
+  await flush();
+  await flush();
+  assert.equal(calls.length, 3);
+  port.close();
+});

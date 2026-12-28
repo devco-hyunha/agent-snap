@@ -10,16 +10,16 @@ use crate::tools::approval::starts_with;
 use crate::tools::mcp::approval_mode::ServerApprovalMode;
 use crate::tools::mcp::approval_mode::approval_target;
 
-/// 모드와 규칙 목록이 정한 이 도구의 승인 여부.
-/// `judge`(거부→물어봄→허용 첫 매칭)에 와일드카드 걸림 판정을 얹음. 거부(`Deny`)는 끄고 허락(`Allow`)은 켬.
+/// 모드와 규칙 목록이 정한 이 도구의 최종 판정.
+/// `judge`(거부→물어봄→허용 첫 매칭) 결과를 모드·쓰기 힌트와 결합함.
 #[must_use]
-pub fn approval_required(
+pub fn tool_verdict(
     mode: ServerApprovalMode,
     tool_name: &str,
     server_name: &str,
     tool_writes: bool,
     rules: &[RuleRow],
-) -> bool {
+) -> RuleVerdict {
     match judge(
         rules,
         |row, action, target| matches_tool(row, action, target, server_name),
@@ -28,9 +28,31 @@ pub fn approval_required(
     )
     .verdict
     {
-        RuleVerdict::Ask => approval_target(mode, tool_writes),
-        RuleVerdict::Allow => true,
-        RuleVerdict::Deny => false,
+        RuleVerdict::Ask => {
+            if approval_target(mode, tool_writes) {
+                RuleVerdict::Ask
+            } else {
+                RuleVerdict::Allow
+            }
+        }
+        RuleVerdict::Allow => RuleVerdict::Allow,
+        RuleVerdict::Deny => RuleVerdict::Deny,
+    }
+}
+
+/// 모드와 규칙 목록이 정한 이 도구의 승인 여부.
+/// 허락(`Allow`)만 자동 통과하고, 물어봄(`Ask`)·거부(`Deny`)는 무승인 자동 실행을 막음.
+#[must_use]
+pub fn approval_required(
+    mode: ServerApprovalMode,
+    tool_name: &str,
+    server_name: &str,
+    tool_writes: bool,
+    rules: &[RuleRow],
+) -> bool {
+    match tool_verdict(mode, tool_name, server_name, tool_writes, rules) {
+        RuleVerdict::Allow => false,
+        RuleVerdict::Ask | RuleVerdict::Deny => true,
     }
 }
 

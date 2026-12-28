@@ -5,6 +5,7 @@ use std::path::Path;
 
 use crate::agent::LoopOutcome;
 use crate::config::types::Config;
+use crate::consts::plan_mode::PlanMode;
 use crate::run::cancel::cancel_token;
 use crate::run::context::AsyncRuleApprover;
 use crate::run::context::RejectAll;
@@ -13,11 +14,10 @@ use crate::run::once_error::RunOnceError;
 use crate::run::request::build_request;
 use crate::run::select::select_model;
 use crate::run::session::SessionMaterials;
-use crate::run::session::prepare;
+use crate::run::session::prepare_async;
 use crate::tools::load_rules;
 
 /// 설정·과제 원문·작업 폴더로 루프를 한 번 돌림(모델은 선택 경로로 고름).
-/// 선택 실패·자격 파일 실패는 오류로 드러냄. 파일 없음만 키 없이 진행. `auto_approve`가 참이면 전부 통과 승인자, 거짓이면 규칙 테이블 승인자.
 pub async fn run_once(
     config: &Config,
     task: &str,
@@ -25,6 +25,28 @@ pub async fn run_once(
     working_dir: &Path,
     config_dir: &Path,
     auto_approve: bool,
+) -> Result<LoopOutcome, RunOnceError> {
+    run_once_with_plan(
+        config,
+        task,
+        model,
+        working_dir,
+        config_dir,
+        auto_approve,
+        PlanMode::Off,
+    )
+    .await
+}
+
+/// 계획 모드 지정과 함께 루프를 한 번 돌림.
+pub async fn run_once_with_plan(
+    config: &Config,
+    task: &str,
+    model: Option<&str>,
+    working_dir: &Path,
+    config_dir: &Path,
+    auto_approve: bool,
+    plan_mode: PlanMode,
 ) -> Result<LoopOutcome, RunOnceError> {
     // 헬스 대기는 세션 준비 전에 함(대기 중에는 클라이언트를 쓰지 않음).
     let target = select_model(config, model)?;
@@ -36,20 +58,20 @@ pub async fn run_once(
     .await?;
     // 세션 준비 정본을 부름(클라이언트·등록 목록·승인자·컨텍스트 조립은 여기 없다).
     let cancel = cancel_token();
-    let session = prepare(&SessionMaterials {
+    let session = prepare_async(&SessionMaterials {
         config,
         config_dir,
         working_dir,
         model,
         auto_approve,
-    })?;
+    })
+    .await?;
     // 규범 본문과 프로젝트 규칙을 함께 채운 루프 입력(과제 원문만 이 경로가 정함).
     let request = build_request(task, working_dir);
     // 규칙 승인자는 이 함수가 수명을 지킨다(컨텍스트가 이 자리를 가리킴).
     let rules = load_rules(config_dir)?;
     let rule_approver = AsyncRuleApprover::new(&rules, &RejectAll);
-    Ok(session
-        .agent(working_dir, config_dir, config, &rule_approver)
-        .run(&request, cancel)
-        .await)
+    let agent = session.agent(working_dir, config_dir, config, &rule_approver);
+    agent.context().swap_plan_mode(plan_mode);
+    Ok(agent.run(&request, cancel).await)
 }

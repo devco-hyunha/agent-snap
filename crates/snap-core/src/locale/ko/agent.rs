@@ -7,6 +7,12 @@ pub const SYSTEM_NORMS: &str =
 /// AGENTS.md 원문을 붙일 때 쓰는 구분 문구.
 pub const SYSTEM_PROJECT_RULES_MARK: &str = "프로젝트 지시";
 
+/// 메모리 색인·상시 제약을 붙일 때 쓰는 구분 문구.
+pub const SYSTEM_MEMORY_MARK: &str = "프로젝트 메모리";
+
+/// 지시 파일 색인을 붙일 때 쓰는 구분 문구.
+pub const SYSTEM_INSTRUCTION_INDEX_MARK: &str = "지시 파일 색인";
+
 /// AGENTS.md가 작업 폴더 루트에 없을 때 문구.
 pub const PROJECT_RULES_MISSING: &str = "AGENTS.md 파일이 없습니다";
 

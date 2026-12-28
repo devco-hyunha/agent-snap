@@ -97,7 +97,12 @@ impl Tool for RunCommand {
             return failure(format!("{RUN_COMMAND_FAILED}: {command}"));
         };
         let streams = PipedStreams::take(&mut spawned);
-        let Ok(report) = collect_output(spawned, streams, deadline, &context.cancel) else {
+        let cancel = context.cancel.clone();
+        let Ok(Ok(report)) = tokio::task::spawn_blocking(move || {
+            collect_output(spawned, streams, deadline, &cancel)
+        })
+        .await
+        else {
             return failure(RUN_COMMAND_KILL_FAILED.to_owned());
         };
         let background = switch::background_flag(arguments);

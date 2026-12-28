@@ -25,3 +25,11 @@ export interface ApprovalCardState {
 export interface ApprovalCardProps {
   card: ApprovalCardState;
 }
+
+export type ApprovalKeyAction = "reject" | "trap-next" | "trap-prev" | "none";
+
+export interface ApprovalKindLabels {
+  title: string;
+  badge: string;
+  badgeClass: string;
+}

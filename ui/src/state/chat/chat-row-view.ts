@@ -1,10 +1,12 @@
 // 대화 행을 카드·이미지·텍스트로 나누는 순수 변환.
+import { getLocale } from "../../constants/locale/index.ts";
 import {
   EVENT_APPROVAL_REQUEST,
   EVENT_TOOL_CALL,
   EVENT_TOOL_RESULT,
 } from "../../constants/stream.constants.ts";
 import { IMAGE_MAX_BYTES } from "../prompt/prompt-state.ts";
+import { approvalKindOf } from "./approval-card-logic.ts";
 import type {
   ApprovalCardState,
   ToolCardState,
@@ -43,26 +45,26 @@ export const toChatRowView = (
       approval: approvalCardOf(row, onApprove, onReject),
     };
   if (row.text.startsWith("data:image/"))
-    return { after: row.after, text: row.text, image: imageOf(row) };
+    return { after: row.after, text: "", image: imageOf(row) };
   return { after: row.after, text: row.text };
 };
 
 const toolCardOf = (row: ChatRow): ToolCardState => {
+  const t = getLocale();
   const [name, ...rest] = row.text.split(" / ");
-  const isError = row.kind === EVENT_TOOL_RESULT && row.text.includes("에러");
+  const marker = t.STREAM_TOOL_ERROR_MARKER.toLowerCase();
+  const isError =
+    row.meta?.status === "error" ||
+    (row.kind === EVENT_TOOL_RESULT &&
+      row.meta?.status === undefined &&
+      row.text.toLowerCase().includes(marker));
   return {
     id: String(row.after),
-    name: name || "도구",
+    name: name || t.TOOL_DEFAULT_NAME,
     target: row.meta?.target ?? rest.join(" / ").trim(),
     status: row.meta?.status ?? (isError ? "error" : "completed"),
     result: rest.length > 0 ? row.text : undefined,
   };
-};
-
-const approvalKindOf = (text: string): ApprovalCardState["kind"] => {
-  if (text.includes("file-write")) return "file-write";
-  if (text.includes("file-edit")) return "file-edit";
-  return "command-run";
 };
 
 const approvalCardOf = (
@@ -79,18 +81,23 @@ const approvalCardOf = (
   onReject,
 });
 
+const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 const extractApprovalKey = (text: string): string => {
-  const match = text.match(/승인 요청: (.+?) \(/);
+  const prefix = getLocale().STREAM_APPROVAL_REQUEST.split("{description}")[0] ?? "";
+  if (prefix.length === 0) return "";
+  const match = text.match(new RegExp(`${escapeRegExp(prefix)}(.+?) \\(`));
   return match ? match[1] : "";
 };
 
 const imageOf = (row: ChatRow) => {
+  const t = getLocale();
   const [header, data] = row.text.split(",");
   const mediaType = header?.replace("data:", "").replace(";base64", "") ?? "image/png";
   const encoded = data ?? "";
   return {
     id: String(row.after),
-    name: `이미지 #${row.after}`,
+    name: t.IMAGE_ATTACHMENT_LABEL.replace("{after}", String(row.after)),
     mediaType,
     data: encoded,
     // base64 길이의 3/4가 디코드 바이트 수. 5MiB 상한을 넘는지만 판별.

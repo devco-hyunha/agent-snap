@@ -46,7 +46,8 @@ fn continue_route_rejects_before_body_parse() {
         token: SecretString::new(TOKEN.to_owned()),
     };
 
-    let outcome = continue_route(&context, None, "sess-1", "not-json");
+    let workspace = workspace();
+    let outcome = continue_route(&context, None, "sess-1", workspace.dir(), "not-json");
 
     assert_eq!(outcome.status, 401);
     assert_eq!(outcome.rejection, Some(Rejection::AuthRejected));
@@ -58,10 +59,12 @@ fn continue_route_with_bad_body_is_body_rejected() {
         token: SecretString::new(TOKEN.to_owned()),
     };
 
+    let workspace = workspace();
     let outcome = continue_route(
         &context,
         Some("Bearer route-guard-token"),
         "sess-1",
+        workspace.dir(),
         "not-json",
     );
 

@@ -74,6 +74,20 @@ fn terminal_route_guards_upgrade_requests() {
         .send()
         .expect("send upgrade with valid token");
     assert_eq!(valid.status().as_u16(), 101);
+
+    // 외부 Origin은 유효 토큰이 있어도 403으로 차단.
+    let evil_origin = upgrade_request(&fixture.addr, Some(TOKEN))
+        .header("Origin", "https://evil.example")
+        .send()
+        .expect("send upgrade with evil origin");
+    assert_eq!(evil_origin.status().as_u16(), 403);
+
+    // 허용된 로컬 Origin은 101로 통과.
+    let local_origin = upgrade_request(&fixture.addr, Some(TOKEN))
+        .header("Origin", "http://localhost:55345")
+        .send()
+        .expect("send upgrade with local origin");
+    assert_eq!(local_origin.status().as_u16(), 101);
 }
 
 /// WebSocket 업그레이드 헤더를 실은 GET 요청을 만든다.

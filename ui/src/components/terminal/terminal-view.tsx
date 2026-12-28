@@ -3,6 +3,7 @@ import { createEffect, onCleanup } from "solid-js";
 import { Terminal } from "@xterm/xterm";
 import "@xterm/xterm/css/xterm.css";
 import { getServerToken, getServerAddr } from "../../services/auth";
+import { getLocale } from "../../constants/locale";
 import {
   TERMINAL_WS_PATH,
   TERMINAL_TOKEN_QUERY,
@@ -19,14 +20,16 @@ import {
  * @returns 터미널 뷰
  */
 export const TerminalView = () => {
+  const t = getLocale();
   let containerRef!: HTMLDivElement;
 
   createEffect(
     () => {},
     () => {
-      let term: Terminal | null = null;
+    let term: Terminal | null = null;
     let socket: WebSocket | null = null;
     let observer: ResizeObserver | null = null;
+    let disposed = false;
 
     const sendCommand = (command: Record<string, unknown>) => {
       if (socket?.readyState === WebSocket.OPEN) {
@@ -50,8 +53,8 @@ export const TerminalView = () => {
       const cols = Math.max(1, Math.floor(clientWidth / 8));
       const rows = Math.max(1, Math.floor(clientHeight / 16));
       if (term.cols !== cols || term.rows !== rows) {
+        // term.resize가 onResize 콜백을 부르므로 resize 명령은 한 번만 전송됨.
         term.resize(cols, rows);
-        sendCommand({ kind: "resize", cols, rows });
       }
     };
 
@@ -92,9 +95,11 @@ export const TerminalView = () => {
 
     void (async () => {
       const url = await buildSocketUrl();
+      if (disposed) return;
       socket = new WebSocket(url);
       socket.onmessage = async (event) => {
         const data = event.data instanceof Blob ? await event.data.text() : event.data;
+        if (disposed) return;
         term?.write(data);
       };
       socket.onclose = () => { socket = null; };
@@ -103,6 +108,7 @@ export const TerminalView = () => {
     containerRef.addEventListener("keydown", handleAcceleratorKey, true);
 
     onCleanup(() => {
+      disposed = true;
       observer?.disconnect();
       containerRef.removeEventListener("keydown", handleAcceleratorKey, true);
       canvas?.removeEventListener("contextlost", handleContextLost);
@@ -112,5 +118,5 @@ export const TerminalView = () => {
     },
   );
 
-  return <div ref={containerRef} class="h-full w-full overflow-hidden" aria-label="터미널" />;
+  return <div ref={containerRef} class="h-full w-full overflow-hidden" aria-label={t.ARIA_TERMINAL} />;
 };

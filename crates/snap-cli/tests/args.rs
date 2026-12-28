@@ -62,3 +62,14 @@ fn missing_config_file_reads_as_error() {
         "config read fails when the config file is missing"
     );
 }
+
+/// `--plan` 플래그 파싱 확인. 기본 거짓, 지정 시 참.
+#[test]
+fn run_plan_flag_parses() {
+    let off = parse(&["run", "과제"]).expect("valid run args");
+    assert!(!off.plan);
+
+    let on = parse(&["run", "--plan", "과제"]).expect("valid run args with plan");
+    assert!(on.plan);
+    assert_eq!(on.task, "과제");
+}

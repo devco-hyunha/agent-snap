@@ -36,6 +36,9 @@ pub async fn run_call(
     if is_blocked(context.plan_mode(), tool.executes_writes()) {
         return format!("{PLAN_MODE_WRITE_REJECTED}: {}", call.name);
     }
+    if tool.is_denied() {
+        return format!("{TOOL_APPROVAL_REJECTED}: {}", call.name);
+    }
     let outcome = approval_of(tool, &arguments, context).await;
     if !outcome.approval.is_allowed() {
         return confirmation_body(outcome, &call.name);
@@ -43,7 +46,7 @@ pub async fn run_call(
     if let Some(body) = pre_hook_body(&call.name, &arguments, context).await {
         return body;
     }
-    if tool.executes_writes() {
+    if tool.records_checkpoint() {
         record_before_write(context, &format!("snap checkpoint: {}", call.name));
     }
     let result = tool.execute(context, &arguments).await.to_string();

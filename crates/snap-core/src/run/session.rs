@@ -17,7 +17,8 @@ use crate::run::context::AsyncRuleApprover;
 use crate::run::context::RejectAll;
 use crate::run::once_error::RunOnceError;
 use crate::run::select::select_model;
-use crate::run::toolset::build_registry;
+use crate::run::toolset_mcp::build_session_registry;
+use crate::run::toolset_mcp::build_session_registry_async;
 use crate::tools::AsyncApprover;
 use crate::tools::ToolContext;
 use crate::tools::ToolRegistry;
@@ -79,7 +80,34 @@ pub fn prepare(materials: &SessionMaterials<'_>) -> Result<Session, RunOnceError
     Ok(Session {
         model_name: target.model.name.clone(),
         bundle: assemble_client(&target, key, &materials.config.http),
-        registry: build_registry(),
+        registry: build_session_registry(
+            materials.config,
+            materials.config_dir,
+            materials.working_dir,
+        ),
+        auto_approve: materials.auto_approve,
+        background: BackgroundList::new(),
+        cancel: crate::run::cancel::cancel_token(),
+    })
+}
+
+/// 재료로 세션 준비(비동기 경로). MCP 연결 시 `spawn_blocking`으로 Tokio 런타임 블로킹을 방지함.
+pub async fn prepare_async(materials: &SessionMaterials<'_>) -> Result<Session, RunOnceError> {
+    let target = select_model(materials.config, materials.model)?;
+    let key = resolve_api_key(
+        read_credentials(materials.config_dir),
+        &target.endpoint.name,
+    )?;
+    let registry = build_session_registry_async(
+        materials.config,
+        materials.config_dir,
+        materials.working_dir,
+    )
+    .await;
+    Ok(Session {
+        model_name: target.model.name.clone(),
+        bundle: assemble_client(&target, key, &materials.config.http),
+        registry,
         auto_approve: materials.auto_approve,
         background: BackgroundList::new(),
         cancel: crate::run::cancel::cancel_token(),

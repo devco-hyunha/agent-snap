@@ -2,6 +2,7 @@
 import { Show } from "@solidjs/web";
 import { createSignal, onCleanup } from "solid-js";
 import { getLocale } from "../../constants/locale";
+import { isImeKeyEvent } from "../shortcuts/input/is-ime-event.ts";
 import { normalizeBrowserAddress, resolveBrowserView } from "./browser-view.ts";
 import type { BrowserLoadState } from "../../types/browser.types";
 
@@ -53,7 +54,7 @@ export const BrowserPanel = () => {
           value={draft()}
           aria-label={t.ARIA_BROWSER_ADDRESS}
           onInput={(e) => setDraft(e.currentTarget.value)}
-          onKeyDown={(e) => { if (e.key === "Enter") handleGo(); }}
+          onKeyDown={(e) => { if (!isImeKeyEvent(e) && e.key === "Enter") handleGo(); }}
         />
         <button
           type="button"

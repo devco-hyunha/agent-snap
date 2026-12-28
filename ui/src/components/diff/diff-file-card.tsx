@@ -22,9 +22,9 @@ const rowClasses: Record<DiffLineView["kind"], string> = {
  */
 export const DiffFileCard = (props: DiffFileCardProps) => {
   const t = getLocale();
-  const total = countFileLines(props.file.hunks);
-  const hidden = overflowLines(total);
-  const limit = props.overflowShown ? total : DIFF_MAX_LINES_PER_FILE;
+  const total = () => countFileLines(props.file.hunks);
+  const hidden = () => overflowLines(total());
+  const limit = () => (props.overflowShown ? total() : DIFF_MAX_LINES_PER_FILE);
   const [commentLine, setCommentLine] = createSignal<number | null>(null);
 
   return (
@@ -36,7 +36,7 @@ export const DiffFileCard = (props: DiffFileCardProps) => {
         onClick={props.onToggle}
       >
         <span class="truncate">{props.file.path}</span>
-        <span class="text-ink-muted">{t.DIFF_FILE_LINES.replace("{count}", String(total))}</span>
+        <span class="text-ink-muted">{t.DIFF_FILE_LINES.replace("{count}", String(total()))}</span>
       </button>
       <Show when={!props.collapsed}>
         <div class="max-h-96 overflow-auto">
@@ -44,7 +44,7 @@ export const DiffFileCard = (props: DiffFileCardProps) => {
             {(hunk) => (
               <div>
                 <p class="bg-line px-2 py-0.5 text-[10px] text-ink-muted">{hunk.header}</p>
-                <For each={hunk.lines.slice(0, limit)}>
+                <For each={hunk.lines.slice(0, limit())}>
                   {(line) => (
                     <div class={`grid grid-cols-2 gap-1 px-2 font-mono text-[11px] ${rowClasses[line.kind]}`}>
                       <span class="truncate">
@@ -68,9 +68,9 @@ export const DiffFileCard = (props: DiffFileCardProps) => {
               </div>
             )}
           </For>
-          <Show when={hidden > 0 && !props.overflowShown}>
+          <Show when={hidden() > 0 && !props.overflowShown}>
             <div class="px-2 py-1">
-              <p class="text-[10px] text-ink-muted">{t.DIFF_COLLAPSED.replace("{count}", String(hidden))}</p>
+              <p class="text-[10px] text-ink-muted">{t.DIFF_COLLAPSED.replace("{count}", String(hidden()))}</p>
               <button type="button" class="text-[10px] text-ink hover:underline" onClick={props.onShowMore}>
                 {t.BTN_DIFF_SHOW_MORE}
               </button>

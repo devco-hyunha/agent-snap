@@ -7,7 +7,9 @@ use axum::extract::State;
 use axum::extract::ws::Message;
 use axum::extract::ws::WebSocket;
 use axum::extract::ws::WebSocketUpgrade;
+use axum::http::HeaderMap;
 use axum::http::Uri;
+use axum::http::header;
 use axum::response::IntoResponse;
 use axum::response::Response;
 
@@ -15,6 +17,7 @@ use crate::consts::server::TERMINAL_TOKEN_QUERY;
 use crate::server::auth::check::TokenDecision;
 use crate::server::auth::token_decision;
 use crate::server::listener::routes::AppState;
+use crate::server::listener::routes::cors::is_allowed_origin;
 use crate::server::terminal::pty::PtySession;
 use crate::server::terminal::types::ClientCommand;
 
@@ -24,16 +27,33 @@ const OUTPUT_QUEUE_DEPTH: usize = 64;
 /// 출력 읽기 한 번에 읽는 바이트 수. 4KB 단위.
 const OUTPUT_READ_BYTES: usize = 4096;
 
-/// 터미널 WebSocket 라우트. 토큰 정책이 있으면 쿼리 토큰이 일치해야 통과함.
+/// 터미널 WebSocket 라우트. 허용 출처와 쿼리 토큰이 일치해야 통과함.
 pub async fn terminal_ws_route(
     ws: WebSocketUpgrade,
     State(state): State<AppState>,
+    headers: HeaderMap,
     uri: Uri,
 ) -> Response {
+    if !origin_allowed(&headers) {
+        return axum::http::StatusCode::FORBIDDEN.into_response();
+    }
     if !query_token_allowed(uri.query(), state.token.token().expose()) {
         return axum::http::StatusCode::UNAUTHORIZED.into_response();
     }
     ws.on_upgrade(serve_terminal)
+}
+
+/// WebSocket 업그레이드 요청의 `Origin` 헤더 허용 여부 판별.
+/// 헤더가 없으면 비브라우저 클라이언트로 보고 통과하며, 2개 이상이거나 허용 목록 밖이면 거부.
+pub fn origin_allowed(headers: &HeaderMap) -> bool {
+    let mut origins = headers.get_all(header::ORIGIN).iter();
+    let Some(first) = origins.next() else {
+        return true;
+    };
+    if origins.next().is_some() {
+        return false;
+    }
+    first.to_str().is_ok_and(is_allowed_origin)
 }
 
 /// 쿼리 토큰과 기대 토큰을 비교함. 기대 토큰이 비어 있으면 인증 없이 통과.

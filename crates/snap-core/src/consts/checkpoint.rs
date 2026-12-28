@@ -22,3 +22,18 @@ pub const CHECKPOINT_KEEP_LIMIT: usize = 100;
 
 /// `checkpoint` 도구 인자 동작 키. `restore`일 때만 되돌리기를 실행함.
 pub const CHECKPOINT_ACTION_RESTORE: &str = "restore";
+
+/// `checkpoint` 도구 복원 모드 인자 키. 생략하면 `code`.
+pub const CHECKPOINT_MODE_KEY: &str = "mode";
+
+/// `checkpoint` 도구 복원 대상 턴 인덱스 인자 키.
+pub const CHECKPOINT_TURN_KEY: &str = "turn_index";
+
+/// 복원 모드: 파일 스냅샷만 되돌림.
+pub const CHECKPOINT_MODE_CODE: &str = "code";
+
+/// 복원 모드: 대화 이력만 되돌림(파일 미변경).
+pub const CHECKPOINT_MODE_CONVERSATION: &str = "conversation";
+
+/// 복원 모드: 파일 스냅샷과 대화 이력을 함께 되돌림.
+pub const CHECKPOINT_MODE_BOTH: &str = "both";

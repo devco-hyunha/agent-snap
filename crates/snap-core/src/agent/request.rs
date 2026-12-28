@@ -63,6 +63,12 @@ pub struct LoopRequest {
 
     /// 사용자 첨부 이미지 콘텐츠 블록 목록. 검증해 조립한 값이며 없으면 없음.
     pub attachments: Option<serde_json::Value>,
+
+    /// 이전 턴 대화 이력 `(사용자 입력, 어시스턴트 응답)` 목록. 단발 실행은 비어 있음.
+    pub prior_turns: Vec<(String, String)>,
+
+    /// 메모리 색인·지시 파일 색인 등 선택적 보조 시스템 문맥. 없으면 비용 0.
+    pub context_supplement: Option<String>,
 }
 
 impl LoopRequest {
@@ -79,7 +85,19 @@ impl LoopRequest {
             limits: LoopLimits::default(),
             tool_call_format: ToolCallFormat::default(),
             attachments: None,
+            prior_turns: Vec::new(),
+            context_supplement: None,
         }
+    }
+
+    /// 메모리 요약·지시 파일 색인 등 보조 시스템 문맥을 채움.
+    pub fn set_context_supplement(&mut self, supplement: Option<String>) {
+        self.context_supplement = supplement;
+    }
+
+    /// 이전 턴 대화 이력을 루프 입력에 채움.
+    pub fn set_prior_turns(&mut self, turns: Vec<(String, String)>) {
+        self.prior_turns = turns;
     }
 
     /// 검증·조립이 끝난 사용자 첨부 이미지 블록을 루프 입력에 채움.

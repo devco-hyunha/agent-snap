@@ -1,6 +1,6 @@
 // 세션 목록 상태. 목록 조회와 새 세션 생성만 맡고 선택 정본은 레이아웃 store에 둔다.
 import { createSignal } from "solid-js";
-import { authHeaders } from "../../services/auth";
+import { authHeaders, resolveRequestUrl } from "../../services/auth";
 import { getJson } from "../../services/http.ts";
 
 const SESSION_LIST_URL = "/sessions";
@@ -29,7 +29,8 @@ export const refreshSessions = fetchSessions;
  * @returns 서버가 만든 세션 식별자
  */
 export const createSession = async (): Promise<string> => {
-  const res = await fetch(SESSION_LIST_URL, {
+  const url = await resolveRequestUrl(SESSION_LIST_URL);
+  const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...(await authHeaders()) },
     body: JSON.stringify({}),

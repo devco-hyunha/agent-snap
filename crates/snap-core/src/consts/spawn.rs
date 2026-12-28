@@ -15,6 +15,12 @@ pub const UNIX_SHELL_ARG: &str = "-c";
 /// 자식 대기 간격 밀리초. 기한 감시가 자식을 확인하는 주기.
 pub const SPAWN_POLL_INTERVAL_MILLIS: u64 = 20;
 
+/// 파이프 한쪽에서 메모리에 보관할 최대 바이트 상한(1MiB). 초과분은 버려 OOM을 방지함.
+pub const MAX_PIPE_CAPTURE_BYTES: usize = 1024 * 1024;
+
+/// 파이프 읽기 청크 크기(8KiB).
+pub const PIPE_READ_CHUNK_BYTES: usize = 8192;
+
 /// `ProgramFiles` 환경 변수가 없을 때 쓰는 폴백 폴더.
 pub const PROGRAM_FILES_FALLBACK: &str = r"C:\Program Files";
 

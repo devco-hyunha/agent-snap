@@ -200,7 +200,7 @@ impl Default for HttpSettings {
     }
 }
 
-/// 에이전트 동작 값. 키 5종만 인정.
+/// 에이전트 동작 값. 기한 5종과 선택 도구 그룹 플래그 3종을 담음.
 #[derive(Debug, Deserialize)]
 pub struct AgentSettings {
     /// `run_command` 실행 기한 초.
@@ -218,6 +218,15 @@ pub struct AgentSettings {
     /// 중간 지시 큐 깊이 상한. 이 수를 넘기면 새 지시를 거부함.
     #[serde(default = "default_queue_depth")]
     pub queue_depth: usize,
+    /// 웹 도구 3종(`web_fetch`·`web_search`·`web_write`) 등록 여부. 기본 꺼짐.
+    #[serde(default)]
+    pub enable_web_tools: bool,
+    /// 심볼 도구 7종 등록 여부. 기본 꺼짐.
+    #[serde(default)]
+    pub enable_symbol_tools: bool,
+    /// `execute` 스크립트 도구 등록 여부. 기본 꺼짐.
+    #[serde(default)]
+    pub enable_execute_tool: bool,
 }
 
 impl Default for AgentSettings {
@@ -228,6 +237,9 @@ impl Default for AgentSettings {
             script_timeout_seconds: default_script_timeout_seconds(),
             wake_interval_seconds: default_wake_interval_seconds(),
             queue_depth: default_queue_depth(),
+            enable_web_tools: false,
+            enable_symbol_tools: false,
+            enable_execute_tool: false,
         }
     }
 }

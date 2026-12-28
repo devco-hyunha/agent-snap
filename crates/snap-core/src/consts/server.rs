@@ -254,3 +254,13 @@ pub const TLS_CA_ORG: &str = "snap local CA";
 
 /// 서버 인증서 기본 이름.
 pub const TLS_SERVER_CN: &str = "snap local server";
+
+/// CORS에서 정확 일치로 허용하는 Tauri 앱 출처 목록.
+pub const CORS_ALLOWED_EXACT_ORIGINS: [&str; 3] = [
+    "tauri://localhost",
+    "http://tauri.localhost",
+    "https://tauri.localhost",
+];
+
+/// CORS에서 http/https 및 선택적 포트와 함께 허용하는 루프백 호스트 목록.
+pub const CORS_ALLOWED_LOOPBACK_HOSTS: [&str; 3] = ["localhost", "127.0.0.1", "[::1]"];

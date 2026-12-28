@@ -1,25 +1,22 @@
 # 플레이북: 리뷰
 
-결론: 구현 맥락이 없는 독립 리뷰 세션이 검증을 다시 돌리고 판정합니다. 리뷰 세션은 파일을 고치지 않습니다. 규칙은 `review-harness`가 정본이고, 이 파일은 순서만 적습니다.
-경로: `.agents/skills/` 기준입니다. 도구별 스킬 경로가 다르면 하네스 문서 2절 표로 바꿉니다.
-시작 읽기: `harness-router` "읽을 목록"을 따릅니다. 작업 문서 전체는 정본 부분(목적·확정·작업 절·AC·상태)을 뜻합니다. 아래 강제 Read는 그 목록과 별도입니다.
+결론: 자동 검증(1차 게이트)과 독립 리뷰(2차 게이트)로 판정합니다. 규칙은 `review-harness`, 프로파일별 판정 기준은 `harness/profiles/local.md`·`cloud.md`가 정본입니다.
 
-## 강제 Read (4개 이하)
+## 강제 Read
 
 1. `.agents/skills/review-harness/SKILL.md`
 2. `.agents/skills/review-harness/leaves/review-scope.md`
-3. `.agents/skills/delegation-brief/SKILL.md`
-4. `.agents/skills/dev-principles/SKILL.md` 색인(호출 표 review 행의 지정 잎은 그 뒤에 더 읽습니다)
+3. `.agents/skills/dev-principles/SKILL.md` 및 `leaves/core.md`(해당 영역이면 조건부 잎 추가)
+4. 독립 리뷰 위임 시 `.agents/skills/delegation-brief/SKILL.md`
 
 ## 메인 단계
 
-1. 리뷰 위임 파일을 쓰고 독립 리뷰 서브 하나를 엽니다(`delegation-brief`). 재리뷰면 `review-scope.md` "리뷰 범위" 3번 항목을 위임 파일에 넣습니다.
-2. 판정을 받아 작업 문서에 남깁니다(`build-harness` "상태 갱신"). 미달이면 `harness-router`로 돌아가 `build.md`로 보정합니다.
+1. 독립 리뷰 세션을 엽니다(`local`은 위임 파일 필수, `cloud`는 경량 포인터 허용). 재리뷰면 `review-scope.md` 3번 항목을 전달합니다.
+2. 판정을 작업 문서에 남깁니다(`build-harness` "상태 갱신"). 미달이면 `build.md`로 보정합니다.
 
 ## 리뷰 세션 단계
 
-1. 위임 파일의 읽을 문서를 끝까지 읽습니다.
-2. 검증 명령을 직접 다시 실행하고, 확인 단위 표를 이번 라운드에 측정합니다(`review-scope.md`).
-3. 체크리스트와 목적 적합성을 보고, 구현 보고의 `파일→책임` 맵이 실제 파일과 맞는지 봅니다(`review-harness`, `build-harness`).
-4. 판정과 심각도는 `review-harness` "심각도"·"판정·산출물"을 따릅니다.
-5. 보고: 판정 한 줄, 지적(경로·식별자·원문), 확인 단위 표 측정, 지정 잎 보고, 문서 반영 목록을 남깁니다.
+1. 자동 검증 명령을 직접 다시 실행하고 확인 단위 표(`review-scope.md`)를 측정합니다.
+2. 변경 파일을 직접 열어 체크리스트·목적 적합성·`파일→책임` 맵을 확인합니다. 계획 마감 단계(T-FIN/T-END)면 `review-harness` "계획 마감 구조 점검" 표를 작성합니다.
+3. 프로파일 기준(`local`·`cloud` Tier 3은 지적 0건 PASS, `cloud` Tier 2는 `critical`·`major` 0건 PASS)으로 판정합니다.
+4. 보고: 판정 한 줄, 지적(경로·식별자·원문), 확인 단위 표, 확인한 잎, 문서 반영 목록.

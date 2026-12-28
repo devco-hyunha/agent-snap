@@ -3,6 +3,7 @@
 
 pub(crate) mod background;
 pub(crate) mod error;
+mod pipe;
 pub(crate) mod report;
 pub(crate) mod wait;
 
