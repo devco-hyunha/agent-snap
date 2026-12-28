@@ -10,6 +10,7 @@ use tokio_rustls::TlsAcceptor;
 use crate::server::auth::policy::BindPolicy;
 use crate::server::auth::policy::bind_policy;
 use crate::server::auth::policy::requires_token;
+use crate::server::diff::board::CommentBoard;
 use crate::server::listener::bind_error::BindError;
 use crate::server::listener::bind_server::FilledRouter;
 use crate::server::listener::bind_server::HttpsService;
@@ -95,5 +96,6 @@ fn stateful_router(settings: &BindSettings<'_>) -> FilledRouter {
         live: Arc::clone(settings.live),
         interrupts: Arc::clone(settings.interrupts),
         queues: Arc::clone(settings.queues),
+        comments: Arc::new(CommentBoard::new()),
     })
 }

@@ -39,6 +39,9 @@ fn payload(session_id: &str, event: &LiveEvent, after: u64) -> String {
         LiveEvent::ApprovalRequest { key, description } => {
             json!({ "key": key, "description": description })
         }
+        LiveEvent::ApprovalDecision { key, approved } => {
+            json!({ "key": key, "state": "decided", "approved": approved })
+        }
         LiveEvent::TurnInterrupted => json!({ "interrupted": true }),
         LiveEvent::MessageQueued => json!({ "queued": true }),
         LiveEvent::MessageRejected { reason } => json!({ "queued": false, "reason": reason }),

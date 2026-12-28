@@ -6,6 +6,7 @@ import { mergeRow } from "./merge.ts";
 export interface StreamStoreInternals {
   readonly state: StreamState;
   pushRow: (row: ChatRow) => void;
+  resolveApproval: (key: string, approved: boolean) => void;
   close: () => void;
 }
 
@@ -30,11 +31,25 @@ export const createStreamStore = (): StreamStoreInternals => {
     });
   };
 
+  // 결정 통보를 받으면 같은 열쇠의 승인 행을 결정 상태로 바꾼다. 카드 버튼이 남아 있지 않게 한다.
+  const resolveApproval = (key: string, approved: boolean) => {
+    setState((prev) => {
+      const idx = prev.rows.findIndex((row) => row.meta?.approvalKey === key);
+      if (idx === -1) return;
+      const target = prev.rows[idx];
+      prev.rows[idx] = {
+        ...target,
+        meta: { ...target.meta, approvalState: approved ? "approved" : "denied" },
+      };
+    });
+  };
+
   return {
     get state() {
       return state;
     },
     pushRow,
+    resolveApproval,
     close: () => {
       setState((prev) => {
         prev.connected = false;

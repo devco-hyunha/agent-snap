@@ -107,6 +107,10 @@ export const createPromptStore = (context: PromptContext): PromptStore => {
       return;
     }
     await context.send(`${path}/turn`, { prompt: text, attachments });
+    // 메시지 전송 후 스트림 재연결을 위해 선택된 세션의 스트림을 다시 열도록 보장
+    if (context.reconnectStream) {
+      context.reconnectStream();
+    }
   };
 
   const interrupt = async (): Promise<void> => {

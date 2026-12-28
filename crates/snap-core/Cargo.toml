@@ -10,14 +10,16 @@ description = "snap 코어 라이브러리"
 [dependencies]
 # `Tool::execute` 비동기 전환용 매크로. `Box<dyn Tool>` 동적 호출을 열 수 있게 함.
 async-trait = "0.1.92"
-# 서버 라우터. 리스너 점화·라우트 배선만 씀.
-axum = "0.8.9"
+# 서버 라우터. 리스너 점화·라우트 배선·터미널 WebSocket만 씀.
+axum = { version = "0.8.9", features = ["ws"] }
 grep = "0.4.2"
 # 토큰 재발급용 OS 난수 소스. `fill`만 씀.
 getrandom = { version = "0.4.3", features = ["std"] }
 ignore = "0.4.35"
 # cst 기능: 주석·공백을 살린 채 값만 고르는 편집 창구.
 jsonc-parser = { version = "0.34.0", features = ["serde", "cst"] }
+# 내장 터미널 PTY. 서버 코어에서 쉘 프로세스를 만들고 WebSocket으로 브리지함.
+portable-pty = "0.9.0"
 reqwest = { version = "0.13.5", features = ["json", "stream"] }
 # MCP 클라이언트. 기본 기능은 끄고 클라이언트 경로만 켬.
 # 원격 전송은 표준 HTTP 경로(`transport-streamable-http-client-reqwest`) 사용.
@@ -28,6 +30,8 @@ rmcp = { version = "3.12.1", default-features = false, features = ["client", "tr
 rquickjs = { version = "0.15.0", default-features = false, features = ["std", "parallel"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
+# 변경사항 diff 계산. unified diff 파싱과 라인 비교에 씀(06-4 결정 87).
+similar = "3.3.0"
 # 원자 저장: 원본 폴더에 임시 파일을 쓰고 원본과 교체함.
 tempfile = "3.23.0"
 thiserror = "2.0.21"
@@ -44,7 +48,8 @@ time = "0.3.55"
 pem = "4.0.0"
 # 전송 시간·마이크로 서비스의 골격 런타임. 리스너 점화에 net·io-util을 더 켬.
 # 대화형 턴 취소 감시에 signal을 켬(유닉스 콘솔 인터럽트).
-tokio = { version = "1.54.1", default-features = false, features = ["io-util", "macros", "net", "signal", "time"] }
+# 터미널 브리지에 rt(블로킹 작업)·sync(출력 채널)를 더 켬.
+tokio = { version = "1.54.1", default-features = false, features = ["io-util", "macros", "net", "rt", "signal", "sync", "time"] }
 # 취소 토큰은 tokio-util의 기본 모듈. features에 sync 없음.
 tokio-util = "0.7.20"
 tree-sitter = "0.27.2"

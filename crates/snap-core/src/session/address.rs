@@ -3,7 +3,9 @@
 
 use std::path::Path;
 
+use crate::consts::monitor::AUDIT_FILE_EXT;
 use crate::consts::session::SESSION_FILE_EXT;
+use crate::consts::session::SIDE_THREAD_SUFFIX;
 use crate::locale::session::SESSION_ID_NOT_FOUND;
 use crate::locale::session::SESSION_OUT_OF_SCOPE;
 use crate::session::store::read_session_name;
@@ -36,7 +38,7 @@ pub fn address_session(
 }
 
 /// 프로젝트 폴더 아래 세션 목록. `.snap/sessions/` 안 jsonl 파일의 세션 ID만 모음.
-/// 메타데이터 이름이 있으면 그 이름을, 없으면 세션 ID를 싣는다. 폴더가 없으면 빈 목록.
+/// D103 계약대로 식별자만 싣는다(표시 이름은 클라이언트가 따로 조회). 폴더가 없으면 빈 목록.
 #[must_use]
 pub fn list_sessions(project_dir: &Path) -> Vec<String> {
     let dir = session_dir_in(project_dir);
@@ -45,17 +47,16 @@ pub fn list_sessions(project_dir: &Path) -> Vec<String> {
     };
     let mut ids: Vec<String> = entries
         .filter_map(Result::ok)
-        .filter_map(|entry| {
-            let id = session_id_of(&entry.path())?;
-            Some(session_label(project_dir, &id))
-        })
+        .filter_map(|entry| session_id_of(&entry.path()))
         .collect();
     ids.sort();
     ids
 }
 
 /// 목록에 싣는 한 줄 이름. 메타데이터 이름이 있으면 그 이름, 없으면 세션 ID.
+/// D103: 표시 이름은 클라이언트가 따로 조회하므로 지금은 호출부가 없음.
 #[must_use]
+#[allow(dead_code)]
 pub fn session_label(project_dir: &Path, session_id: &str) -> String {
     read_session_name(project_dir, session_id).unwrap_or_else(|| session_id.to_owned())
 }
@@ -77,9 +78,25 @@ fn session_exists(project_dir: &Path, session_id: &str) -> bool {
 }
 
 /// 파일 경로에서 세션 ID(`.jsonl` 앞부분)를 뽑음. 확장자가 다르면 없음.
+/// 감사 기록 파일(`<세션 ID>.audit.jsonl`)과 사이드 스레드 파일(`<세션 ID>-side.jsonl`)은
+/// 세션으로 나열되지 않게 제외함.
 fn session_id_of(path: &Path) -> Option<String> {
     let is_jsonl = path.extension().is_some_and(|ext| ext == SESSION_FILE_EXT);
     if !is_jsonl {
+        return None;
+    }
+    let audit_suffix = format!(".{AUDIT_FILE_EXT}");
+    let is_audit = path
+        .file_name()
+        .is_some_and(|name| name.to_string_lossy().ends_with(&audit_suffix));
+    if is_audit {
+        return None;
+    }
+    let side_suffix = format!("{SIDE_THREAD_SUFFIX}.{SESSION_FILE_EXT}");
+    let is_side = path
+        .file_name()
+        .is_some_and(|name| name.to_string_lossy().ends_with(&side_suffix));
+    if is_side {
         return None;
     }
     let stem = path.file_stem()?.to_string_lossy().to_string();

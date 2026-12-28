@@ -31,6 +31,8 @@ export interface RowMeta {
   readonly target?: string;
   readonly status?: "loading" | "completed" | "error";
   readonly approvalKey?: string;
+  /** 승인 카드 결정 상태. 결정 통보를 받으면 pending에서 바뀐다. */
+  readonly approvalState?: "pending" | "approved" | "denied";
 }
 
 export interface StreamState {

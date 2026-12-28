@@ -1,5 +1,5 @@
 // 대화 검색 store. 쿼리에 따라 일치 행을 찾고 다음/이전으로 이동한다.
-import { createSignal, createStore } from "solid-js";
+import { createStore } from "solid-js";
 import type {
   ChatSearchState,
   ChatSearchStore,
@@ -13,13 +13,11 @@ export const createChatSearchStore = (rowsSignal: () => ChatRow[]): ChatSearchSt
     currentIndex: -1,
   });
 
-  const [rows] = createSignal<ChatRow[]>(rowsSignal());
-
   const setQuery = (query: string) => {
     setState((s) => {
       s.query = query;
       s.matches = query
-        ? rows()
+        ? rowsSignal()
             .map((row, idx) => ({ row, idx }))
             .filter(({ row }) => row.text.toLowerCase().includes(query.toLowerCase()))
             .map(({ idx }) => idx)
@@ -48,7 +46,7 @@ export const createChatSearchStore = (rowsSignal: () => ChatRow[]): ChatSearchSt
       return state;
     },
     get rows() {
-      return rows;
+      return rowsSignal;
     },
     setQuery,
     findNext,

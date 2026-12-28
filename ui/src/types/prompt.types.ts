@@ -89,4 +89,6 @@ export interface PromptContext {
   send: (path: string, body: unknown) => Promise<void>;
   sendPut: (path: string, body: unknown) => Promise<void>;
   sendDelete: (path: string) => Promise<void>;
+  /** 메시지 전송 후 스트림 재연결을 위해 호출되는 함수 */
+  reconnectStream?: () => void;
 }

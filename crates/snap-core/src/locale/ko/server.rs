@@ -59,6 +59,9 @@ pub const QUEUE_MESSAGE_MISSING: &str = "요청 본문에 지시 문장이 없�
 /// 중간 지시 큐가 가득 찼을 때 문구. 한도 수치는 붙이지 않음.
 pub const QUEUE_FULL: &str = "지시 큐가 가득 차서 새 지시를 받지 못했습니다";
 
+/// 인라인 코멘트 큐 주입 접두. 코멘트를 세션 지시 큐에 시스템 메시지로 주입할 때 앞에 붙임.
+pub const DIFF_COMMENT_QUEUE_PREFIX: &str = "[인라인 코멘트]";
+
 /// 승인 결정 값이 허락·거부 중 하나일 때 문구.
 pub const APPROVAL_DECISION_INVALID: &str = "결정 값은 allow 또는 deny 중 하나여야 합니다";
 
@@ -109,3 +112,12 @@ pub const ATTACHMENT_UNSUPPORTED_TYPE: &str = "이미지(png·jpeg·gif·webp)�
 
 /// 이미지 상한을 넘겨서 빼했다는 문구. 크기 수치는 붙이지 않음.
 pub const ATTACHMENT_OVER_LIMIT: &str = "이미지 크기가 기준을 넘어 빼했습니다";
+
+/// 사이드 채팅 문장이 비어 있을 때 문구.
+pub const SIDE_MESSAGE_MISSING: &str = "요청 본문에 사이드 메시지 문장이 없습니다";
+
+/// 사이드 채팅 모델을 준비하지 못했을 때 문구.
+pub const SIDE_PREPARE_FAILED: &str = "사이드 채팅에 필요한 모델을 준비할 수 없습니다";
+
+/// 사이드 채팅 결과를 저장하지 못했을 때 문구.
+pub const SIDE_STORE_FAILED: &str = "사이드 채팅 결과를 저장할 수 없습니다";

@@ -2,6 +2,7 @@
 //! 보관 정책(한도·커서 계산)은 `live_board`가 맡고 여기서는 두지 않음.
 
 use crate::consts::server::LIVE_EVENT_AFTER_FIELD;
+use crate::consts::server::LIVE_EVENT_APPROVAL_DECISION;
 use crate::consts::server::LIVE_EVENT_APPROVAL_REQUEST;
 use crate::consts::server::LIVE_EVENT_ASSISTANT_TEXT;
 use crate::consts::server::LIVE_EVENT_MESSAGE_QUEUED;
@@ -42,6 +43,15 @@ pub enum LiveEvent {
         description: String,
     },
 
+    /// 승인 요청에 결정이 확정됨. 재연결 시 카드 상태를 복원하는 데 씀.
+    ApprovalDecision {
+        /// 결정된 대기 건의 열쇠.
+        key: String,
+
+        /// 확정된 승인 결과.
+        approved: bool,
+    },
+
     /// interrupt로 실행이 멈춤. 세션 종료가 아님.
     TurnInterrupted,
 
@@ -75,6 +85,7 @@ pub const fn name_of(event: &LiveEvent) -> &'static str {
         LiveEvent::ToolCall { .. } => LIVE_EVENT_TOOL_CALL,
         LiveEvent::ToolResult { .. } => LIVE_EVENT_TOOL_RESULT,
         LiveEvent::ApprovalRequest { .. } => LIVE_EVENT_APPROVAL_REQUEST,
+        LiveEvent::ApprovalDecision { .. } => LIVE_EVENT_APPROVAL_DECISION,
         LiveEvent::TurnInterrupted => LIVE_EVENT_TURN_INTERRUPTED,
         LiveEvent::MessageQueued => LIVE_EVENT_MESSAGE_QUEUED,
         LiveEvent::MessageRejected { .. } => LIVE_EVENT_MESSAGE_REJECTED,

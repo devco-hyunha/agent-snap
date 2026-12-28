@@ -6,6 +6,7 @@ use std::sync::Arc;
 
 use axum::Router;
 use axum::extract::Path;
+use axum::extract::Query;
 use axum::extract::State;
 use axum::http::HeaderMap;
 use axum::http::header::AUTHORIZATION;
@@ -18,11 +19,19 @@ use axum::routing::put;
 
 use crate::config::types::Config;
 use crate::server::approval::ApprovalBoard;
+use crate::server::approval::entry::EntryState;
 use crate::server::approval::routes::decision_route;
 use crate::server::approval::routes::session_approval_route;
 use crate::server::approval::routes::waiting_route;
 use crate::server::approval::types::ApprovalContext;
 use crate::server::approval::types::ReplyContext;
+use crate::server::diff::board::CommentBoard;
+use crate::server::diff::routes::comments_post_route;
+use crate::server::diff::routes::comments_route;
+use crate::server::diff::routes::diff_route;
+use crate::server::diff::types::SessionQuery;
+use crate::server::files::routes::files_route;
+use crate::server::files::types::FilesQuery;
 use crate::server::listener::reply::sse_response;
 use crate::server::listener::reply::status_response;
 use crate::server::listener::token::TokenPolicy;
@@ -45,10 +54,16 @@ use crate::server::session::rename_session_route;
 use crate::server::session::session_route;
 use crate::server::session::turn_route;
 use crate::server::session::write_settings_route;
+use crate::server::side::routes::side_get_route;
+use crate::server::side::routes::side_post_route;
+use crate::server::side::run::SideRunMaterials;
 use crate::server::stream::LiveBoard;
 use crate::server::stream::StreamContext;
+use crate::server::stream::live_contract::LiveEvent;
 use crate::server::stream::live_stream_route;
 use crate::server::stream::stream_route;
+use crate::server::terminal::bridge::terminal_ws_route;
+use crate::tools::Approval;
 
 /// 라우터가 매 요청에 넘기는 상태. 토큰 정책과 승인 대기 목록 창구, 프로젝트 폴더,
 /// 턴 실실행 재료(설정·설정 폴더)를 함께 담음.
@@ -77,6 +92,9 @@ pub struct AppState {
 
     /// 세션별 중간 지시 큐 자리. 지시 요청이 쌓고 턴 실행이 가져감.
     pub queues: Arc<QueueBoard>,
+
+    /// 인라인 코멘트 인메모리 보관. diff 라인 코멘트가 세션별로 쌓이고 조회됨.
+    pub comments: Arc<CommentBoard>,
 }
 
 /// 라우터에 요청 상태를 얹어 조립함. 진입 조립에서만 부르고 신호 변환은 정본 함수가 맡음.
@@ -155,6 +173,48 @@ pub fn make_router() -> Router<AppState> {
             crate::consts::server::SETTINGS_WRITE_ROUTE_PATH,
             post(write_settings_handler),
         )
+        .route(
+            crate::consts::server::TERMINAL_WS_ROUTE_PATH,
+            get(terminal_ws_route),
+        )
+        .route(crate::consts::server::FILES_ROUTE_PATH, get(files_handler))
+        .route(crate::consts::server::DIFF_ROUTE_PATH, get(diff_handler))
+        .route(
+            crate::consts::server::COMMENTS_ROUTE_PATH,
+            get(comments_list_handler),
+        )
+        .route(
+            crate::consts::server::COMMENTS_ROUTE_PATH,
+            post(comments_post_handler),
+        )
+        .route(
+            crate::consts::server::SIDE_CHAT_ROUTE_PATH,
+            get(side_get_handler),
+        )
+        .route(
+            crate::consts::server::SIDE_CHAT_ROUTE_PATH,
+            post(side_post_handler),
+        )
+        .layer(axum::middleware::from_fn_with_state(
+            (),
+            |req: axum::extract::Request, next: axum::middleware::Next| async move {
+                use axum::http::{HeaderValue, header};
+
+                let origin = req
+                    .headers()
+                    .get(header::ORIGIN)
+                    .and_then(|v| v.to_str().ok())
+                    .unwrap_or("")
+                    .to_string();
+
+                let mut res = next.run(req).await;
+                res.headers_mut().insert(
+                    header::ACCESS_CONTROL_ALLOW_ORIGIN,
+                    HeaderValue::from_str(&origin).unwrap_or(HeaderValue::from_static("*")),
+                );
+                res
+            },
+        ))
 }
 
 /// 지목 라우트 핸들러. 세션 ID 경로 인자와 토큰 헤더를 정본 함수에 넘김.
@@ -331,6 +391,8 @@ async fn decision_handler(
         &key,
         &body,
     );
+    // 결정 이벤트를 라이브 보드에 쌓아 스트림 재연결 시 카드 상태를 복원하게 함.
+    push_decision_to_live(&state, &key);
     sse_response(outcome.status, &outcome.events)
 }
 
@@ -352,7 +414,34 @@ async fn session_approval_handler(
         &state.project,
         &body,
     );
+    push_decision_to_live(&state, &session_id);
     sse_response(outcome.status, &outcome.events)
+}
+
+/// 결정 결과를 라이브 보드에 쌓음. 재연결 클라이언트가 결정 상태를 다시 받도록 함.
+fn push_decision_to_live(state: &AppState, key_or_session: &str) {
+    let (session_id, approved) = if let Some(session) = state.board.session_of(key_or_session) {
+        let approved = matches!(
+            state.board.state_of(key_or_session),
+            Some(EntryState::Decided(Approval::Approved))
+        );
+        (session, approved)
+    } else if let Some((key, approval)) = state.board.last_decided_of(key_or_session) {
+        let session = state.board.session_of(&key).unwrap_or_default();
+        (session, approval.is_allowed())
+    } else {
+        return;
+    };
+    if session_id.is_empty() {
+        return;
+    }
+    state.live.push(
+        &session_id,
+        LiveEvent::ApprovalDecision {
+            key: key_or_session.to_owned(),
+            approved,
+        },
+    );
 }
 
 /// interrupt 라우트 핸들러. 토큰·접근 범위 뒤 interrupt 표시를 세우고 멈춘 지점을 저장함.
@@ -542,4 +631,131 @@ async fn write_settings_handler(
 /// 헤더에서 토큰 문자열을 꺼냄. 형식이 맞지 않으면 없음.
 fn header_of(headers: &HeaderMap) -> Option<&str> {
     headers.get(AUTHORIZATION)?.to_str().ok()
+}
+
+/// 파일 조회 라우트 핸들러. 토큰과 경로 가드 뒤 항목 목록이나 파일 내용을 돌려줌.
+async fn files_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Query(query): Query<FilesQuery>,
+) -> Response {
+    let outcome = files_route(
+        &RouterContext {
+            token: state.token.token().clone(),
+        },
+        header_of(&headers),
+        &state.project,
+        &query,
+    );
+    let body = outcome
+        .body
+        .map(|body| serde_json::to_value(&body).unwrap_or_default())
+        .unwrap_or_default();
+    status_response(outcome.status, body)
+}
+
+/// diff 조회 라우트 핸들러. 토큰 확인 뒤 워킹 트리 변경을 파일별 diff로 돌려줌.
+async fn diff_handler(State(state): State<AppState>, headers: HeaderMap) -> Response {
+    let outcome = diff_route(
+        &RouterContext {
+            token: state.token.token().clone(),
+        },
+        header_of(&headers),
+        &state.project,
+    );
+    let body = outcome
+        .body
+        .map(|body| serde_json::to_value(&body).unwrap_or_default())
+        .unwrap_or_default();
+    status_response(outcome.status, body)
+}
+
+/// 코멘트 조회 라우트 핸들러. 세션 쿼리와 토큰 확인 뒤 해당 세션 코멘트를 돌려줌.
+async fn comments_list_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Query(query): Query<SessionQuery>,
+) -> Response {
+    let outcome = comments_route(
+        &RouterContext {
+            token: state.token.token().clone(),
+        },
+        header_of(&headers),
+        &state.comments,
+        &query.session_id,
+    );
+    let body = outcome
+        .body
+        .map(|body| serde_json::to_value(&body).unwrap_or_default())
+        .unwrap_or_default();
+    status_response(outcome.status, body)
+}
+
+/// 코멘트 등록 라우트 핸들러. 본문을 정본 함수에 넘겨 보관소에 쌓고 세션 큐에 주입함.
+async fn comments_post_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    body: String,
+) -> Response {
+    let status = comments_post_route(
+        &RouterContext {
+            token: state.token.token().clone(),
+        },
+        header_of(&headers),
+        &state.comments,
+        &state.queues,
+        state.config.agent.queue_depth,
+        &body,
+    );
+    let json = serde_json::json!({ "stored": status == 200 });
+    status_response(status, json)
+}
+
+/// 사이드 채팅 조회 라우트 핸들러. 토큰·범위 확인 뒤 별도 스레드의 메시지 목록을 돌려줌.
+async fn side_get_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Path(session_id): Path<String>,
+) -> Response {
+    let outcome = side_get_route(
+        &RouterContext {
+            token: state.token.token().clone(),
+        },
+        header_of(&headers),
+        &session_id,
+        &state.project,
+    );
+    let body = outcome
+        .body
+        .map(|body| serde_json::to_value(&body).unwrap_or_default())
+        .unwrap_or_default();
+    status_response(outcome.status, body)
+}
+
+/// 사이드 채팅 전송 라우트 핸들러. 메시지를 저장하고 모델을 한 번 돌려 새 메시지를 돌려줌.
+async fn side_post_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Path(session_id): Path<String>,
+    body: String,
+) -> Response {
+    let outcome = side_post_route(
+        &RouterContext {
+            token: state.token.token().clone(),
+        },
+        header_of(&headers),
+        &session_id,
+        &SideRunMaterials {
+            project_dir: &state.project,
+            config: &state.config,
+            config_dir: &state.config_dir,
+        },
+        &body,
+    )
+    .await;
+    let body = outcome
+        .body
+        .map(|body| serde_json::to_value(&body).unwrap_or_default())
+        .unwrap_or_default();
+    status_response(outcome.status, body)
 }

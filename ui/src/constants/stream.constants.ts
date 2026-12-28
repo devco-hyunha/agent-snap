@@ -3,6 +3,7 @@ export const EVENT_ASSISTANT_TEXT = "assistant_text" as const;
 export const EVENT_TOOL_CALL = "tool_call" as const;
 export const EVENT_TOOL_RESULT = "tool_result" as const;
 export const EVENT_APPROVAL_REQUEST = "approval_request" as const;
+export const EVENT_APPROVAL_DECISION = "decision" as const;
 export const EVENT_TURN_INTERRUPTED = "turn_interrupted" as const;
 export const EVENT_MESSAGE_QUEUED = "message_queued" as const;
 export const EVENT_MESSAGE_REJECTED = "message_rejected" as const;

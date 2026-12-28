@@ -7,7 +7,7 @@ export interface SettingsState {
 
 export interface SettingsStore {
   readonly state: SettingsState;
-  updateQueueDepth: (depth: number) => Promise<void>;
+  updateQueueDepth: (depth: number) => void;
   loadQueueDepth: () => Promise<void>;
   toggleVoiceRefine: () => void;
   toggleSleepPrevention: () => void;
