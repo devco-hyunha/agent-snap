@@ -13,6 +13,9 @@ pub struct RunArgs {
 
     /// `--auto-approve` 플래그 여부. 기본 거짓.
     pub auto_approve: bool,
+
+    /// `--plan` 플래그 여부. 참이면 계획 모드로 실행함.
+    pub plan: bool,
 }
 
 /// 모델 이름 플래그. 원문 보존은 파싱이 아니라 값 전달이 맡음.
@@ -24,7 +27,10 @@ pub const VERIFY_FLAG: &str = "--verify";
 /// 자동 승인 플래그 이름. 값 없는 참/거짓 플래그.
 pub const AUTO_APPROVE_FLAG: &str = "--auto-approve";
 
-/// `run` 서브명령과 과제 원문, 선택 `--model` 이름·`--verify` 명령·`--auto-approve` 플래그를 뽑음. 형식이 맞지 않으면 없음.
+/// 계획 모드 플래그 이름. 값 없는 참/거짓 플래그.
+pub const PLAN_FLAG: &str = "--plan";
+
+/// `run` 서브명령과 과제 원문, 선택 `--model`·`--verify`·`--auto-approve`·`--plan`을 뽑음. 형식이 맞지 않으면 없음.
 pub fn parse_run_args(args: &[String]) -> Option<RunArgs> {
     let mut rest = args.iter();
     if rest.next()?.as_str() != "run" {
@@ -34,6 +40,7 @@ pub fn parse_run_args(args: &[String]) -> Option<RunArgs> {
     let mut model: Option<String> = None;
     let mut verify: Option<String> = None;
     let mut auto_approve = false;
+    let mut plan = false;
     let mut index = rest.peekable();
     while let Some(item) = index.next() {
         if item == MODEL_FLAG {
@@ -50,6 +57,10 @@ pub fn parse_run_args(args: &[String]) -> Option<RunArgs> {
             auto_approve = true;
             continue;
         }
+        if item == PLAN_FLAG {
+            plan = true;
+            continue;
+        }
         // 과제 원문은 첫 번째 남은 인자 하나. 뒤 인자는 이미 플래그 값으로 썼으므로 거부.
         if task.is_some() || item.starts_with('-') {
             return None;
@@ -61,5 +72,6 @@ pub fn parse_run_args(args: &[String]) -> Option<RunArgs> {
         model,
         verify,
         auto_approve,
+        plan,
     })
 }

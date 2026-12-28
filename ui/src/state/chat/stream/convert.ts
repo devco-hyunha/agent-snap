@@ -1,4 +1,5 @@
 // SSE 원시 이벤트 → 대화 행 변환. after 번호를 순서 권위로 씀.
+import { getLocale } from "../../../constants/locale/index.ts";
 import {
   AFTER_FIELD,
   EVENT_APPROVAL_REQUEST,
@@ -44,25 +45,30 @@ export const rawEventToRow: EventConverter = (raw) => {
  * @returns 설명 문자열
  */
 const describeEvent: EventDescriber = (name, p) => {
+  const t = getLocale();
   switch (name) {
     case EVENT_ASSISTANT_TEXT:
       return typeof p.text === "string" ? p.text : "";
     case EVENT_TOOL_CALL:
-      return `도구 호출: ${String(p.name ?? "")}`;
+      return t.STREAM_TOOL_CALL.replace("{name}", String(p.name ?? ""));
     case EVENT_TOOL_RESULT:
-      return `도구 결과: ${String(p.name ?? "")} / ${String(p.result ?? "")}`;
+      return t.STREAM_TOOL_RESULT
+        .replace("{name}", String(p.name ?? ""))
+        .replace("{result}", String(p.result ?? ""));
     case EVENT_APPROVAL_REQUEST:
-      return `승인 요청: ${String(p.description ?? "")}`;
+      return t.STREAM_APPROVAL_REQUEST.replace("{description}", String(p.description ?? ""));
     case EVENT_TURN_INTERRUPTED:
-      return "실행이 멈췄습니다.";
+      return t.STREAM_TURN_INTERRUPTED;
     case EVENT_MESSAGE_QUEUED:
-      return "지시가 큐에 쌓였습니다.";
+      return t.STREAM_MESSAGE_QUEUED;
     case EVENT_MESSAGE_REJECTED:
-      return `큐 거부: ${String(p.reason ?? "")}`;
+      return t.STREAM_MESSAGE_REJECTED.replace("{reason}", String(p.reason ?? ""));
     case EVENT_MONITOR_DETECTED:
-      return `감지: ${String(p.category ?? "")} / ${String(p.rule ?? "")}`;
+      return t.STREAM_MONITOR_DETECTED
+        .replace("{category}", String(p.category ?? ""))
+        .replace("{rule}", String(p.rule ?? ""));
     case EVENT_SESSION_END:
-      return "세션이 종료되었습니다.";
+      return t.STREAM_SESSION_END;
     default:
       return rawEventToRowFallback(p);
   }
@@ -82,6 +88,11 @@ const rowMetaOf = (name: StreamEventName, p: EventPayload): RowMeta | undefined 
   if (name === EVENT_TOOL_CALL) {
     const target = typeof p.target === "string" ? p.target : "";
     return { target, status: "loading" };
+  }
+  if (name === EVENT_TOOL_RESULT) {
+    const target = typeof p.target === "string" ? p.target : "";
+    const isError = p.is_error === true || p.error !== undefined || p.status === "error";
+    return { target, status: isError ? "error" : "completed" };
   }
   return undefined;
 };

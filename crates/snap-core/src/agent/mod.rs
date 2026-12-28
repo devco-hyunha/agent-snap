@@ -13,6 +13,7 @@ mod outcome;
 mod project;
 mod prompt;
 mod record;
+mod record_start;
 mod request;
 mod round;
 mod run;

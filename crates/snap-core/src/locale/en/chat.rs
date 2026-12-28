@@ -94,3 +94,30 @@ pub const CHAT_INSTRUCTION_TOGGLE_SOURCE_SESSION: &str = "session override";
 
 /// 지시 색인 주입 행 접두 문구. `{}` 자리에 파일 경로.
 pub const CHAT_INSTRUCTION_CONNECT_ROW_MARK: &str = "Instruction file: {}";
+
+/// `/help` 설명: 모델 목록 조회·교체.
+pub const CHAT_HELP_MODELS: &str = "List models or switch to the given model";
+
+/// `/help` 설명: 세션 목록 조회.
+pub const CHAT_HELP_SESSIONS: &str = "List saved sessions";
+
+/// `/help` 설명: 세션 전환.
+pub const CHAT_HELP_SESSION: &str = "Switch to the given session";
+
+/// `/help` 설명: 대화 압축.
+pub const CHAT_HELP_COMPACT: &str = "Compact the current session history";
+
+/// `/help` 설명: 커맨드 안내.
+pub const CHAT_HELP_HELP: &str = "Show available commands";
+
+/// `/help` 설명: 계획 모드 토글.
+pub const CHAT_HELP_PLAN: &str = "Toggle plan mode (/plan [on|off])";
+
+/// 대화형 승인 입력 프롬프트 문구.
+pub const CHAT_APPROVAL_INPUT_PROMPT: &str = "Choice (1: once, 2: session, other: reject): ";
+
+/// 대화형 세션 이어 가기 실패 문구.
+pub const CHAT_RESUME_FAILED: &str = "Could not resume the session";
+
+/// 대화형 세션 파일 생성 실패 문구.
+pub const CHAT_SESSION_CREATE_FAILED: &str = "Could not create the session file";

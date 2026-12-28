@@ -8,5 +8,6 @@ mod response_build;
 mod script_spec;
 mod stream_stop;
 mod turn_live_events;
+mod turn_monitor_wiring;
 mod turn_queue_delivery;
 mod turn_roundtrip;

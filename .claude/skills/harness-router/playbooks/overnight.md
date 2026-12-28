@@ -1,10 +1,8 @@
 # 플레이북: 밤샘
 
-결론: 승인된 작업 문서를 밤새 이어 갑니다. 규칙은 `overnight-harness`가 정본이고, 이 파일은 순서만 적습니다.
-경로: `.agents/skills/` 기준입니다. 도구별 스킬 경로가 다르면 하네스 문서 2절 표로 바꿉니다.
-시작 읽기: `harness-router` "읽을 목록"을 따릅니다. 아래 강제 Read는 그 목록과 별도입니다.
+결론: 승인된 작업 문서를 밤새 이어 갑니다. 규칙은 `overnight-harness`가 정본입니다.
 
-## 강제 Read (4개 이하)
+## 강제 Read
 
 1. `.agents/skills/overnight-harness/SKILL.md`
 2. `.agents/skills/build-harness/SKILL.md`

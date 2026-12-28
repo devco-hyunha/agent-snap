@@ -3,7 +3,6 @@
 use serde_json::json;
 
 use snap_core::consts::limits::WEB_MAX_BYTES;
-use snap_core::tools::Tool;
 use snap_core::tools::ToolOutcome;
 use snap_core::tools::WebFetch;
 
@@ -21,7 +20,7 @@ async fn web_fetch_marks_truncation_over_limit() {
     let tool = WebFetch;
 
     let outcome = tool
-        .execute(
+        .execute_allowing_loopback(
             &workspace.context(&config(), &crate::approver::AllowAll),
             &json!({"url": url}),
         )
@@ -50,7 +49,7 @@ async fn web_fetch_uses_given_max_bytes() {
     let tool = WebFetch;
 
     let outcome = tool
-        .execute(
+        .execute_allowing_loopback(
             &workspace.context(&config(), &crate::approver::AllowAll),
             &json!({"url": url, "max_bytes": 6}),
         )

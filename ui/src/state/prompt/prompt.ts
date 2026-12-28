@@ -51,6 +51,7 @@ export const createPromptStore = (context: PromptContext): PromptStore => {
 
   const submit = async (): Promise<void> => {
     if (state.phase === "sending") return;
+    if (context.sessionId() === "") return;
     const text = state.text.trim();
     if (text.length === 0) return;
     const sentText = state.text;
@@ -79,7 +80,7 @@ export const createPromptStore = (context: PromptContext): PromptStore => {
 
   const retryFailedTurn = async (): Promise<void> => {
     const failed = state.lastFailed;
-    if (failed === null) return;
+    if (failed === null || context.sessionId() === "") return;
     setState((s) => {
       s.lastFailed = null;
       s.phase = "sending";
@@ -100,7 +101,9 @@ export const createPromptStore = (context: PromptContext): PromptStore => {
   };
 
   const sendTurn = async (text: string, attachments: PromptAttachment[]): Promise<void> => {
-    const path = `/sessions/${encodeURIComponent(context.sessionId())}`;
+    const sessionId = context.sessionId();
+    if (sessionId === "") return;
+    const path = `/sessions/${encodeURIComponent(sessionId)}`;
     if (state.isRunning) {
       // 실행 중 전송은 큐. 큐 계약은 {message}만 받으므로 첨부는 싣지 않는다.
       await context.send(`${path}/message`, { message: text });
@@ -114,7 +117,9 @@ export const createPromptStore = (context: PromptContext): PromptStore => {
   };
 
   const interrupt = async (): Promise<void> => {
-    const path = `/sessions/${encodeURIComponent(context.sessionId())}`;
+    const sessionId = context.sessionId();
+    if (sessionId === "") return;
+    const path = `/sessions/${encodeURIComponent(sessionId)}`;
     await context.send(`${path}/interrupt`, {});
   };
 
@@ -130,17 +135,22 @@ export const createPromptStore = (context: PromptContext): PromptStore => {
   };
 
   const updateQueuedMessage = async (message: string): Promise<void> => {
+    const sessionId = context.sessionId();
     const index = state.queueCount - 1;
-    if (index < 0) return;
-    const path = `/sessions/${encodeURIComponent(context.sessionId())}/queue/${index}`;
+    if (sessionId === "" || index < 0) return;
+    const path = `/sessions/${encodeURIComponent(sessionId)}/queue/${index}`;
     await context.sendPut(path, { message });
   };
 
   const cancelQueuedMessage = async (): Promise<void> => {
+    const sessionId = context.sessionId();
     const index = state.queueCount - 1;
-    if (index < 0) return;
-    const path = `/sessions/${encodeURIComponent(context.sessionId())}/queue/${index}`;
+    if (sessionId === "" || index < 0) return;
+    const path = `/sessions/${encodeURIComponent(sessionId)}/queue/${index}`;
     await context.sendDelete(path);
+    setState((s) => {
+      s.queueCount = Math.max(0, s.queueCount - 1);
+    });
   };
 
   // 입력 초안만 비우는 로컬 동작. 서버 큐 취소는 cancelQueuedMessage.

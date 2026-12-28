@@ -54,11 +54,11 @@ test.describe("대화 검색", () => {
 test.describe("설정 화면", () => {
   test("커맨드 팔레트에서 설정 열기", async ({ page }) => {
     await page.goto("/");
-    // 팔레트 단축키(Ctrl+Shift+P)로 열고 "Open settings" 명령을 실행한다.
+    // 팔레트 단축키(Ctrl+Shift+P)로 열고 "설정 열기" 명령을 실행한다.
     await page.keyboard.press("Control+Shift+KeyP");
     const paletteInput = page.locator('input[aria-label="명령 검색..."]');
     await expect(paletteInput).toBeVisible();
-    await paletteInput.fill("Open settings");
+    await paletteInput.fill("설정 열기");
     await page.keyboard.press("Enter");
     await expect(page.locator('text=큐 깊이')).toBeVisible();
   });

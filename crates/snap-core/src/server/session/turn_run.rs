@@ -6,27 +6,22 @@ use std::sync::Arc;
 use std::time::SystemTime;
 
 use serde_json::Value;
-use tokio_util::sync::CancellationToken;
 
 use crate::agent::LoopOutcome;
+use crate::agent::chat::compact_prior_turns;
 use crate::config::types::Config;
 use crate::locale::server::TURN_PREPARE_FAILED;
 use crate::locale::server::TURN_STORE_FAILED;
-use crate::monitor::BreakFlag;
-use crate::monitor::CorrectionEvent;
-use crate::monitor::EventSinkHandle;
-use crate::monitor::LimitExceededFlag;
-use crate::monitor::StepMonitorContext;
 use crate::run::AsyncRuleApprover;
 use crate::run::SessionMaterials;
 use crate::run::build_request;
-use crate::run::prepare;
+use crate::run::prepare_async;
 use crate::server::approval::ApprovalBoard;
 use crate::server::approval::ServerApprover;
 use crate::server::audit::AuditRecorder;
-use crate::server::audit::MonitorBroadcaster;
 use crate::server::session::InterruptBoard;
 use crate::server::session::live_wiring::LiveTurnWiring;
+use crate::server::session::live_wiring::attach_server_monitor;
 use crate::server::session::live_wiring::attach_tool_notices;
 use crate::server::session::live_wiring::delta_watcher;
 use crate::server::session::live_wiring::push_session_end;
@@ -110,6 +105,11 @@ pub async fn run_and_store_turn(
     let resumed = resume_session(materials.working_dir, session_id)
         .map_err(|_| TurnRunError::PrepareFailed)?;
     let index = resumed.turns.len() as u64 + 1;
+    let prior_turns: Vec<(String, String)> = resumed
+        .turns
+        .into_iter()
+        .map(|turn| (turn.input, turn.output))
+        .collect();
     let started_at = now_seconds();
     // 중간에 쌓인 지시가 있으면 앞부터 가져와 과제 앞에 붙임.
     let queued = materials.queues.drain(session_id);
@@ -118,7 +118,7 @@ pub async fn run_and_store_turn(
     let split = split_attachments(&body.attachments);
     let attachments = image_blocks(&split.accepted).map(Value::Array);
     let task = with_attachment_notice(&task, &split.notice());
-    let outcome = run_loop(materials, session_id, body, &task, attachments).await?;
+    let outcome = run_loop(materials, session_id, body, &task, attachments, prior_turns).await?;
     let ended_at = now_seconds();
     let turn = StoredTurn {
         index,
@@ -142,17 +142,27 @@ async fn run_loop(
     body: &TurnRequestBody,
     task: &str,
     attachments: Option<Value>,
+    prior_turns: Vec<(String, String)>,
 ) -> Result<LoopOutcome, TurnRunError> {
-    let session = prepare(&SessionMaterials {
+    let session = prepare_async(&SessionMaterials {
         config: materials.config,
         config_dir: materials.config_dir,
         working_dir: materials.working_dir,
         model: body.model.as_deref(),
         auto_approve: false,
     })
+    .await
     .map_err(|_| TurnRunError::PrepareFailed)?;
     let mut request = build_request(task, materials.working_dir);
+    let target_window = selected_context_window(materials.config, body.model.as_deref());
+    let (prior_turns, _) = compact_prior_turns(
+        prior_turns,
+        materials.config,
+        target_window,
+        request.project_rules.as_deref(),
+    );
     request.set_attachments(attachments);
+    request.set_prior_turns(prior_turns);
     request.model_id = session.bundle().model_id.clone();
     // 규칙 승인자는 이 함수가 수명을 지킴(컨텍스트가 이 자리를 가리킴).
     let rules = load_rules(materials.config_dir).map_err(|_| TurnRunError::PrepareFailed)?;
@@ -180,46 +190,57 @@ async fn run_loop(
     // 승인 요청 구독자는 이 턴이 끝날 때까지만 산다(다음 턴에 겹치지 않게).
     let approval_subscriber = subscribe_approval(&wiring, session_id);
     let watcher = delta_watcher(&wiring, session_id);
-    let client = watcher.hooked_client(&session.bundle().client);
+    let monitored = attach_server_monitor(
+        &materials.config.monitor,
+        &wiring,
+        session_id,
+        &watcher,
+        &session.bundle().client,
+    );
     let agent = session.agent_with_client(
         materials.working_dir,
         materials.config_dir,
         materials.config,
         &rule_approver,
-        &client,
+        &monitored.client,
     );
     attach_tool_notices(&agent, &wiring, session_id);
-    // 감시-교정 상태를 심어 감시 이벤트가 스트림과 감사 기록 양쪽에 남게 함.
-    // 감시가 도는 모드에서만 심고, 그 밖 모드는 감시 자체가 돌지 않으므로 빈 자리(05 관행과 같은 기준).
-    if materials.config.monitor.monitoring_active() {
-        // 감시 이벤트를 스트림과 감사 기록 양쪽에 남기는 창구(정본은 `MonitorBroadcaster`).
-        let broadcaster: EventSinkHandle = Arc::new(MonitorBroadcaster::new(
-            Arc::clone(&materials.board),
-            session_id.to_owned(),
-            Arc::clone(&audit),
-        ));
-        agent.arm_monitor(StepMonitorContext {
-            break_flag: Arc::new(BreakFlag::new()),
-            limit: Arc::new(LimitExceededFlag::new()),
-            events: broadcaster,
-            handler: Arc::new(|_: &CorrectionEvent| true),
-        });
+    if body.plan_mode == Some(true) {
+        agent
+            .context()
+            .swap_plan_mode(crate::consts::plan_mode::PlanMode::On);
     }
-    // interrupt 표시를 듣는 실행 창구. 표시가 서면 취소 토큰이 함께 발동해 실행이 멈춤.
-    let cancel = CancellationToken::new();
-    let interrupt_watch = watch_interrupt(
+    if let Some(step_context) = monitored.step_context {
+        agent.arm_monitor(step_context);
+    }
+    // interrupt 표시를 듣는 실행 창구. 세션 토큰을 공유하고 드롭 가드로 태스크 누수를 막음.
+    let cancel = session.cancel().clone();
+    let _watch_guard = AbortOnDrop(tokio::spawn(watch_interrupt(
         Arc::clone(&materials.interrupts),
         session_id.to_owned(),
         cancel.clone(),
-    );
-    // interrupt 감시 작업은 결과가 나면 버림(취소 토큰이 이미 발동했으므로 실행은 멈춤).
+    )));
     let outcome = agent.run(&request, cancel).await;
-    drop(interrupt_watch);
+    drop(_watch_guard);
+    // 감시 송신자를 닫아 남은 델타 사본 처리를 마친 뒤 세션 종료 이벤트를 쌓음.
+    drop(agent);
+    drop(monitored.client);
+    if let Some(task) = monitored.task {
+        task.finish().await;
+    }
     // interrupt 표시는 이 턴이 끝날 때 비움(다음 턴에 겹치지 않게).
     materials.interrupts.release(session_id);
     approval_subscriber.detach();
     push_session_end(&wiring, session_id);
     Ok(outcome)
+}
+
+/// 선택된 모델의 창 한도. 찾지 못하면 설정 창 기본값으로 폴백함.
+fn selected_context_window(config: &Config, requested: Option<&str>) -> u64 {
+    crate::run::select_model(config, requested).map_or_else(
+        |_| crate::agent::chat::config_window(config),
+        |t| t.model.context_window,
+    )
 }
 
 /// 검증이 만든 미첨부 안내를 과제 문장 끝에 한 줄로 붙임. 안내가 없으면 원문 그대로.
@@ -228,6 +249,15 @@ pub fn with_attachment_notice(task: &str, notice: &Option<String>) -> String {
     match notice {
         Some(text) => format!("{task}\n{text}"),
         None => task.to_owned(),
+    }
+}
+
+/// 스코프 종료·Future 드롭·패닉 시 백그라운드 감시 태스크를 반드시 중단하는 가드.
+struct AbortOnDrop(tokio::task::JoinHandle<()>);
+
+impl Drop for AbortOnDrop {
+    fn drop(&mut self) {
+        self.0.abort();
     }
 }
 

@@ -7,45 +7,17 @@ use crate::agent::chat::command::CommandKind;
 use crate::agent::chat::command::SlashCommand;
 use crate::agent::chat::compact::material::compact_notices_of;
 use crate::agent::chat::discovery::discover_all;
+use crate::agent::chat::dispatch_entries::command_entries;
+pub use crate::agent::chat::dispatch_types::RunFailure;
+pub use crate::agent::chat::dispatch_types::RunOutcome;
 use crate::agent::chat::listing_of;
+use crate::agent::chat::notice::help_lines;
 use crate::config::SecretString;
 use crate::config::types::Config;
 use crate::config::types::HttpSettings;
 use crate::session::address_session;
 use crate::session::list_sessions;
 use tokio_util::sync::CancellationToken;
-
-/// 실행 결과. 성공한 동작이나 실패 이유.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum RunOutcome {
-    /// 모델 목록을 보여 주는 재료(설정 목록 + 조회 목록).
-    ModelsListing(crate::agent::chat::ModelListing),
-
-    /// 세션 목록을 보여 주는 재료(세션 ID 목록).
-    SessionListing(Vec<String>),
-
-    /// 세션 전환에 이어 간 세션 ID.
-    SessionSwitched(String),
-
-    /// `/compact` 압축 실행 결과. 알림 문구 목록을 함께 담음.
-    Compacted(Vec<String>),
-
-    /// 실행하지 않음(실행 지점이 아직 없거나 범위 밖).
-    NotRun,
-
-    /// 실행 실패 이유.
-    Failed(RunFailure),
-}
-
-/// 실행 실패 이유. 값 대신 이유 종류만 담음.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum RunFailure {
-    /// 지금 쓸 수 없는 커맨드(실행 지점 미연결).
-    NotAvailable,
-
-    /// 세션 지목 실패(범위 밖 또는 없음).
-    SessionAddress,
-}
 
 /// 커맨드 하나를 실행함. 모델 목록 조회는 네트워크를 타고, 그 외는 로컬만 씀.
 pub async fn run_command(
@@ -76,6 +48,7 @@ pub async fn run_command(
             project_dir,
             cancel,
         )),
-        CommandKind::Help => RunOutcome::NotRun,
+        CommandKind::Help => RunOutcome::Help(help_lines(&command_entries())),
+        CommandKind::Plan => RunOutcome::NotRun,
     }
 }

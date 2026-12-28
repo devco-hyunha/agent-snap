@@ -83,10 +83,28 @@ test("store: 큐 취소는 정본 경로 DELETE /sessions/{id}/queue/{index}로 
   });
   store.updateQueueCount(2);
   await store.cancelQueuedMessage();
-  // 큐 마지막 항목은 인덱스 1(개수 2 - 1).
+  // 큐 마지막 항목은 인덱스 1(개수 2 - 1), 취소 성공 시 queueCount 1 감소.
   assert.deepEqual(deleted, ["/sessions/s1/queue/1"]);
+  assert.equal(store.state.queueCount, 1);
   store.updateQueueCount(0);
   await store.cancelQueuedMessage();
   // 큐가 비어 있으면 서버를 부르지 않는다.
   assert.equal(deleted.length, 1);
+});
+
+test("store: 세션 ID가 비어 있으면 전송·중지·큐 요청을 보내지 않는다", async () => {
+  const sent: string[] = [];
+  const store = createPromptStore({
+    sessionId: () => "",
+    send: async (path) => { sent.push(path); },
+    sendPut: async (path) => { sent.push(path); },
+    sendDelete: async (path) => { sent.push(path); },
+  });
+  store.setText("안녕");
+  store.updateQueueCount(1);
+  await store.submit();
+  await store.interrupt();
+  await store.updateQueuedMessage("수정");
+  await store.cancelQueuedMessage();
+  assert.equal(sent.length, 0);
 });

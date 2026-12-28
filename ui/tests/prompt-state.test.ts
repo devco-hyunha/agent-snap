@@ -109,11 +109,15 @@ test("실패 경로: 전송이 실패해도 입력 문장·첨부를 유지하�
   assert.equal(store.state.phase, "draft");
 });
 
-test("거부 표시: 정상이 아닌 파일은 거부 이유 키가 상태로 남는다", () => {
+test("거부 표시: 정상이 아닌 파일은 거부 이유 키가 상태로 남고 정상 파일과 함께 넣어도 유지된다", () => {
   const store = createPromptStore({
     sessionId: () => "s1",
     send: async () => undefined,
   });
-  store.addFiles([{ name: "x.txt", bytes: new Uint8Array([0x61]) }]);
+  store.addFiles([
+    { name: "ok.png", bytes: PNG_HEAD },
+    { name: "x.txt", bytes: new Uint8Array([0x61]) },
+  ]);
+  assert.equal(store.state.attachments.length, 1);
   assert.deepEqual(store.state.rejections, ["ATTACH_REJECT_UNSUPPORTED"]);
 });

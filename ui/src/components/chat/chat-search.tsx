@@ -17,6 +17,7 @@ export const ChatSearch = (props: { store: ChatSearchStore }) => {
         onChange={(value) => store.setQuery(value)}
       >
         <TextField.Input
+          data-chat-search-input="true"
           class="w-full rounded border border-line bg-surface p-1 text-sm text-ink outline-none"
           placeholder={t.ARIA_CHAT_SEARCH}
           aria-label={t.ARIA_CHAT_SEARCH}

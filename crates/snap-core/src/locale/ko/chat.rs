@@ -93,3 +93,30 @@ pub const CHAT_INSTRUCTION_TOGGLE_SOURCE_SESSION: &str = "세션 강제";
 
 /// 지시 색인 주입 행 접두 문구. `{}` 자리에 파일 경로.
 pub const CHAT_INSTRUCTION_CONNECT_ROW_MARK: &str = "지시 파일: {}";
+
+/// `/help` 설명: 모델 목록 조회·교체.
+pub const CHAT_HELP_MODELS: &str = "모델 목록 조회 또는 인자로 모델 교체";
+
+/// `/help` 설명: 세션 목록 조회.
+pub const CHAT_HELP_SESSIONS: &str = "저장된 세션 목록 조회";
+
+/// `/help` 설명: 세션 전환.
+pub const CHAT_HELP_SESSION: &str = "지정한 세션으로 전환";
+
+/// `/help` 설명: 대화 압축.
+pub const CHAT_HELP_COMPACT: &str = "현재 세션 대화 이력 압축";
+
+/// `/help` 설명: 커맨드 안내.
+pub const CHAT_HELP_HELP: &str = "사용 가능한 커맨드 목록 표시";
+
+/// `/help` 설명: 계획 모드 토글.
+pub const CHAT_HELP_PLAN: &str = "계획 모드 전환 (/plan [on|off])";
+
+/// 대화형 승인 입력 프롬프트 문구.
+pub const CHAT_APPROVAL_INPUT_PROMPT: &str = "선택 (1: 한 번만, 2: 이번 세션, 그 외: 거부): ";
+
+/// 대화형 세션 이어 가기 실패 문구.
+pub const CHAT_RESUME_FAILED: &str = "세션을 이어 갈 수 없습니다";
+
+/// 대화형 세션 파일 생성 실패 문구.
+pub const CHAT_SESSION_CREATE_FAILED: &str = "세션 파일을 만들 수 없습니다";

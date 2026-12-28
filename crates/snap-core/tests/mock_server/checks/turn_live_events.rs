@@ -55,6 +55,7 @@ async fn turn_run_pushes_deltas_then_session_end() {
         prompt: "과제".to_owned(),
         model: None,
         attachments: Vec::new(),
+        plan_mode: None,
     };
 
     run_and_store_turn(&materials, SESSION_ID, &body)
@@ -109,6 +110,7 @@ async fn turn_run_keeps_events_of_its_own_session() {
         prompt: "과제".to_owned(),
         model: None,
         attachments: Vec::new(),
+        plan_mode: None,
     };
 
     run_and_store_turn(&materials, SESSION_ID, &body)
@@ -185,6 +187,7 @@ async fn turn_run_pushes_tool_call_then_tool_result() {
         prompt: "과제".to_owned(),
         model: None,
         attachments: Vec::new(),
+        plan_mode: None,
     };
 
     run_and_store_turn(&materials, SESSION_ID, &body)
@@ -252,6 +255,7 @@ async fn turn_run_writes_tool_calls_to_the_audit_file() {
         prompt: "과제".to_owned(),
         model: None,
         attachments: Vec::new(),
+        plan_mode: None,
     };
 
     run_and_store_turn(&materials, SESSION_ID, &body)

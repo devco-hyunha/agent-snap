@@ -71,9 +71,12 @@ impl PtySession {
             .map_err(passthrough_io_error)
     }
 
-    /// 쉘 프로세스를 끝냄. 이미 끝난 프로세스는 실패를 삼킴.
+    /// 쉘 프로세스를 끝내고 종료 상태를 수거해 좀비 프로세스를 막음.
     pub fn kill(&mut self) {
         let _ = self.child.kill();
+        if matches!(self.child.try_wait(), Ok(None)) {
+            let _ = self.child.wait();
+        }
     }
 }
 

@@ -5,6 +5,7 @@ use crate::consts::chat::COMMAND_PREFIX;
 use crate::consts::chat::COMPACT_COMMAND;
 use crate::consts::chat::HELP_COMMAND;
 use crate::consts::chat::MODELS_COMMAND;
+use crate::consts::chat::PLAN_COMMAND;
 use crate::consts::chat::SESSION_COMMAND;
 use crate::consts::chat::SESSIONS_COMMAND;
 
@@ -35,6 +36,9 @@ pub enum CommandKind {
 
     /// `/help` — 커맨드 목록 표시.
     Help,
+
+    /// `/plan [on|off]` — 계획 모드 전환.
+    Plan,
 }
 
 /// 입력 해석 판정. 일반 입력·커맨드·오타를 한곳에서 가른다.
@@ -94,6 +98,7 @@ fn kind_of(name: &str) -> Option<CommandKind> {
         SESSION_COMMAND => Some(CommandKind::Session),
         COMPACT_COMMAND => Some(CommandKind::Compact),
         HELP_COMMAND => Some(CommandKind::Help),
+        PLAN_COMMAND => Some(CommandKind::Plan),
         _ => None,
     }
 }

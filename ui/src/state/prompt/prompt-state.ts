@@ -67,7 +67,7 @@ export const withAttachments = (current: PromptState, added: PromptAttachment[])
   return {
     text: current.text,
     attachments: merged,
-    rejections: [],
+    rejections: current.rejections,
     phase: phaseOf(current.text, merged.length),
     isRunning: current.isRunning,
     queueCount: current.queueCount,

@@ -49,6 +49,7 @@ mod command_queue;
 mod compact_attempts;
 mod compact_connect;
 mod compact_constraints;
+mod compact_history;
 mod compact_pipeline;
 mod compact_prune;
 mod compact_run;

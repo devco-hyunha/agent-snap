@@ -3,6 +3,10 @@
 
 use std::path::Path;
 
+use crate::jsonc::CstInputValue;
+use crate::jsonc::edit_jsonc;
+use crate::jsonc::parse_jsonc;
+use crate::jsonc::write_text_atomic;
 use crate::server::session::body::address_body;
 use crate::server::session::body::continue_body;
 use crate::server::session::body::create_body;
@@ -49,26 +53,25 @@ pub fn session_route(
     }
 }
 
-/// 이어 가기 라우트. 토큰 인증 뒤 본문을 해석하고 지목을 거친 뒤 코어 이어 가기를 부름.
+/// 이어 가기 라우트. 토큰 인증 뒤 본문을 해석하고 서버 기준 프로젝트 경로로 코어 이어 가기를 부름.
 #[must_use]
 pub fn continue_route(
     context: &RouterContext,
     header_value: Option<&str>,
     session_id: &str,
+    project_dir: &Path,
     body_text: &str,
 ) -> RouteOutcome {
     if let Err(rejection) = check_token(header_value, &context.token) {
         return rejected(rejection);
     }
-    let body = match parse_continue_body(body_text) {
-        Ok(body) => body,
-        Err(_) => return rejected(Rejection::BodyRejected),
-    };
-    let project_dir = std::path::PathBuf::from(&body.project);
-    if let Err(rejection) = check_scope(&project_dir, session_id) {
+    if parse_continue_body(body_text).is_err() {
+        return rejected(Rejection::BodyRejected);
+    }
+    if let Err(rejection) = check_scope(project_dir, session_id) {
         return rejected(rejection);
     }
-    match resume_session(&project_dir, session_id) {
+    match resume_session(project_dir, session_id) {
         Ok(resumed) => allowed(RouteBody::Continued(continue_body(session_id, &resumed))),
         Err(_) => rejected(Rejection::ReadFailed),
     }
@@ -197,7 +200,7 @@ pub fn read_settings_route(
 /// 설정 파일에서 큐 깊이만 꺼냄. 파일이 없거나 해석되지 않으면 없음.
 fn read_queue_depth_file(config_path: &Path) -> Option<usize> {
     let text = std::fs::read_to_string(config_path).ok()?;
-    let value = serde_json::from_str::<serde_json::Value>(&text).ok()?;
+    let value = parse_jsonc(&text).ok()?;
     value
         .get("agent")?
         .get("queue_depth")?
@@ -205,8 +208,8 @@ fn read_queue_depth_file(config_path: &Path) -> Option<usize> {
         .map(|v| v as usize)
 }
 
-/// 설정 쓰기 라우트. 토큰 인증 뒤 큐 깊이를 받아 설정 파일에 병합해 씀.
-/// 기존 파일의 다른 값을 덮어쓰지 않고 읽어서 합친 뒤 저장한다.
+/// 설정 쓰기 라우트. 토큰 인증 뒤 큐 깊이를 주석·형식을 보존해 원자 저장함.
+/// 기존 파일이 손상되어 해석 실패하면 덮어쓰지 않고 오류로 거부함.
 #[must_use]
 pub fn write_settings_route(
     context: &RouterContext,
@@ -222,12 +225,7 @@ pub fn write_settings_route(
         Err(_) => return rejected(Rejection::BodyRejected),
     };
     let config_path = project_dir.join("snap.jsonc");
-    if std::fs::write(
-        &config_path,
-        merged_settings_json(&config_path, body.queue_depth),
-    )
-    .is_err()
-    {
+    if save_queue_depth_jsonc(&config_path, body.queue_depth).is_err() {
         return rejected(Rejection::TurnStoreFailed);
     }
     allowed(RouteBody::Settings(SettingsResponseBody {
@@ -235,27 +233,31 @@ pub fn write_settings_route(
     }))
 }
 
-/// 기존 설정 파일을 읽고 큐 깊이만 갈아 끼운 json 문구를 만든다.
-/// 파일이 없거나 해석되지 않으면 큐 깊이만 담은 새 문리로 시작한다.
-fn merged_settings_json(config_path: &Path, queue_depth: usize) -> String {
-    let existing = std::fs::read_to_string(config_path)
-        .ok()
-        .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
-        .filter(serde_json::Value::is_object)
-        .unwrap_or_else(|| serde_json::json!({}));
-    let mut root = existing;
-    let has_agent_section = matches!(root.get("agent"), Some(serde_json::Value::Object(_)));
-    if has_agent_section {
-        if let serde_json::Value::Object(agent) = &mut root["agent"] {
-            agent.insert("queue_depth".to_owned(), serde_json::json!(queue_depth));
+/// 기존 JSONC 주석·다른 필드를 유지한 채 `agent.queue_depth`만 원자 저장함.
+fn save_queue_depth_jsonc(config_path: &Path, queue_depth: usize) -> Result<(), ()> {
+    let text = match std::fs::read_to_string(config_path) {
+        Ok(text) => text,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => "{}\n".to_owned(),
+        Err(_) => return Err(()),
+    };
+    let mut non_object_agent = false;
+    let edited = edit_jsonc(&text, |root| {
+        let Some(agent) = root.object_value_or_create("agent") else {
+            non_object_agent = true;
+            return;
+        };
+        let value = CstInputValue::Number(queue_depth.to_string());
+        if let Some(prop) = agent.get("queue_depth") {
+            prop.replace_with("queue_depth", value);
+        } else {
+            agent.append("queue_depth", value);
         }
-    } else if let serde_json::Value::Object(map) = &mut root {
-        map.insert(
-            "agent".to_owned(),
-            serde_json::json!({ "queue_depth": queue_depth }),
-        );
+    })
+    .map_err(|_| ())?;
+    if non_object_agent {
+        return Err(());
     }
-    serde_json::to_string_pretty(&root).unwrap_or_default()
+    write_text_atomic(config_path, &edited).map_err(|_| ())
 }
 
 /// 통과 결과.

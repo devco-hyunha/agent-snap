@@ -66,6 +66,7 @@ impl ApprovalBoard {
             return Err(RegisterError::Locked);
         };
         self.sweep(&mut entries);
+        evict_decided_for_capacity(&mut entries);
         if entries.len() >= BOARD_LIMIT {
             return Err(RegisterError::LimitExceeded);
         }
@@ -168,12 +169,35 @@ impl ApprovalBoard {
     }
 
     /// 만료된 대기 건을 거부로 확정함. 잠금은 호출부가 잡은 상태.
-    fn sweep(&self, entries: &mut [(Key, Entry)]) {
+    fn sweep(&self, entries: &mut Vec<(Key, Entry)>) {
         for (_, entry) in entries.iter_mut() {
             if entry.is_expired() {
                 entry.state = EntryState::Decided(Approval::Expired);
             }
         }
+        // 한도를 넘겨 쌓인 오래된 완료·만료 항목만 정리해 영구 포화를 막음.
+        while entries.len() > BOARD_LIMIT {
+            let Some(idx) = entries
+                .iter()
+                .position(|(_, entry)| matches!(entry.state, EntryState::Decided(_)))
+            else {
+                break;
+            };
+            entries.remove(idx);
+        }
+    }
+}
+
+/// 새 등록 전 한도에 닿았으면 가장 오래된 완료·만료 항목을 제거해 자리를 비움.
+fn evict_decided_for_capacity(entries: &mut Vec<(Key, Entry)>) {
+    while entries.len() >= BOARD_LIMIT {
+        let Some(idx) = entries
+            .iter()
+            .position(|(_, entry)| matches!(entry.state, EntryState::Decided(_)))
+        else {
+            break;
+        };
+        entries.remove(idx);
     }
 }
 

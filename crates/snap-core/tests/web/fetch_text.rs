@@ -2,7 +2,6 @@
 
 use serde_json::json;
 
-use snap_core::tools::Tool;
 use snap_core::tools::ToolOutcome;
 use snap_core::tools::WebFetch;
 
@@ -22,7 +21,7 @@ async fn web_fetch_returns_text_body() {
     let tool = WebFetch;
 
     let outcome = tool
-        .execute(
+        .execute_allowing_loopback(
             &workspace.context(&config(), &crate::approver::AllowAll),
             &json!({"url": url}),
         )
@@ -47,7 +46,7 @@ async fn web_fetch_accepts_empty_body() {
     let tool = WebFetch;
 
     let outcome = tool
-        .execute(
+        .execute_allowing_loopback(
             &workspace.context(&config(), &crate::approver::AllowAll),
             &json!({"url": url}),
         )

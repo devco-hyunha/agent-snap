@@ -8,6 +8,7 @@ import {
   imageItemsFromDrop,
 } from "../../state/prompt/attachments.ts";
 import { QueueActions } from "./queue-actions";
+import { isImeKeyEvent } from "../shortcuts/input/is-ime-event.ts";
 import type { PromptStore } from "../../types/prompt.types";
 
 const BASE_INPUT_CLASS =
@@ -18,7 +19,7 @@ export const PromptInput = (props: { store: PromptStore }) => {
   const { store } = props;
 
   const handleKeyDown = (event: KeyboardEvent) => {
-    if (event.key !== "Enter" || event.shiftKey) return;
+    if (isImeKeyEvent(event) || event.key !== "Enter" || event.shiftKey) return;
     event.preventDefault();
     void store.submit();
   };
@@ -77,11 +78,6 @@ export const PromptInput = (props: { store: PromptStore }) => {
           >
             {t.BTN_INTERRUPT}
           </Button>
-          <Show when={store.state.queueCount > 0}>
-            <span class="text-xs text-ink-muted">
-              {t.QUEUE_COUNT.replace("{count}", String(store.state.queueCount))}
-            </span>
-          </Show>
         </div>
       </Show>
       <QueueActions

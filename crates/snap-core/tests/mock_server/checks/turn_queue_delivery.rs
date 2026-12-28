@@ -106,6 +106,7 @@ async fn queued_messages_reach_the_next_turn_prompt() {
         prompt: "첫 과제".to_owned(),
         model: None,
         attachments: Vec::new(),
+        plan_mode: None,
     };
 
     // 첫 턴은 큐가 비어 있는 상태로 돌림.

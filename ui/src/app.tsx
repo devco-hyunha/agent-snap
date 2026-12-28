@@ -6,6 +6,8 @@ import { getServerToken } from "./services/auth";
 import { deleteJson, postJson, putJson } from "./services/http.ts";
 import { createPromptStore } from "./state/prompt/prompt.ts";
 import { createSession, refreshSessions } from "./state/session/session-store.ts";
+import { getLocale } from "./constants/locale";
+import { CHAT_SEARCH_INPUT_SELECTOR } from "./constants/chat.constants.ts";
 import { COLLAPSED_RAIL_WIDTH } from "./constants/layout.constants.ts";
 import { RESIZE_HANDLE_CURSOR, RESIZE_HANDLE_PX } from "./constants/resize.constants.ts";
 import { ChatSearch } from "./components/chat/chat-search.tsx";
@@ -30,7 +32,9 @@ import type { AppProps } from "./types/app.types";
  * @returns 조립 뷰
  */
 export const App = (props: AppProps) => {
+  const t = getLocale();
   const { store } = props;
+  let appliedRowCount = 0;
   const promptStore = createPromptStore({
     sessionId: () => store.layout.selectedSession ?? "",
     send: postJson,
@@ -39,9 +43,10 @@ export const App = (props: AppProps) => {
     reconnectStream: () => {
       const sessionId = store.layout.selectedSession;
       if (sessionId) {
-        // 메시지 전송 후 스트림 재연결
+        // 메시지 전송 후 스트림 재연결 시 반영 건수 초기화
         channel().port.close();
         const next = makeChannel();
+        appliedRowCount = 0;
         setChannel(next);
         next.port.open(sessionId);
       }
@@ -65,10 +70,10 @@ export const App = (props: AppProps) => {
     () => {},
     () => {
       paletteStore.registerCommands([
-        { id: "toggle-left", label: "Toggle left panel", action: () => store.toggleLeftCollapsed() },
-        { id: "toggle-right", label: "Toggle right panel", action: () => store.toggleRightCollapsed() },
-        { id: "new-session", label: "New session", action: () => void createSession().then(store.selectSession) },
-        { id: "open-settings", label: "Open settings", action: () => setSettingsOpen(true) },
+        { id: "toggle-left", label: t.PALETTE_TOGGLE_LEFT, action: () => store.toggleLeftCollapsed() },
+        { id: "toggle-right", label: t.PALETTE_TOGGLE_RIGHT, action: () => store.toggleRightCollapsed() },
+        { id: "new-session", label: t.PALETTE_NEW_SESSION, action: () => void createSession().then(store.selectSession) },
+        { id: "open-settings", label: t.PALETTE_OPEN_SETTINGS, action: () => setSettingsOpen(true) },
       ]);
     },
   );
@@ -91,7 +96,6 @@ export const App = (props: AppProps) => {
 
   // 선택 세션 변경 이벤트를 받아 스트림을 새로 만들어 커서·행·큐 상태를 초기화하고 새 연결을 연다.
   // 반응형 쓰기 금지([REACTIVE_WRITE_IN_OWNED_SCOPE])로 createEffect 대신 store 이벤트 구독을 쓴다.
-  let appliedRowCount = 0;
   const unbindSession = store.onSessionChange((sessionId) => {
     const previous = channel();
     const next = makeChannel();
@@ -135,7 +139,7 @@ export const App = (props: AppProps) => {
   // 전역 단축키를 엔진에 한 번 등록하고, 앱이 내려갈 때 정리로 끊는다.
   const shortcuts = bindAppShortcuts({
     onOpenPalette: () => paletteStore.open(),
-    onSearch: () => document.querySelector<HTMLTextAreaElement>("textarea")?.focus(),
+    onSearch: () => document.querySelector<HTMLInputElement>(CHAT_SEARCH_INPUT_SELECTOR)?.focus(),
     onToggleLeft: () => store.toggleLeftCollapsed(),
     onToggleRight: () => store.toggleRightCollapsed(),
   });
@@ -162,7 +166,7 @@ export const App = (props: AppProps) => {
         />
         <div class="flex flex-col h-full overflow-hidden">
           <ChatSearch store={searchStore} />
-          <ChatView store={channel().store} promptStore={promptStore} />
+          <ChatView store={channel().store} promptStore={promptStore} searchStore={searchStore} />
           <PromptInput store={promptStore} />
         </div>
         <ResizeHandle

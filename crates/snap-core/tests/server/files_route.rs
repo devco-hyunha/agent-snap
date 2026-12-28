@@ -38,6 +38,40 @@ fn guard_allows_relative_path() {
     assert!(resolve_project_path(ws.dir(), "src/main.rs").is_some());
 }
 
+/// 가드: 비밀 파일(.env 대소문자 변형·snap.jsonc·credentials.jsonc)과 .git은 차단.
+#[test]
+fn guard_blocks_secret_and_git_paths() {
+    let ws = workspace();
+    for blocked in [
+        ".env",
+        ".ENV",
+        ".env.local",
+        "sub/.ENV.prod",
+        "snap.jsonc",
+        "Snap.jsonc",
+        "credentials.jsonc",
+        "CREDENTIALS.JSONC",
+        ".git",
+        ".git/config",
+        ".GIT/HEAD",
+    ] {
+        assert!(
+            resolve_project_path(ws.dir(), blocked).is_none(),
+            "expected blocked path: {blocked}"
+        );
+    }
+}
+
+/// 가드: 존재하는 파일은 canonicalize된 경로를 돌려줌.
+#[test]
+fn guard_returns_canonical_path_for_existing_file() {
+    let ws = workspace();
+    let file = ws.dir().join("hello.txt");
+    std::fs::write(&file, "hi").expect("test writes file");
+    let resolved = resolve_project_path(ws.dir(), "hello.txt").expect("allowed path");
+    assert_eq!(resolved, file.canonicalize().expect("canonical path"));
+}
+
 /// 목록: 폴더가 먼저, 같은 종류끼리는 이름순으로 오름.
 #[test]
 fn tree_lists_dirs_first_then_names() {

@@ -36,3 +36,16 @@ fn parse_rejects_unparsable_text() {
 
     assert_eq!(error, TurnBodyError::Unparsable);
 }
+
+/// 계획 모드 필드: 생략 시 None, 지정 시 Some(bool)로 읽힘.
+#[test]
+fn parse_reads_optional_plan_mode() {
+    let omitted = parse_turn_body(r#"{"prompt":"과제"}"#).expect("parse succeeds");
+    assert_eq!(omitted.plan_mode, None);
+
+    let on = parse_turn_body(r#"{"prompt":"과제","plan_mode":true}"#).expect("parse succeeds");
+    assert_eq!(on.plan_mode, Some(true));
+
+    let off = parse_turn_body(r#"{"prompt":"과제","plan_mode":false}"#).expect("parse succeeds");
+    assert_eq!(off.plan_mode, Some(false));
+}

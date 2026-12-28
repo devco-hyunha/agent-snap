@@ -1,9 +1,8 @@
 # 06-4 우측 패널 5탭: 상세 기획
 
-- 상태: 완료 (T1~T6·T-FIN 전체 완료 2026-12-28, 리뷰 전체 PASS)
+- 상태: 완료 (T1~T6·T-FIN 전체 완료, `feature/agent-ui` 병합 완료 2026-12-28, 리뷰 전체 PASS)
 - 상위 문서: [../../06-ui.md](../../06-ui.md)
 - 선행: 06-3 클라이언트(Tauri 2 + SolidJS, 결정 94)
-- 브랜치: `feature/agent-ui-side` (2026-12-27 사용자 지시로 변경)
 
 ## 목적
 
@@ -90,16 +89,16 @@
 
 | 파일 | 작업 | 상태 |
 |---|---|---|
-| `ui/src/components/layout/` | 우측 패널 5탭 골격(터미널·파일·diff·브라우저·사이드 채팅, 결정 94 스택에 맞춰 프론트 계층) | 계획 |
-| `crates/snap-core/src/server/listener/routes.rs` | 확장(파일 읽기·diff·PTY WebSocket 라우트 배선) | 계획 |
-| `crates/snap-core/src/server/session/routes.rs` | 확장(사이드 채팅 스레드 라우트) | 계획 |
-| `docs/tasks/06/04-side-panel/T1-panel-tabs.md` | 라운드 보고 | 계획 |
-| `docs/tasks/06/04-side-panel/T2-terminal.md` | 라운드 보고(4가지 조건 결과 포함) | 계획 |
-| `docs/tasks/06/04-side-panel/T3-file-viewer.md` | 라운드 보고 | 계획 |
-| `docs/tasks/06/04-side-panel/T4-diff-comments.md` | 라운드 보고 | 계획 |
-| `docs/tasks/06/04-side-panel/T5-side-chat.md` | 라운드 보고 | 계획 |
-| `docs/tasks/06/04-side-panel/T6-browser-tab.md` | 라운드 보고 | 계획 |
-| `docs/tasks/06/04-side-panel/T-FIN-structure-check.md` | 구조 점검 표 | 계획 |
+| `ui/src/components/layout/` | 우측 패널 5탭 골격(터미널·파일·diff·브라우저·사이드 채팅, 결정 94 스택에 맞춰 프론트 계층) | 완료 |
+| `crates/snap-core/src/server/listener/routes.rs` | 확장(파일 읽기·diff·PTY WebSocket 라우트 배선) | 완료 |
+| `crates/snap-core/src/server/session/routes.rs` | 확장(사이드 채팅 스레드 라우트) | 완료 |
+| `docs/tasks/06/04-side-panel/T1-panel-tabs.md` | 라운드 보고 | 완료 |
+| `docs/tasks/06/04-side-panel/T2-terminal.md` | 라운드 보고(4가지 조건 결과 포함) | 완료 |
+| `docs/tasks/06/04-side-panel/T3-file-viewer.md` | 라운드 보고 | 완료 |
+| `docs/tasks/06/04-side-panel/T4-diff-comments.md` | 라운드 보고 | 완료 |
+| `docs/tasks/06/04-side-panel/T5-side-chat.md` | 라운드 보고 | 완료 |
+| `docs/tasks/06/04-side-panel/T6-browser-tab.md` | 라운드 보고 | 완료 |
+| `docs/tasks/06/04-side-panel/T-FIN-structure-check.md` | 구조 점검 표 | 완료 |
 
 ## DoD
 

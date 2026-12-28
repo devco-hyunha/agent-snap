@@ -21,6 +21,24 @@ use crate::tools::web::bridge;
 /// `web_fetch` 도구. 트레이트 구현 하나당 파일 하나 규칙을 따름.
 pub struct WebFetch;
 
+impl WebFetch {
+    /// 통합 시험용 모의 루프백 서버 허용 실행 경로. 제품 `Tool::execute`는 항상 루프백을 차단함.
+    #[doc(hidden)]
+    pub async fn execute_allowing_loopback(
+        &self,
+        context: &ToolContext<'_>,
+        arguments: &Value,
+    ) -> ToolOutcome {
+        let Some(url) = arguments.get(URL_KEY).and_then(Value::as_str) else {
+            return missing_argument_failure(URL_KEY);
+        };
+        let Some(max_bytes) = positive_number(arguments, MAX_BYTES_KEY, WEB_MAX_BYTES) else {
+            return invalid_number_failure(MAX_BYTES_KEY);
+        };
+        bridge::fetch_outcome_with_policy(context, url.trim(), max_bytes, true).await
+    }
+}
+
 #[async_trait::async_trait]
 impl Tool for WebFetch {
     fn name(&self) -> &str {

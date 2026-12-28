@@ -83,13 +83,14 @@ fn run_in_worker(
     };
 
     let outcome = entered.with(|ctx| {
-        let _running = flow::Running::begin(registry, context);
-        if register_tool_call(&ctx).is_none() {
-            return ScriptOutcome::Stopped {
-                reason: EXECUTE_ENGINE_FAILED.to_owned(),
-            };
-        }
-        evaluate(&ctx, source)
+        flow::with_flow(registry, context, || {
+            if register_tool_call(&ctx).is_none() {
+                return ScriptOutcome::Stopped {
+                    reason: EXECUTE_ENGINE_FAILED.to_owned(),
+                };
+            }
+            evaluate(&ctx, source)
+        })
     });
 
     if started.elapsed() >= limit {

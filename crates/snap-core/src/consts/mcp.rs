@@ -26,3 +26,6 @@ pub const MCP_TOOL_ACTION: &str = "mcp-tool";
 
 /// MCP 도구 호출 시간 상한 초. 웹 업로드 시간 상한(120초)과 같은 값을 씀.
 pub const MCP_CALL_TIMEOUT_SECONDS: u64 = 120;
+
+/// MCP 서버 연결 준비 대기 상한 초. 핸드셰이크 무기한 대기를 막음.
+pub const MCP_CONNECT_TIMEOUT_SECONDS: u64 = 30;

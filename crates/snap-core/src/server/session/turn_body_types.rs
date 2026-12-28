@@ -19,16 +19,21 @@ pub struct TurnRequestBody {
     /// 첨부 목록. turn에만 실고 큐에는 넣지 않음. 생략 가능.
     #[serde(default)]
     pub attachments: Vec<AttachmentBody>,
+
+    /// 계획 모드 실행 여부(선택). `Some(true)`면 쓰기·명령 도구를 거부함.
+    #[serde(default)]
+    pub plan_mode: Option<bool>,
 }
 
 impl TurnRequestBody {
-    /// 과제 문장·모델 이름으로 턴 본문을 만들고 첨부는 빈 목록으로 둠.
+    /// 과제 문장·모델 이름으로 턴 본문을 만들고 첨부·계획 모드는 기본값으로 둠.
     #[must_use]
     pub fn new(prompt: &str, model: Option<String>) -> Self {
         Self {
             prompt: prompt.to_owned(),
             model,
             attachments: Vec::new(),
+            plan_mode: None,
         }
     }
 }

@@ -3,8 +3,10 @@
 
 use snap_core::consts::mcp::MCP_TOOL_ACTION;
 use snap_core::tools::RuleRow;
+use snap_core::tools::RuleVerdict;
 use snap_core::tools::mcp::approval_mode::ServerApprovalMode;
 use snap_core::tools::mcp::mode_rules::approval_required;
+use snap_core::tools::mcp::mode_rules::tool_verdict;
 
 /// 규칙 행 하나 만들기. 동작 단위는 MCP 도구 단위.
 fn row(resource: &str, effect: &str) -> RuleRow {
@@ -51,36 +53,42 @@ fn wildcard_ask_row_follows_mode_verdict() {
     );
 }
 
-/// 거부(`deny`) 행: 모드와 무관한 승인 대상 끔.
+/// 거부(`deny`) 행: 모드와 무관하게 무승인 자동 실행을 막고 `Deny` 판정을 돌려줌.
 #[test]
 fn deny_row_blocks_regardless_of_mode() {
     let rules = vec![row("docs_*", "deny")];
-    assert!(
-        !approval_required(
+    assert_eq!(
+        tool_verdict(
             ServerApprovalMode::AskAll,
             "docs_write",
             "docs",
             true,
             &rules
         ),
-        "거부 행은 전부 물어봄 모드에서도 승인 대상 아님"
+        RuleVerdict::Deny,
+        "거부 행은 전부 물어봄 모드에서도 Deny 판정"
     );
     assert!(
-        !approval_required(
+        approval_required(
+            ServerApprovalMode::AskAll,
+            "docs_write",
+            "docs",
+            true,
+            &rules
+        ),
+        "거부 행은 자동 통과하지 않음"
+    );
+    assert_eq!(
+        tool_verdict(
             ServerApprovalMode::AllowList,
             "docs_read",
             "docs",
             false,
             &rules
         ),
+        RuleVerdict::Deny,
         "거부 행은 읽기 도구에도 그대로 적용"
     );
-}
-
-/// 허락(`allow`) 행: 모드와 무관한 승인 대상.
-#[test]
-fn allow_row_forces_approval() {
-    let rules = vec![row("docs_*", "allow")];
     assert!(
         approval_required(
             ServerApprovalMode::AllowList,
@@ -89,7 +97,44 @@ fn allow_row_forces_approval() {
             false,
             &rules
         ),
-        "허락 행은 읽기 도구 + 허용 목록에서도 승인 대상"
+        "거부 행은 읽기 도구에서도 자동 통과하지 않음"
+    );
+}
+
+/// 허락(`allow`) 행: 모드와 무관하게 승인을 생략함.
+#[test]
+fn allow_row_skips_approval() {
+    let rules = vec![row("docs_*", "allow")];
+    assert_eq!(
+        tool_verdict(
+            ServerApprovalMode::AskAll,
+            "docs_write",
+            "docs",
+            true,
+            &rules
+        ),
+        RuleVerdict::Allow,
+        "허락 행은 전부 물어봄 모드에서도 Allow 판정"
+    );
+    assert!(
+        !approval_required(
+            ServerApprovalMode::AskAll,
+            "docs_write",
+            "docs",
+            true,
+            &rules
+        ),
+        "허락 행은 승인을 생략함"
+    );
+    assert!(
+        !approval_required(
+            ServerApprovalMode::AllowList,
+            "docs_read",
+            "docs",
+            false,
+            &rules
+        ),
+        "허락 행은 읽기 도구 + 허용 목록에서도 자동 통과"
     );
 }
 
@@ -155,24 +200,36 @@ fn without_rules_mode_decides() {
 #[test]
 fn exact_tool_name_row_matches() {
     let rules = vec![row("docs_write", "deny")];
-    assert!(
-        !approval_required(
+    assert_eq!(
+        tool_verdict(
             ServerApprovalMode::AskAll,
             "docs_write",
             "docs",
             true,
             &rules
         ),
-        "도구 이름 완전 일치 거부 행은 승인 대상 아님"
+        RuleVerdict::Deny,
+        "도구 이름 완전 일치 거부 행은 Deny 판정"
     );
     assert!(
         approval_required(
+            ServerApprovalMode::AskAll,
+            "docs_write",
+            "docs",
+            true,
+            &rules
+        ),
+        "도구 이름 완전 일치 거부 행은 자동 통과하지 않음"
+    );
+    assert_eq!(
+        tool_verdict(
             ServerApprovalMode::AskAll,
             "other_tool",
             "docs",
             true,
             &rules
         ),
+        RuleVerdict::Ask,
         "완전 일치하지 않는 도구는 모드 판정을 그대로 받음"
     );
 }
@@ -181,9 +238,14 @@ fn exact_tool_name_row_matches() {
 #[test]
 fn exact_server_name_row_does_not_match_wrong_prefix() {
     let rules = vec![row("docs", "deny")];
-    assert!(
-        !approval_required(ServerApprovalMode::AllowList, "docs", "docs", false, &rules),
+    assert_eq!(
+        tool_verdict(ServerApprovalMode::AllowList, "docs", "docs", false, &rules),
+        RuleVerdict::Deny,
         "서버 이름과 도구 이름이 같은 행은 완전 일치로 걸림"
+    );
+    assert!(
+        approval_required(ServerApprovalMode::AllowList, "docs", "docs", false, &rules),
+        "완전 일치 거부 행은 자동 통과하지 않음"
     );
     assert!(
         approval_required(

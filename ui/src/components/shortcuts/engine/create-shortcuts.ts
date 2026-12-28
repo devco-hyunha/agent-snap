@@ -5,6 +5,7 @@ import type {
   ShortcutType,
   ShortcutsApi,
 } from '../shortkey.types.ts';
+import { isImeKeyEvent } from '../input/is-ime-event.ts';
 import { checkIsInput } from './check-is-input.ts';
 import { createCodeMap } from './code-map.ts';
 import { forEachMaskKey, getKey, normalizeMask } from './mask.ts';
@@ -58,6 +59,7 @@ const createShortcuts = (): ShortcutsApi => {
     if (isStarted) return shortcuts;
 
     handleKeyDown = (event) => {
+      if (isImeKeyEvent(event)) return;
       const { code } = event;
       if (!pressed[code]) run('down', event);
       pressed[code] = true;

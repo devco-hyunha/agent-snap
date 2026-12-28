@@ -21,6 +21,16 @@ pub trait Tool: Send + Sync {
     /// 쓰기·실행을 하는 도구인지. 승인 대상 판별.
     fn executes_writes(&self) -> bool;
 
+    /// 규칙 테이블에 의해 명시적으로 거부(`Deny`)된 도구인지. 참이면 승인 창·훅 없이 즉시 거부함.
+    fn is_denied(&self) -> bool {
+        false
+    }
+
+    /// 실행 직전 그림자 체크포인트를 기록할지 여부. 기본은 쓰기 도구와 같고, 복원 도구 자신은 거짓.
+    fn records_checkpoint(&self) -> bool {
+        self.executes_writes()
+    }
+
     /// 인자 JSON을 받아 도구 결과를 돌림. 승인 확인은 `tools::approval`.
     async fn execute(&self, context: &ToolContext<'_>, arguments: &Value) -> ToolOutcome;
 

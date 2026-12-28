@@ -7,5 +7,6 @@ mod materials;
 mod block_rule;
 mod record;
 mod restore_approval;
+mod restore_modes;
 mod session_state;
 mod state_store;

@@ -39,6 +39,7 @@ mod fake_tool;
 #[path = "../tools/static_approver.rs"]
 mod static_approver;
 
+mod context_layers;
 mod health_client;
 mod health_url;
 mod health_wait;
@@ -51,4 +52,5 @@ mod once_key;
 mod request;
 mod select;
 mod target;
+mod toolset;
 mod verify;

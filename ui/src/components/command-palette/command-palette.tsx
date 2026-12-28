@@ -3,6 +3,7 @@ import { For, Show } from "solid-js";
 import { Button } from "@kobalte/core/button";
 import { TextField } from "@kobalte/core/text-field";
 import { getLocale } from "../../constants/locale";
+import { isImeKeyEvent } from "../shortcuts/input/is-ime-event";
 import type { CommandPaletteStore } from "../../types/command-palette.types";
 
 export const CommandPalette = (props: { store: CommandPaletteStore }) => {
@@ -13,6 +14,7 @@ export const CommandPalette = (props: { store: CommandPaletteStore }) => {
   const filtered = () => store.getFiltered();
 
   const handleKeyDown = (event: KeyboardEvent) => {
+    if (isImeKeyEvent(event)) return;
     if (event.key === "Escape") {
       event.preventDefault();
       store.close();
