@@ -1,4 +1,6 @@
-// 공통 문구 키 정본. 언어 파일은 이 키만 담아 재수출한다.
+// 로케일 슬라이스 타입 정본. 언어 파일이 지켜야 하는 공통 문구 키.
+export type SupportedLanguage = "ko" | "en";
+
 export interface LocaleText {
   SESSION_EMPTY: string;
   SESSION_LOADING: string;
@@ -102,4 +104,38 @@ export interface LocaleText {
   PALETTE_NEW_SESSION: string;
   PALETTE_OPEN_SETTINGS: string;
   ARIA_TERMINAL: string;
+  ARIA_COMMAND_PALETTE: string;
+  ARIA_SETTINGS_DIALOG: string;
+  SETTING_SERVER_PERSIST_LATER: string;
+  USER_LABEL: string;
+  ASSISTANT_LABEL: string;
+  USER_SENDING: string;
+  USER_FAILED: string;
+  USER_ATTACHMENTS: string;
+  STATUS_WAITING_RESPONSE: string;
+  THINKING_TITLE: string;
+  THINKING_SHOW: string;
+  THINKING_HIDE: string;
+  CODE_COLLAPSE: string;
+  CODE_EXPAND: string;
+  CODE_LINES: string;
+  MONITOR_BADGE_LABEL: string;
+  BTN_APPROVE_SESSION: string;
+  BTN_APPROVE_PATTERN: string;
+  APPROVAL_REJECT_NOTE_PLACEHOLDER: string;
+  APPROVAL_PATTERN_UNSAFE: string;
+  TOOL_INLINE_DIFF_SHOW: string;
+  TOOL_INLINE_DIFF_HIDE: string;
+  MODEL_DEFAULT: string;
+  MODE_BUILD: string;
+  MODE_PLAN: string;
+  SETTING_LANGUAGE: string;
+  ARIA_MODEL_SELECT: string;
+  WORKSPACE_LABEL: string;
+  BTN_CHECKPOINT_RESTORE: string;
+  CHECKPOINT_MODE_BOTH: string;
+  CHECKPOINT_MODE_CODE: string;
+  CHECKPOINT_MODE_CONVERSATION: string;
+  CHECKPOINT_RESTORED: string;
+  CHECKPOINT_FAILED: string;
 }

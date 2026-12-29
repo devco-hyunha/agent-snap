@@ -1,9 +1,10 @@
 // 앱 조립 뷰. 3분할 그리드 열을 레이아웃 상태에서 계산하고 핸들·패널에 배선한다.
-import { createEffect, createSignal, onCleanup, Show } from "solid-js";
+import { createEffect, createSignal, onCleanup } from "solid-js";
 import { createStreamStore } from "./state/chat/stream";
 import { createStreamPort } from "./state/chat/stream/port.ts";
 import { getServerToken } from "./services/auth";
 import { deleteJson, postJson, putJson } from "./services/http.ts";
+import { fetchSessionHistory } from "./services/session-history.ts";
 import { createPromptStore } from "./state/prompt/prompt.ts";
 import { createSession, refreshSessions } from "./state/session/session-store.ts";
 import { getLocale } from "./constants/locale";
@@ -22,6 +23,7 @@ import { createCommandPaletteStore } from "./state/command-palette/palette";
 import { Settings } from "./components/settings/settings";
 import { createSettingsStore } from "./state/settings/settings";
 import { bindAppShortcuts } from "./components/shortcuts/app-bindings";
+import { ModalShell } from "./components/common/modal-shell";
 import { ToastContainer } from "./components/toast/toast-container";
 import type { AppProps } from "./types/app.types";
 
@@ -40,23 +42,24 @@ export const App = (props: AppProps) => {
     send: postJson,
     sendPut: putJson,
     sendDelete: deleteJson,
-    reconnectStream: () => {
-      const sessionId = store.layout.selectedSession;
-      if (sessionId) {
-        // 메시지 전송 후 스트림 재연결 시 반영 건수 초기화
-        channel().port.close();
-        const next = makeChannel();
-        appliedRowCount = 0;
-        setChannel(next);
-        next.port.open(sessionId);
-      }
+    onOptimisticUser: (clientId, text, attachmentCount) => {
+      channel().store.pushOptimisticUser(clientId, text, attachmentCount);
+    },
+    onOptimisticFailed: (clientId) => {
+      channel().store.markOptimisticFailed(clientId);
+    },
+    nudgeStream: () => {
+      channel().port.nudge();
     },
   });
   const seam = `${RESIZE_HANDLE_PX}px`;
 
   const makeChannel = () => {
     const streamStore = createStreamStore();
-    return { store: streamStore, port: createStreamPort(streamStore, getServerToken) };
+    return {
+      store: streamStore,
+      port: createStreamPort(streamStore, getServerToken, () => promptStore.state.isRunning),
+    };
   };
   const [channel, setChannel] = createSignal(makeChannel());
   const searchStore = createChatSearchStore(() => channel().store.state.rows);
@@ -103,7 +106,15 @@ export const App = (props: AppProps) => {
     appliedRowCount = 0;
     setChannel(next);
     promptStore.resetRunState();
-    if (sessionId) next.port.open(sessionId);
+    if (sessionId) {
+      // 저장된 과거 턴을 먼저 복원하고 실시간 스트림을 이어 붙인다.
+      void fetchSessionHistory(sessionId).then((turns) => {
+        if (store.layout.selectedSession === sessionId) {
+          next.store.hydrateHistory(turns);
+        }
+      });
+      next.port.open(sessionId);
+    }
   });
   onCleanup(unbindSession);
   onCleanup(() => channel().port.close());
@@ -167,7 +178,20 @@ export const App = (props: AppProps) => {
         <div class="flex flex-col h-full overflow-hidden">
           <ChatSearch store={searchStore} />
           <ChatView store={channel().store} promptStore={promptStore} searchStore={searchStore} />
-          <PromptInput store={promptStore} />
+          <PromptInput
+            store={promptStore}
+            sessionId={store.layout.selectedSession ?? ""}
+            onHistoryRefresh={() => {
+              const sid = store.layout.selectedSession ?? "";
+              if (sid) {
+                void fetchSessionHistory(sid).then((turns) => {
+                  if (store.layout.selectedSession === sid) {
+                    channel().store.hydrateHistory(turns);
+                  }
+                });
+              }
+            }}
+          />
         </div>
         <ResizeHandle
           side="right"
@@ -185,13 +209,14 @@ export const App = (props: AppProps) => {
       </div>
       <ToastContainer />
       <CommandPalette store={paletteStore} />
-      <Show when={settingsOpen()}>
-        <div class="fixed inset-0 z-40 flex items-center justify-center bg-black/50" onClick={() => setSettingsOpen(false)}>
-          <div class="rounded-lg bg-surface p-4" onClick={(e) => e.stopPropagation()}>
-            <Settings store={settingsStore} />
-          </div>
-        </div>
-      </Show>
+      <ModalShell
+        open={settingsOpen()}
+        ariaLabel={t.ARIA_SETTINGS_DIALOG}
+        onClose={() => setSettingsOpen(false)}
+        panelClass="min-w-80 p-2"
+      >
+        <Settings store={settingsStore} />
+      </ModalShell>
     </div>
   );
 };

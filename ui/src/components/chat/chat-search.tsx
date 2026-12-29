@@ -1,7 +1,7 @@
 // 대화 검색 UI. 쿼리 입력과 다음/이전 이동 버튼을 제공한다.
 import { Show } from "solid-js";
-import { Button } from "@kobalte/core/button";
 import { TextField } from "@kobalte/core/text-field";
+import { Button } from "../common/button";
 import { getLocale } from "../../constants/locale";
 import type { ChatSearchStore } from "../../types/chat-search.types";
 
@@ -29,14 +29,14 @@ export const ChatSearch = (props: { store: ChatSearchStore }) => {
         </span>
       </Show>
       <Button
-        class="rounded border border-line px-2 py-1 text-xs text-ink"
+        variant="soft"
         onClick={store.findPrev}
         disabled={store.state.matches.length === 0}
       >
         ←
       </Button>
       <Button
-        class="rounded border border-line px-2 py-1 text-xs text-ink"
+        variant="soft"
         onClick={store.findNext}
         disabled={store.state.matches.length === 0}
       >

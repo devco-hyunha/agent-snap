@@ -84,11 +84,17 @@ pub enum ApprovalSignal {
     },
 }
 
-/// 결정 요청 본문. 허용·거부 한 칸만 받고 그 밖 칸은 거부.
+/// 결정 요청 본문. 4지 선택(`allow`·`allow_session`·`allow_pattern`·`deny`) 지원.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DecisionRequest {
-    /// 허용 결정.
+    /// 한 번 허용 결정.
     Allow,
+
+    /// 이번 세션 동안 허용 결정.
+    AllowSession,
+
+    /// 패턴 영속 저장 후 허용 결정.
+    AllowPattern,
 
     /// 거부 결정.
     Deny,

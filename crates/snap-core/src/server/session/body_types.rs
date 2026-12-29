@@ -42,18 +42,26 @@ pub struct RenameBody {
     pub name: String,
 }
 
-/// 설정 쓰기 요청 본문. 큐 깊이 한 칸만 받음.
+/// 설정 쓰기 요청 본문. 큐 깊이와 선택 언어(`ko`·`en`)를 받음.
 #[derive(Debug, Deserialize)]
 pub struct SettingsBody {
     /// 바꿀 큐 깊이.
     pub queue_depth: usize,
+
+    /// 바꿀 언어 코드(선택, `ko` 또는 `en`).
+    #[serde(default)]
+    pub language: Option<String>,
 }
 
-/// 설정 읽기 응답 본문. 적용된 큐 깊이 한 칸.
+/// 설정 읽기 응답 본문. 적용된 큐 깊이와 선택 언어.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct SettingsResponseBody {
     /// 현재 큐 깊이.
     pub queue_depth: usize,
+
+    /// 설정된 언어 코드(있는 경우만 직렬화해 기존 응답 호환 유지).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub language: Option<String>,
 }
 
 /// 세션 이름 변경 응답 본문. 바꾼 이름 한 칸.
@@ -63,11 +71,24 @@ pub struct RenameResponseBody {
     pub name: String,
 }
 
-/// 세션 목록 조회 응답 본문. 세션 ID 목록.
+/// 세션 목록의 항목 요약. 식별자와 사용자 지정 이름(선택)을 함께 담음.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct SessionSummary {
+    /// 세션 식별자.
+    pub id: String,
+
+    /// 사용자가 지정한 이름. 미지정이면 없음.
+    pub name: Option<String>,
+}
+
+/// 세션 목록 조회 응답 본문. 하위 호환용 `session_ids`와 이름 포함 `sessions`를 함께 반환.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct ListResponseBody {
     /// 프로젝트 폴더의 세션 ID 목록.
     pub session_ids: Vec<String>,
+
+    /// 세션별 요약(식별자·이름) 목록.
+    pub sessions: Vec<SessionSummary>,
 }
 
 /// 새 세션 생성 응답 본문. 세션 ID 한 칸.

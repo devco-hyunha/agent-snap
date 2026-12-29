@@ -23,6 +23,10 @@ pub struct TurnRequestBody {
     /// 계획 모드 실행 여부(선택). `Some(true)`면 쓰기·명령 도구를 거부함.
     #[serde(default)]
     pub plan_mode: Option<bool>,
+
+    /// 클라이언트 낙관적 사용자 메시지 대조용 식별자(선택).
+    #[serde(default)]
+    pub client_id: Option<String>,
 }
 
 impl TurnRequestBody {
@@ -34,6 +38,7 @@ impl TurnRequestBody {
             model,
             attachments: Vec::new(),
             plan_mode: None,
+            client_id: None,
         }
     }
 }

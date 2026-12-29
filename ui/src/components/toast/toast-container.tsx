@@ -12,7 +12,7 @@ export const ToastContainer = () => {
           <div
             class={`rounded px-4 py-2 text-sm shadow-lg ${
               toast.kind === "error"
-                ? "bg-red-600 text-white"
+                ? "bg-danger text-ink"
                 : "bg-ink-soft text-surface"
             }`}
           >

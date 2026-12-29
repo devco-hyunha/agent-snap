@@ -30,12 +30,12 @@ export const SidePanelTabs = (props: SidePanelTabsProps) => {
       onChange={(value) => props.onSelectTab(value as SidePanelTab)}
       class="flex flex-col"
     >
-      <Tabs.List aria-label={t.ARIA_PANEL_TABS} class="flex shrink-0 border-b border-line">
+      <Tabs.List aria-label={t.ARIA_PANEL_TABS} class="flex shrink-0 overflow-x-auto border-b border-line">
         <For each={TAB_ORDER}>
           {(tab) => (
             <Tabs.Trigger
               value={tab}
-              class="px-2 py-1 text-xs text-ink-muted aria-selected:border-b-2 aria-selected:border-ink aria-selected:text-ink"
+              class="shrink-0 whitespace-nowrap px-2 py-1 text-xs text-ink-muted aria-selected:border-b-2 aria-selected:border-ink aria-selected:text-ink"
             >
               {labels[tab]}
             </Tabs.Trigger>

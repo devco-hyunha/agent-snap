@@ -1,6 +1,7 @@
 // 열 너비 클램프 순수 계산. 드래그량→너비 변환과 최소·동적·정적 상한을 한곳에서 맡는다.
 import {
   CENTER_MIN_WIDTH,
+  COLLAPSE_DRAG_RATIO,
   COLLAPSED_RAIL_WIDTH,
   LEFT_MAX_WIDTH,
   LEFT_MIN_WIDTH,
@@ -67,3 +68,7 @@ export const leftWidthFromDrag: DragWidthCalculator = (width, delta, windowWidth
  */
 export const rightWidthFromDrag: DragWidthCalculator = (width, delta, windowWidth, oppositeOccupancy) =>
   clampWidth(width - delta, RIGHT_MIN_WIDTH, Math.min(maxPanelWidth(windowWidth, oppositeOccupancy), RIGHT_MAX_WIDTH));
+
+/** 원시 드래그 너비가 최소 크기의 40% 안쪽이면 자동 접힘 대상인지 판별한다. */
+export const shouldAutoCollapse = (rawWidth: number, minWidth: number): boolean =>
+  rawWidth <= minWidth * COLLAPSE_DRAG_RATIO;

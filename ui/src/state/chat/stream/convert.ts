@@ -4,6 +4,8 @@ import {
   AFTER_FIELD,
   EVENT_APPROVAL_REQUEST,
   EVENT_ASSISTANT_TEXT,
+  EVENT_REASONING_TEXT,
+  EVENT_USER_MESSAGE,
   EVENT_MESSAGE_QUEUED,
   EVENT_MESSAGE_REJECTED,
   EVENT_MONITOR_DETECTED,
@@ -31,7 +33,7 @@ export const rawEventToRow: EventConverter = (raw) => {
   const after = typeof payload[AFTER_FIELD] === "number" ? payload[AFTER_FIELD] : 0;
   const name = raw.event as StreamEventName;
   const text = describeEvent(name, payload);
-  if (!text && name === EVENT_ASSISTANT_TEXT && !imageDataOf(payload)) return null;
+  if (!text && (name === EVENT_ASSISTANT_TEXT || name === EVENT_REASONING_TEXT) && !imageDataOf(payload)) return null;
   const row: ChatRow = { after, kind: name, text: text || imageDataOf(payload) };
   const meta = rowMetaOf(name, payload);
   return meta ? { ...row, meta } : row;
@@ -47,6 +49,10 @@ export const rawEventToRow: EventConverter = (raw) => {
 const describeEvent: EventDescriber = (name, p) => {
   const t = getLocale();
   switch (name) {
+    case EVENT_USER_MESSAGE:
+      return typeof p.text === "string" ? p.text : "";
+    case EVENT_REASONING_TEXT:
+      return typeof p.text === "string" ? p.text : "";
     case EVENT_ASSISTANT_TEXT:
       return typeof p.text === "string" ? p.text : "";
     case EVENT_TOOL_CALL:
@@ -82,17 +88,32 @@ const describeEvent: EventDescriber = (name, p) => {
  * @returns 카드 재료 또는 없음
  */
 const rowMetaOf = (name: StreamEventName, p: EventPayload): RowMeta | undefined => {
+  if (name === EVENT_USER_MESSAGE) {
+    const clientId = typeof p.client_id === "string" ? p.client_id : undefined;
+    const attachmentCount = typeof p.attachment_count === "number" ? p.attachment_count : 0;
+    return { clientId, attachmentCount, pending: false, failed: false };
+  }
   if (name === EVENT_APPROVAL_REQUEST && typeof p.key === "string") {
     return { approvalKey: p.key };
   }
   if (name === EVENT_TOOL_CALL) {
+    const toolName = typeof p.tool_name === "string" ? p.tool_name : String(p.name ?? "");
     const target = typeof p.target === "string" ? p.target : "";
-    return { target, status: "loading" };
+    return { toolName, target, status: "loading" };
   }
   if (name === EVENT_TOOL_RESULT) {
+    const toolName = typeof p.tool_name === "string" ? p.tool_name : String(p.name ?? "");
     const target = typeof p.target === "string" ? p.target : "";
     const isError = p.is_error === true || p.error !== undefined || p.status === "error";
-    return { target, status: isError ? "error" : "completed" };
+    const resultText = typeof p.result === "string" ? p.result : undefined;
+    const diff = typeof p.diff === "string" ? p.diff : undefined;
+    return { toolName, target, status: isError ? "error" : "completed", resultText, diff };
+  }
+  if (name === EVENT_MONITOR_DETECTED) {
+    return {
+      category: typeof p.category === "string" ? p.category : "",
+      rule: typeof p.rule === "string" ? p.rule : "",
+    };
   }
   return undefined;
 };

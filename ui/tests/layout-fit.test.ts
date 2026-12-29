@@ -45,11 +45,11 @@ test("창이 좁아지면 열린 열이 비례 축소한다", () => {
 });
 
 test("접힌 쪽은 너비를 그대로 두고 열린 쪽만 축소한다", () => {
-  // 좌측 접힘(40) + 우측 열린 320. 창 600이면 중앙 320 + 레일 40 + seam 6 + 우측 320 → 초과.
-  const out = fitPanels(600, true, false, 40, 320);
+  // 좌측 접힘(40) + 우측 열린 320. 창 660이면 중앙 320 + 레일 40 + seam 6 + 우측 320 → 초과.
+  const out = fitPanels(660, true, false, 40, 320);
   assert.equal(out.leftWidth, 40, "접힌 좌측은 그대로");
   const total = COLLAPSED_RAIL_WIDTH + out.rightWidth + CENTER_MIN_WIDTH + seams(false, true);
-  assert.ok(total <= 600);
+  assert.ok(total <= 660);
   assert.ok(out.rightWidth >= RIGHT_MIN_WIDTH);
   assert.ok(out.rightWidth < 320);
 });

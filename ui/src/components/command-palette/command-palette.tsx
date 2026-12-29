@@ -1,8 +1,9 @@
-// 커맨드 팔레트 UI. 명령을 검색하고 실행한다.
-import { For, Show } from "solid-js";
-import { Button } from "@kobalte/core/button";
+// 커맨드 팔레트 UI. ModalShell 안에서 명령을 검색하고 실행한다.
+import { For } from "solid-js";
 import { TextField } from "@kobalte/core/text-field";
+import { Button } from "../common/button";
 import { getLocale } from "../../constants/locale";
+import { ModalShell } from "../common/modal-shell";
 import { isImeKeyEvent } from "../shortcuts/input/is-ime-event";
 import type { CommandPaletteStore } from "../../types/command-palette.types";
 
@@ -15,10 +16,7 @@ export const CommandPalette = (props: { store: CommandPaletteStore }) => {
 
   const handleKeyDown = (event: KeyboardEvent) => {
     if (isImeKeyEvent(event)) return;
-    if (event.key === "Escape") {
-      event.preventDefault();
-      store.close();
-    } else if (event.key === "ArrowDown") {
+    if (event.key === "ArrowDown") {
       event.preventDefault();
       store.selectNext();
     } else if (event.key === "ArrowUp") {
@@ -31,49 +29,42 @@ export const CommandPalette = (props: { store: CommandPaletteStore }) => {
   };
 
   return (
-    <Show when={store.state.isOpen}>
-      <div
-        class="fixed inset-0 z-50 flex items-start justify-center bg-black/50 pt-20"
-        onClick={store.close}
-      >
-        <div
-          class="w-full max-w-md rounded-lg bg-surface shadow-lg"
-          onClick={(e) => e.stopPropagation()}
-          onKeyDown={handleKeyDown}
+    <ModalShell
+      open={store.state.isOpen}
+      ariaLabel={t.ARIA_COMMAND_PALETTE}
+      onClose={store.close}
+      align="top"
+      panelClass="w-full max-w-md"
+    >
+      <div onKeyDown={handleKeyDown}>
+        <TextField
+          value={store.state.query}
+          onChange={(value) => store.setQuery(value)}
         >
-          <TextField
-            value={store.state.query}
-            onChange={(value) => store.setQuery(value)}
-          >
-            <TextField.Input
-              class="w-full rounded-t-lg border-b border-line bg-surface p-3 text-sm text-ink outline-none"
-              placeholder={t.COMMAND_PALETTE_PLACEHOLDER}
-              aria-label={t.COMMAND_PALETTE_PLACEHOLDER}
-              autofocus
-            />
-          </TextField>
-          <div class="max-h-64 overflow-y-auto">
-            <For each={filtered()}>
-              {(cmd, index) => (
-                <Button
-                  class={`w-full px-3 py-2 text-left text-sm text-ink ${
-                    index() === store.state.selectedIndex
-                      ? "bg-line"
-                      : "hover:bg-line/50"
-                  }`}
-                  onClick={() => {
-                    store.setQuery("");
-                    cmd.action();
-                    store.close();
-                  }}
-                >
-                  {cmd.label}
-                </Button>
-              )}
-            </For>
-          </div>
+          <TextField.Input
+            class="w-full rounded-t-[var(--radius-card)] border-b border-line bg-surface-overlay p-3 text-sm text-ink outline-none"
+            placeholder={t.COMMAND_PALETTE_PLACEHOLDER}
+            aria-label={t.COMMAND_PALETTE_PLACEHOLDER}
+            autofocus
+          />
+        </TextField>
+        <div class="max-h-64 overflow-y-auto">
+          <For each={filtered()}>
+            {(cmd) => (
+              <Button
+                variant="paletteRow"
+                onClick={() => {
+                  store.setQuery("");
+                  cmd.action();
+                  store.close();
+                }}
+              >
+                {cmd.label}
+              </Button>
+            )}
+          </For>
         </div>
       </div>
-    </Show>
+    </ModalShell>
   );
 };

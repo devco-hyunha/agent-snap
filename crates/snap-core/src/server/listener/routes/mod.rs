@@ -1,9 +1,13 @@
 //! Axum 라우터 조립. 상태 타입과 도메인별 핸들러 및 CORS 미들웨어 연결.
 
 mod approval;
+mod checkpoint;
+mod checkpoint_types;
 pub(crate) mod cors;
 mod helpers;
 mod interrupt;
+mod models;
+mod models_types;
 mod panel;
 mod queue;
 mod session;
@@ -12,6 +16,9 @@ mod side;
 mod state;
 mod stream;
 mod turn;
+mod turn_guard;
+mod workspace;
+mod workspace_types;
 
 use axum::Router;
 use axum::middleware::from_fn;
@@ -37,6 +44,7 @@ pub fn make_router() -> Router<AppState> {
             post(session::create_handler),
         )
         .route(paths::TURN_ROUTE_PATH, post(turn::turn_handler))
+        .route(paths::TURN_ASYNC_ROUTE_PATH, post(turn::turn_async_handler))
         .route(paths::STREAM_ROUTE_PATH, get(stream::stream_handler))
         .route(
             paths::LIVE_STREAM_ROUTE_PATH,
@@ -80,6 +88,18 @@ pub fn make_router() -> Router<AppState> {
         .route(
             paths::SETTINGS_WRITE_ROUTE_PATH,
             post(settings::write_settings_handler),
+        )
+        .route(
+            paths::MODELS_LIST_ROUTE_PATH,
+            get(models::list_models_handler),
+        )
+        .route(
+            paths::CHECKPOINT_RESTORE_ROUTE_PATH,
+            post(checkpoint::restore_checkpoint_handler),
+        )
+        .route(
+            paths::WORKSPACE_ROUTE_PATH,
+            get(workspace::workspace_handler).post(workspace::switch_workspace_handler),
         )
         .route(paths::TERMINAL_WS_ROUTE_PATH, get(terminal_ws_route))
         .route(paths::FILES_ROUTE_PATH, get(panel::files_handler))

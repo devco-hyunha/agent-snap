@@ -1,14 +1,14 @@
 // 승인 카드 순수 로직. kind 판별, 로케일 라벨 분기, 포커스 트랩 및 키 동작 계산.
-import type { LocaleText } from "../../constants/locale/locale.ts";
+import type { LocaleText } from "../../constants/locale/types.ts";
 import type {
   ApprovalCardState,
   ApprovalKeyAction,
   ApprovalKindLabels,
 } from "../../types/tool-card.types.ts";
 
-const COMMAND_BADGE_CLASS = "border-amber-500/40 bg-amber-500/15 text-amber-300";
-const WRITE_BADGE_CLASS = "border-sky-500/40 bg-sky-500/15 text-sky-300";
-const EDIT_BADGE_CLASS = "border-emerald-500/40 bg-emerald-500/15 text-emerald-300";
+const COMMAND_BADGE_CLASS = "border-warning/40 bg-warning/15 text-warning";
+const WRITE_BADGE_CLASS = "border-info/40 bg-info/15 text-info";
+const EDIT_BADGE_CLASS = "border-success/40 bg-success/15 text-success";
 const DEFAULT_BADGE_CLASS = "border-line bg-surface text-ink-soft";
 
 // 설명 문구에서 정본 승인 kind 추출. 미일치 시 기본값 command-run 반환.
@@ -71,3 +71,9 @@ export const nextFocusIndex = (
   if (currentIndex < 0 || currentIndex >= count) return shiftKey ? count - 1 : 0;
   return shiftKey ? (currentIndex - 1 + count) % count : (currentIndex + 1) % count;
 };
+
+const UNSAFE_PATTERN_RE = /(&&|\|\||[;|`]|\$\(|sk-[A-Za-z0-9]|Bearer\s|PASSWORD=|\.env\b)/i;
+
+// 셸 체이닝·비밀 조각이 포함된 명령은 영속 패턴 저장을 금지한다(결정 111).
+export const isPatternPersistAllowed = (description: string): boolean =>
+  description.trim().length > 0 && !UNSAFE_PATTERN_RE.test(description);

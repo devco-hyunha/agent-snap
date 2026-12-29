@@ -2,9 +2,8 @@
 import { createStore } from "solid-js";
 import { fetchQueueDepth, saveQueueDepth } from "../../services/settings";
 import { DEFAULT_QUEUE_DEPTH } from "../../constants/agent.constants";
+import { QUEUE_SAVE_DEBOUNCE_MS } from "../../constants/settings.constants";
 import type { SettingsState, SettingsStore } from "../../types/settings.types";
-
-const QUEUE_SAVE_DEBOUNCE_MS = 300;
 
 export const createSettingsStore = (): SettingsStore => {
   const [state, setState] = createStore<SettingsState>({

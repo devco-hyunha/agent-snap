@@ -1,5 +1,5 @@
 // 연동 계층 네트워크 함수. JSON 본문을 보내고 응답 상태를 예외로 알린다(뷰 직접 호출 금지 관행의 연동 지점).
-import { authHeaders, resolveRequestUrl } from "./auth";
+import { authHeaders, resolveRequestUrl } from "./auth.ts";
 
 /** JSON 본문을 POST로 보내는 연동 함수. 상태 코드가 실패면 예외를 낸다. */
 export const postJson = async (path: string, body: unknown): Promise<void> => {

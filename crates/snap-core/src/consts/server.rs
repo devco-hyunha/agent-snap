@@ -39,6 +39,12 @@ pub const STREAM_EVENT_DELTA: &str = "delta";
 /// 실시간 세션 스트림 경로. 세션 ID는 경로 인자.
 pub const LIVE_STREAM_ROUTE_PATH: &str = "/sessions/{session_id}/stream";
 
+/// 실시간 세션 스트림 이벤트 이름: 사용자 메시지.
+pub const LIVE_EVENT_USER_MESSAGE: &str = "user_message";
+
+/// 실시간 세션 스트림 이벤트 이름: 어시스턴트 생각(추론) 델타.
+pub const LIVE_EVENT_REASONING_TEXT: &str = "reasoning_text";
+
 /// 실시간 세션 스트림 이벤트 이름: 어시스턴트 델타.
 pub const LIVE_EVENT_ASSISTANT_TEXT: &str = "assistant_text";
 
@@ -102,8 +108,14 @@ pub const APPROVAL_STATE_PENDING: &str = "pending";
 /// 승인 대기 통보 상태: 결정이 확정됨.
 pub const APPROVAL_STATE_DECIDED: &str = "decided";
 
-/// 결정 값: 승인.
+/// 결정 값: 한 번 승인.
 pub const APPROVAL_DECISION_ALLOW: &str = "allow";
+
+/// 결정 값: 이번 세션 동안 승인.
+pub const APPROVAL_DECISION_ALLOW_SESSION: &str = "allow_session";
+
+/// 결정 값: 패턴 규칙 영속 저장 후 승인.
+pub const APPROVAL_DECISION_ALLOW_PATTERN: &str = "allow_pattern";
 
 /// 결정 값: 거부.
 pub const APPROVAL_DECISION_DENY: &str = "deny";
@@ -119,6 +131,12 @@ pub const SESSION_ROUTE_PATH: &str = "/session/{session_id}";
 
 /// 턴 실행 라우트 경로.
 pub const TURN_ROUTE_PATH: &str = "/sessions/{session_id}/turn";
+
+/// 비동기 턴 실행 라우트 경로. 즉시 202 수락 후 백그라운드 실행.
+pub const TURN_ASYNC_ROUTE_PATH: &str = "/sessions/{session_id}/turn_async";
+
+/// 비동기 턴 수락 상태 코드.
+pub const TURN_ACCEPTED_STATUS: u16 = 202;
 
 /// 이어 가기 라우트 경로.
 pub const CONTINUE_ROUTE_PATH: &str = "/session/{session_id}/continue";
@@ -155,6 +173,15 @@ pub const SETTINGS_READ_ROUTE_PATH: &str = "/settings";
 
 /// 설정 쓰기 라우트 경로. 큐 깊이를 받아 설정 파일에 씀.
 pub const SETTINGS_WRITE_ROUTE_PATH: &str = "/settings";
+
+/// 모델 목록 조회 라우트 경로. 키·주소 없이 이름·ID·창 크기만 반환.
+pub const MODELS_LIST_ROUTE_PATH: &str = "/models";
+
+/// 체크포인트 복원 라우트 경로. `restore_code`·`restore_conversation` 2플래그 지원(결정 111).
+pub const CHECKPOINT_RESTORE_ROUTE_PATH: &str = "/sessions/{session_id}/checkpoint/restore";
+
+/// 워크스페이스 조회 라우트 경로. 현재 바인딩된 작업 폴더 요약을 반환.
+pub const WORKSPACE_ROUTE_PATH: &str = "/workspace";
 
 /// 승인 대기 목록 라우트 경로. 전 세션의 대기 중 승인 요청을 싣음.
 pub const APPROVALS_LIST_ROUTE_PATH: &str = "/approvals";

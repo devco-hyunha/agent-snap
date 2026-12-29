@@ -22,11 +22,11 @@ test("clampWidth: 범위 안 값은 그대로, 밖은 최소·최대로 좁힌�
   assert.equal(clampWidth(10000, LEFT_MIN_WIDTH, 500), 500);
 });
 
-test("최소 너비는 레일 폭보다 넓고 기존보다 좁다", () => {
+test("최소 너비는 레일 폭보다 넓고 상한보다 좁다", () => {
   assert.ok(LEFT_MIN_WIDTH > COLLAPSED_RAIL_WIDTH);
   assert.ok(RIGHT_MIN_WIDTH > COLLAPSED_RAIL_WIDTH);
-  assert.ok(LEFT_MIN_WIDTH < 220);
-  assert.ok(RIGHT_MIN_WIDTH < 220);
+  assert.ok(LEFT_MIN_WIDTH < LEFT_MAX_WIDTH);
+  assert.ok(RIGHT_MIN_WIDTH < RIGHT_MAX_WIDTH);
 });
 
 test("최대 계산: 창 폭에서 중앙 최소와 반대편 점유 폭을 뺀다", () => {

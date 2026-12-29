@@ -1,28 +1,31 @@
 // SSE 연결 포트. fetch 스트림으로 세션 스트림을 열고 블록을 store로 넘김.
-// 서버는 커서 이후 스냅샷만 보내고 응답을 끝내므로, 새 이벤트 수신의 길은 재연결뿐이다.
+// 실행 중에는 짧은 간격(POLL_ACTIVE_MS)으로 당겨와 실시간 체감을 유지한다.
 import {
   DEFAULT_RETRY_MS,
   MAX_RETRY_MS,
+  POLL_ACTIVE_MS,
 } from "../../../constants/stream.constants.ts";
 import { resolveRequestUrl } from "../../../services/auth.ts";
 import { buildStreamHeaders, retryHeaderMs } from "./headers.ts";
 import { consumeStreamBody } from "./consume.ts";
-import type { StreamStoreInternals } from "./index.ts";
+import type { StreamStoreInternals } from "./types.ts";
 
 /**
- * SSE 연결 포트를 생성한다. 열면 직전 연결을 끊고 새 세션으로 이어 붙이며,
- * 실패·응답 종료를 지수 백오프로 재연결한다(커서는 매 시도마다 최신 값으로 갱신).
+ * SSE 연결 포트를 생성한다.
  *
  * @param store - 스트림 스토어
  * @param getToken - 인증 토큰을 반환하는 함수
- * @returns 연결 객체 (open, close)
+ * @param isActive - 현재 턴 실행 중 여부 조회(선택). 실행 중이면 짧은 간격으로 재연결.
  */
 export const createStreamPort = (
   store: StreamStoreInternals,
   getToken: () => Promise<string>,
+  isActive?: () => boolean,
 ) => {
   let controller: AbortController | null = null;
   let retryTimer: ReturnType<typeof setTimeout> | null = null;
+  let activeSessionId = "";
+  let inFlight = false;
 
   const clearRetry = () => {
     if (retryTimer !== null) {
@@ -34,27 +37,38 @@ export const createStreamPort = (
   const attempt = async (sessionId: string, retryCount: number) => {
     const signal = controller?.signal;
     if (!signal || signal.aborted) return;
+    inFlight = true;
     const url = await resolveRequestUrl(`/sessions/${encodeURIComponent(sessionId)}/stream`);
-    if (signal.aborted) return;
+    if (signal.aborted) {
+      inFlight = false;
+      return;
+    }
     try {
       const res = await fetch(url, {
         headers: await buildStreamHeaders(getToken, store.state.lastAfter),
         signal,
       });
-      if (signal.aborted) return;
+      if (signal.aborted) {
+        inFlight = false;
+        return;
+      }
       if (!res.ok || !res.body) {
+        inFlight = false;
         store.setConnected(false);
         scheduleRetry(sessionId, retryCount);
         return;
       }
       store.setConnected(true);
-      const baseMs = retryHeaderMs(res) ?? DEFAULT_RETRY_MS;
+      const headerMs = retryHeaderMs(res) ?? DEFAULT_RETRY_MS;
       await consumeStreamBody(res.body, store);
+      inFlight = false;
       if (signal.aborted) return;
       store.setConnected(false);
-      // 정상 EOF에서는 재시도 카운터를 초기화해 지수 백오프가 누적되지 않게 한다.
-      scheduleRetry(sessionId, 0, baseMs);
+      // 실행 중이면 짧은 간격으로 다음 스냅샷을 당겨 실시간 델타를 즉시 표시한다.
+      const nextMs = isActive?.() ? Math.min(headerMs, POLL_ACTIVE_MS) : headerMs;
+      scheduleRetry(sessionId, 0, nextMs);
     } catch {
+      inFlight = false;
       if (signal.aborted) return;
       store.setConnected(false);
       scheduleRetry(sessionId, retryCount);
@@ -74,12 +88,21 @@ export const createStreamPort = (
 
   return {
     open: (sessionId: string) => {
+      activeSessionId = sessionId;
       clearRetry();
       controller?.abort();
       controller = new AbortController();
       void attempt(sessionId, 0);
     },
+    /** 대기 타이머를 건너뛰고 즉시 한 번 당겨온다(턴 전송 직후 호출). */
+    nudge: () => {
+      if (!activeSessionId || !controller || controller.signal.aborted || inFlight) return;
+      clearRetry();
+      void attempt(activeSessionId, 0);
+    },
     close: () => {
+      activeSessionId = "";
+      inFlight = false;
       clearRetry();
       controller?.abort();
       controller = null;

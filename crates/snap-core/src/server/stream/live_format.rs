@@ -33,9 +33,23 @@ fn format_one(session_id: &str, event: &LiveEvent, after: u64) -> FormattedEvent
 /// 서식 이벤트 `data` 내용. 세션 ID·`after` 번호·이벤트 칸을 json으로 담음.
 fn payload(session_id: &str, event: &LiveEvent, after: u64) -> String {
     let body = match event {
+        LiveEvent::UserMessage {
+            text,
+            client_id,
+            attachment_count,
+        } => json!({
+            "text": text,
+            "client_id": client_id,
+            "attachment_count": attachment_count,
+        }),
+        LiveEvent::ReasoningText { text } => json!({ "text": text }),
         LiveEvent::AssistantText { text } => json!({ "text": text }),
-        LiveEvent::ToolCall { name } => json!({ "name": name }),
-        LiveEvent::ToolResult { name } => json!({ "name": name }),
+        LiveEvent::ToolCall { name } => {
+            json!({ "name": name, "tool_name": name, "status": "loading" })
+        }
+        LiveEvent::ToolResult { name } => {
+            json!({ "name": name, "tool_name": name, "status": "completed", "result": name })
+        }
         LiveEvent::ApprovalRequest { key, description } => {
             json!({ "key": key, "description": description })
         }

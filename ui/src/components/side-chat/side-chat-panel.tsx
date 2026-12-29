@@ -4,6 +4,7 @@ import { createEffect, createSignal } from "solid-js";
 import { createSideChatStore } from "../../state/side-chat/side-chat.ts";
 import { fetchSideMessages, postSideMessage } from "../../services/side-chat.ts";
 import { getLocale } from "../../constants/locale";
+import { Button } from "../common/button";
 import { isImeKeyEvent } from "../shortcuts/input/is-ime-event.ts";
 import type { SideChatPanelProps } from "./side-chat-panel.types.ts";
 
@@ -62,14 +63,13 @@ export const SideChatPanel = (props: SideChatPanelProps) => {
           onInput={(e) => setDraft(e.currentTarget.value)}
           onKeyDown={(e) => { if (!isImeKeyEvent(e) && e.key === "Enter") void handleSend(); }}
         />
-        <button
-          type="button"
-          class="text-xs text-ink hover:underline disabled:text-ink-muted"
+        <Button
+          variant="ghost"
           disabled={store.state.sending}
           onClick={() => void handleSend()}
         >
           {t.BTN_SEND}
-        </button>
+        </Button>
       </div>
     </div>
   );

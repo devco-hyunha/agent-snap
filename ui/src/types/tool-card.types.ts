@@ -5,6 +5,7 @@ export interface ToolCardState {
   target: string;
   status: "loading" | "completed" | "error";
   result?: string;
+  diff?: string;
 }
 
 export interface ToolCardProps {
@@ -19,7 +20,9 @@ export interface ApprovalCardState {
   /** 결정 통보를 받으면 pending에서 바뀐다. 결정 상태에서는 버튼 대신 결과를 보여 준다. */
   state: "pending" | "approved" | "denied";
   onApprove: () => void;
-  onReject: () => void;
+  onApproveSession?: () => void;
+  onApprovePattern?: () => void;
+  onReject: (note?: string) => void;
 }
 
 export interface ApprovalCardProps {

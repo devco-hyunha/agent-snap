@@ -1,11 +1,38 @@
 @import "tailwindcss";
 @import "normalize.css";
 
-/* 색상·간격 토큰. 하네스 6절: 색상·크기·간격 하드코딩 금지. */
+/* 디자인 토큰 정본. 원시 색상·간격 하드코딩 금지. */
 @theme {
   --color-surface: #09090b;
+  --color-surface-raised: #111114;
+  --color-surface-overlay: #18181b;
+  --color-surface-code: #0c0c0f;
+  --color-surface-user: #1e293b;
+  --color-backdrop: rgba(0, 0, 0, 0.5);
   --color-ink: #f4f4f5;
   --color-ink-muted: #71717a;
   --color-ink-soft: #a1a1aa;
   --color-line: #27272a;
+  --color-line-strong: #3f3f46;
+  --color-accent: #2563eb;
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
+  --color-danger: #ef4444;
+  --color-info: #38bdf8;
+  --radius-card: 0.5rem;
+  --radius-control: 0.375rem;
 }
+
+/* 마크다운·구문 강조 기본 스타일(토큰 기반). */
+.snap-prose p { margin: 0.25rem 0; }
+.snap-prose ul, .snap-prose ol { margin: 0.25rem 0; padding-left: 1.25rem; list-style: revert; }
+.snap-prose code { background: var(--color-surface-code); padding: 0.1rem 0.3rem; border-radius: 0.25rem; font-size: 0.85em; }
+.snap-prose blockquote { border-left: 2px solid var(--color-line-strong); padding-left: 0.75rem; color: var(--color-ink-soft); }
+.snap-prose a { color: var(--color-info); text-decoration: underline; }
+.snap-prose table { border-collapse: collapse; width: 100%; font-size: 0.85em; }
+.snap-prose th, .snap-prose td { border: 1px solid var(--color-line); padding: 0.25rem 0.5rem; text-align: left; }
+.hljs-keyword, .hljs-selector-tag { color: var(--color-info); }
+.hljs-string, .hljs-addition { color: var(--color-success); }
+.hljs-comment, .hljs-quote { color: var(--color-ink-muted); }
+.hljs-number, .hljs-literal, .hljs-attr { color: var(--color-warning); }
+.hljs-deletion { color: var(--color-danger); }

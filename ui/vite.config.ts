@@ -38,6 +38,8 @@ export default defineConfig({
       "/sessions": proxyToCore,
       "/session": proxyToCore,
       "/settings": proxyToCore,
+      "/models": proxyToCore,
+      "/workspace": proxyToCore,
       "/approval": proxyToCore,
       "/approvals": proxyToCore,
       "/files": proxyToCore,

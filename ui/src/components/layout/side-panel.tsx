@@ -2,7 +2,7 @@
 import { Show } from "@solidjs/web";
 import { createEffect, createSignal } from "solid-js";
 import { CollapsedRail } from "../common/collapsed-rail";
-import { CollapseButton } from "../common/button";
+import { CollapseButton } from "../common/collapse-button";
 import { SidePanelTabs } from "./side-panel-tabs";
 import { TerminalView } from "../terminal/terminal-view";
 import { FilesPanel } from "../files/files-panel";

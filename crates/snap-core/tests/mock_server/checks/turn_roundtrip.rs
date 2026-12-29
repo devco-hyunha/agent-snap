@@ -49,6 +49,7 @@ async fn run_and_store_turn_saves_answer_from_server() {
         model: None,
         attachments: Vec::new(),
         plan_mode: None,
+        client_id: None,
     };
 
     let turn = run_and_store_turn(&materials, SESSION_ID, &body)
