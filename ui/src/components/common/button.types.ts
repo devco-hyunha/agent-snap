@@ -1,4 +1,4 @@
-// 공통 버튼이 받는 props. 변형(variant)으로 스타일을 고른다.
+// 공통 버튼이 받는 props. 변형(variant)으로 스타일을 고름.
 import type { JSX } from "@solidjs/web";
 
 export type ButtonVariant =

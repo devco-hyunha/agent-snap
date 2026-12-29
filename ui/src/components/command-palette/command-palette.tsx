@@ -1,4 +1,4 @@
-// 커맨드 팔레트 UI. ModalShell 안에서 명령을 검색하고 실행한다.
+// 커맨드 팔레트 UI. ModalShell 안에서 명령을 검색하고 실행함.
 import { For } from "solid-js";
 import { TextField } from "@kobalte/core/text-field";
 import { Button } from "../common/button";
@@ -11,7 +11,7 @@ export const CommandPalette = (props: { store: CommandPaletteStore }) => {
   const t = getLocale();
   const { store } = props;
 
-  // 필터 정본은 스토어가 갖고, 화면 표시와 실행이 같은 목록을 쓴다.
+  // 필터 정본은 스토어가 갖고, 화면 표시와 실행이 같은 목록을 씀.
   const filtered = () => store.getFiltered();
 
   const handleKeyDown = (event: KeyboardEvent) => {

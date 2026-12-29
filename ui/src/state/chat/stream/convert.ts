@@ -18,7 +18,7 @@ import type { StreamEventName, EventPayload, ChatRow, RowMeta } from "../../../t
 import type { EventConverter, EventDescriber } from "../../../types/stream-function.types.ts";
 
 /**
- * 원시 SSE 이벤트를 대화 행으로 변환한다.
+ * 원시 SSE 이벤트를 대화 행으로 변환함.
  *
  * @param raw - 원시 이벤트
  * @returns 변환된 행 또는 변환 실패 시 null
@@ -40,7 +40,7 @@ export const rawEventToRow: EventConverter = (raw) => {
 };
 
 /**
- * 이벤트 이름과 페이로드를 사람이 읽을 수 있는 설명 문자열로 변환한다.
+ * 이벤트 이름과 페이로드를 사람이 읽을 수 있는 설명 문자열로 변환함.
  *
  * @param name - 이벤트 이름
  * @param p - 이벤트 페이로드
@@ -81,7 +81,7 @@ const describeEvent: EventDescriber = (name, p) => {
 };
 
 /**
- * 이벤트 페이로드에서 카드 재료를 분리한다. 문자열 파싱 대신 정본 필드로 전달한다.
+ * 이벤트 페이로드에서 카드 재료를 분리함. 문자열 파싱 대신 정본 필드로 전달함.
  *
  * @param name - 이벤트 이름
  * @param p - 이벤트 페이로드
@@ -99,15 +99,18 @@ const rowMetaOf = (name: StreamEventName, p: EventPayload): RowMeta | undefined 
   if (name === EVENT_TOOL_CALL) {
     const toolName = typeof p.tool_name === "string" ? p.tool_name : String(p.name ?? "");
     const target = typeof p.target === "string" ? p.target : "";
-    return { toolName, target, status: "loading" };
+    const callId = typeof p.call_id === "string" ? p.call_id : undefined;
+    return { callId, toolName, target, status: "loading" };
   }
   if (name === EVENT_TOOL_RESULT) {
     const toolName = typeof p.tool_name === "string" ? p.tool_name : String(p.name ?? "");
     const target = typeof p.target === "string" ? p.target : "";
+    const callId = typeof p.call_id === "string" ? p.call_id : undefined;
+    const durationMs = typeof p.duration_ms === "number" ? p.duration_ms : undefined;
     const isError = p.is_error === true || p.error !== undefined || p.status === "error";
     const resultText = typeof p.result === "string" ? p.result : undefined;
     const diff = typeof p.diff === "string" ? p.diff : undefined;
-    return { toolName, target, status: isError ? "error" : "completed", resultText, diff };
+    return { callId, durationMs, toolName, target, status: isError ? "error" : "completed", resultText, diff };
   }
   if (name === EVENT_MONITOR_DETECTED) {
     return {
@@ -119,7 +122,7 @@ const rowMetaOf = (name: StreamEventName, p: EventPayload): RowMeta | undefined 
 };
 
 /**
- * 페이로드에서 data URI 이미지 데이터를 찾는다.
+ * 페이로드에서 data URI 이미지 데이터를 찾음.
  *
  * @param p - 이벤트 페이로드
  * @returns data URI 문자열 또는 빈 문자열

@@ -9,7 +9,7 @@ pub const READ_MAX_BYTES: usize = 50 * 1024;
 /// `limit`을 생략했을 때 쓰는 기본 줄 수. 페이지 상한과 같음.
 pub const READ_DEFAULT_LIMIT: usize = READ_MAX_LINES;
 
-/// 이미지 한 장 바이트 상한. 5MiB를 그대로 쓴다.
+/// 이미지 한 장 바이트 상한. 5MiB를 그대로 씀.
 pub const IMAGE_MAX_BYTES: usize = 5 * 1024 * 1024;
 
 /// png 매직 시그니처 8바이트.
@@ -21,7 +21,7 @@ pub const MAGIC_JPEG: [u8; 3] = [0xFF, 0xD8, 0xFF];
 /// gif 매직 시그니처 4바이트. 형식 판별에 쓰는 앞 네 칸만.
 pub const MAGIC_GIF: [u8; 4] = [0x47, 0x49, 0x46, 0x38];
 
-/// webp 판별 앞 조각. `RIFF` 뒤 8칸을 건너뛰고 `WEBP`를 함께 본다.
+/// webp 판별 앞 조각. `RIFF` 뒤 8칸을 건너뛰고 `WEBP`를 함께 봄.
 pub const MAGIC_RIFF: [u8; 4] = [0x52, 0x49, 0x46, 0x46];
 
 /// webp 판별 꼬리 조각. 파일 앞 12바이트 자리에 옴.

@@ -1,4 +1,4 @@
-// 사이드 채팅 탭 상태 store. 메시지 로드와 전송을 한 곳에서 관리한다.
+// 사이드 채팅 탭 상태 store. 메시지 로드와 전송을 한 곳에서 관리함.
 import { createStore } from "solid-js";
 import type {
   SideChatService,

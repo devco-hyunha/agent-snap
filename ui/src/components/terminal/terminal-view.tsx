@@ -1,4 +1,4 @@
-// 터미널 탭 뷰. xterm.js 렌더와 WebSocket 브리지를 연결하고 입력·리사이즈·가속기 키를 처리한다.
+// 터미널 탭 뷰. xterm.js 렌더와 WebSocket 브리지를 연결하고 입력·리사이즈·가속기 키를 처리함.
 import { createEffect, onCleanup } from "solid-js";
 import { Terminal } from "@xterm/xterm";
 import "@xterm/xterm/css/xterm.css";
@@ -14,8 +14,8 @@ import {
 } from "../../constants/terminal.constants";
 
 /**
- * 터미널 뷰를 그린다. 마운트 시 xterm 인스턴스와 WebSocket을 만들고,
- * 입력·리사이즈를 서버로 보내고, 가속기 키와 컨텍스트 손실을 처리한다.
+ * 터미널 뷰를 그림. 마운트 시 xterm 인스턴스와 WebSocket을 만들고,
+ * 입력·리사이즈를 서버로 보내고, 가속기 키와 컨텍스트 손실을 처리함.
  *
  * @returns 터미널 뷰
  */

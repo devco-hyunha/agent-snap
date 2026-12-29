@@ -1,11 +1,11 @@
-// 가상화 창 계산. 꼬리 TAIL_ROWS 행은 항상 비가상화로 그린다.
+// 가상화 창 계산. 꼬리 TAIL_ROWS 행은 항상 비가상화로 그림.
 import { ROW_HEIGHT, TAIL_ROWS } from "../../constants/chat.constants";
 import type { VirtualWindow } from "../../types/virtual-list.types";
 
 export { TAIL_ROWS };
 
 /**
- * 스크롤 위치에서 그릴 행 범위를 계산한다.
+ * 스크롤 위치에서 그릴 행 범위를 계산함.
  *
  * @param rowCount - 전체 행 개수
  * @param scrollTop - 현재 스크롤top 값

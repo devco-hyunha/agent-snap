@@ -291,3 +291,46 @@ pub const CORS_ALLOWED_EXACT_ORIGINS: [&str; 3] = [
 
 /// CORS에서 http/https 및 선택적 포트와 함께 허용하는 루프백 호스트 목록.
 pub const CORS_ALLOWED_LOOPBACK_HOSTS: [&str; 3] = ["localhost", "127.0.0.1", "[::1]"];
+
+/// 아카이브 세션 목록 조회 경로.
+pub const SESSION_ARCHIVED_LIST_ROUTE_PATH: &str = "/sessions/archived";
+
+/// 아카이브 세션 복원 경로.
+pub const SESSION_RESTORE_ROUTE_PATH: &str = "/sessions/{id}/restore";
+
+/// 세션 분기(복제) 경로.
+pub const SESSION_FORK_ROUTE_PATH: &str = "/sessions/{id}/fork";
+
+/// 체크포인트 타임라인 목록 조회 경로.
+pub const CHECKPOINT_LIST_ROUTE_PATH: &str = "/sessions/{id}/checkpoints";
+
+/// 변경사항 파일 단위 되돌리기 경로.
+pub const DIFF_REVERT_ROUTE_PATH: &str = "/diff/revert";
+
+/// 큐 즉시 전달(중단 후 실행) 경로.
+pub const SESSION_QUEUE_FLUSH_ROUTE_PATH: &str = "/sessions/{id}/queue/flush";
+
+/// 큐 즉시 전달 시 직전 턴 종료를 기다리는 폴링 간격(밀리초).
+pub const QUEUE_FLUSH_WAIT_POLL_MS: u64 = 50;
+
+/// 큐 즉시 전달 시 직전 턴 종료 최대 대기 횟수.
+pub const QUEUE_FLUSH_WAIT_MAX_ATTEMPTS: usize = 100;
+
+/// 세션 수동 압축 라우트 경로.
+pub const SESSION_COMPACT_ROUTE_PATH: &str = "/sessions/{id}/compact";
+
+/// 첨부 컨텍스트 파일 1건당 최대 읽기 바이트 수(32 KiB).
+pub const CONTEXT_FILE_MAX_BYTES: usize = 32 * 1024;
+
+/// 턴당 첨부 가능한 컨텍스트 파일 최대 개수.
+pub const CONTEXT_FILES_MAX_COUNT: usize = 10;
+
+/// 재귀 파일 목록 조회 시 반환할 최대 파일 수.
+pub const FILES_RECURSIVE_MAX_ENTRIES: usize = 500;
+
+/// 재귀 파일 목록 조회에서 건너뛸 폴더 이름 목록.
+pub const FILES_RECURSIVE_SKIP_DIRS: [&str; 6] =
+    [".git", "node_modules", "target", ".snap", ".local", "dist"];
+
+/// `Host` 헤더 DNS 리바인딩 방어에서 허용하는 루프백 호스트 목록.
+pub const HOST_ALLOWED_LOOPBACK: [&str; 3] = ["localhost", "127.0.0.1", "[::1]"];

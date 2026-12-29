@@ -1,6 +1,6 @@
-// 파일 탭 타입. 트림 노드, 응답 본문, store 모양만 담는다.
+// 파일 탭 타입. 트림 노드, 응답 본문, store 모양만 담음.
 
-// 트리에 그리는 한 노드. 하위 항목은 첫 펼침 때 지연 로드된다.
+// 트리에 그리는 한 노드. 하위 항목은 첫 펼침 때 지연 로드됨.
 export interface FileNode {
   path: string;
   name: string;
@@ -32,7 +32,7 @@ export interface FilesState {
   loading: boolean;
 }
 
-// 파일 연동 계층 면. 시험에서 가짜 서비스를 주입할 수 있게 함수만 받는다.
+// 파일 연동 계층 면. 시험에서 가짜 서비스를 주입할 수 있게 함수만 받음.
 export interface FilesService {
   list: (path: string) => Promise<FilesListResponse>;
 }

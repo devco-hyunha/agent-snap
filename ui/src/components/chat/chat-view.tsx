@@ -1,99 +1,62 @@
-﻿// 중앙 대화 뷰. 보이는 행만 가상화하고 꼬리 행은 항상 그린다. 행 변환은 chat-row-view가 맡는다.
+﻿// 중앙 대화 뷰(가상화 행 + 꼬리 행 상시 렌더)
 import { For, Show, createEffect, createSignal, onCleanup } from "solid-js";
 import { getLocale } from "../../constants/locale";
 import { ROW_HEIGHT } from "../../constants/chat.constants";
 import { useAutoScroll } from "../../hooks/scroll";
 import { computeVirtualWindow, TAIL_ROWS } from "./virtual-list";
-import { toChatRowView } from "../../state/chat/chat-row-view.ts";
-import { useToast } from "../../state/toast/toast.ts";
 import { Button } from "../common/button";
 import { ChatRowItem } from "./chat-row-item";
+import { ContextGauge } from "./context-gauge";
+import { useChatViewActions } from "./use-chat-view-actions";
 import type { ChatViewProps } from "../../types/chat-view.types";
-import type { ChatRow } from "../../types/stream.types";
-import type { ChatRowView } from "../../state/chat/types.ts";
-import type { ApprovalDecision } from "../../types/prompt.types";
 
 export const ChatView = (props: ChatViewProps) => {
   const t = getLocale();
-  const toast = useToast();
   const { autoScroll, handleScroll } = useAutoScroll();
   const [scrollTop, setScrollTop] = createSignal(0);
   const [viewportHeight, setViewportHeight] = createSignal(0);
   const [container, setContainer] = createSignal<HTMLElement | undefined>(undefined);
+  const actions = useChatViewActions(
+    () => props.store,
+    () => props.promptStore,
+    () => props.sessionId ?? "",
+    props.onSelectSession,
+  );
 
-  // 자동 스크롤 활성 상태에서 행 수 또는 최신 after 커서 변경 시 하단 이동.
   createEffect(
     () => (autoScroll() ? `${props.store.state.rows.length}:${props.store.state.lastAfter}` : ""),
     (token) => {
-      if (!token) return;
-      const el = document.getElementById("chat-scroll-container");
+      const el = token ? document.getElementById("chat-scroll-container") : null;
       if (el) el.scrollTop = el.scrollHeight;
     },
   );
 
-  // 검색 일치 행이 바뀌면 해당 행 위치로 스크롤 이동.
   const activeMatchIndex = () => {
-    const search = props.searchStore?.state;
-    if (!search || search.currentIndex < 0) return -1;
-    return search.matches[search.currentIndex] ?? -1;
+    const s = props.searchStore?.state;
+    return !s || s.currentIndex < 0 ? -1 : (s.matches[s.currentIndex] ?? -1);
   };
-  const isMatchedIndex = (index: number) =>
-    props.searchStore?.state.matches.includes(index) ?? false;
+  const isMatchedIndex = (i: number) => props.searchStore?.state.matches.includes(i) ?? false;
 
   createEffect(
     () => activeMatchIndex(),
-    (matchIdx) => {
-      if (matchIdx < 0) return;
-      const el = document.getElementById("chat-scroll-container");
-      if (!el) return;
-      el.scrollTop = Math.max(0, matchIdx * ROW_HEIGHT - viewportHeight() / 2);
+    (idx) => {
+      const el = idx >= 0 ? document.getElementById("chat-scroll-container") : null;
+      if (el) el.scrollTop = Math.max(0, idx * ROW_HEIGHT - viewportHeight() / 2);
     },
   );
 
-  // 컨테이너 높이를 따라가면 보이는 행 범위를 다시 계산한다.
   createEffect(
     () => container(),
     (el) => {
       if (!el) return;
-      const observer = new ResizeObserver((entries) => {
-        setViewportHeight(entries[0].contentRect.height);
-      });
-      observer.observe(el);
-      onCleanup(() => observer.disconnect());
+      const obs = new ResizeObserver((entries) => setViewportHeight(entries[0].contentRect.height));
+      obs.observe(el);
+      onCleanup(() => obs.disconnect());
     },
   );
 
-  const windowInfo = () =>
-    computeVirtualWindow(props.store.state.rows.length, scrollTop(), viewportHeight());
+  const win = () => computeVirtualWindow(props.store.state.rows.length, scrollTop(), viewportHeight());
   const tailStart = () => Math.max(0, props.store.state.rows.length - TAIL_ROWS);
-
-  const handleViewScroll = (event: Event) => {
-    handleScroll(event);
-    const target = event.target as HTMLElement;
-    if (target) setScrollTop(target.scrollTop);
-  };
-
-  const viewOf = (row: ChatRow): ChatRowView => {
-    const view = toChatRowView(row, () => {}, () => {});
-    if (view.approval) {
-      // 회신은 늘 같은 after의 살아 있는 행에서 키를 다시 읽으므로 낡은 화면이 낡은 키를 보내지 않음.
-      const reply = (decision: ApprovalDecision, note?: string): void => {
-        const live = props.store.state.rows.find((item) => item.after === row.after);
-        const key = live?.meta?.approvalKey ?? view.approval?.key ?? "";
-        if (key.length === 0) return;
-        const approved = decision !== "deny";
-        void props.promptStore
-          .replyApproval(key, decision, note)
-          .then(() => props.store.resolveApproval(key, approved))
-          .catch(() => toast.showError(t.APPROVAL_REPLY_FAILED));
-      };
-      view.approval.onApprove = () => reply("allow");
-      view.approval.onApproveSession = () => reply("allow_session");
-      view.approval.onApprovePattern = () => reply("allow_pattern");
-      view.approval.onReject = (note?: string) => reply("deny", note);
-    }
-    return view;
-  };
 
   return (
     <main
@@ -101,7 +64,7 @@ export const ChatView = (props: ChatViewProps) => {
       ref={setContainer}
       class="relative flex h-full flex-col overflow-y-auto p-4"
       aria-label={t.ARIA_CHAT}
-      onScroll={handleViewScroll}
+      onScroll={(e) => { handleScroll(e); setScrollTop((e.target as HTMLElement).scrollTop); }}
     >
       <Show when={props.promptStore.state.isRunning}>
         <div class="sticky top-0 z-10 flex items-center gap-2 rounded-[var(--radius-control)] border border-line bg-surface-raised px-2 py-1 text-xs text-ink-soft" role="status">
@@ -113,44 +76,30 @@ export const ChatView = (props: ChatViewProps) => {
         <p class="text-sm text-ink-muted">{t.CHAT_EMPTY}</p>
       </Show>
       <Show when={props.store.state.rows.length > 0}>
-        <div class="shrink-0" style={{ height: `${windowInfo().padTop}px` }} />
-        <For each={props.store.state.rows.slice(windowInfo().start, windowInfo().end)}>
+        <div class="shrink-0" style={{ height: `${win().padTop}px` }} />
+        <For each={props.store.state.rows.slice(win().start, win().end)}>
           {(row, idx) => {
-            const absoluteIndex = () => windowInfo().start + idx();
-            return (
-              <ChatRowItem
-                view={viewOf(row)}
-                matched={isMatchedIndex(absoluteIndex())}
-                activeMatch={activeMatchIndex() === absoluteIndex()}
-              />
-            );
+            const abs = () => win().start + idx();
+            return <ChatRowItem view={actions.viewOf(row)} matched={isMatchedIndex(abs())} activeMatch={activeMatchIndex() === abs()} onCopy={actions.copyText} onEditResend={actions.editResend} onRegenerate={() => actions.regenerate(abs())} onForkHere={actions.forkFromTurn} />;
           }}
         </For>
-        <div class="shrink-0" style={{ height: `${windowInfo().padBottom}px` }} />
+        <div class="shrink-0" style={{ height: `${win().padBottom}px` }} />
         <For each={props.store.state.rows.slice(tailStart())}>
           {(row, idx) => {
-            const absoluteIndex = () => tailStart() + idx();
-            return (
-              <ChatRowItem
-                view={viewOf(row)}
-                matched={isMatchedIndex(absoluteIndex())}
-                activeMatch={activeMatchIndex() === absoluteIndex()}
-              />
-            );
+            const abs = () => tailStart() + idx();
+            return <ChatRowItem view={actions.viewOf(row)} matched={isMatchedIndex(abs())} activeMatch={activeMatchIndex() === abs()} onCopy={actions.copyText} onEditResend={actions.editResend} onRegenerate={() => actions.regenerate(abs())} onForkHere={actions.forkFromTurn} />;
           }}
         </For>
         <Show when={props.promptStore.state.lastFailed !== null}>
-          <Button
-            variant="outline"
-            class="mt-1"
-            onClick={() => void props.promptStore.retryFailedTurn()}
-          >
-            {t.BTN_RETRY}
-          </Button>
+          <Button variant="outline" class="mt-1" onClick={() => void props.promptStore.retryFailedTurn()}>{t.BTN_RETRY}</Button>
         </Show>
-        <footer class="sticky bottom-0 border-t border-line bg-surface px-2 py-1 text-xs text-ink-muted">
-          {t.CONTEXT_FOOTER} {props.store.state.rows.length}
-        </footer>
+        <ContextGauge
+          rows={props.store.state.rows}
+          isRunning={props.promptStore.state.isRunning}
+          promptTokens={props.promptTokens}
+          contextWindow={props.contextWindow}
+          onCompact={actions.compact}
+        />
       </Show>
     </main>
   );

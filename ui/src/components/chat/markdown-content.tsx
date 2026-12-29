@@ -1,4 +1,4 @@
-// 마크다운 렌더 컴포넌트. 블록 단위로 나눠 마크다운 HTML과 코드 블록 뷰로 그린다.
+// 마크다운 렌더 컴포넌트. 블록 단위로 나눠 마크다운 HTML과 코드 블록 뷰로 그림.
 import { For, createMemo } from "solid-js";
 import { CodeBlockView } from "./code-block-view";
 import { splitMarkdownBlocks } from "../../state/chat/markdown/render.ts";

@@ -27,6 +27,10 @@ pub struct TurnRequestBody {
     /// 클라이언트 낙관적 사용자 메시지 대조용 식별자(선택).
     #[serde(default)]
     pub client_id: Option<String>,
+
+    /// 프롬프트에 본문을 함께 주입할 작업 폴더 파일 상대 경로 목록(선택).
+    #[serde(default)]
+    pub context_files: Vec<String>,
 }
 
 impl TurnRequestBody {
@@ -39,6 +43,7 @@ impl TurnRequestBody {
             attachments: Vec::new(),
             plan_mode: None,
             client_id: None,
+            context_files: Vec::new(),
         }
     }
 }

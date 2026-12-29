@@ -2,7 +2,7 @@
 import { Button as KobalteButton } from "@kobalte/core/button";
 import type { ButtonProps } from "./button.types.ts";
 
-// 크기·색 오버라이드 충돌을 피하려 정본에 포함하지 않는 속성(패딩·글자 크기·색)은 소비처가 전달한다.
+// 크기·색 오버라이드 충돌을 피하려 정본에 포함하지 않는 속성(패딩·글자 크기·색)은 소비처가 전달함.
 const VARIANT_CLASS: Record<Exclude<ButtonProps["variant"], "toggle" | "listRow">, string> = {
   ghost: "text-xs text-ink hover:underline disabled:text-ink-muted",
   outline: "rounded border border-line px-2 py-0.5 text-xs text-ink",
@@ -20,7 +20,7 @@ const VARIANT_CLASS: Record<Exclude<ButtonProps["variant"], "toggle" | "listRow"
   paletteRow: "w-full rounded-none px-3 py-2 text-left text-sm text-ink",
 };
 
-// 토글·리스트 행 변형은 선택 여부에 따라 강조 클래스를 고른다.
+// 토글·리스트 행 변형은 선택 여부에 따라 강조 클래스를 고름.
 const SELECTED_CLASS = (selected: boolean | undefined, variant: ButtonProps["variant"]): string => {
   if (variant === "listRow") {
     const base = "block min-w-0 flex-1 overflow-hidden truncate rounded-none px-2 py-1 text-left text-xs transition-colors";

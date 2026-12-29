@@ -6,11 +6,11 @@ import type { SideChatResponse } from "../types/side-chat.types.ts";
 const sidePath = (sessionId: string): string =>
   SIDE_CHAT_API_PATH_TEMPLATE.replace("{session_id}", encodeURIComponent(sessionId));
 
-/** 지정한 세션의 사이드 채팅 메시지 목록을 받는다. */
+/** 지정한 세션의 사이드 채팅 메시지 목록을 받음. */
 export const fetchSideMessages = async (sessionId: string): Promise<SideChatResponse> =>
   getJson<SideChatResponse>(sidePath(sessionId));
 
-/** 사이드 채팅 메시지를 보내고 새로 저장된 메시지를 받는다. */
+/** 사이드 채팅 메시지를 보내고 새로 저장된 메시지를 받음. */
 export const postSideMessage = async (
   sessionId: string,
   text: string,

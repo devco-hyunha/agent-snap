@@ -4,7 +4,7 @@ import { authHeaders, resolveRequestUrl } from "../services/auth.ts";
 const SETTINGS_PATH = "/settings";
 
 /**
- * 적용된 큐 깊이를 서버에서 읽는다.
+ * 적용된 큐 깊이를 서버에서 읽음.
  *
  * @returns 현재 큐 깊이
  */
@@ -18,7 +18,7 @@ export const fetchQueueDepth = async (): Promise<number> => {
 };
 
 /**
- * 큐 깊이를 서버에 저장한다.
+ * 큐 깊이를 서버에 저장함.
  *
  * @param queueDepth - 바꿀 큐 깊이
  */

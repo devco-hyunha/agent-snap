@@ -1,8 +1,8 @@
-# 06-5 음성 입력: 상세 기획
+# 10-voice 음성 입력: 상세 기획
 
-- 상태: 계획
+- 상태: 계획 (결정 112로 `10-voice`로 재정렬, `09-integration` 후속)
 - 상위 문서: [../../06-ui.md](../../06-ui.md)
-- 선행: 06-3 클라이언트(Tauri 2 + SolidJS, 결정 94), 유지보수 `stability-fix`
+- 선행: 03 클라이언트(Tauri 2 + SolidJS, 결정 94), `06-ux-polish`, `07-core-runtime-wiring`, `08-context-memory-engine`, `09-integration`
 
 ## 목적
 
@@ -77,11 +77,11 @@ Tauri 웹뷰(WebView2·webkit2gtk) WebGPU 워커에서 Cohere Transcribe 2.0 Nan
 | `ui/src/**` | 음성 워커 JS 모듈·WebGPU/WASM 추론·마이크/정제 상태·입력창 연동·UI 컴포넌트·용어 사전 연동(Tauri+SolidJS 프론트 경로) | 계획 |
 | `crates/snap-app/**` | Tauri WebView2 권한·모델 내려받기/검증 보조 창구(필요 시) | 계획 |
 | `crates/snap-core/src/server/` | 음성 정제 옵트인 `GET/POST /settings` 서버 저장 확장 | 계획 |
-| `docs/tasks/06/05-voice/T1-voice-worker.md` | 라운드 보고 | 계획 |
-| `docs/tasks/06/05-voice/T2-dictation.md` | 라운드 보고 | 계획 |
-| `docs/tasks/06/05-voice/T3-refine.md` | 라운드 보고 | 계획 |
-| `docs/tasks/06/05-voice/T4-input-wiring.md` | 라운드 보고 | 계획 |
-| `docs/tasks/06/05-voice/T-FIN-structure-check.md` | 구조 점검 표 | 계획 |
+| `docs/tasks/06/10-voice/T1-voice-worker.md` | 라운드 보고 | 계획 |
+| `docs/tasks/06/10-voice/T2-dictation.md` | 라운드 보고 | 계획 |
+| `docs/tasks/06/10-voice/T3-refine.md` | 라운드 보고 | 계획 |
+| `docs/tasks/06/10-voice/T4-input-wiring.md` | 라운드 보고 | 계획 |
+| `docs/tasks/06/10-voice/T-FIN-structure-check.md` | 구조 점검 표 | 계획 |
 
 ## DoD
 

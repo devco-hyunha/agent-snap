@@ -1,4 +1,4 @@
-// 사이드 채팅 탭 패널. 별도 스레드 메시지 목록과 입력창을 그린다.
+// 사이드 채팅 탭 패널. 별도 스레드 메시지 목록과 입력창을 그림.
 import { For, Show } from "@solidjs/web";
 import { createEffect, createSignal } from "solid-js";
 import { createSideChatStore } from "../../state/side-chat/side-chat.ts";
@@ -9,7 +9,7 @@ import { isImeKeyEvent } from "../shortcuts/input/is-ime-event.ts";
 import type { SideChatPanelProps } from "./side-chat-panel.types.ts";
 
 /**
- * 사이드 채팅 패널을 그린다. 메시지 목록과 빈 상태 안내, 입력창을 보여준다.
+ * 사이드 채팅 패널을 그림. 메시지 목록과 빈 상태 안내, 입력창을 표시.
  *
  * @param props - 현재 세션 지목 함수
  * @returns 사이드 채팅 패널

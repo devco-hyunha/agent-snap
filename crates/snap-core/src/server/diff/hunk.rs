@@ -37,7 +37,7 @@ pub fn group_hunks(lines: &[DiffLineView]) -> Vec<DiffHunkView> {
     hunks
 }
 
-/// 구간 [start, end)의 줄들로 hunk 하나와 머리를 만든다.
+/// 구간 [start, end)의 줄들로 hunk 하나와 머리를 만듦.
 fn make_hunk(lines: &[DiffLineView], start: usize, end: usize) -> DiffHunkView {
     let slice = &lines[start..end];
     let old_start = slice.iter().find_map(|line| line.old_number).unwrap_or(0);

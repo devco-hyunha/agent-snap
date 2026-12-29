@@ -1,8 +1,6 @@
-//! diff·코멘트 라우트. 토큰 인증 뒤 워킹 트리 diff를 돌려주고 인라인 코멘트를 등록·조회한다.
+//! diff·코멘트 라우트. 토큰 인증 뒤 워킹 트리 diff를 돌려주고 인라인 코멘트를 등록·조회함.
 
 use std::path::Path;
-
-use serde::Serialize;
 
 use crate::consts::server::COMMENTS_BODY_FAILED_STATUS;
 use crate::consts::server::DIFF_AUTH_STATUS;
@@ -13,29 +11,11 @@ use crate::server::diff::types::CommentRequest;
 use crate::server::diff::types::CommentView;
 use crate::server::diff::types::CommentsResponseBody;
 use crate::server::diff::types::DiffResponseBody;
+pub use crate::server::diff::types::DiffRouteBody;
+pub use crate::server::diff::types::DiffRouteOutcome;
 use crate::server::session::guard::check_token;
 use crate::server::session::queue_board::QueueBoard;
 use crate::server::session::types::RouterContext;
-
-/// diff·코멘트 라우트 처리 결과. 상태 코드와 응답 본문만 담음.
-pub struct DiffRouteOutcome {
-    /// 응답 상태 코드.
-    pub status: u16,
-
-    /// 응답 본문. 거부이면 없음.
-    pub body: Option<DiffRouteBody>,
-}
-
-/// diff·코멘트 라우트 응답 본문. 어떤 조회인지 필드 이름으로 구분된다.
-#[derive(Serialize)]
-#[serde(untagged)]
-pub enum DiffRouteBody {
-    /// diff 목록.
-    Diff(DiffResponseBody),
-
-    /// 코멘트 목록.
-    Comments(CommentsResponseBody),
-}
 
 /// diff 조회 라우트. 토큰 인증 뒤 워킹 트리 변경을 파일별 diff로 돌려줌.
 pub fn diff_route(
@@ -100,7 +80,7 @@ pub fn comments_post_route(
     {
         return COMMENTS_BODY_FAILED_STATUS;
     }
-    // 큐 주입 메시지는 이동 전에 만들어 둔다. 큐 주입은 최대 노력이므로 실패해도 등록은 성공.
+    // 큐 주입 메시지는 이동 전에 만들어 둠. 큐 주입은 최대 노력이므로 실패해도 등록은 성공.
     let message = format!(
         "{DIFF_COMMENT_QUEUE_PREFIX} {}:{}: {}",
         request.file, request.line, request.text

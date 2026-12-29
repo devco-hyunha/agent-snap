@@ -3,7 +3,7 @@
 
 use crate::agent::chat::command::SlashCommand;
 
-/// 응답 중 대기한 커맨드 목록. 들어온 순서를 유지한다.
+/// 응답 중 대기한 커맨드 목록. 들어온 순서를 유지함.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct CommandQueue {
     /// 대기 중인 커맨드. 앞이 다음 실행 대상.

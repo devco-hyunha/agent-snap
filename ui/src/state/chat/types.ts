@@ -5,6 +5,8 @@ export interface ChatRowView {
   after: number;
   text: string;
   isMarkdown?: boolean;
+  turnIndex?: number;
+  timestamp?: number;
   reasoning?: string;
   monitor?: { category: string; rule: string; text: string };
   userMessage?: {
@@ -12,6 +14,9 @@ export interface ChatRowView {
     attachmentCount: number;
     pending: boolean;
     failed: boolean;
+    turnIndex?: number;
+    timestamp?: number;
+    images?: readonly { name: string; mediaType: string; data: string }[];
   };
   toolCall?: ToolCardState;
   toolResult?: ToolCardState;

@@ -1,4 +1,4 @@
-// 설정 store. 큐 깊이와 옵트인 설정을 관리한다.
+// 설정 store. 큐 깊이와 옵트인 설정을 관리함.
 import { createStore } from "solid-js";
 import { fetchQueueDepth, saveQueueDepth } from "../../services/settings";
 import { DEFAULT_QUEUE_DEPTH } from "../../constants/agent.constants";

@@ -3,8 +3,12 @@
 use serde::Deserialize;
 
 use crate::locale::server::ATTACHMENT_BASE64_FAILED;
+use crate::locale::server::ATTACHMENT_MARK;
 use crate::locale::server::ATTACHMENT_OVER_LIMIT;
 use crate::locale::server::ATTACHMENT_UNSUPPORTED_TYPE;
+use crate::server::session::turn_attachment_base64::encode_base64;
+
+const ISSUE_JOIN: &str = "; ";
 
 /// 첨부 요청 항목 원문 한 칸. 모양은 `{name, media_type, data(base64)}`.
 #[derive(Debug, Clone, Deserialize)]
@@ -27,6 +31,24 @@ pub struct DecodedAttachment {
 
     /// 디코딩한 이미지 바이트.
     pub bytes: Vec<u8>,
+}
+
+impl DecodedAttachment {
+    /// 판별 매체와 이미지 바이트로 첨부를 만듦.
+    #[must_use]
+    pub const fn new(media_type: &'static str, bytes: Vec<u8>) -> Self {
+        Self { media_type, bytes }
+    }
+
+    /// OpenAI 호환 요청이 받는 `data:` 첨부 문자열.
+    #[must_use]
+    pub fn data_url(&self) -> String {
+        format!(
+            "data:{};base64,{}",
+            self.media_type,
+            encode_base64(&self.bytes)
+        )
+    }
 }
 
 /// 첨부가 미첨부가 된 이유.
@@ -64,4 +86,18 @@ pub struct AttachmentOutcome {
 
     /// 첨부 한 장이 미첨부가 된 이유 목록.
     pub issues: Vec<AttachmentIssue>,
+}
+
+impl AttachmentOutcome {
+    /// 미첨부 사유를 합친 안내 문구. 사유가 없으면 없음.
+    #[must_use]
+    pub fn notice(&self) -> Option<String> {
+        let joined = self
+            .issues
+            .iter()
+            .map(AttachmentIssue::to_string)
+            .collect::<Vec<String>>()
+            .join(ISSUE_JOIN);
+        (!joined.is_empty()).then(|| format!("{ATTACHMENT_MARK} {joined}"))
+    }
 }

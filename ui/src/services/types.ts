@@ -22,6 +22,17 @@ export interface CheckpointRestoreResult {
   readonly restored_prompt: string | null;
 }
 
+export interface CheckpointSummaryItem {
+  readonly index: number;
+  readonly started_at: number;
+  readonly prompt_preview: string;
+}
+
+export interface CheckpointListResponse {
+  readonly session_id: string;
+  readonly checkpoints: CheckpointSummaryItem[];
+}
+
 export interface ModelChoice {
   readonly name: string;
   readonly id: string;
@@ -35,10 +46,35 @@ export interface ModelsResponse {
 
 export interface StoredTurnItem {
   readonly index: number;
+  readonly started_at?: number;
+  readonly ended_at?: number;
   readonly input: string;
   readonly output: string;
+  readonly prompt_tokens?: number;
+  readonly completion_tokens?: number;
 }
 
 export interface ContinueResponse {
   readonly turns?: StoredTurnItem[];
+  readonly prompt_tokens?: number;
+  readonly context_window?: number;
+}
+
+export interface CompactResult {
+  readonly compacted: boolean;
+  readonly before_turns: number;
+  readonly after_turns: number;
+  readonly notices: string[];
+}
+
+export interface DiffCommentItem {
+  readonly file: string;
+  readonly line: number;
+  readonly text: string;
+}
+
+export interface SessionHistorySnapshot {
+  readonly turns: StoredTurnItem[];
+  readonly promptTokens?: number;
+  readonly contextWindow?: number;
 }

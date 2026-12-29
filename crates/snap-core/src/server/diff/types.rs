@@ -3,7 +3,7 @@
 use serde::Deserialize;
 use serde::Serialize;
 
-/// diff 한 줄의 종류. 문맥 줄과 삭제 줄, 추가 줄만 둔다.
+/// diff 한 줄의 종류. 문맥 줄과 삭제 줄, 추가 줄만 둠.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum DiffLineKind {
@@ -17,7 +17,7 @@ pub enum DiffLineKind {
     Added,
 }
 
-/// diff 한 줄. 본문의 이전·이후 줄 번호와 함께 싣는다.
+/// diff 한 줄. 본문의 이전·이후 줄 번호와 함께 실음.
 #[derive(Debug, Clone, Serialize)]
 pub struct DiffLineView {
     /// 줄 종류.
@@ -104,4 +104,24 @@ pub struct CommentView {
 pub struct CommentsResponseBody {
     /// 세션의 코멘트들.
     pub comments: Vec<CommentView>,
+}
+
+/// diff·코멘트 라우트 처리 결과. 상태 코드와 응답 본문만 담음.
+pub struct DiffRouteOutcome {
+    /// 응답 상태 코드.
+    pub status: u16,
+
+    /// 응답 본문. 거부이면 없음.
+    pub body: Option<DiffRouteBody>,
+}
+
+/// diff·코멘트 라우트 응답 본문. 어떤 조회인지 필드 이름으로 구분됨.
+#[derive(Serialize)]
+#[serde(untagged)]
+pub enum DiffRouteBody {
+    /// diff 목록.
+    Diff(DiffResponseBody),
+
+    /// 코멘트 목록.
+    Comments(CommentsResponseBody),
 }

@@ -1,4 +1,4 @@
-// 열 너비 클램프 순수 계산. 드래그량→너비 변환과 최소·동적·정적 상한을 한곳에서 맡는다.
+// 열 너비 클램프 순수 계산. 드래그량→너비 변환과 최소·동적·정적 상한을 한곳에서 맡음.
 import {
   CENTER_MIN_WIDTH,
   COLLAPSE_DRAG_RATIO,
@@ -15,7 +15,7 @@ import type {
 } from "../../types/layout-function.types.ts";
 
 /**
- * 값을 주어진 범위 [min, max]로 클램프한다.
+ * 값을 주어진 범위 [min, max]로 클램프함.
  *
  * @param value - 클램프할 값
  * @param min - 최소값
@@ -46,7 +46,7 @@ export const oppositeOccupancy = (oppositeWidth: number, oppositeCollapsed: bool
   oppositeCollapsed ? COLLAPSED_RAIL_WIDTH : oppositeWidth;
 
 /**
- * 드래그에 의한 좌측 너비 변화를 계산한다.
+ * 드래그에 의한 좌측 너비 변화를 계산함.
  *
  * @param width - 현재 좌측 너비
  * @param delta - 드래그량
@@ -58,7 +58,7 @@ export const leftWidthFromDrag: DragWidthCalculator = (width, delta, windowWidth
   clampWidth(width + delta, LEFT_MIN_WIDTH, Math.min(maxPanelWidth(windowWidth, oppositeOccupancy), LEFT_MAX_WIDTH));
 
 /**
- * 드래그에 의한 우측 너비 변화를 계산한다.
+ * 드래그에 의한 우측 너비 변화를 계산함.
  *
  * @param width - 현재 우측 너비
  * @param delta - 드래그량
@@ -69,6 +69,6 @@ export const leftWidthFromDrag: DragWidthCalculator = (width, delta, windowWidth
 export const rightWidthFromDrag: DragWidthCalculator = (width, delta, windowWidth, oppositeOccupancy) =>
   clampWidth(width - delta, RIGHT_MIN_WIDTH, Math.min(maxPanelWidth(windowWidth, oppositeOccupancy), RIGHT_MAX_WIDTH));
 
-/** 원시 드래그 너비가 최소 크기의 40% 안쪽이면 자동 접힘 대상인지 판별한다. */
+/** 원시 드래그 너비가 최소 크기의 40% 안쪽이면 자동 접힘 대상인지 판별함. */
 export const shouldAutoCollapse = (rawWidth: number, minWidth: number): boolean =>
   rawWidth <= minWidth * COLLAPSE_DRAG_RATIO;

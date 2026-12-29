@@ -1,10 +1,14 @@
 //! 중간 지시 큐 자리(queue-if-active). 세션 ID 단위로 지시를 쌓고 한도 검사로 받음.
 //! 지시 라우트가 쌓고 턴 실행이 턴 끝에 앞부터 가져감. 만료 시각 규칙은 두지 않음.
-//! 세션 지목 확인은 여기서 하지 않는다. 라우트가 `guard::check_scope`를 먼저 타므로
-//! 새 세션 경로도 같은 정본을 타고, 한도 검사만 매 쌓음마다 같은 자리에 둔다.
+//! 세션 지목 확인은 여기서 하지 않음. 라우트가 `guard::check_scope`를 먼저 타므로
+//! 새 세션 경로도 같은 정본을 타고, 한도 검사만 매 쌓음마다 같은 자리에 둠.
 
 use std::collections::VecDeque;
 use std::sync::Mutex;
+
+pub use crate::server::session::queue_types::PushError;
+pub use crate::server::session::queue_types::RemoveError;
+pub use crate::server::session::queue_types::UpdateError;
 
 /// 세션별 중간 지시 큐 자리. 실행 중 쌓인 지시만 들고, 목록 자체는 이 파일이 맡음.
 #[derive(Default)]
@@ -105,34 +109,4 @@ fn queue_row_mut<'a>(
         .iter_mut()
         .find(|(found, _)| found == session_id)
         .map(|(_, queue)| queue)
-}
-
-/// 지시를 쌓지 못한 이유. 한도 초과와 잠금 실패를 섞지 않음.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum PushError {
-    /// 큐가 한도에 닿음.
-    Full,
-
-    /// 큐 자리의 잠금을 못 얻음. 한도 초과가 아님.
-    BoardLocked,
-}
-
-/// 큐 지시를 수정하지 못한 이유.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum UpdateError {
-    /// 지정한 인덱스가 큐에 없음.
-    IndexOutOfRange,
-
-    /// 큐 자리의 잠금을 못 얻음.
-    BoardLocked,
-}
-
-/// 큐 지시를 빼내지 못한 이유.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum RemoveError {
-    /// 지정한 인덱스가 큐에 없음.
-    IndexOutOfRange,
-
-    /// 큐 자리의 잠금을 못 얻음.
-    BoardLocked,
 }

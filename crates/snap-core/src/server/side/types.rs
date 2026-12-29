@@ -32,7 +32,7 @@ pub struct SideRouteOutcome {
     pub body: Option<SideRouteBody>,
 }
 
-/// 사이드 채팅 라우트 응답 본문. 조회인지 전송인지 필드 이름으로 구분된다.
+/// 사이드 채팅 라우트 응답 본문. 조회인지 전송인지 필드 이름으로 구분됨.
 #[derive(serde::Serialize)]
 #[serde(untagged)]
 pub enum SideRouteBody {

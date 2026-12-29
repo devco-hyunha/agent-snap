@@ -4,6 +4,19 @@ use crate::agent::chat::CommandQueue;
 use crate::agent::chat::TurnMetrics;
 use crate::agent::chat::instruction::InstructionConnectState;
 
+/// 대화형 루프 한 줄 입력의 판정 결과.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum InputVerdict {
+    /// 루프에 넘길 일반 텍스트 입력(접두 없음, 비어 있지 않음).
+    UserText,
+
+    /// 슬래시 커맨드 판정으로 넘길 입력(접두 있음).
+    Slash,
+
+    /// 종료 커맨드 입력(`/exit`·`/quit`·빈 줄).
+    End,
+}
+
 /// 대화형 루프 한 턴의 지표 행. 턴이 끝날 때마다 생성.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TurnMetric {

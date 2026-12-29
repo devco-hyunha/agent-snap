@@ -1,8 +1,8 @@
-# 06-6 `snap ui` 통합 + 전체 검증: 상세 기획
+# 09-integration `snap ui` 통합 + 전체 검증: 상세 기획
 
-- 상태: 계획
+- 상태: 계획 (결정 112로 `09-integration`으로 재정렬, `08-context-memory-engine` 후속·`10-voice` 선행)
 - 상위 문서: [../../06-ui.md](../../06-ui.md)
-- 선행: 06-2 서버, 06-3 클라이언트, 06-4 우측 패널, 유지보수 `stability-fix`, 06-5 음성
+- 선행: 02 서버, 03 클라이언트, 04 우측 패널, 유지보수 `stability-fix`, `05-rich-ux`, `06-ux-polish`
 
 ## 목적
 
@@ -81,12 +81,12 @@
 | `crates/snap-app/src/main.rs`·`crates/snap-app/src/setup.rs` | 내장 Axum 서버 점화, 작업 폴더 선택/인자 수신(`PathBuf::from(".")` 해소), 종료 정리, 슬립 방지 연동 | 계획 |
 | `crates/snap-app/tauri.conf.json` | 개발 포트 `55345`·`beforeDevCommand` `pnpm dev` 정합 | 계획 |
 | `crates/snap-core/src/server/` | 슬립 방지 옵트인 `GET/POST /settings` 서버 저장 확장 | 계획 |
-| `docs/tasks/06/06-integration/T1-snap-ui.md` | 라운드 보고 | 계획 |
-| `docs/tasks/06/06-integration/T2-cleanup.md` | 라운드 보고 | 계획 |
-| `docs/tasks/06/06-integration/T3-sleep-guard.md` | 라운드 보고 | 계획 |
-| `docs/tasks/06/06-integration/T4-bundle-measure.md` | 라운드 보고(실측 표) | 계획 |
-| `docs/tasks/06/06-integration/T5-full-scenario.md` | 라운드 보고(`06-ui.md` `## AC` 대조표) | 계획 |
-| `docs/tasks/06/06-integration/T-FIN-structure-check.md` | 구조 점검 표 | 계획 |
+| `docs/tasks/06/09-integration/T1-snap-ui.md` | 라운드 보고 | 계획 |
+| `docs/tasks/06/09-integration/T2-cleanup.md` | 라운드 보고 | 계획 |
+| `docs/tasks/06/09-integration/T3-sleep-guard.md` | 라운드 보고 | 계획 |
+| `docs/tasks/06/09-integration/T4-bundle-measure.md` | 라운드 보고(실측 표) | 계획 |
+| `docs/tasks/06/09-integration/T5-full-scenario.md` | 라운드 보고(`06-ui.md` `## AC` 대조표) | 계획 |
+| `docs/tasks/06/09-integration/T-FIN-structure-check.md` | 구조 점검 표 | 계획 |
 
 ## DoD
 

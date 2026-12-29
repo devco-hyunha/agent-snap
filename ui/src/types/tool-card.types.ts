@@ -15,9 +15,9 @@ export interface ToolCardProps {
 export interface ApprovalCardState {
   id: string;
   key: string;
-  kind: "command-run" | "file-write" | "file-edit";
+  kind: "command-run" | "file-write" | "file-edit" | "plan" | "question" | "secret";
   description: string;
-  /** 결정 통보를 받으면 pending에서 바뀐다. 결정 상태에서는 버튼 대신 결과를 보여 준다. */
+  /** 결정 통보를 받으면 pending에서 바뀐다. 결정 상태에서는 버튼 대신 결과를 표시. */
   state: "pending" | "approved" | "denied";
   onApprove: () => void;
   onApproveSession?: () => void;

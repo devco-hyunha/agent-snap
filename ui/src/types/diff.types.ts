@@ -1,9 +1,9 @@
-// 변경사항 탭 타입. diff 줄, 응답 본문, store 모양만 담는다.
+// 변경사항 탭 타입. diff 줄, 응답 본문, store 모양만 담음.
 
 // 서버가 보내는 diff 줄 종류.
 export type DiffLineKind = "context" | "deleted" | "added";
 
-// 서버가 보내는 diff 한 줄. 이전·이후 줄 번호를 함께 싣는다.
+// 서버가 보내는 diff 한 줄. 이전·이후 줄 번호를 함께 실음.
 export interface DiffLineView {
   kind: DiffLineKind;
   old_number: number | null;
@@ -45,7 +45,7 @@ export interface DiffStore {
   addComment: (file: string, line: number, text: string) => Promise<void>;
 }
 
-// 변경사항 연동 계층 면. 시험에서 가짜 서비스를 주입할 수 있게 함수만 받는다.
+// 변경사항 연동 계층 면. 시험에서 가짜 서비스를 주입할 수 있게 함수만 받음.
 export interface DiffService {
   list: () => Promise<DiffResponse>;
   addComment: (file: string, line: number, text: string) => Promise<void>;

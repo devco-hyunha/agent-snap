@@ -3,12 +3,16 @@
 use serde::Deserialize;
 use serde::Serialize;
 
-/// 파일 조회 요청 쿼리. 프로젝트 폴더 아래 상대 경로를 받음.
+/// 파일 조회 요청 쿼리. 프로젝트 폴더 아래 상대 경로와 재귀 여부를 받음.
 #[derive(Debug, Deserialize)]
 pub struct FilesQuery {
     /// 조회할 상대 경로. 비어 있으면 프로젝트 루트.
     #[serde(default)]
     pub path: String,
+
+    /// 프로젝트 하위 폴더까지 파일 경로를 재귀 수집할지 여부.
+    #[serde(default)]
+    pub recursive: bool,
 }
 
 /// 파일 목록 한 항목. 이름과 폴더 여부만 싣음.
@@ -35,4 +39,13 @@ pub struct FilesResponseBody {
 
     /// 내용이 상한을 넘겨 잘라냈는지.
     pub truncated: bool,
+}
+
+/// 파일 라우트 처리 결과. 상태 코드와 응답 본문만 담음.
+pub struct FilesRouteOutcome {
+    /// 응답 상태 코드.
+    pub status: u16,
+
+    /// 응답 본문. 거부이면 없음.
+    pub body: Option<FilesResponseBody>,
 }

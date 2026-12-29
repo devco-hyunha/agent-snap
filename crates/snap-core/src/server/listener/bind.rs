@@ -31,7 +31,7 @@ pub async fn start(settings: &BindSettings<'_>) -> Result<RunningServer, BindErr
         settings.settings.allow_external,
     )?;
     require_token_for(policy, settings.token)?;
-    // HTTPS인지 먼저 정한 뒤 소스를 연다. 소스는 한 곳만 소유함.
+    // HTTPS인지 먼저 정한 뒤 소스를 엶. 소스는 한 곳만 소유함.
     if matches!(policy, BindPolicy::External) && settings.tls.is_some() {
         let service = https_service(settings).await?;
         let local_addr = service.local_addr().map_err(|_| BindError::ListenFailed)?;
@@ -87,6 +87,8 @@ async fn https_service(settings: &BindSettings<'_>) -> Result<HttpsService, Bind
 /// 토큰 정책·승인 창구·실행 재료는 점화 설정에서 그대로 받아야 요청 토큰과 비교가 맞고
 /// 등록한 승인이 보이며 턴 실실행이 실제로 돌아감.
 fn stateful_router(settings: &BindSettings<'_>) -> FilledRouter {
+    let persisted = crate::server::approval::pattern_store::init_pattern_store(settings.project);
+    crate::server::approval::session_allow::seed_pattern_allows(persisted);
     make_router().with_state(AppState {
         token: Arc::new(settings.token.clone()),
         board: Arc::clone(settings.board),

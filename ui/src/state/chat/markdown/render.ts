@@ -6,7 +6,7 @@ import type { MarkdownBlock } from "./types.ts";
 
 const FENCE_RE = /^```([a-zA-Z0-9_+-]*)\s*$/;
 
-/** 스트리밍 중 닫히지 않은 코드 펜스가 있으면 렌더 직전에 임시로 닫는다. */
+/** 스트리밍 중 닫히지 않은 코드 펜스가 있으면 렌더 직전에 임시로 닫음. */
 export const closeUnclosedFence = (source: string): string => {
   const lines = source.split("\n");
   let inside = false;
@@ -16,7 +16,7 @@ export const closeUnclosedFence = (source: string): string => {
   return inside ? `${source}\n\`\`\`` : source;
 };
 
-/** HTML 문자열에서 위험한 태그·이벤트 핸들러·javascript: 스킴을 제거한다. */
+/** HTML 문자열에서 위험한 태그·이벤트 핸들러·javascript: 스킴을 제거함. */
 export const sanitizeMarkdownHtml = (rawHtml: string): string => {
   if (typeof window !== "undefined" && typeof DOMPurify.sanitize === "function") {
     return DOMPurify.sanitize(rawHtml, {
@@ -31,7 +31,7 @@ export const sanitizeMarkdownHtml = (rawHtml: string): string => {
     .replace(/href\s*=\s*(["'])\s*javascript:[^"']*\1/gi, 'href="#"');
 };
 
-/** 마크다운 본문을 안전한 HTML 조각과 구조화된 코드블록으로 분리한다. */
+/** 마크다운 본문을 안전한 HTML 조각과 구조화된 코드블록으로 분리함. */
 export const splitMarkdownBlocks = (source: string): MarkdownBlock[] => {
   const closed = closeUnclosedFence(source);
   const lines = closed.split("\n");

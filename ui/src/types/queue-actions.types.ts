@@ -1,6 +1,8 @@
-// 큐 항목 수정·취소 props 정본.
+// 큐 항목 액션 props 정본.
 export interface QueueActionsProps {
   queueCount: number;
-  onEdit: () => void;
-  onCancel: () => void;
+  queuedMessages: readonly string[];
+  onEditAt: (index: number, nextText: string) => void;
+  onCancelAt: (index: number) => void;
+  onFlush?: () => void;
 }

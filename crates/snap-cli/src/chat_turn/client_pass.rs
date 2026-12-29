@@ -21,7 +21,7 @@ pub fn retry_client(
     break_flag: BreakFlagHandle,
     limit: Arc<LimitExceededFlag>,
 ) -> RetryClient<super::super::wiring_pass::CorrectionPass, SystemRandomSource> {
-    // 자동 교정 판정 정본: 감시가 실제로 도는지(`monitoring_active`)에 모드를 함께 본다. 델타·스텝 경로와 같은 기준.
+    // 자동 교정 판정 정본: 감시가 실제로 도는지(`monitoring_active`)에 모드를 함께 봄. 델타·스텝 경로와 같은 기준.
     let correcting = config.monitor.monitoring_active()
         && CorrectionMode::DetectAndCorrect == config.monitor.mode;
     let pass = correction_pass(

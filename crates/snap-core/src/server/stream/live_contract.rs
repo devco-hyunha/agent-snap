@@ -54,6 +54,42 @@ pub enum LiveEvent {
         name: String,
     },
 
+    /// 도구 실행 전 상세 이벤트(`call_id`·대상 포함).
+    ToolCallDetailed {
+        /// 도구 호출 식별자.
+        call_id: String,
+
+        /// 도구 이름.
+        name: String,
+
+        /// 작업 대상(파일 경로·명령 등).
+        target: String,
+    },
+
+    /// 도구 실행 후 상세 이벤트(`call_id`·대상·오류·소요 시간·결과·diff 포함).
+    ToolResultDetailed {
+        /// 도구 호출 식별자.
+        call_id: String,
+
+        /// 도구 이름.
+        name: String,
+
+        /// 작업 대상.
+        target: String,
+
+        /// 오류 종료 여부.
+        is_error: bool,
+
+        /// 소요 시간(밀리초).
+        duration_ms: u64,
+
+        /// 결과 요약.
+        result: String,
+
+        /// 인라인 diff(선택).
+        diff: Option<String>,
+    },
+
     /// 확인 요청이 대기 목록에 올라감.
     ApprovalRequest {
         /// 대기 목록에서 받은 열쇠.
@@ -104,8 +140,10 @@ pub const fn name_of(event: &LiveEvent) -> &'static str {
         LiveEvent::UserMessage { .. } => LIVE_EVENT_USER_MESSAGE,
         LiveEvent::ReasoningText { .. } => LIVE_EVENT_REASONING_TEXT,
         LiveEvent::AssistantText { .. } => LIVE_EVENT_ASSISTANT_TEXT,
-        LiveEvent::ToolCall { .. } => LIVE_EVENT_TOOL_CALL,
-        LiveEvent::ToolResult { .. } => LIVE_EVENT_TOOL_RESULT,
+        LiveEvent::ToolCall { .. } | LiveEvent::ToolCallDetailed { .. } => LIVE_EVENT_TOOL_CALL,
+        LiveEvent::ToolResult { .. } | LiveEvent::ToolResultDetailed { .. } => {
+            LIVE_EVENT_TOOL_RESULT
+        }
         LiveEvent::ApprovalRequest { .. } => LIVE_EVENT_APPROVAL_REQUEST,
         LiveEvent::ApprovalDecision { .. } => LIVE_EVENT_APPROVAL_DECISION,
         LiveEvent::TurnInterrupted => LIVE_EVENT_TURN_INTERRUPTED,

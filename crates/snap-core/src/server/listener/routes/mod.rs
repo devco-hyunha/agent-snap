@@ -3,14 +3,24 @@
 mod approval;
 mod checkpoint;
 mod checkpoint_types;
+pub(crate) mod compact;
 pub(crate) mod cors;
+mod diff_revert;
+mod diff_revert_types;
 mod helpers;
+mod host_guard;
 mod interrupt;
 mod models;
 mod models_types;
 mod panel;
 mod queue;
+mod queue_flush;
+mod queue_flush_run;
+mod queue_flush_types;
 mod session;
+mod session_extra;
+mod session_extra_types;
+mod session_status;
 mod settings;
 mod side;
 mod state;
@@ -70,8 +80,28 @@ pub fn make_router() -> Router<AppState> {
             delete(queue::queue_delete_handler),
         )
         .route(
+            paths::SESSION_QUEUE_FLUSH_ROUTE_PATH,
+            post(queue_flush::queue_flush_handler),
+        )
+        .route(
             paths::APPROVALS_LIST_ROUTE_PATH,
             get(approval::waiting_handler),
+        )
+        .route(
+            paths::SESSION_ARCHIVED_LIST_ROUTE_PATH,
+            get(session_extra::archived_list_handler),
+        )
+        .route(
+            paths::SESSION_RESTORE_ROUTE_PATH,
+            post(session_extra::restore_archived_handler),
+        )
+        .route(
+            paths::SESSION_FORK_ROUTE_PATH,
+            post(session_extra::fork_session_handler),
+        )
+        .route(
+            paths::SESSION_COMPACT_ROUTE_PATH,
+            post(compact::compact_session_handler),
         )
         .route(
             paths::SESSION_RENAME_ROUTE_PATH,
@@ -94,6 +124,10 @@ pub fn make_router() -> Router<AppState> {
             get(models::list_models_handler),
         )
         .route(
+            paths::CHECKPOINT_LIST_ROUTE_PATH,
+            get(checkpoint::list_checkpoints_handler),
+        )
+        .route(
             paths::CHECKPOINT_RESTORE_ROUTE_PATH,
             post(checkpoint::restore_checkpoint_handler),
         )
@@ -105,6 +139,10 @@ pub fn make_router() -> Router<AppState> {
         .route(paths::FILES_ROUTE_PATH, get(panel::files_handler))
         .route(paths::DIFF_ROUTE_PATH, get(panel::diff_handler))
         .route(
+            paths::DIFF_REVERT_ROUTE_PATH,
+            post(diff_revert::revert_diff_handler),
+        )
+        .route(
             paths::COMMENTS_ROUTE_PATH,
             get(panel::comments_list_handler),
         )
@@ -115,4 +153,5 @@ pub fn make_router() -> Router<AppState> {
         .route(paths::SIDE_CHAT_ROUTE_PATH, get(side::side_get_handler))
         .route(paths::SIDE_CHAT_ROUTE_PATH, post(side::side_post_handler))
         .layer(from_fn(cors::allow_origin_middleware))
+        .layer(from_fn(host_guard::host_guard_middleware))
 }

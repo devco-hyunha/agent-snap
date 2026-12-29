@@ -1,4 +1,4 @@
-// 이미지 첨부 표시 UI. 매직 바이트로 첨부된 이미지를 표시한다.
+// 이미지 첨부 표시 UI. 매직 바이트로 첨부된 이미지를 표시함.
 import { Show } from "solid-js";
 import { getLocale } from "../../constants/locale";
 import type { ImageAttachmentProps } from "../../types/image-attachment.types";

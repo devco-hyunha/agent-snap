@@ -1,4 +1,4 @@
-// 파일 카드 컴포넌트. 파일별 아코디언과 나란히 행, 라인 인라인 코멘트를 그린다.
+// 파일 카드 컴포넌트. 파일별 아코디언 본문과 라인 인라인 코멘트를 그림.
 import { For, Show } from "@solidjs/web";
 import { createSignal } from "solid-js";
 import { getLocale } from "../../constants/locale";
@@ -6,6 +6,7 @@ import { Button } from "../common/button";
 import { DIFF_MAX_LINES_PER_FILE } from "../../constants/diff.constants.ts";
 import { countFileLines, overflowLines } from "../../state/diff/diff.ts";
 import { DiffCommentBox } from "./diff-comment-box.tsx";
+import { DiffFileHeader } from "./diff-file-header.tsx";
 import type { DiffFileCardProps } from "./changes-panel.types.ts";
 import type { DiffLineView } from "../../types/diff.types.ts";
 
@@ -15,12 +16,6 @@ const rowClasses: Record<DiffLineView["kind"], string> = {
   added: "bg-success/10 text-success",
 };
 
-/**
- * 파일 하나분의 diff 카드를 그린다. 헤더를 누르면 아코디언이 펼쳐진다.
- *
- * @param props - 파일 재료와 펼침·상한·코멘트 액션
- * @returns 파일 카드
- */
 export const DiffFileCard = (props: DiffFileCardProps) => {
   const t = getLocale();
   const total = () => countFileLines(props.file.hunks);
@@ -30,15 +25,13 @@ export const DiffFileCard = (props: DiffFileCardProps) => {
 
   return (
     <div class="border border-line">
-      <button
-        type="button"
-        class="flex w-full items-center justify-between px-2 py-1 text-left text-xs text-ink hover:bg-line"
-        aria-expanded={props.collapsed ? "false" : "true"}
-        onClick={props.onToggle}
-      >
-        <span class="truncate">{props.file.path}</span>
-        <span class="text-ink-muted">{t.DIFF_FILE_LINES.replace("{count}", String(total()))}</span>
-      </button>
+      <DiffFileHeader
+        path={props.file.path}
+        totalLines={total()}
+        collapsed={props.collapsed}
+        onToggle={props.onToggle}
+        onRevert={props.onRevert}
+      />
       <Show when={!props.collapsed}>
         <div class="max-h-96 overflow-auto">
           <For each={props.file.hunks}>
@@ -83,6 +76,16 @@ export const DiffFileCard = (props: DiffFileCardProps) => {
                 const line = commentLine();
                 return line === null ? Promise.resolve() : props.onComment(line, text);
               }}
+              onSendToChat={
+                props.onSendToChat
+                  ? (text) => {
+                      const line = commentLine();
+                      if (line !== null && text.trim().length > 0) {
+                        props.onSendToChat?.(`@${props.file.path}:${line} ${text.trim()}`);
+                      }
+                    }
+                  : undefined
+              }
               onClose={() => setCommentLine(null)}
             />
           </Show>

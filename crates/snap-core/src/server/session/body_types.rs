@@ -22,7 +22,7 @@ pub struct AddressResponseBody {
     pub session_id: String,
 }
 
-/// 이어 가기 응답 본문. 세션 ID·턴 목록·건너뛴 줄 이유.
+/// 이어 가기 응답 본문. 세션 ID·턴 목록·건너뛴 줄 이유·토큰 정보를 담음.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct ContinueResponseBody {
     /// 이어 간 세션 ID.
@@ -33,6 +33,14 @@ pub struct ContinueResponseBody {
 
     /// 건너뛴 줄의 이유 목록.
     pub skipped_reasons: Vec<String>,
+
+    /// 누적 프롬프트·응답 토큰 수(선택).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub prompt_tokens: Option<u64>,
+
+    /// 현재 모델 컨텍스트 창 크기(선택).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub context_window: Option<u64>,
 }
 
 /// 세션 이름 변경 요청 본문. 이름 한 칸만 받음.
@@ -71,14 +79,22 @@ pub struct RenameResponseBody {
     pub name: String,
 }
 
-/// 세션 목록의 항목 요약. 식별자와 사용자 지정 이름(선택)을 함께 담음.
+/// 세션 목록의 항목 요약. 식별자·이름·최종 갱신 시각·실행 상태를 함께 담음.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct SessionSummary {
     /// 세션 식별자.
     pub id: String,
 
-    /// 사용자가 지정한 이름. 미지정이면 없음.
+    /// 사용자가 지정한 이름 또는 첫 턴 자동 제목. 미지정이면 없음.
     pub name: Option<String>,
+
+    /// 세션 파일 마지막 수정 시각(UNIX 초, 선택).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub updated_at: Option<u64>,
+
+    /// 세션 실행 상태(`idle`·`running`·`waiting_approval`·`error`, 선택).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub status: Option<String>,
 }
 
 /// 세션 목록 조회 응답 본문. 하위 호환용 `session_ids`와 이름 포함 `sessions`를 함께 반환.

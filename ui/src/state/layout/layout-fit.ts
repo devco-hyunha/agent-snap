@@ -1,10 +1,10 @@
-// 창 폭 맞춤 순수 계산. 열 짝이 중앙 최소·경계를 지키며 창 안에 들게 정렬한다.
+// 창 폭 맞춤 순수 계산. 열 짝이 중앙 최소·경계를 지키며 창 안에 들게 정렬함.
 import { CENTER_MIN_WIDTH, COLLAPSED_RAIL_WIDTH, LEFT_MIN_WIDTH, RIGHT_MIN_WIDTH } from "../../constants/layout.constants.ts";
 import { RESIZE_HANDLE_PX } from "../../constants/resize.constants.ts";
 import type { FitPanelsFunction } from "../../types/layout-function.types.ts";
 
 /**
- * 창 폭에 맞춰 열 너비를 정렬한다. 중앙 최소·경계를 지키고, 두 열 합이 창을 넘으면 열려 있는 열만 최소까지 비례 축소한다.
+ * 창 폭에 맞춰 열 너비를 정렬함. 중앙 최소·경계를 지키고, 두 열 합이 창을 넘으면 열려 있는 열만 최소까지 비례 축소함.
  *
  * @param windowWidth - 창 전체 폭
  * @param leftCollapsed - 좌측 접힘 여부
@@ -29,7 +29,7 @@ export const fitPanels: FitPanelsFunction = (
   const openRight = rightCollapsed ? 0 : rightWidth;
   const total = fixedLeft + fixedRight + openLeft + openRight;
 
-  // 이미 창 안에 들어오면 그대로 둔다.
+  // 이미 창 안에 들어오면 그대로 둠.
   if (total <= budget) return { leftWidth, rightWidth };
 
   // 두 열의 합이 창을 넘으면 열려 있는 열만 비례로 축소한다(각각 최소는 지킴).
@@ -39,7 +39,7 @@ export const fitPanels: FitPanelsFunction = (
 
   let shrunkLeft = Math.max(LEFT_MIN_WIDTH, openLeft - Math.round((shrink * openLeft) / openTotal));
   let shrunkRight = Math.max(RIGHT_MIN_WIDTH, openRight - Math.round((shrink * openRight) / openTotal));
-  // 한쪽이 최소 너비에 먼저 닿아 초과분이 남으면 반대쪽 열린 열에서 최소 한도까지 추가 흡수한다.
+  // 한쪽이 최소 너비에 먼저 닿아 초과분이 남으면 반대쪽 열린 열에서 최소 한도까지 추가 흡수함.
   if (!leftCollapsed && !rightCollapsed) {
     const overflow = fixedLeft + fixedRight + shrunkLeft + shrunkRight - budget;
     if (overflow > 0) {

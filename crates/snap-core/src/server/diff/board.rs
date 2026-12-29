@@ -11,20 +11,20 @@ pub struct CommentBoard {
 }
 
 impl CommentBoard {
-    /// 빈 보관소를 만든다.
+    /// 빈 보관소를 만듦.
     #[must_use]
     pub fn new() -> Self {
         Self::default()
     }
 
-    /// 코멘트 한 건을 등록한다.
+    /// 코멘트 한 건을 등록함.
     pub fn add(&self, comment: CommentView) {
         if let Ok(mut guard) = self.comments.lock() {
             guard.push(comment);
         }
     }
 
-    /// 지정한 세션의 코멘트만 목록으로 내보낸다.
+    /// 지정한 세션의 코멘트만 목록으로 내보냄.
     #[must_use]
     pub fn list_of(&self, session_id: &str) -> Vec<CommentView> {
         self.comments

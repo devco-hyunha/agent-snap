@@ -1,4 +1,4 @@
-//! 쌓인 이벤트에서 커서 이후만 고르는 자리. 커서 권위는 `after` 번호 하나로만 둔다.
+//! 쌓인 이벤트에서 커서 이후만 고르는 자리. 커서 권위는 `after` 번호 하나로만 둠.
 //! 헤더 값 해석은 `live_header.rs`가 맡고, 서식은 `live_format.rs`가 맡음.
 
 use crate::server::stream::live_contract::LiveEvent;
@@ -11,7 +11,7 @@ use crate::server::stream::live_contract::LiveEvent;
 /// 건너뛴 자리가 목록보다 길면 빈 목록이고, 첫 번호는 목록 끝 다음 번호 자리.
 #[must_use]
 pub fn after_cursor(cursor: u64, first_after: u64, events: &[LiveEvent]) -> (u64, Vec<LiveEvent>) {
-    // 커서가 목록 앞에 있으면(한도로 밀려 나간 자리) 건너뛸 것이 없다.
+    // 커서가 목록 앞에 있으면(한도로 밀려 나간 자리) 건너뛸 것이 없음.
     let skip = if cursor >= first_after {
         usize::try_from(cursor - first_after + 1).unwrap_or(usize::MAX)
     } else {

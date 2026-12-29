@@ -1,4 +1,4 @@
-// 대화 검색 store. 쿼리에 따라 일치 행을 찾고 다음/이전으로 이동한다.
+// 대화 검색 store. 쿼리에 따라 일치 행을 찾고 다음/이전으로 이동함.
 import { createStore } from "solid-js";
 import type {
   ChatSearchState,

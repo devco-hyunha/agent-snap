@@ -3,9 +3,9 @@ import type { ChatRow } from "../../../types/stream.types";
 import type { StoredTurnItem } from "../../../services/types.ts";
 
 /**
- * 행이 들어올 때마다 순서대로 병합하거나 새 행을 추가한다.
+ * 행이 들어올 때마다 순서대로 병합하거나 새 행을 추가함.
  * - user_message: 동일 clientId 낙관적 행이 있으면 서버 확정 행으로 치환(중복 방지).
- * - assistant_text: 직전 행이 연속 커서(after - 1)이면 한 행으로 이어 붙인다.
+ * - assistant_text: 직전 행이 연속 커서(after - 1)이면 한 행으로 이어 붙임.
  */
 export const mergeRow = (rows: ChatRow[], incoming: ChatRow): ChatRow[] => {
   if (incoming.kind === "user_message" && incoming.meta?.clientId) {
@@ -14,18 +14,25 @@ export const mergeRow = (rows: ChatRow[], incoming: ChatRow): ChatRow[] => {
     );
     if (matchIdx !== -1) {
       const next = [...rows];
-      next[matchIdx] = incoming;
+      const existingImages = rows[matchIdx]?.meta?.images;
+      next[matchIdx] = existingImages && !incoming.meta?.images
+        ? { ...incoming, meta: { ...incoming.meta, images: existingImages } }
+        : incoming;
       return next;
     }
   }
-  if (incoming.kind === "tool_result" && incoming.meta?.toolName) {
+  if (incoming.kind === "tool_result" && (incoming.meta?.callId || incoming.meta?.toolName)) {
     for (let i = rows.length - 1; i >= 0; i -= 1) {
       const candidate = rows[i];
+      const matchesCall =
+        incoming.meta.callId && candidate?.meta?.callId
+          ? candidate.meta.callId === incoming.meta.callId
+          : candidate?.meta?.toolName === incoming.meta.toolName;
       if (
         candidate &&
         candidate.kind === "tool_call" &&
         candidate.meta?.status === "loading" &&
-        candidate.meta?.toolName === incoming.meta.toolName
+        matchesCall
       ) {
         const next = [...rows];
         next[i] = {
@@ -59,16 +66,18 @@ export const mergeRow = (rows: ChatRow[], incoming: ChatRow): ChatRow[] => {
   return [...rows, incoming];
 };
 
-/** 저장된 세션 턴 목록을 대화 행(user_message → assistant_text)으로 변환한다. */
+/** 저장된 세션 턴 목록을 대화 행(user_message → assistant_text)으로 변환함. */
 export const historyToRows = (turns: readonly StoredTurnItem[]): ChatRow[] => {
   const rows: ChatRow[] = [];
-  for (const turn of turns) {
+  for (let i = 0; i < turns.length; i += 1) {
+    const turn = turns[i];
+    const turnIndex = turn.index ?? i + 1;
     if (turn.input.length > 0) {
       rows.push({
         after: 0,
         kind: "user_message",
         text: turn.input,
-        meta: { fromHistory: true },
+        meta: { fromHistory: true, turnIndex, timestamp: turn.started_at },
       });
     }
     if (turn.output.length > 0) {
@@ -76,7 +85,7 @@ export const historyToRows = (turns: readonly StoredTurnItem[]): ChatRow[] => {
         after: 0,
         kind: "assistant_text",
         text: turn.output,
-        meta: { fromHistory: true },
+        meta: { fromHistory: true, turnIndex, timestamp: turn.ended_at ?? turn.started_at },
       });
     }
   }
@@ -105,6 +114,6 @@ export const mergeHistoryAndLive = (
   return [...filteredHistory, ...liveRows];
 };
 
-/** 마지막 처리 이후의 행만 남긴다. */
+/** 마지막 처리 이후의 행만 남김. */
 export const filterAfter = (rows: ChatRow[], lastAfter: number): ChatRow[] =>
   rows.filter((r) => r.after > lastAfter);

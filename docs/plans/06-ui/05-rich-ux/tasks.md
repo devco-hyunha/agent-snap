@@ -1,4 +1,4 @@
-# 06-rich-ux (08): 작업 목록
+# 05-rich-ux: 작업 목록
 
 - 상태: 완료 (2026-12-29, T1~T7·T-FIN 완료)
 - 상위: [plan.md](plan.md)
@@ -65,7 +65,7 @@
 
 - 범위: `git status`와 미추적 파일 기준 커밋되지 않은 전체 작업 파일을 `harness/PROJECT_RULES.md` 개발 규칙으로 전수 점검해 표로 남긴다.
 - 금지: 대상 파일 축소, 표 미작성 판정.
-- 확인: `docs/tasks/06/08-rich-ux/T-FIN-structure-check.md` 전수 표 작성 및 위반 0건.
+- 확인: `docs/tasks/06/05-rich-ux/T-FIN-structure-check.md` 전수 표 작성 및 위반 0건.
 
 ## 테스트 계획
 

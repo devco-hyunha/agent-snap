@@ -3,6 +3,7 @@
 
 mod cancel;
 mod command;
+mod command_types;
 pub mod compact;
 mod discovery;
 mod dispatch;

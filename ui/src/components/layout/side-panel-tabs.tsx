@@ -1,19 +1,14 @@
-// 우측 패널 탭 막대. 5탭 전환만 맡고 각 탭 내용은 자기 모듈이 owns한다.
+// 우측 패널 탭 막대(5탭 전환 담당)
 import { For } from "@solidjs/web";
 import { Tabs } from "@kobalte/core/tabs";
 import { getLocale } from "../../constants/locale";
 import type { SidePanelTab } from "../../types/layout.types";
 import type { SidePanelTabsProps } from "./side-panel-tabs.types";
 
-// 탭 순서는 spec 1절 정본 순서(결정 91)라 임의 변경이 금지된다.
+// spec 1절 정본 순서(결정 91) 고정
 const TAB_ORDER: readonly SidePanelTab[] = ["files", "changes", "terminal", "browser", "chat"];
 
-/**
- * 5탭 막대를 그린다. 트리거를 누르면 활성 탭 전환을 요청한다.
- *
- * @param props - 활성 탭과 전환 액션
- * @returns 탭 막대
- */
+/** 5탭 막대 렌더 및 활성 탭 전환 요청 */
 export const SidePanelTabs = (props: SidePanelTabsProps) => {
   const t = getLocale();
   const labels: Record<SidePanelTab, string> = {
@@ -30,12 +25,13 @@ export const SidePanelTabs = (props: SidePanelTabsProps) => {
       onChange={(value) => props.onSelectTab(value as SidePanelTab)}
       class="flex flex-col"
     >
-      <Tabs.List aria-label={t.ARIA_PANEL_TABS} class="flex shrink-0 overflow-x-auto border-b border-line">
+      <Tabs.List aria-label={t.ARIA_PANEL_TABS} class="grid shrink-0 grid-cols-5 gap-0.5 border-b border-line">
         <For each={TAB_ORDER}>
           {(tab) => (
             <Tabs.Trigger
               value={tab}
-              class="shrink-0 whitespace-nowrap px-2 py-1 text-xs text-ink-muted aria-selected:border-b-2 aria-selected:border-ink aria-selected:text-ink"
+              title={labels[tab]}
+              class="min-w-0 truncate px-1 py-1 text-center text-[11px] text-ink-muted aria-selected:border-b-2 aria-selected:border-ink aria-selected:text-ink"
             >
               {labels[tab]}
             </Tabs.Trigger>
