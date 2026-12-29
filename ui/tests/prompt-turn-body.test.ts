@@ -24,8 +24,9 @@ test("첨부 본문 열쇠: turn 전송의 첨부 항목이 서버 정본과 같
   store.addFiles([{ name: "shot.png", bytes: PNG_HEAD }]);
   await store.submit();
 
-  assert.equal(calls.length, 1, "turn 요청 한 번만 나간다");
-  assert.equal(calls[0]?.path, "/sessions/s1/turn");
+  assert.equal(calls.length, 1, "turn_async 요청 한 번만 나간다");
+  assert.equal(calls[0]?.path, "/sessions/s1/turn_async");
+  assert.equal(typeof calls[0]?.body["client_id"], "string");
   const attachments = calls[0]?.body["attachments"] as Record<string, string>[];
   assert.equal(attachments.length, 1);
   assert.deepEqual(Object.keys(attachments[0] ?? {}).sort(), ["data", "media_type", "name"]);
@@ -40,9 +41,10 @@ test("첨부 없는 turn 본문: 첨부 열쇠는 빈 목록이고 문장은 pro
   await store.submit();
 
   const body = calls[0]?.body;
-  assert.equal(calls[0]?.path, "/sessions/s1/turn");
+  assert.equal(calls[0]?.path, "/sessions/s1/turn_async");
   assert.equal(body?.["prompt"], "문자만");
   assert.deepEqual(body?.["attachments"], []);
+  assert.equal(typeof body?.["client_id"], "string");
 });
 
 test("큐 전송 본문: 실행 중 전송은 {message}만 싣고 첨부는 넣지 않는다", async () => {

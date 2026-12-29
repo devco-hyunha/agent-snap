@@ -2,6 +2,7 @@
 import { Show } from "@solidjs/web";
 import { createSignal, onCleanup } from "solid-js";
 import { getLocale } from "../../constants/locale";
+import { Button } from "../common/button";
 import { isImeKeyEvent } from "../shortcuts/input/is-ime-event.ts";
 import { normalizeBrowserAddress, resolveBrowserView } from "./browser-view.ts";
 import type { BrowserLoadState } from "../../types/browser.types";
@@ -56,13 +57,9 @@ export const BrowserPanel = () => {
           onInput={(e) => setDraft(e.currentTarget.value)}
           onKeyDown={(e) => { if (!isImeKeyEvent(e) && e.key === "Enter") handleGo(); }}
         />
-        <button
-          type="button"
-          class="text-xs text-ink hover:underline"
-          onClick={handleGo}
-        >
+        <Button variant="ghost" onClick={handleGo}>
           {t.BTN_BROWSER_GO}
-        </button>
+        </Button>
       </div>
       <p class="shrink-0 text-[11px] text-ink-muted">{t.BROWSER_NOTE}</p>
       <div class="min-h-0 flex-1 border border-line">

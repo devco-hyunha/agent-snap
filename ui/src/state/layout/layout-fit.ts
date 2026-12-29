@@ -37,8 +37,19 @@ export const fitPanels: FitPanelsFunction = (
   const openTotal = openLeft + openRight;
   if (openTotal <= 0) return { leftWidth, rightWidth };
 
-  const shrunkLeft = Math.max(LEFT_MIN_WIDTH, openLeft - Math.round((shrink * openLeft) / openTotal));
-  const shrunkRight = Math.max(RIGHT_MIN_WIDTH, openRight - Math.round((shrink * openRight) / openTotal));
+  let shrunkLeft = Math.max(LEFT_MIN_WIDTH, openLeft - Math.round((shrink * openLeft) / openTotal));
+  let shrunkRight = Math.max(RIGHT_MIN_WIDTH, openRight - Math.round((shrink * openRight) / openTotal));
+  // 한쪽이 최소 너비에 먼저 닿아 초과분이 남으면 반대쪽 열린 열에서 최소 한도까지 추가 흡수한다.
+  if (!leftCollapsed && !rightCollapsed) {
+    const overflow = fixedLeft + fixedRight + shrunkLeft + shrunkRight - budget;
+    if (overflow > 0) {
+      if (shrunkLeft > LEFT_MIN_WIDTH) {
+        shrunkLeft = Math.max(LEFT_MIN_WIDTH, shrunkLeft - overflow);
+      } else if (shrunkRight > RIGHT_MIN_WIDTH) {
+        shrunkRight = Math.max(RIGHT_MIN_WIDTH, shrunkRight - overflow);
+      }
+    }
+  }
   return {
     leftWidth: leftCollapsed ? leftWidth : shrunkLeft,
     rightWidth: rightCollapsed ? rightWidth : shrunkRight,

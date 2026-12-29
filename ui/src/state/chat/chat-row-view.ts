@@ -2,8 +2,12 @@
 import { getLocale } from "../../constants/locale/index.ts";
 import {
   EVENT_APPROVAL_REQUEST,
+  EVENT_ASSISTANT_TEXT,
+  EVENT_MONITOR_DETECTED,
+  EVENT_REASONING_TEXT,
   EVENT_TOOL_CALL,
   EVENT_TOOL_RESULT,
+  EVENT_USER_MESSAGE,
 } from "../../constants/stream.constants.ts";
 import { IMAGE_MAX_BYTES } from "../prompt/prompt-state.ts";
 import { approvalKindOf } from "./approval-card-logic.ts";
@@ -12,15 +16,7 @@ import type {
   ToolCardState,
 } from "../../types/tool-card.types";
 import type { ChatRow } from "../../types/stream.types";
-
-export interface ChatRowView {
-  after: number;
-  text: string;
-  toolCall?: ToolCardState;
-  toolResult?: ToolCardState;
-  approval?: ApprovalCardState;
-  image?: { id: string; name: string; mediaType: string; data: string; overLimit: boolean };
-}
+import type { ChatRowView } from "./types.ts";
 
 /**
  * 대화 행 하나를 카드·이미지·텍스트 표시 재료로 바꾼다.
@@ -35,6 +31,32 @@ export const toChatRowView = (
   onApprove: () => void,
   onReject: () => void,
 ): ChatRowView => {
+  if (row.kind === EVENT_USER_MESSAGE) {
+    return {
+      after: row.after,
+      text: row.text,
+      userMessage: {
+        text: row.text,
+        attachmentCount: row.meta?.attachmentCount ?? 0,
+        pending: row.meta?.pending === true,
+        failed: row.meta?.failed === true,
+      },
+    };
+  }
+  if (row.kind === EVENT_REASONING_TEXT) {
+    return { after: row.after, text: row.text, reasoning: row.text };
+  }
+  if (row.kind === EVENT_MONITOR_DETECTED) {
+    return {
+      after: row.after,
+      text: row.text,
+      monitor: {
+        category: row.meta?.category ?? "",
+        rule: row.meta?.rule ?? "",
+        text: row.text,
+      },
+    };
+  }
   if (row.kind === EVENT_TOOL_CALL) return { after: row.after, text: row.text, toolCall: toolCardOf(row) };
   if (row.kind === EVENT_TOOL_RESULT)
     return { after: row.after, text: row.text, toolResult: toolCardOf(row) };
@@ -46,7 +68,11 @@ export const toChatRowView = (
     };
   if (row.text.startsWith("data:image/"))
     return { after: row.after, text: "", image: imageOf(row) };
-  return { after: row.after, text: row.text };
+  return {
+    after: row.after,
+    text: row.text,
+    isMarkdown: row.kind === EVENT_ASSISTANT_TEXT,
+  };
 };
 
 const toolCardOf = (row: ChatRow): ToolCardState => {
@@ -60,10 +86,11 @@ const toolCardOf = (row: ChatRow): ToolCardState => {
       row.text.toLowerCase().includes(marker));
   return {
     id: String(row.after),
-    name: name || t.TOOL_DEFAULT_NAME,
+    name: row.meta?.toolName || name || t.TOOL_DEFAULT_NAME,
     target: row.meta?.target ?? rest.join(" / ").trim(),
     status: row.meta?.status ?? (isError ? "error" : "completed"),
-    result: rest.length > 0 ? row.text : undefined,
+    result: row.meta?.resultText ?? (rest.length > 0 ? row.text : undefined),
+    diff: row.meta?.diff,
   };
 };
 

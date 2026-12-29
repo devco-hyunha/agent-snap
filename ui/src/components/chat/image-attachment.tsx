@@ -20,7 +20,7 @@ export const ImageAttachment = (props: ImageAttachmentProps) => {
         </div>
       }
     >
-      <div class="rounded border border-yellow-500 bg-yellow-50 p-2 text-xs text-ink">
+      <div class="rounded-[var(--radius-control)] border border-warning/60 bg-warning/10 p-2 text-xs text-ink">
         {t.ATTACH_REJECT_OVER_LIMIT}
       </div>
     </Show>

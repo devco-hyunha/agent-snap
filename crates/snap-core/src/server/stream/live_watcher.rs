@@ -47,6 +47,9 @@ impl LiveWatcher {
         let board = Arc::clone(&self.board);
         let session_id = self.session_id.clone();
         client.inner().clone().with_delta_hook(move |chunk| {
+            if let Some(text) = grown_reasoning(chunk) {
+                board.push(&session_id, LiveEvent::ReasoningText { text });
+            }
             if let Some(text) = grown_text(chunk) {
                 board.push(&session_id, LiveEvent::AssistantText { text });
             }
@@ -62,5 +65,20 @@ fn grown_text(chunk: &ChunkDelta) -> Option<String> {
     match &chunk.content {
         FieldText::Text(text) if !text.is_empty() => Some(text.clone()),
         _ => None,
+    }
+}
+
+/// 이번 조각에 실린 생각(추론) 글자. 비어 있으면 없음.
+fn grown_reasoning(chunk: &ChunkDelta) -> Option<String> {
+    let mut joined = String::new();
+    for part in &chunk.reasoning {
+        if let FieldText::Text(text) = part {
+            joined.push_str(text);
+        }
+    }
+    if joined.is_empty() {
+        None
+    } else {
+        Some(joined)
     }
 }

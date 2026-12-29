@@ -4,8 +4,8 @@ import type { ChatRow } from "./stream.types";
 /** 입력 상태기계 단계(OpenCode 패턴 7). 비어 있음·작성·전송 중. */
 export type PromptPhase = "empty" | "draft" | "sending";
 
-/** 승인 결정 값(consts/server.rs의 APPROVAL_DECISION_allow·deny 대응). */
-export type ApprovalDecision = "allow" | "deny";
+/** 승인 결정 값 4지(한 번·세션·패턴·거부). */
+export type ApprovalDecision = "allow" | "allow_session" | "allow_pattern" | "deny";
 
 /** 재전송할 수 있는 실패한 턴. 원문과 첨부를 그대로 담아 다시 보낸다. */
 export interface FailedTurn {
@@ -31,6 +31,10 @@ export interface PromptState {
   queueCount: number;
   /** 재시도 가능한 직전 실패 턴. 없으면 없음. */
   lastFailed: FailedTurn | null;
+  /** 선택된 모델 이름(빈 문자열이면 서버 기본 모델). */
+  selectedModel?: string;
+  /** 계획 모드 활성 여부(true면 쓰기·명령 도구 차단). */
+  planMode?: boolean;
 }
 
 /** 서버 첨부 계약 한 칸. base64는 인코딩된 이미지 바이트. */
@@ -75,12 +79,16 @@ export interface PromptStore {
   clearQueuedText: () => void;
   /** 직전 실패 턴의 원문과 첨부를 그대로 재전송한다. */
   retryFailedTurn: () => Promise<void>;
-  /** 승인·거부 회신. POST /approval/{key}/decision(열쇠로 회신). */
-  replyApproval: (key: string, decision: ApprovalDecision) => Promise<void>;
+  /** 승인·거부 회신. POST /approval/{key}/decision(열쇠로 회신, 거부 메모 선택). */
+  replyApproval: (key: string, decision: ApprovalDecision, note?: string) => Promise<void>;
   /** 스트림 이벤트 하나를 실행 상태·큐 개수에 반영한다. */
   applyStreamEvent: (event: ChatRow["kind"]) => void;
   /** 세션 전환 시 실행 상태와 큐 개수를 초기화한다. */
   resetRunState: () => void;
+  /** 턴 실행에 쓸 모델 이름을 지정한다(빈 문자열이면 기본 모델). */
+  setModel: (model: string) => void;
+  /** Build/Plan 모드를 전환한다. */
+  togglePlanMode: () => void;
 }
 
 /** 프롬프트 store가 밖에서 받는 환경. send는 연동 계층 함수만 주입. */
@@ -89,6 +97,12 @@ export interface PromptContext {
   send: (path: string, body: unknown) => Promise<void>;
   sendPut: (path: string, body: unknown) => Promise<void>;
   sendDelete: (path: string) => Promise<void>;
-  /** 메시지 전송 후 스트림 재연결을 위해 호출되는 함수 */
+  /** 전송 직후 낙관적 사용자 메시지를 대화 스토어에 즉시 올리는 콜백. */
+  onOptimisticUser?: (clientId: string, text: string, attachmentCount: number) => void;
+  /** 전송 실패 시 낙관적 사용자 메시지를 실패 상태로 표시하는 콜백. */
+  onOptimisticFailed?: (clientId: string) => void;
+  /** 전송 수락 직후 대기 타이머를 건너뛰고 스트림을 즉시 당겨오는 콜백. */
+  nudgeStream?: () => void;
+  /** 메시지 전송 후 스트림 재연결을 위해 호출되는 함수(하위 호환). */
   reconnectStream?: () => void;
 }

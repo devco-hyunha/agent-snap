@@ -2,6 +2,7 @@
 import { For, Show } from "@solidjs/web";
 import { createSignal } from "solid-js";
 import { getLocale } from "../../constants/locale";
+import { Button } from "../common/button";
 import { DIFF_MAX_LINES_PER_FILE } from "../../constants/diff.constants.ts";
 import { countFileLines, overflowLines } from "../../state/diff/diff.ts";
 import { DiffCommentBox } from "./diff-comment-box.tsx";
@@ -10,8 +11,8 @@ import type { DiffLineView } from "../../types/diff.types.ts";
 
 const rowClasses: Record<DiffLineView["kind"], string> = {
   context: "text-ink-muted",
-  deleted: "bg-red-500/10 text-red-400",
-  added: "bg-green-500/10 text-green-400",
+  deleted: "bg-danger/10 text-danger",
+  added: "bg-success/10 text-success",
 };
 
 /**
@@ -71,9 +72,9 @@ export const DiffFileCard = (props: DiffFileCardProps) => {
           <Show when={hidden() > 0 && !props.overflowShown}>
             <div class="px-2 py-1">
               <p class="text-[10px] text-ink-muted">{t.DIFF_COLLAPSED.replace("{count}", String(hidden()))}</p>
-              <button type="button" class="text-[10px] text-ink hover:underline" onClick={props.onShowMore}>
+              <Button variant="ghost" class="text-[10px] no-underline" onClick={props.onShowMore}>
                 {t.BTN_DIFF_SHOW_MORE}
-              </button>
+              </Button>
             </div>
           </Show>
           <Show when={commentLine() !== null}>

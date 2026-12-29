@@ -33,6 +33,7 @@ use crate::server::session::turn_attachment::split_attachments;
 use crate::server::session::turn_body_types::TurnRequestBody;
 use crate::server::session::types::TurnRouteMaterials;
 use crate::server::stream::live_board::LiveBoard;
+use crate::server::stream::live_contract::LiveEvent;
 use crate::session::RecordRedactor;
 use crate::session::StoredTurn;
 use crate::session::append_turn;
@@ -116,6 +117,15 @@ pub async fn run_and_store_turn(
     let task = join_queued(&body.prompt, &queued);
     // 첨부를 검증해 이미지 블록과 미첨부 안내로 가른다. 첨부가 없으면 안내도 없음.
     let split = split_attachments(&body.attachments);
+    // 턴 시작 직후 사용자 메시지를 라이브 보드에 올려 클라이언트가 즉시 대조·표시할 수 있게 함.
+    materials.board.push(
+        session_id,
+        LiveEvent::UserMessage {
+            text: redact_text(&body.prompt),
+            client_id: body.client_id.clone(),
+            attachment_count: split.accepted.len(),
+        },
+    );
     let attachments = image_blocks(&split.accepted).map(Value::Array);
     let task = with_attachment_notice(&task, &split.notice());
     let outcome = run_loop(materials, session_id, body, &task, attachments, prior_turns).await?;

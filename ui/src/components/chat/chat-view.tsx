@@ -1,4 +1,4 @@
-// 중앙 대화 뷰. 보이는 행만 가상화하고 꼬리 행은 항상 그린다. 행 변환은 chat-row-view가 맡는다.
+﻿// 중앙 대화 뷰. 보이는 행만 가상화하고 꼬리 행은 항상 그린다. 행 변환은 chat-row-view가 맡는다.
 import { For, Show, createEffect, createSignal, onCleanup } from "solid-js";
 import { getLocale } from "../../constants/locale";
 import { ROW_HEIGHT } from "../../constants/chat.constants";
@@ -6,12 +6,11 @@ import { useAutoScroll } from "../../hooks/scroll";
 import { computeVirtualWindow, TAIL_ROWS } from "./virtual-list";
 import { toChatRowView } from "../../state/chat/chat-row-view.ts";
 import { useToast } from "../../state/toast/toast.ts";
-import { ApprovalCard } from "./approval-card";
-import { ImageAttachment } from "./image-attachment";
-import { ToolCard } from "./tool-card";
+import { Button } from "../common/button";
+import { ChatRowItem } from "./chat-row-item";
 import type { ChatViewProps } from "../../types/chat-view.types";
 import type { ChatRow } from "../../types/stream.types";
-import type { ChatRowView } from "../../state/chat/chat-row-view.ts";
+import type { ChatRowView } from "../../state/chat/types.ts";
 import type { ApprovalDecision } from "../../types/prompt.types";
 
 export const ChatView = (props: ChatViewProps) => {
@@ -78,17 +77,20 @@ export const ChatView = (props: ChatViewProps) => {
     const view = toChatRowView(row, () => {}, () => {});
     if (view.approval) {
       // 회신은 늘 같은 after의 살아 있는 행에서 키를 다시 읽으므로 낡은 화면이 낡은 키를 보내지 않음.
-      const reply = (decision: ApprovalDecision): void => {
+      const reply = (decision: ApprovalDecision, note?: string): void => {
         const live = props.store.state.rows.find((item) => item.after === row.after);
         const key = live?.meta?.approvalKey ?? view.approval?.key ?? "";
         if (key.length === 0) return;
+        const approved = decision !== "deny";
         void props.promptStore
-          .replyApproval(key, decision)
-          .then(() => props.store.resolveApproval(key, decision === "allow"))
+          .replyApproval(key, decision, note)
+          .then(() => props.store.resolveApproval(key, approved))
           .catch(() => toast.showError(t.APPROVAL_REPLY_FAILED));
       };
       view.approval.onApprove = () => reply("allow");
-      view.approval.onReject = () => reply("deny");
+      view.approval.onApproveSession = () => reply("allow_session");
+      view.approval.onApprovePattern = () => reply("allow_pattern");
+      view.approval.onReject = (note?: string) => reply("deny", note);
     }
     return view;
   };
@@ -102,9 +104,9 @@ export const ChatView = (props: ChatViewProps) => {
       onScroll={handleViewScroll}
     >
       <Show when={props.promptStore.state.isRunning}>
-        <div class="sticky top-0 z-10 flex items-center gap-2 rounded bg-surface px-2 py-1 text-xs text-ink-muted" role="status">
-          <span class="inline-block h-2 w-2 animate-pulse rounded-full bg-ink-soft" />
-          {t.STATUS_RUNNING}
+        <div class="sticky top-0 z-10 flex items-center gap-2 rounded-[var(--radius-control)] border border-line bg-surface-raised px-2 py-1 text-xs text-ink-soft" role="status">
+          <span class="inline-block h-2 w-2 animate-pulse rounded-full bg-accent" />
+          {t.STATUS_WAITING_RESPONSE}
         </div>
       </Show>
       <Show when={props.store.state.rows.length === 0}>
@@ -138,13 +140,13 @@ export const ChatView = (props: ChatViewProps) => {
           }}
         </For>
         <Show when={props.promptStore.state.lastFailed !== null}>
-          <button
-            type="button"
-            class="mt-1 rounded border border-line px-2 py-0.5 text-xs text-ink"
+          <Button
+            variant="outline"
+            class="mt-1"
             onClick={() => void props.promptStore.retryFailedTurn()}
           >
             {t.BTN_RETRY}
-          </button>
+          </Button>
         </Show>
         <footer class="sticky bottom-0 border-t border-line bg-surface px-2 py-1 text-xs text-ink-muted">
           {t.CONTEXT_FOOTER} {props.store.state.rows.length}
@@ -153,46 +155,3 @@ export const ChatView = (props: ChatViewProps) => {
     </main>
   );
 };
-
-const ChatRowItem = (props: {
-  readonly view: ChatRowView;
-  readonly matched: boolean;
-  readonly activeMatch: boolean;
-}) => {
-  const hasCard = () =>
-    Boolean(props.view.approval || props.view.toolCall || props.view.toolResult || props.view.image);
-  const highlightClass = () => {
-    if (props.activeMatch) return "bg-amber-500/20 ring-1 ring-amber-400/70";
-    if (props.matched) return "bg-amber-500/10";
-    return "";
-  };
-  return (
-    <div
-      data-row-after={props.view.after}
-      class={`border-b border-line py-1 text-sm text-ink ${highlightClass()}`}
-    >
-      <Show when={props.view.approval}>
-        <ApprovalCard card={props.view.approval!} />
-      </Show>
-      <Show when={props.view.toolCall}>
-        <ToolCard card={props.view.toolCall!} />
-      </Show>
-      <Show when={props.view.toolResult}>
-        <ToolCard card={props.view.toolResult!} />
-      </Show>
-      <Show when={props.view.image}>
-        <ImageAttachment image={props.view.image!} />
-      </Show>
-      <Show when={!hasCard()}>
-        <RowText after={props.view.after} text={props.view.text} />
-      </Show>
-    </div>
-  );
-};
-
-const RowText = (props: { readonly after: number; readonly text: string }) => (
-  <span>
-    <span class="mr-2 text-xs text-ink-muted">#{props.after}</span>
-    {props.text}
-  </span>
-);

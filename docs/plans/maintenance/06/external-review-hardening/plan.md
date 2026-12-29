@@ -1,6 +1,6 @@
 # 06 유지보수: 외부 리뷰(제미나이 상용) 지적 반영 보강 (`external-review-hardening`)
 
-- 상태: 진행 (2026-12-28 T1·T3 완료, T2는 100줄 입증 목록만 채팅에 제시하고 표 작성·분리는 사용자 보류)
+- 상태: 진행 (2026-12-28 T1·T2·T3 완료, 15개 파일 분리 반영·Windows 게이트 3종 통과, 커밋 직전 WSL/deny·재리뷰 남음)
 - 상위 문서: [../../../06-ui.md](../../../06-ui.md)
 - 선행: 유지보수 `stability-fix` (리뷰 미달 2건의 보정 계획으로 분리)
 
@@ -58,7 +58,7 @@
 | 파일 | 작업 | 상태 |
 |---|---|---|
 | `docs/DECISIONS.md` | 결정 110 추가 | 완료 |
-| `docs/tasks/06/external-review-hardening/T2-100line-proof.md` | 100줄 입증 표 | 막힘(사용자 보류, 목록은 채팅 제시) |
+| `docs/tasks/06/external-review-hardening/T2-100line-proof.md` | 100줄 입증 표·15개 파일 분리 | 완료 |
 | `docs/plans/maintenance/06/stability-fix/tasks.md` | 가변 수치 표현 정리 | 완료 |
 
 ## AC

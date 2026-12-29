@@ -8,14 +8,34 @@ use crate::consts::server::LIVE_EVENT_ASSISTANT_TEXT;
 use crate::consts::server::LIVE_EVENT_MESSAGE_QUEUED;
 use crate::consts::server::LIVE_EVENT_MESSAGE_REJECTED;
 use crate::consts::server::LIVE_EVENT_MONITOR_DETECTED;
+use crate::consts::server::LIVE_EVENT_REASONING_TEXT;
 use crate::consts::server::LIVE_EVENT_SESSION_END;
 use crate::consts::server::LIVE_EVENT_TOOL_CALL;
 use crate::consts::server::LIVE_EVENT_TOOL_RESULT;
 use crate::consts::server::LIVE_EVENT_TURN_INTERRUPTED;
+use crate::consts::server::LIVE_EVENT_USER_MESSAGE;
 
 /// 실시간 세션 스트림에서 보낼 이벤트 하나.
 #[derive(Debug, Clone, PartialEq)]
 pub enum LiveEvent {
+    /// 사용자가 보낸 프롬프트 메시지. 낙관적 UI 치환용 `client_id`를 선택으로 담음.
+    UserMessage {
+        /// 가리기 처리된 사용자 프롬프트 본문.
+        text: String,
+
+        /// 클라이언트 낙관적 행 대조용 식별자.
+        client_id: Option<String>,
+
+        /// 수락된 첨부 개수.
+        attachment_count: usize,
+    },
+
+    /// 어시스턴트 생각(추론) 델타 조각.
+    ReasoningText {
+        /// 새로 붙은 추론 글자.
+        text: String,
+    },
+
     /// 어시스턴트 응답 델타 조각.
     AssistantText {
         /// 새로 붙은 본문 글자.
@@ -81,6 +101,8 @@ pub enum LiveEvent {
 #[must_use]
 pub const fn name_of(event: &LiveEvent) -> &'static str {
     match event {
+        LiveEvent::UserMessage { .. } => LIVE_EVENT_USER_MESSAGE,
+        LiveEvent::ReasoningText { .. } => LIVE_EVENT_REASONING_TEXT,
         LiveEvent::AssistantText { .. } => LIVE_EVENT_ASSISTANT_TEXT,
         LiveEvent::ToolCall { .. } => LIVE_EVENT_TOOL_CALL,
         LiveEvent::ToolResult { .. } => LIVE_EVENT_TOOL_RESULT,

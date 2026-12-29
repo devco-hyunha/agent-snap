@@ -6,7 +6,12 @@ import {
   LEFT_MIN_WIDTH,
   RIGHT_MIN_WIDTH,
 } from "../../constants/layout.constants.ts";
-import { leftWidthFromDrag, rightWidthFromDrag, oppositeOccupancy } from "./layout-resize.ts";
+import {
+  leftWidthFromDrag,
+  rightWidthFromDrag,
+  oppositeOccupancy,
+  shouldAutoCollapse,
+} from "./layout-resize.ts";
 import { fitPanels } from "./layout-fit.ts";
 import type { LayoutState, LayoutStore } from "../../types/layout.types";
 
@@ -73,8 +78,8 @@ export const createLayoutStore = (): LayoutStore => {
         const raw = baseWidth + delta;
         const next = leftWidthFromDrag(baseWidth, delta, windowWidth(), oppositeOccupancy(state.rightWidth, state.rightCollapsed));
         state.leftWidth = next;
-        // 원시 드래그 값이 최소에서 10px 이상 아래로 가면 접힘 (클램프 후 값으로는 감지 불가).
-        if (raw <= LEFT_MIN_WIDTH - 10) state.leftCollapsed = true;
+        // 원시 드래그 값이 최소 크기의 40% 안쪽으로 들어가면 자동 접힘.
+        if (shouldAutoCollapse(raw, LEFT_MIN_WIDTH)) state.leftCollapsed = true;
       });
     },
     resizeRight: (baseWidth, delta) => {
@@ -82,8 +87,8 @@ export const createLayoutStore = (): LayoutStore => {
         const raw = baseWidth - delta;
         const next = rightWidthFromDrag(baseWidth, delta, windowWidth(), oppositeOccupancy(state.leftWidth, state.leftCollapsed));
         state.rightWidth = next;
-        // 원시 드래그 값이 최소에서 10px 이상 아래로 가면 접힘 (클램프 후 값으로는 감지 불가).
-        if (raw <= RIGHT_MIN_WIDTH - 10) state.rightCollapsed = true;
+        // 원시 드래그 값이 최소 크기의 40% 안쪽으로 들어가면 자동 접힘.
+        if (shouldAutoCollapse(raw, RIGHT_MIN_WIDTH)) state.rightCollapsed = true;
       });
     },
     fitToWindow: () => {

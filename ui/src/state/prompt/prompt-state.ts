@@ -46,13 +46,10 @@ export const phaseOf = (text: string, attachmentCount: number): Exclude<PromptPh
  * @returns 새 입력 상태
  */
 export const withText = (current: PromptState, text: string): PromptState => ({
+  ...current,
   text,
-  attachments: current.attachments,
   rejections: [],
   phase: phaseOf(text, current.attachments.length),
-  isRunning: current.isRunning,
-  queueCount: current.queueCount,
-  lastFailed: current.lastFailed,
 });
 
 /**
@@ -65,13 +62,9 @@ export const withText = (current: PromptState, text: string): PromptState => ({
 export const withAttachments = (current: PromptState, added: PromptAttachment[]): PromptState => {
   const merged = [...current.attachments, ...added];
   return {
-    text: current.text,
+    ...current,
     attachments: merged,
-    rejections: current.rejections,
     phase: phaseOf(current.text, merged.length),
-    isRunning: current.isRunning,
-    queueCount: current.queueCount,
-    lastFailed: current.lastFailed,
   };
 };
 
@@ -83,13 +76,10 @@ export const withAttachments = (current: PromptState, added: PromptAttachment[])
  * @returns 새 입력 상태
  */
 export const withoutAttachmentAt = (current: PromptState, index: number): PromptState => ({
-  text: current.text,
+  ...current,
   attachments: current.attachments.filter((_, at) => at !== index),
   rejections: [],
   phase: phaseOf(current.text, current.attachments.length - 1),
-  isRunning: current.isRunning,
-  queueCount: current.queueCount,
-  lastFailed: current.lastFailed,
 });
 
 /**

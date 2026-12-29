@@ -1,5 +1,5 @@
 // 접힌 열 레일. 접기 버튼 하나만 세로 중앙에 담아 보여주는 최소 스트립.
-import { CollapseButton } from "./button";
+import { CollapseButton } from "./collapse-button";
 import type { CollapseButtonProps } from "./button.types";
 
 /**

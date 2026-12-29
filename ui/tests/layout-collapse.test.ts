@@ -23,14 +23,23 @@ test("토글: 누를 때마다 접힘이 뒤집히고 너비 값은 그대로다
   assert.equal(store.layout.rightCollapsed, false);
 });
 
-test("자동 접기: 드래그가 최소(160) 아래로 내려가면 접힘으로 전환된다", () => {
+test("자동 접기: 최소 너비의 40% 바깥에서는 열림을 유지하고 40% 안쪽으로 드래그하면 접힌다", () => {
   const store = createLayoutStore();
-  // 좌측은 시작 폭에서 큰 음수 델타, 우측은 큰 양수 델타로 최소까지 보낸다.
-  store.resizeLeft(store.layout.leftWidth, -1000);
-  assert.equal(store.layout.leftWidth, 160);
+  // 좌측 최소 220 → 40%는 88. 100px(40% 바깥)까지는 최소 너비로만 클램프되고 접히지 않는다.
+  store.resizeLeft(220, -120);
+  assert.equal(store.layout.leftWidth, 220);
+  assert.equal(store.layout.leftCollapsed, false);
+  // 88px 이하(40% 안쪽)로 드래그하면 자동 접힘.
+  store.resizeLeft(220, -132);
+  assert.equal(store.layout.leftWidth, 220);
   assert.equal(store.layout.leftCollapsed, true);
-  store.resizeRight(store.layout.rightWidth, 1000);
-  assert.equal(store.layout.rightWidth, 160);
+
+  // 우측 최소 260 → 40%는 104. 120px까지는 열림 유지, 104px 이하로 드래그하면 자동 접힘.
+  store.resizeRight(260, 140);
+  assert.equal(store.layout.rightWidth, 260);
+  assert.equal(store.layout.rightCollapsed, false);
+  store.resizeRight(260, 156);
+  assert.equal(store.layout.rightWidth, 260);
   assert.equal(store.layout.rightCollapsed, true);
 });
 

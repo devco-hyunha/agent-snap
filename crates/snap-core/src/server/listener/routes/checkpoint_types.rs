@@ -1,0 +1,29 @@
+//! 체크포인트 복원 라우트 요청·응답 타입 정의(로직 분리).
+
+use serde::Deserialize;
+use serde::Serialize;
+
+/// 체크포인트 복원 요청 본문. 2플래그로 코드만·대화만·코드+대화 3모드를 표현.
+#[derive(Deserialize)]
+pub(super) struct CheckpointRestoreRequest {
+    /// 작업 폴더 파일 스냅샷 되돌리기 여부.
+    #[serde(default)]
+    pub restore_code: bool,
+
+    /// 대화 이력 되돌리기(마지막 턴 제거 + 프롬프트 복원) 여부.
+    #[serde(default)]
+    pub restore_conversation: bool,
+}
+
+/// 체크포인트 복원 응답 본문.
+#[derive(Serialize)]
+pub(super) struct CheckpointRestoreResponse {
+    /// 파일 스냅샷 복원 성공 여부.
+    pub code_restored: bool,
+
+    /// 대화 이력 되돌리기 성공 여부.
+    pub conversation_restored: bool,
+
+    /// 되돌린 턴의 사용자 프롬프트(입력창 복원용).
+    pub restored_prompt: Option<String>,
+}

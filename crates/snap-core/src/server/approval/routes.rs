@@ -34,7 +34,9 @@ pub fn decision_route(
         Err(_) => return rejected(ApprovalRejection::BodyRejected, Vec::new()),
     };
     let approval = match request {
-        DecisionRequest::Allow => Approval::Approved,
+        DecisionRequest::Allow | DecisionRequest::AllowSession | DecisionRequest::AllowPattern => {
+            Approval::Approved
+        }
         DecisionRequest::Deny => Approval::Rejected,
     };
     match context.board.decide(key, approval) {
@@ -85,7 +87,9 @@ pub fn session_approval_route(
         Err(_) => return rejected(ApprovalRejection::BodyRejected, Vec::new()),
     };
     let approval = match request {
-        DecisionRequest::Allow => Approval::Approved,
+        DecisionRequest::Allow | DecisionRequest::AllowSession | DecisionRequest::AllowPattern => {
+            Approval::Approved
+        }
         DecisionRequest::Deny => Approval::Rejected,
     };
     // 그 세션에 걸린 대기 중 건만 고름. 다른 세션의 건이 결정되는 일이 없게 함.

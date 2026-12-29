@@ -1,4 +1,6 @@
 // SSE 이벤트·헤더·필드 이름 상수. 서버 live_contract.rs와 같은 문자열.
+export const EVENT_USER_MESSAGE = "user_message" as const;
+export const EVENT_REASONING_TEXT = "reasoning_text" as const;
 export const EVENT_ASSISTANT_TEXT = "assistant_text" as const;
 export const EVENT_TOOL_CALL = "tool_call" as const;
 export const EVENT_TOOL_RESULT = "tool_result" as const;
@@ -16,4 +18,5 @@ export const LAST_EVENT_ID_HEADER = "last-event-id";
 export const RETRY_HEADER = "retry";
 
 export const DEFAULT_RETRY_MS = 3000;
+export const POLL_ACTIVE_MS = 300;
 export const MAX_RETRY_MS = 30000;

@@ -16,6 +16,7 @@ use crate::server::session::body::parse_settings_body;
 use crate::server::session::body::turn_body;
 use crate::server::session::body_types::ListResponseBody;
 use crate::server::session::body_types::RenameResponseBody;
+use crate::server::session::body_types::SessionSummary;
 use crate::server::session::body_types::SettingsResponseBody;
 use crate::server::session::guard::check_scope;
 use crate::server::session::guard::check_token;
@@ -88,7 +89,17 @@ pub fn list_sessions_route(
         return rejected(rejection);
     }
     let ids = list_sessions(project_dir);
-    allowed(RouteBody::Listed(ListResponseBody { session_ids: ids }))
+    let sessions = ids
+        .iter()
+        .map(|id| SessionSummary {
+            id: id.clone(),
+            name: read_session_name(project_dir, id),
+        })
+        .collect();
+    allowed(RouteBody::Listed(ListResponseBody {
+        session_ids: ids,
+        sessions,
+    }))
 }
 
 /// 새 세션 생성 라우트. 토큰 인증 뒤 세션 파일을 만들고 새 세션 ID를 돌려줌.
@@ -192,9 +203,13 @@ pub fn read_settings_route(
     if let Err(rejection) = check_token(header_value, &context.token) {
         return rejected(rejection);
     }
-    let queue_depth =
-        read_queue_depth_file(&project_dir.join("snap.jsonc")).unwrap_or(fallback_depth);
-    allowed(RouteBody::Settings(SettingsResponseBody { queue_depth }))
+    let config_path = project_dir.join("snap.jsonc");
+    let queue_depth = read_queue_depth_file(&config_path).unwrap_or(fallback_depth);
+    let language = read_language_file(&config_path);
+    allowed(RouteBody::Settings(SettingsResponseBody {
+        queue_depth,
+        language,
+    }))
 }
 
 /// 설정 파일에서 큐 깊이만 꺼냄. 파일이 없거나 해석되지 않으면 없음.
@@ -206,6 +221,14 @@ fn read_queue_depth_file(config_path: &Path) -> Option<usize> {
         .get("queue_depth")?
         .as_u64()
         .map(|v| v as usize)
+}
+
+/// 설정 파일에서 언어 코드(`ko`·`en`)만 꺼냄.
+fn read_language_file(config_path: &Path) -> Option<String> {
+    let text = std::fs::read_to_string(config_path).ok()?;
+    let value = parse_jsonc(&text).ok()?;
+    let lang = value.get("language")?.as_str()?;
+    matches!(lang, "ko" | "en").then(|| lang.to_owned())
 }
 
 /// 설정 쓰기 라우트. 토큰 인증 뒤 큐 깊이를 주석·형식을 보존해 원자 저장함.
@@ -224,17 +247,27 @@ pub fn write_settings_route(
         Ok(body) => body,
         Err(_) => return rejected(Rejection::BodyRejected),
     };
+    if let Some(lang) = &body.language
+        && !matches!(lang.as_str(), "ko" | "en")
+    {
+        return rejected(Rejection::BodyRejected);
+    }
     let config_path = project_dir.join("snap.jsonc");
-    if save_queue_depth_jsonc(&config_path, body.queue_depth).is_err() {
+    if save_settings_jsonc(&config_path, body.queue_depth, body.language.as_deref()).is_err() {
         return rejected(Rejection::TurnStoreFailed);
     }
     allowed(RouteBody::Settings(SettingsResponseBody {
         queue_depth: body.queue_depth,
+        language: body.language,
     }))
 }
 
-/// 기존 JSONC 주석·다른 필드를 유지한 채 `agent.queue_depth`만 원자 저장함.
-fn save_queue_depth_jsonc(config_path: &Path, queue_depth: usize) -> Result<(), ()> {
+/// 기존 JSONC 주석·다른 필드를 유지한 채 `agent.queue_depth`와 선택 `language`만 원자 저장함.
+fn save_settings_jsonc(
+    config_path: &Path,
+    queue_depth: usize,
+    language: Option<&str>,
+) -> Result<(), ()> {
     let text = match std::fs::read_to_string(config_path) {
         Ok(text) => text,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => "{}\n".to_owned(),
@@ -242,6 +275,14 @@ fn save_queue_depth_jsonc(config_path: &Path, queue_depth: usize) -> Result<(), 
     };
     let mut non_object_agent = false;
     let edited = edit_jsonc(&text, |root| {
+        if let Some(lang) = language {
+            let lang_val = CstInputValue::String(lang.to_owned());
+            if let Some(prop) = root.get("language") {
+                prop.replace_with("language", lang_val);
+            } else {
+                root.append("language", lang_val);
+            }
+        }
         let Some(agent) = root.object_value_or_create("agent") else {
             non_object_agent = true;
             return;
