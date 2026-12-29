@@ -7,8 +7,8 @@ use super::types::LiveTurnWiring;
 use crate::server::approval::ApprovalSubscriber;
 use crate::server::stream::live_contract::LiveEvent;
 
-/// 확인 요청이 대기 목록에 올라갔을 때 `approval_request`를 실시간 자리에 쌓는 구독자를 단다.
-/// 반환한 구독자를 `detach()`로 떼거나 값이 버려지면 알림이 멈추므로 다른 턴으로 새지 않는다.
+/// 확인 요청이 대기 목록에 올라갔을 때 `approval_request`를 실시간 자리에 쌓는 구독자를 닮.
+/// 반환한 구독자를 `detach()`로 떼거나 값이 버려지면 알림이 멈추므로 다른 턴으로 새지 않음.
 #[must_use]
 pub fn subscribe_approval(wiring: &LiveTurnWiring<'_>, session_id: &str) -> ApprovalSubscriber {
     let board = Arc::clone(wiring.board);

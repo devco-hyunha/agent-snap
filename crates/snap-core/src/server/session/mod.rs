@@ -2,6 +2,7 @@
 //! 지목·이어 가기를 HTTP 신호로 노출하는 층만 두고, 세션 동작 정본은 코어 `session` 모듈.
 pub mod body;
 pub mod body_types;
+pub mod context_files;
 pub mod guard;
 pub mod interrupt_board;
 pub mod interrupt_reject;
@@ -15,12 +16,23 @@ pub mod queued_prompt;
 pub mod rejection;
 pub mod routes;
 pub mod routes_interrupt;
+mod routes_manage;
+mod routes_mutate;
 pub mod routes_queue;
+mod routes_settings;
+mod routes_turn;
+mod settings_jsonc;
 pub mod turn_attachment;
+mod turn_attachment_base64;
+mod turn_attachment_media;
 pub mod turn_attachment_types;
 pub mod turn_body;
 pub mod turn_body_types;
 pub mod turn_run;
+mod turn_run_interrupt;
+mod turn_run_loop;
+mod turn_run_metrics;
+mod turn_run_types;
 pub mod types;
 
 pub use interrupt_board::InterruptBoard;

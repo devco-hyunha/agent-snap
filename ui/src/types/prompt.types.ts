@@ -1,4 +1,4 @@
-// 프롬프트 정본 타입. 상태기계·전송 계층·입력 뷰가 함께 쓴다.
+// 프롬프트 정본 타입. 상태기계·전송 계층·입력 뷰가 함께 씀.
 import type { ChatRow } from "./stream.types";
 
 /** 입력 상태기계 단계(OpenCode 패턴 7). 비어 있음·작성·전송 중. */
@@ -7,7 +7,7 @@ export type PromptPhase = "empty" | "draft" | "sending";
 /** 승인 결정 값 4지(한 번·세션·패턴·거부). */
 export type ApprovalDecision = "allow" | "allow_session" | "allow_pattern" | "deny";
 
-/** 재전송할 수 있는 실패한 턴. 원문과 첨부를 그대로 담아 다시 보낸다. */
+/** 재전송할 수 있는 실패한 턴. 원문과 첨부를 그대로 담아 다시 보냄. */
 export interface FailedTurn {
   /** 실패한 턴의 원문. */
   text: string;
@@ -21,6 +21,10 @@ export interface PromptState {
   text: string;
   /** 붙인 첨부 목록. 큐 요청에는 실지 않음. */
   attachments: PromptAttachment[];
+  /** 프롬프트에 본문을 함께 주입할 작업 폴더 파일 상대 경로 목록. */
+  contextFiles: string[];
+  /** 큐에 대기 중인 지시 원문 목록. */
+  queuedMessages: string[];
   /** 직전 첨부가 거부된 이유 키 목록. 뷰가 문구로 표시. */
   rejections: PromptAttachmentReject[];
   /** 현재 단계. 전송 중에는 버튼·Enter를 억제. */
@@ -66,6 +70,8 @@ export interface PromptStore {
   setText: (text: string) => void;
   addFiles: (files: PromptAttachmentItem[]) => void;
   removeAttachment: (index: number) => void;
+  addContextFile: (path: string) => void;
+  removeContextFile: (path: string) => void;
   submit: () => Promise<void>;
   /** 실행 중 멈춤 요청. POST /sessions/{id}/interrupt. */
   interrupt: () => Promise<void>;
@@ -73,21 +79,27 @@ export interface PromptStore {
   updateQueueCount: (count: number) => void;
   /** 큐 마지막 항목 수정. PUT /sessions/{id}/queue/{index}. */
   updateQueuedMessage: (message: string) => Promise<void>;
+  /** 지정 인덱스의 큐 항목 수정. */
+  updateQueuedMessageAt: (index: number, message: string) => Promise<void>;
   /** 큐 마지막 항목 취소. DELETE /sessions/{id}/queue/{index}. */
   cancelQueuedMessage: () => Promise<void>;
+  /** 지정 인덱스의 큐 항목 취소. */
+  cancelQueuedMessageAt: (index: number) => Promise<void>;
+  /** 큐에 쌓인 지시를 즉시 전달함. POST /sessions/{id}/queue/flush. */
+  flushQueue: () => Promise<void>;
   /** 입력 초안만 비우는 로컬 동작. 서버 큐 취소는 cancelQueuedMessage. */
   clearQueuedText: () => void;
-  /** 직전 실패 턴의 원문과 첨부를 그대로 재전송한다. */
+  /** 직전 실패 턴의 원문과 첨부를 그대로 재전송함. */
   retryFailedTurn: () => Promise<void>;
   /** 승인·거부 회신. POST /approval/{key}/decision(열쇠로 회신, 거부 메모 선택). */
   replyApproval: (key: string, decision: ApprovalDecision, note?: string) => Promise<void>;
-  /** 스트림 이벤트 하나를 실행 상태·큐 개수에 반영한다. */
+  /** 스트림 이벤트 하나를 실행 상태·큐 개수에 반영함. */
   applyStreamEvent: (event: ChatRow["kind"]) => void;
-  /** 세션 전환 시 실행 상태와 큐 개수를 초기화한다. */
+  /** 세션 전환 시 실행 상태와 큐 개수를 초기화함. */
   resetRunState: () => void;
   /** 턴 실행에 쓸 모델 이름을 지정한다(빈 문자열이면 기본 모델). */
   setModel: (model: string) => void;
-  /** Build/Plan 모드를 전환한다. */
+  /** Build/Plan 모드를 전환함. */
   togglePlanMode: () => void;
 }
 
@@ -98,7 +110,12 @@ export interface PromptContext {
   sendPut: (path: string, body: unknown) => Promise<void>;
   sendDelete: (path: string) => Promise<void>;
   /** 전송 직후 낙관적 사용자 메시지를 대화 스토어에 즉시 올리는 콜백. */
-  onOptimisticUser?: (clientId: string, text: string, attachmentCount: number) => void;
+  onOptimisticUser?: (
+    clientId: string,
+    text: string,
+    attachmentCount: number,
+    images?: readonly { name: string; mediaType: string; data: string }[],
+  ) => void;
   /** 전송 실패 시 낙관적 사용자 메시지를 실패 상태로 표시하는 콜백. */
   onOptimisticFailed?: (clientId: string) => void;
   /** 전송 수락 직후 대기 타이머를 건너뛰고 스트림을 즉시 당겨오는 콜백. */

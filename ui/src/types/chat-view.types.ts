@@ -7,4 +7,8 @@ export interface ChatViewProps {
   store: StreamStoreInternals;
   promptStore: PromptStore;
   searchStore?: ChatSearchStore;
+  sessionId?: string;
+  onSelectSession?: (id: string) => void;
+  promptTokens?: number;
+  contextWindow?: number;
 }

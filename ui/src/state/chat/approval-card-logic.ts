@@ -11,8 +11,11 @@ const WRITE_BADGE_CLASS = "border-info/40 bg-info/15 text-info";
 const EDIT_BADGE_CLASS = "border-success/40 bg-success/15 text-success";
 const DEFAULT_BADGE_CLASS = "border-line bg-surface text-ink-soft";
 
-// 설명 문구에서 정본 승인 kind 추출. 미일치 시 기본값 command-run 반환.
+// 설명 문구에서 정본 승인 kind 추출(도구·계획·질문·비밀 4계열 분기, 결정 90).
 export const approvalKindOf = (text: string): ApprovalCardState["kind"] => {
+  if (text.includes("secret") || text.includes(".env")) return "secret";
+  if (text.includes("ask_user") || text.includes("question")) return "question";
+  if (text.includes("plan")) return "plan";
   if (text.includes("file-write")) return "file-write";
   if (text.includes("file-edit")) return "file-edit";
   if (text.includes("command-run")) return "command-run";
@@ -39,6 +42,24 @@ export const approvalKindLabels = (kind: string, t: LocaleText): ApprovalKindLab
         title: t.APPROVAL_KIND_EDIT,
         badge: t.APPROVAL_BADGE_EDIT,
         badgeClass: EDIT_BADGE_CLASS,
+      };
+    case "plan":
+      return {
+        title: t.APPROVAL_KIND_PLAN,
+        badge: t.MODE_PLAN,
+        badgeClass: WRITE_BADGE_CLASS,
+      };
+    case "question":
+      return {
+        title: t.APPROVAL_KIND_QUESTION,
+        badge: "?",
+        badgeClass: EDIT_BADGE_CLASS,
+      };
+    case "secret":
+      return {
+        title: t.APPROVAL_KIND_SECRET,
+        badge: "!",
+        badgeClass: COMMAND_BADGE_CLASS,
       };
     default:
       return {

@@ -1,5 +1,5 @@
 // SSE 연결 포트. fetch 스트림으로 세션 스트림을 열고 블록을 store로 넘김.
-// 실행 중에는 짧은 간격(POLL_ACTIVE_MS)으로 당겨와 실시간 체감을 유지한다.
+// 실행 중에는 짧은 간격(POLL_ACTIVE_MS)으로 당겨와 실시간 체감을 유지함.
 import {
   DEFAULT_RETRY_MS,
   MAX_RETRY_MS,
@@ -11,7 +11,7 @@ import { consumeStreamBody } from "./consume.ts";
 import type { StreamStoreInternals } from "./types.ts";
 
 /**
- * SSE 연결 포트를 생성한다.
+ * SSE 연결 포트를 생성함.
  *
  * @param store - 스트림 스토어
  * @param getToken - 인증 토큰을 반환하는 함수
@@ -64,7 +64,7 @@ export const createStreamPort = (
       inFlight = false;
       if (signal.aborted) return;
       store.setConnected(false);
-      // 실행 중이면 짧은 간격으로 다음 스냅샷을 당겨 실시간 델타를 즉시 표시한다.
+      // 실행 중이면 짧은 간격으로 다음 스냅샷을 당겨 실시간 델타를 즉시 표시함.
       const nextMs = isActive?.() ? Math.min(headerMs, POLL_ACTIVE_MS) : headerMs;
       scheduleRetry(sessionId, 0, nextMs);
     } catch {

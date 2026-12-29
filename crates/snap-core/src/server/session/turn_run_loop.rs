@@ -1,0 +1,119 @@
+//! 코어 세션 준비 및 `AgentLoop` 1턴 실행 배선.
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::agent::LoopOutcome;
+use crate::agent::chat::compact_prior_turns;
+use crate::run::AsyncRuleApprover;
+use crate::run::SessionMaterials;
+use crate::run::build_request;
+use crate::run::prepare_async;
+use crate::server::approval::ServerApprover;
+use crate::server::audit::AuditRecorder;
+use crate::server::session::live_wiring::LiveTurnWiring;
+use crate::server::session::live_wiring::attach_server_monitor;
+use crate::server::session::live_wiring::attach_tool_notices;
+use crate::server::session::live_wiring::delta_watcher;
+use crate::server::session::live_wiring::push_session_end;
+use crate::server::session::live_wiring::subscribe_approval;
+use crate::server::session::turn_body_types::TurnRequestBody;
+use crate::server::session::turn_run_interrupt::AbortOnDrop;
+use crate::server::session::turn_run_interrupt::watch_interrupt;
+use crate::server::session::turn_run_metrics::selected_context_window;
+use crate::server::session::turn_run_types::TurnRunError;
+use crate::server::session::turn_run_types::TurnRunMaterials;
+use crate::session::RecordRedactor;
+use crate::tools::load_rules;
+
+/// 코어 세션 준비 정본으로 모델을 준비하고 루프를 실제로 돌림.
+pub(super) async fn run_loop(
+    materials: &TurnRunMaterials<'_>,
+    session_id: &str,
+    body: &TurnRequestBody,
+    task: &str,
+    attachments: Option<Value>,
+    prior_turns: Vec<(String, String)>,
+) -> Result<LoopOutcome, TurnRunError> {
+    let session = prepare_async(&SessionMaterials {
+        config: materials.config,
+        config_dir: materials.config_dir,
+        working_dir: materials.working_dir,
+        model: body.model.as_deref(),
+        auto_approve: false,
+    })
+    .await
+    .map_err(|_| TurnRunError::PrepareFailed)?;
+    let mut request = build_request(task, materials.working_dir);
+    let target_window = selected_context_window(materials.config, body.model.as_deref());
+    let (prior_turns, _) = compact_prior_turns(
+        prior_turns,
+        materials.config,
+        target_window,
+        request.project_rules.as_deref(),
+    );
+    request.set_attachments(attachments);
+    request.set_prior_turns(prior_turns);
+    request.model_id = session.bundle().model_id.clone();
+    let rules = load_rules(materials.config_dir).map_err(|_| TurnRunError::PrepareFailed)?;
+    let server_approver = ServerApprover::new(
+        Arc::clone(&materials.approval),
+        std::time::Duration::from_secs(materials.config.agent.approval_deadline),
+        Arc::clone(&materials.interrupts),
+        session_id.to_owned(),
+    );
+    let rule_approver = AsyncRuleApprover::new(&rules, &server_approver);
+    let audit = Arc::new(AuditRecorder::new(
+        materials.working_dir,
+        session_id,
+        Arc::new(RecordRedactor::new()),
+    ));
+    let wiring = LiveTurnWiring {
+        board: &materials.board,
+        approval: &materials.approval,
+        audit: &audit,
+    };
+    let approval_subscriber = subscribe_approval(&wiring, session_id);
+    let watcher = delta_watcher(&wiring, session_id);
+    let monitored = attach_server_monitor(
+        &materials.config.monitor,
+        &wiring,
+        session_id,
+        &watcher,
+        &session.bundle().client,
+    );
+    let agent = session.agent_with_client(
+        materials.working_dir,
+        materials.config_dir,
+        materials.config,
+        &rule_approver,
+        &monitored.client,
+    );
+    attach_tool_notices(&agent, &wiring, session_id);
+    if body.plan_mode == Some(true) {
+        agent
+            .context()
+            .swap_plan_mode(crate::consts::plan_mode::PlanMode::On);
+    }
+    if let Some(step_context) = monitored.step_context {
+        agent.arm_monitor(step_context);
+    }
+    let cancel = session.cancel().clone();
+    let _watch_guard = AbortOnDrop(tokio::spawn(watch_interrupt(
+        Arc::clone(&materials.interrupts),
+        session_id.to_owned(),
+        cancel.clone(),
+    )));
+    let outcome = agent.run(&request, cancel).await;
+    drop(_watch_guard);
+    drop(agent);
+    drop(monitored.client);
+    if let Some(task) = monitored.task {
+        task.finish().await;
+    }
+    materials.interrupts.release(session_id);
+    approval_subscriber.detach();
+    push_session_end(&wiring, session_id);
+    Ok(outcome)
+}

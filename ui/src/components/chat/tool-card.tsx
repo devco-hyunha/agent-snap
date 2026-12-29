@@ -1,4 +1,4 @@
-// 도구 카드 UI. 이름·대상·상태 전이·인라인 Diff 미리보기·결과 복사를 표시한다.
+// 도구 카드 UI. 이름·대상·상태 전이·인라인 Diff 미리보기·결과 복사를 표시함.
 import { For, Show, createSignal } from "solid-js";
 import { Button } from "../common/button";
 import { getLocale } from "../../constants/locale";

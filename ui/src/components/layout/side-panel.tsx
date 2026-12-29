@@ -1,4 +1,4 @@
-// 우측 패널. 펼쳐질 때는 열을 채우고 탭 막대를 띄우고, 접힐 때는 접기 버튼만 그린다.
+// 우측 패널. 펼쳐질 때는 열을 채우고 탭 막대를 띄우고, 접힐 때는 접기 버튼만 그림.
 import { Show } from "@solidjs/web";
 import { createEffect, createSignal } from "solid-js";
 import { CollapsedRail } from "../common/collapsed-rail";
@@ -13,17 +13,12 @@ import { getLocale } from "../../constants/locale";
 import type { SidePanelTab } from "../../types/layout.types";
 import type { SidePanelProps } from "./side-panel.types";
 
-/**
- * 우측 패널을 그린다. 펼쳐진 상태에서는 제목·탭 막대·내용을, 접힌 상태에서는 접기 버튼 레일만 보여준다.
- *
- * @param props - 접기 상태·토글 액션과 활성 탭·탭 전환 액션
- * @returns 우측 패널
- */
+/** 우측 패널 렌더(펼침: 제목·탭·내용, 접힘: 레일) */
 export const SidePanel = (props: SidePanelProps) => {
   const t = getLocale();
   const [visited, setVisited] = createSignal<Partial<Record<SidePanelTab, boolean>>>({});
 
-  // 방문한 탭은 언마운트하지 않고 숨김 처리해 PTY·브라우저·파일 트리 상태를 유지한다.
+  // 방문한 탭 숨김 처리(PTY·브라우저·파일 트리 상태 유지)
   createEffect(
     () => props.activeTab,
     (tab) => {
@@ -55,7 +50,7 @@ export const SidePanel = (props: SidePanelProps) => {
         </Show>
         <Show when={isVisited("changes")}>
           <div class={tabClass("changes")}>
-            <ChangesPanel getSessionId={props.getSessionId} />
+            <ChangesPanel getSessionId={props.getSessionId} onSendToChat={props.onSendToChat} />
           </div>
         </Show>
         <Show when={isVisited("chat")}>

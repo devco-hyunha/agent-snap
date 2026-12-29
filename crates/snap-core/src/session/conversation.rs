@@ -1,5 +1,5 @@
 //! 대화 이어 가기. 조립된 턴 목록을 대화 기록으로 다시 쌓음.
-//! 사용자 입력과 어시스턴트 응답을 순서대로 다시 넣는다.
+//! 사용자 입력과 어시스턴트 응답을 순서대로 다시 넣음.
 
 use crate::agent::MessageRecord;
 use crate::session::resume::ResumeResult;

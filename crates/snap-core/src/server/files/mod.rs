@@ -2,6 +2,7 @@
 
 pub mod contents;
 pub mod guard;
+pub mod recursive;
 pub mod routes;
 pub mod tree;
 pub mod types;

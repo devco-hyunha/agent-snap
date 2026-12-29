@@ -1,10 +1,10 @@
-// 앱 단축키 표. 키 등록을 한 곳에 모으고 입력란 포커스 중에는 단축키가 먹지 않는다.
+// 앱 단축키 표. 키 등록을 한 곳에 모으고 입력란 포커스 중에는 단축키가 먹지 않음.
 import { createShortcuts } from "./engine/create-shortcuts.ts";
 import type { ShortcutsApi } from "./shortkey.types.ts";
 import type { AppShortcutBindings } from "./app-bindings.types.ts";
 
 /**
- * 앱 전역 단축키를 엔진에 등록하고 시작한다.
+ * 앱 전역 단축키를 엔진에 등록하고 시작함.
  *
  * @param bindings - 실행할 액션
  * @returns 엔진 정리를 위한 짧은 손잡이

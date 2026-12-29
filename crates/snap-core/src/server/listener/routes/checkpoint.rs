@@ -6,6 +6,8 @@ use axum::extract::State;
 use axum::http::HeaderMap;
 use axum::response::Response;
 
+use crate::server::listener::routes::checkpoint_types::CheckpointEntrySummary;
+use crate::server::listener::routes::checkpoint_types::CheckpointListResponse;
 use crate::server::listener::routes::checkpoint_types::CheckpointRestoreRequest;
 use crate::server::listener::routes::checkpoint_types::CheckpointRestoreResponse;
 use crate::server::listener::routes::helpers::header_of;
@@ -16,8 +18,37 @@ use crate::server::session::guard::check_token;
 use crate::server::session::rejection::Rejection;
 use crate::server::session::rejection::status_of;
 use crate::session::pop_last_turn;
+use crate::session::resume_session;
 use crate::tools::checkpoint::location::shadow_dir_for;
 use crate::tools::checkpoint::shadow;
+
+/// 체크포인트 타임라인 목록 조회 핸들러.
+pub(super) async fn list_checkpoints_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Path(session_id): Path<String>,
+) -> Response {
+    if let Err(rejection) = check_token(header_of(&headers), state.token.token()) {
+        return json_response::<()>(status_of(rejection), None);
+    }
+    if let Err(rejection) = check_scope(&state.project, &session_id) {
+        return json_response::<()>(status_of(rejection), None);
+    }
+    let checkpoints = resume_session(&state.project, &session_id)
+        .map(|resumed| {
+            resumed
+                .turns
+                .iter()
+                .enumerate()
+                .map(|(idx, turn)| CheckpointEntrySummary {
+                    index: idx + 1,
+                    prompt_preview: turn.input.chars().take(80).collect(),
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    json_response(200, Some(CheckpointListResponse { checkpoints }))
+}
 
 /// 체크포인트 복원 핸들러. 토큰·범위 검증 후 요청 플래그에 따라 실제 복원 수행.
 pub(super) async fn restore_checkpoint_handler(

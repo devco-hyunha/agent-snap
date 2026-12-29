@@ -27,3 +27,20 @@ pub(super) struct CheckpointRestoreResponse {
     /// 되돌린 턴의 사용자 프롬프트(입력창 복원용).
     pub restored_prompt: Option<String>,
 }
+
+/// 체크포인트 타임라인 항목 요약.
+#[derive(Serialize)]
+pub(super) struct CheckpointEntrySummary {
+    /// 1부터 시작하는 턴 순번.
+    pub index: usize,
+
+    /// 해당 턴의 사용자 프롬프트 미리보기.
+    pub prompt_preview: String,
+}
+
+/// 체크포인트 타임라인 목록 응답.
+#[derive(Serialize)]
+pub(super) struct CheckpointListResponse {
+    /// 턴별 체크포인트 요약 목록.
+    pub checkpoints: Vec<CheckpointEntrySummary>,
+}

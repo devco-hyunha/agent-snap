@@ -1,11 +1,11 @@
-// 코드 블록 뷰. 언어 라벨·복사·긴 블록 접기/펼치기를 담당한다.
+// 코드 블록 뷰. 언어 라벨·복사·긴 블록 접기/펼치기를 담당함.
 import { Show, createSignal } from "solid-js";
 import { Button } from "../common/button";
 import { getLocale } from "../../constants/locale";
 import { useToast } from "../../state/toast/toast.ts";
 import type { CodeBlockViewProps } from "./code-block-view.types.ts";
 
-// 접기 기준 라인 수. 이보다 긴 코드블록만 접기 버튼을 보여준다.
+// 접기 기준 라인 수. 이보다 긴 코드블록만 접기 버튼을 표시.
 const COLLAPSE_THRESHOLD_LINES = 18;
 
 export const CodeBlockView = (props: CodeBlockViewProps) => {

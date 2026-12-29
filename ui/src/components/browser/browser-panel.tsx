@@ -7,12 +7,12 @@ import { isImeKeyEvent } from "../shortcuts/input/is-ime-event.ts";
 import { normalizeBrowserAddress, resolveBrowserView } from "./browser-view.ts";
 import type { BrowserLoadState } from "../../types/browser.types";
 
-// 로드 상한 시간(ms). 이 안에 load가 없으면 표시 불가로 판정한다.
+// 로드 상한 시간(ms). 이 안에 load가 없으면 표시 불가로 판정함.
 const BROWSER_LOAD_TIMEOUT_MS = 8000;
 
 /**
- * 브라우저 패널을 그린다. 주소 입력 후 iframe으로 페이지를 표시하고,
- * 로드 상한을 넘기면 표시 불가 안내를 보여준다.
+ * 브라우저 패널을 그림. 주소 입력 후 iframe으로 페이지를 표시하고,
+ * 로드 상한을 넘기면 표시 불가 안내를 표시.
  *
  * @returns 브라우저 패널
  */

@@ -2,8 +2,11 @@
 //! 저장·이어 가기·대화 재조립·턴 지표·입력 토큰 추정·기록 가리기·지목 범위는 각 파일이 맡음.
 
 mod address;
+mod archive_ops;
+mod archive_types;
 mod conversation;
 mod estimate;
+mod fork;
 mod id;
 pub mod interrupt_mark;
 mod log;
@@ -14,14 +17,19 @@ pub mod redact;
 mod resume;
 mod state;
 mod store;
+mod title;
 
 pub use address::AddressError;
 pub use address::AddressResult;
 pub use address::address_session;
 pub use address::check_project_dir;
 pub use address::list_sessions;
+pub use archive_ops::list_archived_sessions;
+pub use archive_ops::restore_archived_session;
+pub use archive_types::ArchivedSessionInfo;
 pub use conversation::conversation_of;
 pub use estimate::estimate_prompt_tokens;
+pub use fork::fork_session;
 pub use id::new_session_id;
 pub use log::append_log_line;
 pub use metrics::ConversationMetrics;
@@ -50,3 +58,5 @@ pub use store::session_dir_in;
 pub use store::session_file_in;
 pub use store::session_meta_in;
 pub use store::write_session_name;
+pub use title::auto_title_from_input;
+pub use title::resolve_session_title;

@@ -26,6 +26,11 @@ pub struct PtySession {
 impl PtySession {
     /// 기본 쉘로 80x24 PTY를 만듦.
     pub fn spawn() -> io::Result<Self> {
+        Self::spawn_in(None)
+    }
+
+    /// 지정 작업 폴더(`cwd`)에서 기본 쉘로 80x24 PTY를 만듦.
+    pub fn spawn_in(cwd: Option<&std::path::Path>) -> io::Result<Self> {
         let pty_system = native_pty_system();
         let pair = pty_system
             .openpty(PtySize {
@@ -35,9 +40,15 @@ impl PtySession {
                 pixel_height: 0,
             })
             .map_err(passthrough_io_error)?;
+        let mut cmd = portable_pty::CommandBuilder::new(default_shell());
+        if let Some(dir) = cwd
+            && dir.is_dir()
+        {
+            cmd.cwd(dir);
+        }
         let child = pair
             .slave
-            .spawn_command(portable_pty::CommandBuilder::new(default_shell()))
+            .spawn_command(cmd)
             .map_err(passthrough_io_error)?;
         let writer = pair.master.take_writer().map_err(passthrough_io_error)?;
         let writer = send_spawn_report(writer)?;

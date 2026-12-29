@@ -12,7 +12,7 @@ export const postJson = async (path: string, body: unknown): Promise<void> => {
   if (!res.ok) throw new Error(`POST ${path} failed: ${res.status}`);
 };
 
-/** JSON 본문을 GET으로 보내고 응답 JSON을 반환한다. 상태 코드가 실패면 예외를 낸다. */
+/** JSON 본문을 GET으로 보내고 응답 JSON을 반환함. 상태 코드가 실패면 예외를 낸다. */
 export const getJson = async <T>(path: string): Promise<T> => {
   const url = await resolveRequestUrl(path);
   const res = await fetch(url, { headers: await authHeaders() });

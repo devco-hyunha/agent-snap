@@ -10,7 +10,10 @@ use crate::llm::Delta;
 use crate::tools::ExecuteScript;
 use crate::tools::ToolContext;
 use crate::tools::ToolMoment;
+use crate::tools::ToolNoticeDetail;
 use crate::tools::ToolRegistry;
+use crate::tools::extract_tool_target;
+use crate::tools::summarize_tool_result;
 
 /// 규범·AGENTS.md·과제를 순서대로 쌓은 기록을 만듦.
 /// AGENTS.md 읽기 표시가 있으면 같은 기록에 함께 남김.
@@ -76,9 +79,39 @@ pub async fn record_tool_results(
     for call in calls {
         watch_tool_step(&mut monitor, call);
         // 도구를 쓰기 직전과 실행이 끝난 직후를 알림 채널로 알림(구독자가 없으면 아무것도 하지 않음).
+        let target = extract_tool_target(&call.arguments);
+        let call_id = call.id.clone().unwrap_or_default();
+        let before_detail = ToolNoticeDetail {
+            call_id: call_id.clone(),
+            name: call.name.clone(),
+            target: target.clone(),
+            is_error: false,
+            duration_ms: 0,
+            result: String::new(),
+            diff: None,
+        };
         context.tool_notice().notify(ToolMoment::Before, &call.name);
+        context
+            .tool_notice()
+            .notify_detail(ToolMoment::Before, &before_detail);
+        let started = std::time::Instant::now();
         let content = run_call(call, registry, context).await;
+        let duration_ms = started.elapsed().as_millis() as u64;
+        let is_error = content.starts_with(crate::locale::tools::TOOL_FAILURE_PREFIX)
+            || content.contains(crate::locale::agent::TOOL_APPROVAL_REJECTED);
+        let after_detail = ToolNoticeDetail {
+            call_id,
+            name: call.name.clone(),
+            target,
+            is_error,
+            duration_ms,
+            result: summarize_tool_result(&content),
+            diff: None,
+        };
         context.tool_notice().notify(ToolMoment::After, &call.name);
+        context
+            .tool_notice()
+            .notify_detail(ToolMoment::After, &after_detail);
         let execute_line = execute_record_line(registry, &call.name);
         if is_text {
             record.push_text_tool_result(&content);

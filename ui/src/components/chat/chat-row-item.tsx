@@ -1,6 +1,8 @@
 // 대화 행 한 개를 렌더. 사용자 말풍선·카드·이미지·텍스트 분기는 표시 재료 기준.
 import { Show } from "solid-js";
 import { getLocale } from "../../constants/locale";
+import { formatTimestamp } from "../../state/chat/format-time.ts";
+import { Button } from "../common/button";
 import { ApprovalCard } from "./approval-card";
 import { ImageAttachment } from "./image-attachment";
 import { MarkdownContent } from "./markdown-content";
@@ -8,6 +10,7 @@ import { MonitorBadge } from "./monitor-badge";
 import { RowText } from "./row-text";
 import { ThinkingBlock } from "./thinking-block";
 import { ToolCard } from "./tool-card";
+import { UserMessageBubble } from "./user-message-bubble";
 import type { ChatRowItemProps } from "./chat-row-item.types.ts";
 
 export const ChatRowItem = (props: ChatRowItemProps) => {
@@ -34,23 +37,12 @@ export const ChatRowItem = (props: ChatRowItemProps) => {
     >
       <Show when={props.view.userMessage}>
         {(msg) => (
-          <div class="ml-auto max-w-[85%] rounded-[var(--radius-card)] border border-line-strong bg-surface-user px-3 py-2">
-            <div class="mb-1 flex items-center justify-between gap-2 text-[11px] text-ink-soft">
-              <span class="font-medium">{t.USER_LABEL}</span>
-              <Show when={msg().pending}>
-                <span class="text-ink-muted">{t.USER_SENDING}</span>
-              </Show>
-              <Show when={msg().failed}>
-                <span class="text-danger">{t.USER_FAILED}</span>
-              </Show>
-            </div>
-            <p class="whitespace-pre-wrap break-words text-sm text-ink">{msg().text}</p>
-            <Show when={msg().attachmentCount > 0}>
-              <p class="mt-1 text-xs text-ink-muted">
-                {t.USER_ATTACHMENTS.replace("{count}", String(msg().attachmentCount))}
-              </p>
-            </Show>
-          </div>
+          <UserMessageBubble
+            message={msg()}
+            onCopy={props.onCopy}
+            onEditResend={props.onEditResend}
+            onForkHere={props.onForkHere}
+          />
         )}
       </Show>
       <Show when={props.view.reasoning}>
@@ -77,6 +69,28 @@ export const ChatRowItem = (props: ChatRowItemProps) => {
           fallback={<RowText after={props.view.after} text={props.view.text} />}
         >
           <MarkdownContent text={props.view.text} />
+          <div class="mt-1 flex items-center gap-1 opacity-70 hover:opacity-100">
+            <Show when={formatTimestamp(props.view.timestamp).length > 0}>
+              <span class="mr-1 text-[11px] text-ink-muted">{formatTimestamp(props.view.timestamp)}</span>
+            </Show>
+            <Show when={props.onCopy}>
+              <Button variant="quiet" onClick={() => props.onCopy?.(props.view.text)}>
+                {t.MSG_COPY}
+              </Button>
+            </Show>
+            <Show when={props.onRegenerate}>
+              <Button variant="quiet" onClick={() => props.onRegenerate?.()}>
+                {t.MSG_REGENERATE}
+              </Button>
+            </Show>
+            <Show when={props.onForkHere && props.view.turnIndex}>
+              {(turnIdx) => (
+                <Button variant="quiet" onClick={() => props.onForkHere?.(turnIdx())}>
+                  {t.MSG_FORK_HERE}
+                </Button>
+              )}
+            </Show>
+          </div>
         </Show>
       </Show>
     </div>

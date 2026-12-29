@@ -24,11 +24,11 @@ export interface ChatRow {
   readonly after: number;
   readonly kind: StreamEventName | "system";
   readonly text: string;
-  /** 카드 재료(승인 열쇠·도구 대상·실행 상태). 페이로드에서 분리해 싣는다. */
+  /** 카드 재료(승인 열쇠·도구 대상·실행 상태). 페이로드에서 분리해 실음. */
   readonly meta?: RowMeta;
 }
 
-/** 대화 행에 실리는 카드 재료. 문자열 파싱 대신 정본 필드로 전달한다. */
+/** 대화 행에 실리는 카드 재료. 문자열 파싱 대신 정본 필드로 전달함. */
 export interface RowMeta {
   readonly target?: string;
   readonly status?: "loading" | "completed" | "error";
@@ -55,6 +55,16 @@ export interface RowMeta {
   readonly resultText?: string;
   /** 쓰기·편집 도구의 인라인 diff 텍스트(선택). */
   readonly diff?: string;
+  /** 도구 호출 식별자(call_id). */
+  readonly callId?: string;
+  /** 도구 실행 소요 시간(ms). */
+  readonly durationMs?: number;
+  /** 1-based 턴 번호(분기·타임라인 기준). */
+  readonly turnIndex?: number;
+  /** 메시지 생성 시각(UNIX 초). */
+  readonly timestamp?: number;
+  /** 사용자 메시지 첨부 이미지 미리보기 목록. */
+  readonly images?: readonly { name: string; mediaType: string; data: string }[];
 }
 
 export interface StreamState {

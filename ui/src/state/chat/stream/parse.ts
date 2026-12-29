@@ -2,7 +2,7 @@
 import type { RawEvent } from "../../../types/stream.types";
 
 /**
- * 빈 줄 단위 텍스트 블록을 원시 이벤트로 파싱한다.
+ * 빈 줄 단위 텍스트 블록을 원시 이벤트로 파싱함.
  *
  * @param block - 빈 줄 단위 텍스트 블록
  * @returns 파싱된 원시 이벤트, 없으면 null
@@ -25,7 +25,7 @@ export const parseSseBlock = (block: string): RawEvent | null => {
 };
 
 /**
- * 전체 텍스트를 빈 줄 기준으로 분리하여 원시 이벤트 배열로 변환한다.
+ * 전체 텍스트를 빈 줄 기준으로 분리하여 원시 이벤트 배열로 변환함.
  *
  * @param text - 전체 스트림 텍스트
  * @returns 원시 이벤트 배열

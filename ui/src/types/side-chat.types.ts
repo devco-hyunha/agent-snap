@@ -1,6 +1,6 @@
 // 사이드 채팅 탭 타입. 메시지·응답·store 모양만 두고 로직은 두지 않음.
 
-// 메시지 역할. 서버 정본과 동일하게 user·assistant만 쓴다.
+// 메시지 역할. 서버 정본과 동일하게 user·assistant만 씀.
 export type SideRole = "user" | "assistant";
 
 // 사이드 채팅 메시지 한 건.
@@ -29,7 +29,7 @@ export interface SideChatStore {
   send: (sessionId: string, text: string) => Promise<void>;
 }
 
-// 사이드 채팅 연동 계층 면. 시험에서 가짜 서비스를 주입할 수 있게 함수만 받는다.
+// 사이드 채팅 연동 계층 면. 시험에서 가짜 서비스를 주입할 수 있게 함수만 받음.
 export interface SideChatService {
   list: (sessionId: string) => Promise<SideChatResponse>;
   send: (sessionId: string, text: string) => Promise<SideChatResponse>;

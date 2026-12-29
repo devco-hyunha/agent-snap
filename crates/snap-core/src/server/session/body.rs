@@ -32,10 +32,17 @@ pub fn address_body(session_id: &str) -> AddressResponseBody {
 /// 이어 가기 결과를 응답 본문으로 바꿈.
 #[must_use]
 pub fn continue_body(session_id: &str, result: &ResumeResult) -> ContinueResponseBody {
+    let total_tokens: u64 = result
+        .turns
+        .iter()
+        .map(|t| t.prompt_tokens.saturating_add(t.completion_tokens))
+        .sum();
     ContinueResponseBody {
         session_id: session_id.to_owned(),
         turns: result.turns.clone(),
         skipped_reasons: result.skipped_reasons.clone(),
+        prompt_tokens: Some(total_tokens),
+        context_window: None,
     }
 }
 

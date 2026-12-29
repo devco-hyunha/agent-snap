@@ -21,7 +21,7 @@ pub struct QueueContext<'a> {
     pub depth: usize,
 }
 
-/// 지시 라우트 거부 구분. 세션 라우트 거부와 섞지 않고 지시 응답 전용으로 둔다.
+/// 지시 라우트 거부 구분. 세션 라우트 거부와 섞지 않고 지시 응답 전용으로 둠.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum QueueRejection {
     /// 토큰 인증을 통과하지 못함.
@@ -54,4 +54,34 @@ pub struct QueueOutcome {
 
     /// 거부 이유 문구. 큐 초과만 싣고 그 밖은 없음.
     pub reason: Option<String>,
+}
+
+/// 지시를 쌓지 못한 이유. 한도 초과와 잠금 실패를 섞지 않음.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PushError {
+    /// 큐가 한도에 닿음.
+    Full,
+
+    /// 큐 자리의 잠금을 못 얻음. 한도 초과가 아님.
+    BoardLocked,
+}
+
+/// 큐 지시를 수정하지 못한 이유.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UpdateError {
+    /// 지정한 인덱스가 큐에 없음.
+    IndexOutOfRange,
+
+    /// 큐 자리의 잠금을 못 얻음.
+    BoardLocked,
+}
+
+/// 큐 지시를 빼내지 못한 이유.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RemoveError {
+    /// 지정한 인덱스가 큐에 없음.
+    IndexOutOfRange,
+
+    /// 큐 자리의 잠금을 못 얻음.
+    BoardLocked,
 }

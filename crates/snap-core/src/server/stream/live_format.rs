@@ -50,6 +50,36 @@ fn payload(session_id: &str, event: &LiveEvent, after: u64) -> String {
         LiveEvent::ToolResult { name } => {
             json!({ "name": name, "tool_name": name, "status": "completed", "result": name })
         }
+        LiveEvent::ToolCallDetailed {
+            call_id,
+            name,
+            target,
+        } => json!({
+            "call_id": call_id,
+            "name": name,
+            "tool_name": name,
+            "target": target,
+            "status": "loading",
+        }),
+        LiveEvent::ToolResultDetailed {
+            call_id,
+            name,
+            target,
+            is_error,
+            duration_ms,
+            result,
+            diff,
+        } => json!({
+            "call_id": call_id,
+            "name": name,
+            "tool_name": name,
+            "target": target,
+            "is_error": is_error,
+            "duration_ms": duration_ms,
+            "status": if *is_error { "error" } else { "completed" },
+            "result": result,
+            "diff": diff,
+        }),
         LiveEvent::ApprovalRequest { key, description } => {
             json!({ "key": key, "description": description })
         }

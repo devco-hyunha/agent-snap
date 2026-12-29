@@ -1,4 +1,4 @@
-// 첨부 수집 계층. 드롭·붙여넣기 파일에서 칩 이름을 뽑아 상태기계로 넘긴다.
+// 첨부 수집 계층. 드롭·붙여넣기 파일에서 칩 이름을 뽑아 상태기계로 넘김.
 import { classifyFiles } from "./prompt-state.ts";
 import type {
   PromptAttachment,
@@ -9,7 +9,7 @@ import type {
 const PASTE_ATTACHMENT_NAME = "pasted.png";
 
 /**
- * 붙여넣기 클립보드에서 이미지 파일을 뽑고 바이트를 읽는다.
+ * 붙여넣기 클립보드에서 이미지 파일을 뽑고 바이트를 읽음.
  *
  * @param items - 클립보드 항목 목록
  * @returns 첨부 입력 목록
@@ -29,7 +29,7 @@ export const imageItemsFromClipboard = async (
 };
 
 /**
- * 드롭 이벤트에서 이미지 파일을 뽑고 바이트를 읽는다.
+ * 드롭 이벤트에서 이미지 파일을 뽑고 바이트를 읽음.
  *
  * @param files - 드롭된 File 목록
  * @returns 첨부 입력 목록
@@ -42,7 +42,7 @@ export const imageItemsFromDrop = async (
   );
 
 /**
- * 첨부 입력 목록을 통과·거부로 나눈다.
+ * 첨부 입력 목록을 통과·거부로 나눔.
  *
  * @param items - 첨부 입력 목록
  * @returns 통과 첨부와 거부 이유 키

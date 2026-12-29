@@ -40,7 +40,7 @@ pub async fn run_command(
             Err(_) => RunOutcome::Failed(RunFailure::SessionAddress),
         },
         // `/compact` 실행 연결. 압축 파이프라인·재주입·가리기는 `compact`의 `connect`·`material`이 맡음.
-        // 대화형 루프가 없어 실행 재료는 인자로 받는다.
+        // 대화형 루프가 없어 실행 재료는 인자로 받음.
         CommandKind::Compact => RunOutcome::Compacted(compact_notices_of(
             command,
             config,

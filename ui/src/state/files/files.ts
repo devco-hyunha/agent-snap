@@ -1,13 +1,13 @@
-// 파일 탭 상태 store. 트리 지연 로딩과 선택 파일 내용을 단일 객체로 관리한다.
+// 파일 탭 상태 store. 트리 지연 로딩과 선택 파일 내용을 단일 객체로 관리함.
 import { createStore } from "solid-js";
 import type { FilesListEntry, FilesService, FilesState, FilesStore } from "../../types/files.types.ts";
 import type { FileNode, FlatFileNode } from "../../types/files.types.ts";
 
-/** 부모 경로와 항목 이름을 슬래시로 이어 상대 경로를 만든다. */
+/** 부모 경로와 항목 이름을 슬래시로 이어 상대 경로를 만듦. */
 const joinPath = (base: string, name: string): string =>
   base.length > 0 ? `${base}/${name}` : name;
 
-/** 서버 항목을 트리 노드로 바꾼다. 하위는 아직 모르므로 null로 둔다. */
+/** 서버 항목을 트리 노드로 바꿈. 하위는 아직 모르므로 null로 둠. */
 const toNode = (parent: string, entry: FilesListEntry): FileNode => ({
   path: joinPath(parent, entry.name),
   name: entry.name,
@@ -82,7 +82,7 @@ export const createFilesStore = (service: FilesService): FilesStore => {
   };
 };
 
-/** 경계에 맞는 노드를 찾는다. */
+/** 경계에 맞는 노드를 찾음. */
 const findNode = (nodes: FileNode[], path: string): FileNode | undefined => {
   for (const node of nodes) {
     if (node.path === path) return node;
@@ -94,19 +94,19 @@ const findNode = (nodes: FileNode[], path: string): FileNode | undefined => {
   return undefined;
 };
 
-/** 경로의 노드를 펼침/접힘 상태로 바꾼다. */
+/** 경로의 노드를 펼침/접힘 상태로 바꿈. */
 const setExpanded = (nodes: FileNode[], path: string, expanded: boolean): void => {
   const node = findNode(nodes, path);
   if (node) node.expanded = expanded;
 };
 
-/** 경로의 노드에 하위 항목을 채운다. */
+/** 경로의 노드에 하위 항목을 채움. */
 const setChildren = (nodes: FileNode[], path: string, children: FileNode[]): void => {
   const node = findNode(nodes, path);
   if (node) node.children = children;
 };
 
-/** 펼친 노드만 깊이와 함께 평탄화한다. 트리는 이 목록만 그린다. */
+/** 펼친 노드만 깊이와 함께 평탄화함. 트리는 이 목록만 그림. */
 export const flattenNodes = (nodes: FileNode[]): FlatFileNode[] => {
   const rows: FlatFileNode[] = [];
   const walk = (list: FileNode[], depth: number): void => {

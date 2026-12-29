@@ -1,17 +1,12 @@
-// diff 라인 인라인 코멘트 입력 상자. 초안 상태와 전송만 맡는다.
-import { createSignal } from "solid-js";
+// diff 라인 인라인 코멘트 입력 상자. 초안 상태와 전송만 맡음.
+import { Show, createSignal } from "solid-js";
 import { getLocale } from "../../constants/locale";
 import { Button } from "../common/button";
 import { isImeKeyEvent } from "../shortcuts/input/is-ime-event.ts";
 
-/**
- * 코멘트 입력 상자를 그린다. 전송을 누르면 채운 본문만 콜백으로 내보낸다.
- *
- * @param props - 제출 콜백과 닫기 콜백
- * @returns 코멘트 입력 상자
- */
 export const DiffCommentBox = (props: {
   onSubmit: (text: string) => Promise<void>;
+  onSendToChat?: (text: string) => void;
   onClose: () => void;
 }) => {
   const t = getLocale();
@@ -35,6 +30,19 @@ export const DiffCommentBox = (props: {
       <Button variant="ghost" class="text-[11px] no-underline" onClick={() => void submit()}>
         {t.BTN_SEND}
       </Button>
+      <Show when={props.onSendToChat}>
+        <Button
+          variant="ghost"
+          class="text-[11px] no-underline"
+          onClick={() => {
+            props.onSendToChat?.(draft());
+            setDraft("");
+            props.onClose();
+          }}
+        >
+          {t.DIFF_SEND_TO_CHAT}
+        </Button>
+      </Show>
     </div>
   );
 };

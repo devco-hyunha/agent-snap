@@ -4,6 +4,6 @@ export interface SessionListProps {
   onToggle: () => void;
   selectedSession: string | null;
   onSelect: (id: string) => void;
-  /** 새 세션 만들기. 서버에서 ID를 받아 목록·선택을 갱신한다. */
+  /** 새 세션 만들기. 서버에서 ID를 받아 목록·선택을 갱신함. */
   onCreate: () => void;
 }

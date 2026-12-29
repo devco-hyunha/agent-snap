@@ -1,4 +1,4 @@
-// 대화 검색 UI. 쿼리 입력과 다음/이전 이동 버튼을 제공한다.
+// 대화 검색 UI. 쿼리 입력과 다음/이전 이동 버튼을 제공함.
 import { Show } from "solid-js";
 import { TextField } from "@kobalte/core/text-field";
 import { Button } from "../common/button";

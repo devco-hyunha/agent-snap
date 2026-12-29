@@ -23,6 +23,25 @@
   --radius-control: 0.375rem;
 }
 
+/* 라이트 테마 토큰 오버라이드. */
+:root[data-theme="light"] {
+  --color-surface: #ffffff;
+  --color-surface-raised: #f4f4f5;
+  --color-surface-overlay: #ffffff;
+  --color-surface-code: #f8fafc;
+  --color-surface-user: #dbeafe;
+  --color-backdrop: rgba(15, 23, 42, 0.4);
+  --color-ink: #09090b;
+  --color-ink-muted: #71717a;
+  --color-ink-soft: #52525b;
+  --color-line: #e4e4e7;
+  --color-line-strong: #d4d4d8;
+}
+
+:root[data-font-scale="sm"] { font-size: 13px; }
+:root[data-font-scale="md"] { font-size: 14px; }
+:root[data-font-scale="lg"] { font-size: 16px; }
+
 /* 마크다운·구문 강조 기본 스타일(토큰 기반). */
 .snap-prose p { margin: 0.25rem 0; }
 .snap-prose ul, .snap-prose ol { margin: 0.25rem 0; padding-left: 1.25rem; list-style: revert; }

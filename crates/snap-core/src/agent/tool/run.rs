@@ -58,15 +58,19 @@ pub async fn run_call(
     format!("{}\n{}", result, join_lines(&post_lines))
 }
 
-/// 승인 거부 결과를 모델에 돌려줄 본문. 확인(`Rejected`)이면 `ask_user` 질문을 함께 밝힘.
+/// 승인 거부 결과를 모델에 돌려줄 본문. 확인(`Rejected`)이면 `ask_user` 질문과 사용자 거부 메모를 함께 밝힘.
 fn confirmation_body(outcome: ApprovalOutcome, name: &str) -> String {
     let reason = reason_of(outcome.approval);
     if outcome.approval != Approval::Rejected {
         return format!("{TOOL_APPROVAL_REJECTED} ({reason}): {name}");
     }
+    let note_line =
+        crate::server::approval::session_allow::take_deny_note(&outcome.action.description)
+            .map(|n| format!("\n{n}"))
+            .unwrap_or_default();
     let arguments = ask_user_call_arguments(&outcome.action);
     format!(
-        "{TOOL_APPROVAL_REJECTED} ({reason}): {name}\n{}: {arguments}",
+        "{TOOL_APPROVAL_REJECTED} ({reason}): {name}{note_line}\n{}: {arguments}",
         ASK_USER_TOOL_NAME
     )
 }

@@ -56,7 +56,7 @@
 - 금지: -
 - 테스트: 없음.
 - 검증: 파일·함수·폴더 단위로 책임·100줄 트리거·분리 판단 확인.
-- 확인: 구조 점검 표 작성(`docs/tasks/06/06-integration/T-FIN-structure-check.md`).
+- 확인: 구조 점검 표 작성(`docs/tasks/06/09-integration/T-FIN-structure-check.md`).
 
 ## 테스트 계획
 

@@ -5,7 +5,7 @@ import type { StoredTurnItem } from "../../../services/types.ts";
 import { historyToRows, mergeHistoryAndLive, mergeRow } from "./merge.ts";
 import type { StreamStoreInternals } from "./types.ts";
 
-/** SSE 수신을 위한 스트림 스토어를 생성한다. */
+/** SSE 수신을 위한 스트림 스토어를 생성함. */
 export const createStreamStore = (): StreamStoreInternals => {
   const [state, setState] = createStore<StreamState>({
     rows: [],
@@ -24,8 +24,13 @@ export const createStreamStore = (): StreamStoreInternals => {
     });
   };
 
-  // 낙관적 사용자 메시지 추가. after=0이므로 서버 SSE 커서(lastAfter)를 오염시키지 않는다.
-  const pushOptimisticUser = (clientId: string, text: string, attachmentCount: number) => {
+  // 낙관적 사용자 메시지 추가. after=0이므로 서버 SSE 커서(lastAfter)를 오염시키지 않음.
+  const pushOptimisticUser = (
+    clientId: string,
+    text: string,
+    attachmentCount: number,
+    images?: readonly { name: string; mediaType: string; data: string }[],
+  ) => {
     setState((prev) => {
       prev.rows = [
         ...prev.rows,
@@ -33,7 +38,7 @@ export const createStreamStore = (): StreamStoreInternals => {
           after: 0,
           kind: "user_message",
           text,
-          meta: { clientId, attachmentCount, pending: true, failed: false },
+          meta: { clientId, attachmentCount, images, pending: true, failed: false },
         },
       ];
     });
@@ -53,7 +58,7 @@ export const createStreamStore = (): StreamStoreInternals => {
     });
   };
 
-  // 저장된 턴 이력을 앞에 채운다. 라이브 행과 본문이 겹치는 턴은 중복 제거한다.
+  // 저장된 턴 이력 앞부분 채움(라이브 행과 본문 중복 제거)
   const hydrateHistory = (turns: readonly StoredTurnItem[]) => {
     const historyRows = historyToRows(turns);
     setState((prev) => {
@@ -62,7 +67,7 @@ export const createStreamStore = (): StreamStoreInternals => {
     });
   };
 
-  // 결정 통보를 받으면 같은 열쇠의 승인 행을 결정 상태로 바꾼다.
+  // 결정 통보를 받으면 같은 열쇠의 승인 행을 결정 상태로 바꿈.
   const resolveApproval = (key: string, approved: boolean) => {
     setState((prev) => {
       const idx = prev.rows.findIndex((row) => row.meta?.approvalKey === key);
@@ -81,6 +86,12 @@ export const createStreamStore = (): StreamStoreInternals => {
     });
   };
 
+  const clearRows = () => {
+    setState((prev) => {
+      prev.rows = [];
+    });
+  };
+
   return {
     get state() {
       return state;
@@ -90,6 +101,7 @@ export const createStreamStore = (): StreamStoreInternals => {
     markOptimisticFailed,
     hydrateHistory,
     resolveApproval,
+    clearRows,
     setConnected,
     close: () => {
       setConnected(false);

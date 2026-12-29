@@ -1,4 +1,4 @@
-// 우측 패널 탭 막대가 받는 props. 활성 탭과 전환 액션만 받는다.
+// 우측 패널 탭 막대가 받는 props. 활성 탭과 전환 액션만 받음.
 import type { SidePanelTab } from "../../types/layout.types";
 
 export interface SidePanelTabsProps {

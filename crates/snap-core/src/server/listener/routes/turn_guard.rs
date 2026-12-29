@@ -19,6 +19,14 @@ pub(super) fn has_active_turns() -> bool {
         .unwrap_or(false)
 }
 
+/// 지정한 세션에 실행 중인 비동기 턴이 있는지 확인.
+pub(super) fn is_turn_active(session_id: &str) -> bool {
+    active_turns()
+        .lock()
+        .map(|set| set.contains(session_id))
+        .unwrap_or(false)
+}
+
 /// 세션 턴 종료·패닉 시 활성 목록에서 반드시 제거하는 RAII 가드.
 pub(super) struct ActiveTurnGuard(String);
 

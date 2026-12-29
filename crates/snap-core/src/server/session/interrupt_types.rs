@@ -18,7 +18,7 @@ pub struct InterruptContext<'a> {
     pub live: &'a Arc<LiveBoard>,
 }
 
-/// interrupt 라우트 거부 구분. 승인 쪽 거부와 섞지 않고 interrupt 응답 전용으로 둔다.
+/// interrupt 라우트 거부 구분. 승인 쪽 거부와 섞지 않고 interrupt 응답 전용으로 둠.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum InterruptRejection {
     /// 토큰 인증을 통과하지 못함.

@@ -1,4 +1,4 @@
-// 터미널 탭 상수. WebSocket 경로·기본 크기·가속기 키 목록을 한곳에 둔다.
+// 터미널 탭 상수. WebSocket 경로·기본 크기·가속기 키 목록을 한곳에 둠.
 // 터미널 WebSocket 라우트 경로. 서버 consts 정본과 같은 문자열.
 export const TERMINAL_WS_PATH = "/terminals";
 // 터미널 WebSocket 인증 토큰 쿼리 이름. 서버 정본과 같은 문자열.

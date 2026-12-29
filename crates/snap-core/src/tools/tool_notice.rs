@@ -6,6 +6,9 @@
 use std::sync::Arc;
 use std::sync::Mutex;
 
+use crate::tools::tool_notice_detail::ToolDetailHook;
+use crate::tools::tool_notice_detail::ToolNoticeDetail;
+
 /// 도구 실행 알림 구독자 하나. 도구가 쓴 이름 하나를 받음.
 pub type ToolDoneHook = Arc<dyn Fn(&str) + Send + Sync>;
 
@@ -24,6 +27,9 @@ pub enum ToolMoment {
 pub struct ToolNotice {
     /// 시점별 구독자 목록. 빈 목록이면 알림을 보내지 않음.
     rows: Mutex<Vec<(ToolMoment, Vec<ToolDoneHook>)>>,
+
+    /// 시점별 상세 알림 구독자 목록.
+    detail_rows: Mutex<Vec<(ToolMoment, Vec<ToolDetailHook>)>>,
 }
 
 impl ToolNotice {
@@ -55,6 +61,30 @@ impl ToolNotice {
         };
         for hook in hooks.iter() {
             hook(name);
+        }
+    }
+
+    /// 고른 시점의 상세 알림 구독자를 더함.
+    pub fn add_detail(&self, moment: ToolMoment, hook: ToolDetailHook) {
+        let Ok(mut rows) = self.detail_rows.lock() else {
+            return;
+        };
+        if let Some(row) = rows.iter_mut().find(|(found, _)| *found == moment) {
+            row.1.push(hook);
+        } else {
+            rows.push((moment, vec![hook]));
+        }
+    }
+
+    /// 고른 시점의 상세 구독자에게 도구 실행 상세 정보를 알림.
+    pub fn notify_detail(&self, moment: ToolMoment, detail: &ToolNoticeDetail) {
+        let Ok(rows) = self.detail_rows.lock() else {
+            return;
+        };
+        if let Some((_, hooks)) = rows.iter().find(|(found, _)| *found == moment) {
+            for hook in hooks.iter() {
+                hook(detail);
+            }
         }
     }
 }

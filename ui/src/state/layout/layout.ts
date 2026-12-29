@@ -1,4 +1,4 @@
-// 레이아웃 상태 store. 열 너비·패널 열림·선택 세션을 단일 객체로 관리하고 액션을 노출한다.
+// 레이아웃 상태 store. 열 너비·패널 열림·선택 세션을 단일 객체로 관리하고 액션을 노출함.
 import { createStore } from "solid-js";
 import {
   DEFAULT_LEFT_WIDTH,
@@ -16,7 +16,7 @@ import { fitPanels } from "./layout-fit.ts";
 import type { LayoutState, LayoutStore } from "../../types/layout.types";
 
 /**
- * 레이아웃 상태 store를 생성한다. 열 너비·패널 열림·선택 세션을 단일 객체로 관리하고 액션을 노출한다.
+ * 레이아웃 상태 store를 생성함. 열 너비·패널 열림·선택 세션을 단일 객체로 관리하고 액션을 노출함.
  *
  * @returns 레이아웃 상태 store
  */
@@ -33,7 +33,7 @@ export const createLayoutStore = (): LayoutStore => {
   const windowWidth = () => (typeof window === "undefined" ? 1200 : window.innerWidth);
   const sessionListeners = new Set<(id: string | null) => void>();
 
-  // 열림 상태를 바꾼 뒤 창 폭에 맞춰 열 너비를 정렬한다.
+  // 열림 상태를 바꾼 뒤 창 폭에 맞춰 열 너비를 정렬함.
   const fitCurrent = () => {
     setLayout((state) => {
       const fitted = fitPanels(
@@ -62,7 +62,7 @@ export const createLayoutStore = (): LayoutStore => {
     },
     selectSession: (id) => {
       setLayout((state) => { state.selectedSession = id; });
-      // 선택 변경을 구독자에게 알린다. 반응형 쓰기 금지 환경에서 스트림 재설정 트리거로 쓴다.
+      // 선택 변경을 구독자에게 알림. 반응형 쓰기 금지 환경에서 스트림 재설정 트리거로 씀.
       for (const listener of sessionListeners) listener(id);
     },
     selectPanelTab: (tab) => {
@@ -73,7 +73,7 @@ export const createLayoutStore = (): LayoutStore => {
       return () => { sessionListeners.delete(listener); };
     },
     resizeLeft: (baseWidth, delta) => {
-      // 시작 너비(baseWidth)에 누적 델타를 더해 계산한다. 매 move 기준이 같아 중복 적용되지 않는다.
+      // 시작 너비(baseWidth)에 누적 델타를 더해 계산함. 매 move 기준이 같아 중복 적용되지 않음.
       setLayout((state) => {
         const raw = baseWidth + delta;
         const next = leftWidthFromDrag(baseWidth, delta, windowWidth(), oppositeOccupancy(state.rightWidth, state.rightCollapsed));

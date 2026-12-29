@@ -53,7 +53,7 @@ fn change_of(
     if !size_changed && !time_changed {
         return None;
     }
-    // 크기·시각 중 하나라도 바뀌면 해시로 확정한다. 해시가 같으면 우연의 일치로 보고
+    // 크기·시각 중 하나라도 바뀌면 해시로 확정함. 해시가 같으면 우연의 일치로 보고
     // 변경으로 남긴다(보수적: 놓치기보다 다시 읽는 쪽이 안전).
     if let (Some(old), Some(now)) = (old_hash, content_hash(&entry.path)) {
         if old != now {

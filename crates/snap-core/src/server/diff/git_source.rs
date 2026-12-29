@@ -1,4 +1,4 @@
-//! git 소스. 워킹 트리 변경 목록과 이전·이후 파일 내용을 git에서 읽는다.
+//! git 소스. 워킹 트리 변경 목록과 이전·이후 파일 내용을 git에서 읽음.
 
 use std::path::Path;
 use std::process::Command;

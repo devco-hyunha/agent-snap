@@ -1,8 +1,8 @@
-# 06-rich-ux (08): 디자인 토큰·대화 흐름 복구·리치 대화 UX·코어 제어 개방·작업 공간 완성
+# 05-rich-ux: 디자인 토큰·대화 흐름 복구·리치 대화 UX·코어 제어 개방·작업 공간 완성
 
-- 상태: 완료 (2026-12-29, 결정 111 반영, T1~T7·T-FIN·실브라우저 1·2차 검증 완료)
+- 상태: 완료 (`feature/agent-ui` 병합 완료 2026-12-29, 결정 111·112 반영)
 - 상위 문서: [../../06-ui.md](../../06-ui.md)
-- 폴더 표기 참고: 결정 109의 단계 명칭은 `06-rich-ux`이며, `05-voice/`·`06-integration/`·예약 `07`(A2UI)과 순번 충돌을 피하려고 폴더명은 `08-rich-ux/`로 둔다.
+- 폴더 표기 참고: 결정 112(2026-12-29)로 실행 순서에 맞춰 `08-rich-ux/`에서 `05-rich-ux/`로 재정렬했다.
 - 선행: 06-1~06-4 완료, 유지보수 `stability-fix` 완료(`feature/agent-ui` 병합 완료 2026-12-28), `external-review-hardening` T1~T3 완료(결정 110).
 
 ## 목적
@@ -124,14 +124,14 @@
 
 | 파일 | 작업 | 상태 |
 |---|---|---|
-| `docs/tasks/06/08-rich-ux/T1-tokens-primitives.md` | 디자인 토큰·공통 프리미티브·모달 접근성 | 완료 |
-| `docs/tasks/06/08-rich-ux/T2-chat-flow-fix.md` | 사용자 메시지·즉시 비블로킹 전송·역할 구분·세션 이력 복원 | 완료 |
-| `docs/tasks/06/08-rich-ux/T3-rich-chat-render.md` | 마크다운·Thinking·감시 배지 | 완료 |
-| `docs/tasks/06/08-rich-ux/T4-tool-diff-approval.md` | 도구 카드 병합·인라인 Diff·승인 4지 | 완료 |
-| `docs/tasks/06/08-rich-ux/T5-controls-and-locale.md` | 모델 전환·Build/Plan 스위치·언어 전환 | 완료 |
-| `docs/tasks/06/08-rich-ux/T6-workspace-features.md` | 세션 이름·멀티 프로젝트·체크포인트 롤백 | 완료 |
-| `docs/tasks/06/08-rich-ux/T7-verify-e2e.md` | 이관 8건 및 신규 시나리오 검증·게이트 | 완료(자동 게이트 전수 통과·실LLM 대면 이관) |
-| `docs/tasks/06/08-rich-ux/T-FIN-structure-check.md` | 구조 점검 | 완료 |
+| `docs/tasks/06/05-rich-ux/T1-tokens-primitives.md` | 디자인 토큰·공통 프리미티브·모달 접근성 | 완료 |
+| `docs/tasks/06/05-rich-ux/T2-chat-flow-fix.md` | 사용자 메시지·즉시 비블로킹 전송·역할 구분·세션 이력 복원 | 완료 |
+| `docs/tasks/06/05-rich-ux/T3-rich-chat-render.md` | 마크다운·Thinking·감시 배지 | 완료 |
+| `docs/tasks/06/05-rich-ux/T4-tool-diff-approval.md` | 도구 카드 병합·인라인 Diff·승인 4지 | 완료 |
+| `docs/tasks/06/05-rich-ux/T5-controls-and-locale.md` | 모델 전환·Build/Plan 스위치·언어 전환 | 완료 |
+| `docs/tasks/06/05-rich-ux/T6-workspace-features.md` | 세션 이름·멀티 프로젝트·체크포인트 롤백 | 완료 |
+| `docs/tasks/06/05-rich-ux/T7-verify-e2e.md` | 이관 8건 및 신규 시나리오 검증·게이트 | 완료(자동 게이트 전수 통과·실LLM 대면 이관) |
+| `docs/tasks/06/05-rich-ux/T-FIN-structure-check.md` | 구조 점검 | 완료 |
 
 ## AC
 

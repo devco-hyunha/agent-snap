@@ -1,4 +1,4 @@
-// 커맨드 팔레트 store. 명령을 검색하고 실행한다.
+// 커맨드 팔레트 store. 명령을 검색하고 실행함.
 import { createStore } from "solid-js";
 import type {
   CommandItem,
@@ -50,7 +50,7 @@ export const createCommandPaletteStore = (): CommandPaletteStore => {
     });
   };
 
-  // 검색어 기준 필터 목록. 실행과 UI 표시가 같은 목록을 쓰도록 정본을 여기 둔다.
+  // 검색어 기준 필터 목록. 실행과 UI 표시가 같은 목록을 쓰도록 정본을 여기 둠.
   const getFiltered = (): CommandItem[] => {
     const query = state.query.toLowerCase();
     if (!query) return state.commands;

@@ -19,7 +19,7 @@ import type { ChatRow } from "../../types/stream.types";
 import type { ChatRowView } from "./types.ts";
 
 /**
- * 대화 행 하나를 카드·이미지·텍스트 표시 재료로 바꾼다.
+ * 대화 행 하나를 카드·이미지·텍스트 표시 재료로 바꿈.
  *
  * @param row - 대화 행
  * @param onApprove - 승인 회신 동작
@@ -35,11 +35,16 @@ export const toChatRowView = (
     return {
       after: row.after,
       text: row.text,
+      turnIndex: row.meta?.turnIndex,
+      timestamp: row.meta?.timestamp,
       userMessage: {
         text: row.text,
         attachmentCount: row.meta?.attachmentCount ?? 0,
         pending: row.meta?.pending === true,
         failed: row.meta?.failed === true,
+        turnIndex: row.meta?.turnIndex,
+        timestamp: row.meta?.timestamp,
+        images: row.meta?.images,
       },
     };
   }
@@ -71,6 +76,8 @@ export const toChatRowView = (
   return {
     after: row.after,
     text: row.text,
+    turnIndex: row.meta?.turnIndex,
+    timestamp: row.meta?.timestamp,
     isMarkdown: row.kind === EVENT_ASSISTANT_TEXT,
   };
 };

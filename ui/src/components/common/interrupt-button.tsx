@@ -1,4 +1,4 @@
-// interrupt 버튼. 실행 중일 때 멈춤을 요청한다.
+// interrupt 버튼. 실행 중일 때 멈춤을 요청함.
 import { Button } from "./button";
 import { getLocale } from "../../constants/locale";
 import type { InterruptButtonProps } from "../../types/interrupt-button.types";

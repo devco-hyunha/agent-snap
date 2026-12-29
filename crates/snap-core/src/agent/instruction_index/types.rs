@@ -3,6 +3,53 @@
 use std::path::PathBuf;
 use std::time::SystemTime;
 
+use crate::locale::instruction_index::INDEX_OVER_LIMIT;
+
+/// 조립 결과. 주입할 색인 텍스트와 초과 표시를 함께 담음.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct IndexAssemble {
+    /// 주입할 색인 텍스트(행마다 한 줄). 스캔 결과가 비면 빈 문자열.
+    pub text: String,
+
+    /// 상한을 넘긴 행 수. 넘기지 않았으면 0.
+    pub over_by: usize,
+}
+
+impl IndexAssemble {
+    /// 상한 초과 표시 문구. 초과의 행이 없으면 없음.
+    #[must_use]
+    pub fn over_limit_notice(&self) -> Option<String> {
+        (self.over_by > 0).then(|| INDEX_OVER_LIMIT.replace("{}", &self.over_by.to_string()))
+    }
+}
+
+/// 한 지시 파일의 마지막 정상본과 마지막 확인 시각(유닉스 초).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct LastGood {
+    /// 마지막에 정상적으로 읽은 원문. 한 번도 성공한 적이 없으면 빈 문자열.
+    pub text: String,
+
+    /// 마지막 정상 읽기 성공 시각(유닉스 초). 한 번도 성공한 적이 없으면 0.
+    pub seconds: u64,
+}
+
+impl LastGood {
+    /// 아직 정상본이 없는 상태.
+    #[must_use]
+    pub const fn empty() -> Self {
+        Self {
+            text: String::new(),
+            seconds: 0,
+        }
+    }
+
+    /// 정상본이 있는지. 한 번도 성공한 적이 없으면 없음.
+    #[must_use]
+    pub const fn has_text(&self) -> bool {
+        !self.text.is_empty()
+    }
+}
+
 /// 스캔이 모은 지시 파일 행 하나. 경로·메타데이터만 담음(본문은 온디맨드, 3단계).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct IndexEntry {
