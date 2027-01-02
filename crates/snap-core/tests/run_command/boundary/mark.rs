@@ -33,7 +33,7 @@ async fn approval_mark_still_hits_boundary_first() {
     let text = run_call(&call, &registry, &context).await;
 
     assert!(
-        text.contains(GUARD_OUTSIDE_WORKING),
+        text.contains(GUARD_OUTSIDE_WORKING.as_str()),
         "approval mark still leaves boundary rejection: {text}"
     );
     assert!(

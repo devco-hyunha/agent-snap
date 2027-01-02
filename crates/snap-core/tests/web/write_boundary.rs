@@ -33,7 +33,7 @@ async fn write_rejects_path_outside_working_dir() {
         "outside path is rejected: {outcome}"
     );
     assert!(
-        outcome.to_string().contains(GUARD_OUTSIDE_WORKING),
+        outcome.to_string().contains(GUARD_OUTSIDE_WORKING.as_str()),
         "rejection uses the outside-working locale key: {outcome}"
     );
     assert!(
@@ -64,7 +64,7 @@ async fn write_rejects_blocked_secret_file() {
         "secret file is rejected: {outcome}"
     );
     assert!(
-        outcome.to_string().contains(GUARD_SECRET_FILE),
+        outcome.to_string().contains(GUARD_SECRET_FILE.as_str()),
         "rejection uses the secret-file locale key: {outcome}"
     );
     assert!(

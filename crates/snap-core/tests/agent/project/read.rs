@@ -21,7 +21,7 @@ fn missing_file_reads_as_missing() {
     );
     assert_eq!(
         got.notice(),
-        Some(PROJECT_RULES_MISSING),
+        Some(PROJECT_RULES_MISSING.as_str()),
         "missing carries the missing notice"
     );
     assert!(got.rules_text().is_none(), "missing carries no rules text");
@@ -41,12 +41,12 @@ fn unreadable_file_reads_as_failed() {
     );
     assert_eq!(
         got.notice(),
-        Some(PROJECT_RULES_FAILED),
+        Some(PROJECT_RULES_FAILED.as_str()),
         "failed carries the failed notice"
     );
     assert_ne!(
         got.notice(),
-        Some(PROJECT_RULES_MISSING),
+        Some(PROJECT_RULES_MISSING.as_str()),
         "failed notice differs from the missing notice"
     );
 }

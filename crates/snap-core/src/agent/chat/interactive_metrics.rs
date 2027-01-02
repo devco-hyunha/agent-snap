@@ -56,7 +56,7 @@ impl TurnMetrics {
     #[must_use]
     pub fn summary_notice(metric: &TurnMetric) -> String {
         let line = metric_line(metric);
-        fill(CHAT_TURN_METRICS, &[&line])
+        fill(CHAT_TURN_METRICS.as_str(), &[&line])
     }
 }
 
@@ -67,7 +67,7 @@ pub fn metric_line(metric: &TurnMetric) -> String {
         .tokens_predicted
         .map_or_else(String::new, |count| count.to_string());
     fill(
-        CHAT_TURN_METRIC_LINE,
+        CHAT_TURN_METRIC_LINE.as_str(),
         &[&metric.model_name, &tokens, outcome_text(metric.outcome)],
     )
 }
@@ -75,10 +75,10 @@ pub fn metric_line(metric: &TurnMetric) -> String {
 /// 결과 종류를 로케일 문구로 옮김. 즉석 문자열 없음.
 fn outcome_text(kind: TurnOutcomeKind) -> &'static str {
     match kind {
-        TurnOutcomeKind::Answered => CHAT_OUTCOME_ANSWERED,
-        TurnOutcomeKind::TurnLimit => CHAT_OUTCOME_TURN_LIMIT,
-        TurnOutcomeKind::Failed => CHAT_OUTCOME_FAILED,
-        TurnOutcomeKind::Unsupported => CHAT_OUTCOME_UNSUPPORTED,
-        TurnOutcomeKind::Cancelled => CHAT_OUTCOME_CANCELLED,
+        TurnOutcomeKind::Answered => CHAT_OUTCOME_ANSWERED.as_str(),
+        TurnOutcomeKind::TurnLimit => CHAT_OUTCOME_TURN_LIMIT.as_str(),
+        TurnOutcomeKind::Failed => CHAT_OUTCOME_FAILED.as_str(),
+        TurnOutcomeKind::Unsupported => CHAT_OUTCOME_UNSUPPORTED.as_str(),
+        TurnOutcomeKind::Cancelled => CHAT_OUTCOME_CANCELLED.as_str(),
     }
 }

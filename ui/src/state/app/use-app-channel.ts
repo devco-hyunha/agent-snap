@@ -1,7 +1,9 @@
 // 앱 세션·스트림·프롬프트 런타임 배선 훅.
 import { createEffect, createSignal, onCleanup } from "solid-js";
+import { getLocale } from "../../constants/locale";
 import { getServerToken } from "../../services/auth";
 import { deleteJson, postJson, putJson } from "../../services/http.ts";
+import { notifyWhenHidden } from "../../services/native.ts";
 import { fetchSessionSnapshot } from "../../services/session-history.ts";
 import { createStreamStore } from "../chat/stream";
 import { createStreamPort } from "../chat/stream/port.ts";
@@ -9,7 +11,7 @@ import { createPromptStore } from "../prompt/prompt.ts";
 import type { LayoutStore } from "../../types/layout.types";
 
 export const useAppChannel = (store: LayoutStore) => {
-  let appliedRowCount = 0;
+  let lastAppliedAfter = 0;
 
   const promptStore = createPromptStore({
     sessionId: () => store.layout.selectedSession ?? "",
@@ -43,7 +45,7 @@ export const useAppChannel = (store: LayoutStore) => {
     const previous = channel();
     const next = makeChannel();
     previous.port.close();
-    appliedRowCount = 0;
+    lastAppliedAfter = 0;
     setChannel(next);
     setTokenStats({});
     promptStore.resetRunState();
@@ -61,14 +63,20 @@ export const useAppChannel = (store: LayoutStore) => {
   onCleanup(() => channel().port.close());
 
   createEffect(
-    () => channel().store.state.rows.length,
+    () => channel().store.state.lastAfter,
     () => {
       const rows = channel().store.state.rows;
-      for (let i = appliedRowCount; i < rows.length; i += 1) {
-        const row = rows[i];
-        if (row) promptStore.applyStreamEvent(row.kind);
+      const t = getLocale();
+      for (const row of rows) {
+        if (!row || row.meta?.fromHistory || row.after <= lastAppliedAfter) continue;
+        promptStore.applyStreamEvent(row.kind);
+        if (row.kind === "approval_request") {
+          void notifyWhenHidden(t.NOTIFY_APPROVAL_TITLE, row.text || t.NOTIFY_APPROVAL_BODY);
+        } else if (row.kind === "session_end") {
+          void notifyWhenHidden(t.NOTIFY_TURN_DONE_TITLE, t.NOTIFY_TURN_DONE_BODY);
+        }
+        lastAppliedAfter = row.after;
       }
-      appliedRowCount = rows.length;
     },
   );
 

@@ -31,9 +31,9 @@ fn runtime_norms_differ_between_build_and_plan_modes() {
         plan_mode: true,
     });
 
-    assert!(build.contains(SYSTEM_NORMS));
+    assert!(build.contains(SYSTEM_NORMS.as_str()));
     assert!(build.contains("- mode: build"));
-    assert!(plan.contains(SYSTEM_NORMS_PLAN));
+    assert!(plan.contains(SYSTEM_NORMS_PLAN.as_str()));
     assert!(plan.contains("- mode: plan"));
     assert_ne!(build, plan);
 }
@@ -72,7 +72,7 @@ fn truncate_utf8_bytes_preserves_char_boundary() {
     let text = "가나다라마바사아자차카타파하".repeat(20);
     let cut = truncate_utf8_bytes(&text, 64);
     assert!(cut.len() <= 64);
-    assert!(cut.contains(SYSTEM_PROMPT_TRUNCATED_MARK));
+    assert!(cut.contains(SYSTEM_PROMPT_TRUNCATED_MARK.as_str()));
 }
 
 #[test]

@@ -29,3 +29,10 @@ pub(super) struct WorkspaceSwitchRequest {
     /// 전환할 허용 워크스페이스 경로.
     pub root: String,
 }
+
+/// 워크스페이스 허용 목록 등록 요청 본문. 존재하는 폴더 경로만 수락.
+#[derive(Deserialize)]
+pub(super) struct WorkspaceRegisterRequest {
+    /// 등록할 프로젝트 폴더 경로.
+    pub root: String,
+}

@@ -24,11 +24,11 @@ pub enum ProjectRulesRead {
 impl ProjectRulesRead {
     /// 파일 없음과 읽기 실패를 구분하는 표시 문구. 원문 있음에는 두지 않음.
     #[must_use]
-    pub const fn notice(&self) -> Option<&'static str> {
+    pub fn notice(&self) -> Option<&'static str> {
         match self {
             Self::Present { .. } => None,
-            Self::Missing => Some(PROJECT_RULES_MISSING),
-            Self::Failed => Some(PROJECT_RULES_FAILED),
+            Self::Missing => Some(PROJECT_RULES_MISSING.as_str()),
+            Self::Failed => Some(PROJECT_RULES_FAILED.as_str()),
         }
     }
 

@@ -27,7 +27,7 @@ async fn unapproved_command_does_not_run() {
     let text = run_call(&command_call(&command), &registry, &context).await;
 
     assert!(
-        text.contains(TOOL_APPROVAL_REJECTED),
+        text.contains(TOOL_APPROVAL_REJECTED.as_str()),
         "unapproved call reports rejection: {text}"
     );
     assert!(
@@ -64,7 +64,7 @@ async fn missing_approver_rejects_immediately() {
     let text = run_call(&command_call(&command), &registry, &context).await;
 
     assert!(
-        text.contains(TOOL_APPROVAL_REJECTED),
+        text.contains(TOOL_APPROVAL_REJECTED.as_str()),
         "call without approver is rejected: {text}"
     );
     assert!(
@@ -107,7 +107,7 @@ async fn secret_file_read_command_goes_through_approver() {
     let text = run_call(&command_call(READ_FILE_COMMAND), &registry, &context).await;
 
     assert!(
-        text.contains(TOOL_APPROVAL_REJECTED),
+        text.contains(TOOL_APPROVAL_REJECTED.as_str()),
         "secret file read command is rejected without approval: {text}"
     );
     assert!(

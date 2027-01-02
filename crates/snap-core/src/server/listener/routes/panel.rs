@@ -26,7 +26,8 @@ pub(super) async fn files_handler(
     let ctx = RouterContext {
         token: state.token.token().clone(),
     };
-    let outcome = files_route(&ctx, header_of(&headers), &state.project, &query);
+    let project = state.workspace.current();
+    let outcome = files_route(&ctx, header_of(&headers), &project, &query);
     json_response(outcome.status, outcome.body)
 }
 
@@ -35,7 +36,8 @@ pub(super) async fn diff_handler(State(state): State<AppState>, headers: HeaderM
     let ctx = RouterContext {
         token: state.token.token().clone(),
     };
-    let outcome = diff_route(&ctx, header_of(&headers), &state.project);
+    let project = state.workspace.current();
+    let outcome = diff_route(&ctx, header_of(&headers), &project);
     json_response(outcome.status, outcome.body)
 }
 

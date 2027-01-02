@@ -22,7 +22,7 @@ fn unknown_command_text_fills_the_locale_format() {
 
     assert_eq!(
         text,
-        fill(CHAT_COMMAND_UNKNOWN, &["model", "models, session"]),
+        fill(CHAT_COMMAND_UNKNOWN.as_str(), &["model", "models, session"]),
         "the whole sentence comes from the locale key"
     );
     assert!(text.contains("model"), "the typed name is shown");
@@ -38,7 +38,7 @@ fn not_available_text_fills_the_locale_format() {
 
     assert_eq!(
         text,
-        fill(CHAT_COMMAND_NOT_AVAILABLE, &["/compact"]),
+        fill(CHAT_COMMAND_NOT_AVAILABLE.as_str(), &["/compact"]),
         "the whole sentence comes from the locale key"
     );
     assert!(text.contains("/compact"), "the command name is shown");
@@ -50,7 +50,7 @@ fn failed_text_fills_the_locale_format() {
 
     assert_eq!(
         text,
-        fill(CHAT_COMMAND_FAILED, &["세션 전환에 실패했습니다"]),
+        fill(CHAT_COMMAND_FAILED.as_str(), &["세션 전환에 실패했습니다"]),
         "the whole sentence comes from the locale key"
     );
     assert!(
@@ -63,7 +63,7 @@ fn failed_text_fills_the_locale_format() {
 fn queued_and_inquiry_notices_use_locale_keys() {
     assert_eq!(
         queued_text(2),
-        fill(CHAT_COMMAND_QUEUED, &["2"]),
+        fill(CHAT_COMMAND_QUEUED.as_str(), &["2"]),
         "the queue notice fills the count into the locale format"
     );
     assert_eq!(
@@ -95,12 +95,12 @@ fn help_lines_start_with_title_and_fill_entry_format() {
     assert_eq!(lines.len(), 3, "one line per entry");
     assert_eq!(
         lines[1],
-        fill(CHAT_COMMAND_ENTRY, &["/models", "모델 목록"]),
+        fill(CHAT_COMMAND_ENTRY.as_str(), &["/models", "모델 목록"]),
         "the first entry line fills name and description into the locale format"
     );
     assert_eq!(
         lines[2],
-        fill(CHAT_COMMAND_ENTRY, &["/sessions", "세션 목록"]),
+        fill(CHAT_COMMAND_ENTRY.as_str(), &["/sessions", "세션 목록"]),
         "the last entry line follows the same format"
     );
 }

@@ -36,12 +36,15 @@ pub fn restore_with_mode(
             }
         }
         RestoreMode::Conversation => success(with_turn_suffix(
-            CHECKPOINT_RESTORE_CONVERSATION_DONE,
+            CHECKPOINT_RESTORE_CONVERSATION_DONE.as_str(),
             target_turn,
         )),
         RestoreMode::Both => {
             if restore_files(context) {
-                success(with_turn_suffix(CHECKPOINT_RESTORE_BOTH_DONE, target_turn))
+                success(with_turn_suffix(
+                    CHECKPOINT_RESTORE_BOTH_DONE.as_str(),
+                    target_turn,
+                ))
             } else {
                 failure(checkpoint_restore_failed())
             }

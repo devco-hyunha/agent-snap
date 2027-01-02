@@ -28,7 +28,7 @@ async fn rejects_parent_working_dir_without_running() {
         "parent working_dir is rejected: {outcome}"
     );
     assert!(
-        outcome.to_string().contains(GUARD_OUTSIDE_WORKING),
+        outcome.to_string().contains(GUARD_OUTSIDE_WORKING.as_str()),
         "rejection uses the outside-working locale key: {outcome}"
     );
     assert!(!marker.exists(), "rejected call must not create the marker");
@@ -63,7 +63,7 @@ async fn rejects_absolute_working_dir_outside_without_running() {
         "absolute outside working_dir is rejected: {outcome}"
     );
     assert!(
-        outcome.to_string().contains(GUARD_OUTSIDE_WORKING),
+        outcome.to_string().contains(GUARD_OUTSIDE_WORKING.as_str()),
         "rejection uses the outside-working locale key: {outcome}"
     );
     assert!(!marker.exists(), "rejected call must not create the marker");

@@ -23,7 +23,7 @@ impl Tool for FindDeclaration {
     }
 
     fn description(&self) -> &str {
-        SYMBOL_DESCRIPTION_DECLARATION
+        SYMBOL_DESCRIPTION_DECLARATION.as_str()
     }
 
     fn schema(&self) -> Value {

@@ -21,7 +21,7 @@ pub fn regenerate_plan(category: DetectionCategory, measured: Option<&str>) -> R
         DetectionCategory::Other => CORRECTION_INSTRUCTION_OTHER,
     };
     RegeneratePlan {
-        instruction: with_measured(instruction, measured),
+        instruction: with_measured(instruction.as_str(), measured),
     }
 }
 

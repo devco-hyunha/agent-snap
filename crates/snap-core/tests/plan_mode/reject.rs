@@ -33,11 +33,11 @@ async fn write_tool_is_rejected_in_plan_mode() {
     let text = run_call(&write_call(), &registry, &context).await;
 
     assert!(
-        text.contains(PLAN_MODE_WRITE_REJECTED),
+        text.contains(PLAN_MODE_WRITE_REJECTED.as_str()),
         "write tool reports plan mode rejection: {text}"
     );
     assert!(
-        !text.contains(TOOL_APPROVAL_REJECTED),
+        !text.contains(TOOL_APPROVAL_REJECTED.as_str()),
         "plan mode rejection is separate from approval rejection: {text}"
     );
 }
@@ -64,7 +64,7 @@ async fn read_tool_passes_in_plan_mode() {
         "read tool output reaches the model in plan mode: {text}"
     );
     assert!(
-        !text.contains(PLAN_MODE_WRITE_REJECTED),
+        !text.contains(PLAN_MODE_WRITE_REJECTED.as_str()),
         "read tool is not rejected in plan mode: {text}"
     );
 }
@@ -93,7 +93,7 @@ async fn write_tool_goes_through_approval_in_normal_mode() {
         "write tool runs through approval in normal mode: {text}"
     );
     assert!(
-        !text.contains(PLAN_MODE_WRITE_REJECTED),
+        !text.contains(PLAN_MODE_WRITE_REJECTED.as_str()),
         "plan mode rejection does not appear in normal mode: {text}"
     );
 }

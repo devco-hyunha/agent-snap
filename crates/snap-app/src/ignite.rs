@@ -17,6 +17,7 @@ use snap_core::server::listener::start;
 use snap_core::server::session::InterruptBoard;
 use snap_core::server::session::QueueBoard;
 use snap_core::server::stream::LiveBoard;
+use tokio_util::sync::CancellationToken;
 
 /// 점화 재료. 설정과 폴더 경로만 담고 로직은 두지 않음.
 pub struct IgniteInput<'a> {
@@ -40,6 +41,8 @@ pub struct Ignited {
     pub live: Arc<LiveBoard>,
     /// 요청 인증 토큰. 프론트 연결 창구에서 그대로 씀.
     pub token: SecretString,
+    /// 내장 서버와 활성 PTY를 정상 종료할 취소 토큰.
+    pub shutdown: CancellationToken,
 }
 
 /// 설정대로 리스너를 점화함. 실패 이유는 담고 값은 밝히지 않음.
@@ -82,5 +85,6 @@ pub async fn ignite(input: &IgniteInput<'_>) -> Result<Ignited, BindError> {
         https: server.https,
         live,
         token: SecretString::new(token.token().expose().to_owned()),
+        shutdown: server.shutdown,
     })
 }

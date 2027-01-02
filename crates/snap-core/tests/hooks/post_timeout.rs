@@ -34,7 +34,7 @@ async fn post_hook_timeout_leaves_warning_line() {
         "post hook timeout does not roll back the result: {text}"
     );
     assert!(
-        text.contains(HOOK_POST_TIMEOUT_LOST),
+        text.contains(HOOK_POST_TIMEOUT_LOST.as_str()),
         "post hook timeout leaves a warning line: {text}"
     );
 }

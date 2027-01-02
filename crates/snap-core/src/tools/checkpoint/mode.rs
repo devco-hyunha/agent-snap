@@ -34,7 +34,7 @@ pub fn parse_restore_mode(arguments: &Value) -> Result<RestoreMode, &'static str
         Some(CHECKPOINT_MODE_CODE) => Ok(RestoreMode::Code),
         Some(CHECKPOINT_MODE_CONVERSATION) => Ok(RestoreMode::Conversation),
         Some(CHECKPOINT_MODE_BOTH) => Ok(RestoreMode::Both),
-        _ => Err(CHECKPOINT_MODE_INVALID),
+        _ => Err(CHECKPOINT_MODE_INVALID.as_str()),
     }
 }
 

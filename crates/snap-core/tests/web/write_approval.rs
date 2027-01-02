@@ -28,7 +28,7 @@ async fn approved_write_uploads_body() {
     let text = run_call(&write_call(&file, &server.base_url()), &registry, &context).await;
 
     assert!(
-        text.contains(WEB_UPLOAD_DONE),
+        text.contains(WEB_UPLOAD_DONE.as_str()),
         "approved upload reports success: {text}"
     );
     let requests = server.server.requests().snapshot();
@@ -52,7 +52,7 @@ async fn rejected_write_does_not_upload() {
     let text = run_call(&write_call(&file, &server.base_url()), &registry, &context).await;
 
     assert!(
-        text.contains(TOOL_APPROVAL_REJECTED),
+        text.contains(TOOL_APPROVAL_REJECTED.as_str()),
         "rejected upload reports rejection: {text}"
     );
     assert!(

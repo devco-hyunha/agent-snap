@@ -51,14 +51,14 @@ pub fn refresh_instructions(
         row.last_good = last_good;
         match &effective {
             BodyRead::Present { text } => {
-                lines.push(fill(CHAT_INSTRUCTION_CONNECT_ROW_MARK, &[path]));
+                lines.push(fill(CHAT_INSTRUCTION_CONNECT_ROW_MARK.as_str(), &[path]));
                 lines.push(text.clone());
             }
             BodyRead::Failed => {
                 // 읽기 실패: 마지막 정상본을 그대로 쓰고 보존 수를 세움.
                 preserved += 1;
                 if row.last_good.has_text() {
-                    lines.push(fill(CHAT_INSTRUCTION_CONNECT_ROW_MARK, &[path]));
+                    lines.push(fill(CHAT_INSTRUCTION_CONNECT_ROW_MARK.as_str(), &[path]));
                     lines.push(row.last_good.text.clone());
                 }
             }

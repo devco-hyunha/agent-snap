@@ -53,7 +53,7 @@ async fn broken_arguments_send_short_error_to_model() {
         return;
     };
     assert!(
-        content.contains(ARGUMENTS_PARSE_FAILED),
+        content.contains(ARGUMENTS_PARSE_FAILED.as_str()),
         "tool result carries the short parse error"
     );
     assert!(content.contains(TOOL_NAME), "short error names the tool");

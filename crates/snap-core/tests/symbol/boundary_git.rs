@@ -27,7 +27,7 @@ async fn write_rejects_git_path() {
         .await;
 
     assert!(
-        outcome.to_string().contains(GUARD_GIT_WRITE),
+        outcome.to_string().contains(GUARD_GIT_WRITE.as_str()),
         "git path write is rejected: {outcome}"
     );
 }

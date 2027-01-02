@@ -4,24 +4,8 @@ use std::sync::RwLock;
 
 use crate::config::types::Config;
 use crate::monitor::CorrectionMode;
+use crate::server::listener::routes::runtime_settings_types::RuntimeSettingsSnapshot;
 use crate::server::session::body_types::SettingsResponseBody;
-
-/// 런타임 갱신 가능한 서버 설정 스냅샷.
-#[derive(Debug, Clone)]
-pub struct RuntimeSettingsSnapshot {
-    /// 중간 지시 큐 깊이 상한.
-    pub queue_depth: usize,
-    /// 표시 언어(`ko` / `en`).
-    pub language: String,
-    /// 심볼 도구 7종 활성화 여부.
-    pub enable_symbol_tools: bool,
-    /// 웹 도구 3종 활성화 여부.
-    pub enable_web_tools: bool,
-    /// `execute` 도구 활성화 여부.
-    pub enable_execute_tool: bool,
-    /// 감시 모드(`off` / `detect_only` / `correct`).
-    pub monitor_mode: Option<String>,
-}
 
 /// 실행 중 서버 설정 스냅샷 공유 보드.
 #[derive(Debug)]
@@ -30,9 +14,10 @@ pub struct RuntimeSettingsBoard {
 }
 
 impl RuntimeSettingsBoard {
-    /// 초기 `Config`에서 런타임 설정 보드 생성.
+    /// 초기 `Config`에서 런타임 설정 보드 생성 및 전역 로케일 언어 동기화.
     #[must_use]
     pub fn from_config(config: &Config) -> Self {
+        crate::locale::set_language_code(&config.language);
         let mode = if !config.monitor.enabled {
             "off"
         } else if config.monitor.mode == CorrectionMode::DetectAndCorrect {
@@ -48,6 +33,7 @@ impl RuntimeSettingsBoard {
                 enable_web_tools: config.agent.enable_web_tools,
                 enable_execute_tool: config.agent.enable_execute_tool,
                 monitor_mode: Some(mode.to_owned()),
+                prevent_sleep: config.agent.prevent_sleep,
             }),
         }
     }
@@ -66,6 +52,7 @@ impl RuntimeSettingsBoard {
             guard.queue_depth = saved.queue_depth;
             if let Some(ref lang) = saved.language {
                 guard.language = lang.clone();
+                crate::locale::set_language_code(lang);
             }
             if let Some(v) = saved.enable_symbol_tools {
                 guard.enable_symbol_tools = v;
@@ -79,10 +66,13 @@ impl RuntimeSettingsBoard {
             if let Some(ref mode) = saved.monitor_mode {
                 guard.monitor_mode = Some(mode.clone());
             }
+            if let Some(v) = saved.prevent_sleep {
+                guard.prevent_sleep = v;
+            }
         }
     }
 
-    /// 기본 `Config`에 최신 런타임 설정(큐·언어·도구 토글·감시 모드)을 덮어쓴 실효 `Config` 반환.
+    /// 기본 `Config`에 최신 런타임 설정을 덮어쓴 실효 `Config` 반환.
     #[must_use]
     pub fn effective_config(&self, base: &Config) -> Config {
         let mut cfg = base.clone();
@@ -92,6 +82,7 @@ impl RuntimeSettingsBoard {
             cfg.agent.enable_symbol_tools = guard.enable_symbol_tools;
             cfg.agent.enable_web_tools = guard.enable_web_tools;
             cfg.agent.enable_execute_tool = guard.enable_execute_tool;
+            cfg.agent.prevent_sleep = guard.prevent_sleep;
             if let Some(ref mode) = guard.monitor_mode {
                 match mode.as_str() {
                     "off" => cfg.monitor.enabled = false,

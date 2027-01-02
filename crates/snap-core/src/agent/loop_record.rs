@@ -95,8 +95,8 @@ pub async fn record_tool_results(
         let started = std::time::Instant::now();
         let content = run_call(call, registry, context).await;
         let duration_ms = started.elapsed().as_millis() as u64;
-        let is_error = content.starts_with(crate::locale::tools::TOOL_FAILURE_PREFIX)
-            || content.contains(crate::locale::agent::TOOL_APPROVAL_REJECTED);
+        let is_error = content.starts_with(crate::locale::tools::TOOL_FAILURE_PREFIX.as_str())
+            || content.contains(crate::locale::agent::TOOL_APPROVAL_REJECTED.as_str());
         let diff = extract_inline_diff(&content);
         let after_detail = ToolNoticeDetail {
             call_id,

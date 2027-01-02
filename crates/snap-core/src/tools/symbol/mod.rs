@@ -12,4 +12,5 @@ pub mod find_declaration;
 pub mod find_refs;
 pub mod find_symbol;
 pub mod rename_symbol;
+pub use lsp::client::shutdown_all_lsp_sessions;
 pub mod replace_symbol;

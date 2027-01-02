@@ -30,7 +30,7 @@ fn zero_exit_code_marks_success() {
 
     assert!(outcome.success, "exit code 0 is a success: {outcome:?}");
     assert!(
-        outcome.output.contains(RUN_VERIFY_SUCCESS),
+        outcome.output.contains(RUN_VERIFY_SUCCESS.as_str()),
         "success output carries the mark: {outcome:?}"
     );
     assert!(
@@ -51,7 +51,7 @@ fn nonzero_exit_code_marks_failure() {
         "nonzero exit code is a failure: {outcome:?}"
     );
     assert!(
-        outcome.output.contains(RUN_VERIFY_FAILED),
+        outcome.output.contains(RUN_VERIFY_FAILED.as_str()),
         "failure output carries the mark: {outcome:?}"
     );
 }

@@ -180,8 +180,11 @@ pub const MODELS_LIST_ROUTE_PATH: &str = "/models";
 /// 체크포인트 복원 라우트 경로. `restore_code`·`restore_conversation` 조합으로 코드·대화 선택 복원.
 pub const CHECKPOINT_RESTORE_ROUTE_PATH: &str = "/sessions/{session_id}/checkpoint/restore";
 
-/// 워크스페이스 조회 라우트 경로. 현재 바인딩된 작업 폴더 요약을 반환.
+/// 워크스페이스 조회·전환 라우트 경로. 현재 바인딩된 작업 폴더 요약을 반환.
 pub const WORKSPACE_ROUTE_PATH: &str = "/workspace";
+
+/// 워크스페이스 허용 목록 등록 라우트 경로. 존재하는 폴더를 동적 허용 목록에 추가.
+pub const WORKSPACE_REGISTER_ROUTE_PATH: &str = "/workspace/register";
 
 /// 승인 대기 목록 라우트 경로. 전 세션의 대기 중 승인 요청을 싣음.
 pub const APPROVALS_LIST_ROUTE_PATH: &str = "/approvals";

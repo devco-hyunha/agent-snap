@@ -58,7 +58,7 @@ async fn read_file_returns_multimodal_block_for_png_and_notice_over_limit() {
     let big_out = ReadFile.execute(&ctx, &json!({ "path": "big.png" })).await;
     match big_out {
         ToolOutcome::Success { content } => {
-            assert!(content.contains(FILE_IMAGE_OVER_LIMIT));
+            assert!(content.contains(FILE_IMAGE_OVER_LIMIT.as_str()));
         }
         other => panic!("expected over-limit notice, got {other:?}"),
     }

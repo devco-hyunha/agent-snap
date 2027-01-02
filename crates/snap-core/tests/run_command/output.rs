@@ -32,7 +32,7 @@ async fn captures_stdout_and_exit_code() {
         "stdout text reaches the result: {text}"
     );
     assert!(
-        text.contains(RUN_COMMAND_STATUS_MARK),
+        text.contains(RUN_COMMAND_STATUS_MARK.as_str()),
         "result carries the exit code mark: {text}"
     );
     assert!(
@@ -75,7 +75,9 @@ async fn nonzero_exit_code_is_failure() {
         "nonzero exit code is a failure result: {outcome}"
     );
     assert!(
-        outcome.to_string().contains(RUN_COMMAND_STATUS_MARK),
+        outcome
+            .to_string()
+            .contains(RUN_COMMAND_STATUS_MARK.as_str()),
         "failure result carries the exit code mark: {outcome}"
     );
 }

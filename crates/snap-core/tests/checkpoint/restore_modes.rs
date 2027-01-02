@@ -50,7 +50,7 @@ fn conversation_mode_keeps_files_and_reports_turn_index() {
     let outcome = restore_with_mode(&context, RestoreMode::Conversation, None);
     let text = outcome.to_string();
     assert!(
-        text.contains(CHECKPOINT_RESTORE_CONVERSATION_DONE),
+        text.contains(CHECKPOINT_RESTORE_CONVERSATION_DONE.as_str()),
         "got: {text}"
     );
     assert!(
@@ -70,14 +70,14 @@ fn code_and_both_modes_restore_files() {
     materials.write("note.txt", "v2");
 
     let code = restore_with_mode(&context, RestoreMode::Code, None);
-    assert!(code.to_string().contains(CHECKPOINT_RESTORE_DONE));
+    assert!(code.to_string().contains(CHECKPOINT_RESTORE_DONE.as_str()));
     assert_eq!(materials.read("note.txt"), "v1");
 
     materials.write("note.txt", "v3");
     let both = restore_with_mode(&context, RestoreMode::Both, Some(2));
     let both_text = both.to_string();
     assert!(
-        both_text.contains(CHECKPOINT_RESTORE_BOTH_DONE),
+        both_text.contains(CHECKPOINT_RESTORE_BOTH_DONE.as_str()),
         "got: {both_text}"
     );
     assert!(both_text.contains("turn_index=2"), "got: {both_text}");

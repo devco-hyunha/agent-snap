@@ -28,8 +28,8 @@ pub(super) fn next_plan_mode(current: PlanMode, argument: &str) -> Result<PlanMo
 /// 계획 모드 상태 안내 문구.
 pub(super) fn plan_mode_notice(mode: PlanMode) -> &'static str {
     match mode {
-        PlanMode::On => PLAN_MODE_ENABLED,
-        PlanMode::Off => PLAN_MODE_DISABLED,
+        PlanMode::On => PLAN_MODE_ENABLED.as_str(),
+        PlanMode::Off => PLAN_MODE_DISABLED.as_str(),
     }
 }
 

@@ -21,7 +21,7 @@ fn deny_rule_blocks_the_command() {
 
     assert!(!outcome.success, "deny rule blocks the command");
     assert!(
-        outcome.output.contains(RUN_VERIFY_REJECTED),
+        outcome.output.contains(RUN_VERIFY_REJECTED.as_str()),
         "rejection uses the rejected locale key: {outcome:?}"
     );
 }
@@ -36,7 +36,7 @@ fn empty_rules_reject_without_interactive_window() {
         "empty rules fall back to ask, which is rejected here"
     );
     assert!(
-        outcome.output.contains(RUN_VERIFY_REJECTED),
+        outcome.output.contains(RUN_VERIFY_REJECTED.as_str()),
         "empty rules yield the rejected locale key: {outcome:?}"
     );
 }

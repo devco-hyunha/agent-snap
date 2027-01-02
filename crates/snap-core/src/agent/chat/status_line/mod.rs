@@ -58,7 +58,7 @@ pub const fn used_percent_of(used_tokens: u64, context_window: u64) -> u64 {
 /// 상태 라인 문구 형식의 슬롯을 채움. 슬롯 정본은 `notice::fill`(복제 금지).
 fn fill_status_line(model_name: &str, input: &StatusLineInput, used_percent: u64) -> String {
     fill(
-        CHAT_STATUS_LINE,
+        CHAT_STATUS_LINE.as_str(),
         &[
             model_name,
             &used_percent.to_string(),

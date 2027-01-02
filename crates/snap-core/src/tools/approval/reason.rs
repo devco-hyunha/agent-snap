@@ -11,10 +11,10 @@ use crate::tools::approval::result::Approval;
 /// 판정 결과의 사유 문구. 승인·거부 계열을 나누고, 거부에는 만료·미주입·취소를 밝힘.
 pub(crate) fn reason_of(approval: Approval) -> &'static str {
     match approval {
-        Approval::Approved => APPROVAL_APPROVED,
-        Approval::Rejected => APPROVAL_REJECTED,
-        Approval::Expired => APPROVAL_EXPIRED,
-        Approval::Missing => APPROVAL_MISSING,
-        Approval::Cancelled => APPROVAL_CANCELLED,
+        Approval::Approved => APPROVAL_APPROVED.as_str(),
+        Approval::Rejected => APPROVAL_REJECTED.as_str(),
+        Approval::Expired => APPROVAL_EXPIRED.as_str(),
+        Approval::Missing => APPROVAL_MISSING.as_str(),
+        Approval::Cancelled => APPROVAL_CANCELLED.as_str(),
     }
 }

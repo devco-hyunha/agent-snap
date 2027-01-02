@@ -1,6 +1,6 @@
 # 09-integration `snap ui` 통합 + Tauri 앱 완성: 작업 목록
 
-- 상태: 계획 (결정 94·112 기준 정합 완료, 2027-01-02)
+- 상태: 완료 (2027-01-02 T1~T6·T-FIN PASS)
 - 상위: [plan.md](plan.md) · [spec.md](spec.md)
 - 점검 항목 표 정본 포인터: [plan.md](plan.md) `## 착수 전 점검 항목 표` 절.
 - 착수 조건: `07-core-runtime-wiring`·`08-context-memory-engine`·`maintenance/06/ux-parity` 완료 PASS.
@@ -45,3 +45,9 @@
 
 - 범위: 미커밋 전체 작업 파일 구조 점검(`docs/tasks/06/09-integration/T-FIN-structure-check.md`) 및 독립 리뷰 PASS.
 - 확인: 위반 0건, Rust 게이트 4종(Windows·WSL)·프론트 게이트 통과.
+
+## 잔여
+
+- 음성 입력 및 음성 포함 종단 시나리오 검증: 결정 112에 따라 `docs/plans/06-ui/10-voice/`로 이관.
+- WebView2 실 GUI 대면 `J3` 수동 키 확인 및 Linux `webkit2gtk` IME 동작(결정 123): GUI 환경 수동 점검 및 `10-voice` WebView2 실측 단계에서 병행 확인.
+- A2UI(`11-a2ui/`), `Take control`·패키징/업데이터(`12-next-gen/`): 후속 로드맵 이관.

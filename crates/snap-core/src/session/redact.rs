@@ -34,7 +34,7 @@ impl RecordRedactor {
     /// 1차: 알고 있는 키·주소를 가렸음 표시로 바꿈.
     fn redact_known(&self, text: &str) -> String {
         self.secrets.iter().fold(text.to_owned(), |text, secret| {
-            text.replace(secret.expose(), SECRET_REDACTED)
+            text.replace(secret.expose(), SECRET_REDACTED.as_str())
         })
     }
 }
@@ -83,7 +83,7 @@ fn flush_chunk(out: &mut String, chunk: &mut String) {
         return;
     }
     if has_secret_fragment(chunk) {
-        out.push_str(SECRET_REDACTED);
+        out.push_str(SECRET_REDACTED.as_str());
     } else {
         out.push_str(chunk);
     }

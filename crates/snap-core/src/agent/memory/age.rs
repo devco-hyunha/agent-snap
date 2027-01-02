@@ -10,7 +10,7 @@ use crate::locale::memory::MEMORY_STANDING_MARK;
 pub fn age_mark(now_seconds: u64, modified_seconds: u64) -> String {
     let elapsed = now_seconds.saturating_sub(modified_seconds);
     MEMORY_STANDING_AGE
-        .replace("{0}", MEMORY_STANDING_MARK)
+        .replace("{0}", MEMORY_STANDING_MARK.as_str())
         .replace("{1}", &elapsed.to_string())
 }
 

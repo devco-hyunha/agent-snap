@@ -25,8 +25,8 @@ async fn unsupported_language_uses_text_fallback_marker() {
         .await;
 
     let text = outcome.to_string();
-    let marked = text.contains(SYMBOL_FALLBACK_TEXT)
-        || text.contains(snap_core::locale::symbol::SYMBOL_FALLBACK_PARSE);
+    let marked = text.contains(SYMBOL_FALLBACK_TEXT.as_str())
+        || text.contains(snap_core::locale::symbol::SYMBOL_FALLBACK_PARSE.as_str());
     assert!(marked, "markdown falls back with a marker: {text}");
     assert!(
         text.contains("needle_text"),
@@ -73,8 +73,8 @@ async fn file_symbols_without_parser_reports_fallback() {
         .await;
 
     let text = outcome.to_string();
-    let marked = text.contains(SYMBOL_FALLBACK_TEXT)
-        || text.contains(snap_core::locale::symbol::SYMBOL_FALLBACK_PARSE);
+    let marked = text.contains(SYMBOL_FALLBACK_TEXT.as_str())
+        || text.contains(snap_core::locale::symbol::SYMBOL_FALLBACK_PARSE.as_str());
     assert!(marked, "text file overview reports fallback: {text}");
 }
 
@@ -95,7 +95,7 @@ async fn unknown_name_reports_not_found_after_fallback() {
     assert!(
         outcome
             .to_string()
-            .contains(snap_core::locale::symbol::SYMBOL_NOT_FOUND),
+            .contains(snap_core::locale::symbol::SYMBOL_NOT_FOUND.as_str()),
         "unknown name fails as not found: {outcome}"
     );
 }

@@ -119,6 +119,24 @@ export const Settings = (props: { store: SettingsStore }) => {
             </Button>
           </div>
         </div>
+        <div class="mb-4 space-y-2 border-t border-line pt-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-ink-muted">{t.SETTING_SLEEP_PREVENT}</span>
+            <Show when={!props.store.state.sleepPreventSupported}>
+              <span class="rounded bg-surface-raised px-1.5 py-0.5 text-[11px] text-ink-muted">
+                {t.SETTING_SLEEP_UNSUPPORTED}
+              </span>
+            </Show>
+          </div>
+          <Button
+            variant="toggle"
+            selected={props.store.state.sleepPrevention}
+            class="px-3 py-1 text-xs"
+            onClick={props.store.toggleSleepPrevention}
+          >
+            {t.SETTING_SLEEP_PREVENT}: {props.store.state.sleepPrevention ? "ON" : "OFF"}
+          </Button>
+        </div>
       </Show>
 
       <Show when={tab() === "models"}>

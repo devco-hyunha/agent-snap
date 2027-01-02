@@ -1,4 +1,24 @@
+import type { MonitorMode } from "../types/settings.types.ts";
+
 // 서비스 슬라이스 타입 정본.
+export interface StartupStatusInfo {
+  readonly ok: boolean;
+  readonly error: string;
+  readonly config_dir: string;
+  readonly https: boolean;
+}
+
+export interface ServerSettingsPayload {
+  queue_depth: number;
+  language?: string;
+  enable_symbol_tools?: boolean;
+  enable_web_tools?: boolean;
+  enable_execute_tool?: boolean;
+  monitor_mode?: MonitorMode;
+  prevent_sleep?: boolean;
+  sleep_prevent_supported?: boolean;
+}
+
 export interface WorkspaceItem {
   readonly name: string;
   readonly root: string;

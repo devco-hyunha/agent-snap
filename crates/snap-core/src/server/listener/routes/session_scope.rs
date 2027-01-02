@@ -39,7 +39,7 @@ pub(super) fn authorize_project_scope(
         .map(str::trim)
         .filter(|s| !s.is_empty())
     else {
-        return Ok(state.project.clone());
+        return Ok(state.workspace.current());
     };
     let candidate = PathBuf::from(raw);
     if !candidate.is_dir() {

@@ -66,7 +66,13 @@ pub const RUN_VERIFY_SPAWN_FAILED: &str = "Could not start the verification comm
 pub const RUN_VERIFY_KILL_FAILED: &str = "Failed to end the verification command tree";
 
 /// 사용법 안내 문구. 인자 형식이 맞지 않을 때 씀.
-pub const RUN_USAGE: &str = "Usage: snap run \"<task>\" [--model <name>] [--verify \"<command>\"] [--auto-approve] | snap chat [--model <name>] [--auto-approve] | snap server";
+pub const RUN_USAGE: &str = "Usage: snap run \"<task>\" [--model <name>] [--verify \"<command>\"] [--auto-approve] | snap chat [--model <name>] [--auto-approve] | snap server | snap ui [path]";
+
+/// 데스크톱 앱 실행 파일 미발견 문구. 파일 이름을 뒤에 붙임.
+pub const UI_APP_NOT_FOUND: &str = "Could not find the desktop app binary";
+
+/// 데스크톱 앱 실행 실패 문구. 오류 원인을 뒤에 붙임.
+pub const UI_LAUNCH_FAILED: &str = "Could not launch the desktop app";
 
 /// 설정 파일이 없을 때 문구. 설정 폴더 경로를 뒤에 붙임.
 pub const RUN_CONFIG_MISSING: &str = "Cannot read the config file";

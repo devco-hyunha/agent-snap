@@ -58,7 +58,7 @@ async fn stream_error_hides_key_echoed_by_server() {
         "stream summary hides echoed host: {summary}"
     );
     assert!(
-        summary.contains(SECRET_REDACTED),
+        summary.contains(SECRET_REDACTED.as_str()),
         "stream summary carries the redacted marker: {summary}"
     );
 
@@ -82,7 +82,7 @@ async fn stream_error_hides_base_url_host_echoed_by_server() {
         "stream summary hides base_url host: {summary}"
     );
     assert!(
-        summary.contains(SECRET_REDACTED),
+        summary.contains(SECRET_REDACTED.as_str()),
         "base_url host is replaced by the redacted marker: {summary}"
     );
 
@@ -101,7 +101,7 @@ async fn stream_error_keeps_stream_kind_and_redacted_marker() {
 
     let summary = stream_summary(&error).to_string();
     assert!(
-        summary.contains(SECRET_REDACTED),
+        summary.contains(SECRET_REDACTED.as_str()),
         "echoed stream summary is redacted: {summary}"
     );
 
@@ -124,7 +124,7 @@ async fn keyless_stream_error_still_hides_echoed_host() {
         "keyless transport still hides echoed host: {summary}"
     );
     assert!(
-        summary.contains(SECRET_REDACTED),
+        summary.contains(SECRET_REDACTED.as_str()),
         "keyless summary carries the redacted marker: {summary}"
     );
 

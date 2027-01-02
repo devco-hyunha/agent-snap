@@ -1,6 +1,7 @@
 //! 점화 결과와 서버 서비스 종류. 실행할 서비스·실제 주소·전송 방식을 담음.
 
 use tokio::net::TcpListener;
+use tokio_util::sync::CancellationToken;
 
 use crate::server::listener::tls::listener::TlsListener;
 
@@ -14,7 +15,7 @@ pub type PlainService = axum::serve::Serve<TcpListener, axum::Router<()>, axum::
 /// TLS 서비스 타입. 리스너·제조기·서비스 종류를 한 곳에서만 표기.
 pub type HttpsService = axum::serve::Serve<TlsListener, axum::Router<()>, axum::Router<()>>;
 
-/// 점화 결과. 실행할 서비스와 실제 바인딩 주소, 전송 방식을 담음.
+/// 점화 결과. 실행할 서비스와 실제 바인딩 주소, 전송 방식, 종료 토큰을 담음.
 pub struct RunningServer {
     /// 실행할 서비스. 호출부 런타임이 구동함.
     pub service: ServerService,
@@ -22,6 +23,8 @@ pub struct RunningServer {
     pub local_addr: String,
     /// HTTPS로 떠 있는지(외부 바인딩+TLS).
     pub https: bool,
+    /// 서버와 활성 PTY를 함께 정리할 종료 신호.
+    pub shutdown: CancellationToken,
 }
 
 /// 점화 결과 표시. 서비스 내부는 숨기고 주소·방식만 밝힘(비밀 값 미포출).
@@ -51,6 +54,24 @@ impl std::fmt::Debug for ServerService {
         match self {
             Self::Http(_) => write!(f, "ServerService(Http)"),
             Self::Https(_) => write!(f, "ServerService(Https)"),
+        }
+    }
+}
+
+impl ServerService {
+    /// 종료 신호가 취소될 때까지 서비스를 구동하고 정상 종료함.
+    pub async fn serve_until_shutdown(self, shutdown: CancellationToken) {
+        match self {
+            Self::Http(service) => {
+                let _ = service
+                    .with_graceful_shutdown(shutdown.cancelled_owned())
+                    .await;
+            }
+            Self::Https(service) => {
+                let _ = service
+                    .with_graceful_shutdown(shutdown.cancelled_owned())
+                    .await;
+            }
         }
     }
 }

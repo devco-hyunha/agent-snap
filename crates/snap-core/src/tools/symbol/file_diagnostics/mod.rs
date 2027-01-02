@@ -25,7 +25,7 @@ impl Tool for FileDiagnostics {
     }
 
     fn description(&self) -> &str {
-        SYMBOL_DESCRIPTION_DIAGNOSTICS
+        SYMBOL_DESCRIPTION_DIAGNOSTICS.as_str()
     }
 
     fn schema(&self) -> Value {

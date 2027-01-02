@@ -3,11 +3,14 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use tokio_util::sync::CancellationToken;
+
 use crate::agent::PromptFreezeBoard;
 use crate::config::types::Config;
 use crate::server::approval::ApprovalBoard;
 use crate::server::diff::board::CommentBoard;
 use crate::server::listener::routes::runtime_settings::RuntimeSettingsBoard;
+use crate::server::listener::routes::workspace_board::WorkspaceBoard;
 use crate::server::listener::token::TokenPolicy;
 use crate::server::session::InterruptBoard;
 use crate::server::session::QueueBoard;
@@ -49,4 +52,10 @@ pub struct AppState {
 
     /// `/settings` 저장 직후 즉시 반영하는 런타임 설정 보드.
     pub runtime_settings: Arc<RuntimeSettingsBoard>,
+
+    /// 멀티 워크스페이스 동적 허용 목록과 세션별 작업 폴더 고정 보드.
+    pub workspace: Arc<WorkspaceBoard>,
+
+    /// 서버 종료 신호. 취소되면 열린 PTY·스트림 정리 경로를 깨움.
+    pub shutdown: CancellationToken,
 }

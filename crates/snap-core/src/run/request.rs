@@ -13,7 +13,7 @@ use crate::run::context_layers::load_context_supplement;
 /// 단발·기본 루프 입력 조립. 내장 규범 본문과 프로젝트 규칙·선택 컨텍스트를 채움.
 #[must_use]
 pub fn build_request(task: &str, working_dir: &Path) -> LoopRequest {
-    let mut request = LoopRequest::new("", task, SYSTEM_NORMS, working_dir);
+    let mut request = LoopRequest::new("", task, SYSTEM_NORMS.as_str(), working_dir);
     let read = read_project_rules(working_dir);
     request.fill_project_rules(&read);
     request.set_context_supplement(load_context_supplement(working_dir));

@@ -5,6 +5,7 @@ use std::time::Duration;
 use crate::consts::symbol::SYMBOL_DIAGNOSTICS_TIMEOUT_SECONDS;
 use crate::tools::symbol::lsp::pool::diagnose_in_session;
 use crate::tools::symbol::lsp::pool::shared_pool;
+use crate::tools::symbol::lsp::pool::shutdown_all_sessions;
 use crate::tools::symbol::lsp::pool::shutdown_session;
 use crate::tools::symbol::types::DiagnosticHit;
 
@@ -23,4 +24,9 @@ pub fn diagnostics_for_file(
 /// 지정한 세션의 상주 LSP 프로세스만 종료·정리(다른 활성 세션 영향 없음).
 pub fn shutdown_lsp_session(session_id: &str) {
     shutdown_session(shared_pool(), session_id);
+}
+
+/// 앱 종료 시 상주 중인 모든 LSP 프로세스를 일괄 정리.
+pub fn shutdown_all_lsp_sessions() {
+    shutdown_all_sessions(shared_pool());
 }

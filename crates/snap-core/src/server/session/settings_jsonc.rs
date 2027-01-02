@@ -74,6 +74,9 @@ pub(super) fn save_settings_jsonc(
         if let Some(v) = body.enable_execute_tool {
             set_prop(&agent, "enable_execute_tool", CstInputValue::Bool(v));
         }
+        if let Some(v) = body.prevent_sleep {
+            set_prop(&agent, "prevent_sleep", CstInputValue::Bool(v));
+        }
         if let Some(mode) = &body.monitor_mode {
             let Some(monitor) = root.object_value_or_create("monitor") else {
                 invalid_container = true;

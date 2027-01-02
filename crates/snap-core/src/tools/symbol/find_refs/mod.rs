@@ -23,7 +23,7 @@ impl Tool for FindRefs {
     }
 
     fn description(&self) -> &str {
-        SYMBOL_DESCRIPTION_REFS
+        SYMBOL_DESCRIPTION_REFS.as_str()
     }
 
     fn schema(&self) -> Value {

@@ -29,7 +29,7 @@ async fn deadline_expiry_registers_pending_entry() {
     let text = outcome.to_string();
 
     assert!(
-        text.contains(RUN_COMMAND_EXPIRED),
+        text.contains(RUN_COMMAND_EXPIRED.as_str()),
         "deadline expiry registers as expired transition: {text}"
     );
     assert_eq!(
@@ -69,7 +69,8 @@ async fn explicit_background_flag_registers_entry() {
     let text = outcome.to_string();
 
     assert!(
-        text.contains(RUN_COMMAND_EXPIRED) || text.contains(RUN_COMMAND_BACKGROUND_MARK),
+        text.contains(RUN_COMMAND_EXPIRED.as_str())
+            || text.contains(RUN_COMMAND_BACKGROUND_MARK.as_str()),
         "explicit background marks a transition when it registers: {text}"
     );
     assert_eq!(
@@ -98,7 +99,9 @@ async fn normal_command_without_condition_does_not_register() {
         "plain command stays a normal success: {outcome}"
     );
     assert!(
-        outcome.to_string().contains(RUN_COMMAND_STATUS_MARK),
+        outcome
+            .to_string()
+            .contains(RUN_COMMAND_STATUS_MARK.as_str()),
         "plain command carries the exit code mark: {outcome}"
     );
     assert!(
@@ -143,11 +146,11 @@ async fn repeated_registration_keeps_entries_in_order() {
         .await;
 
     assert!(
-        first.to_string().contains(RUN_COMMAND_EXPIRED),
+        first.to_string().contains(RUN_COMMAND_EXPIRED.as_str()),
         "first expiry registers: {first}"
     );
     assert!(
-        second.to_string().contains(RUN_COMMAND_EXPIRED),
+        second.to_string().contains(RUN_COMMAND_EXPIRED.as_str()),
         "second expiry registers too: {second}"
     );
     assert_eq!(

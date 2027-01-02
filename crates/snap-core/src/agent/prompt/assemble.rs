@@ -56,9 +56,15 @@ pub fn system_text_with_direct(
 pub fn build_runtime_norms(input: RuntimePromptInput<'_>) -> String {
     let external = load_external_prompt_files(input.working_dir, input.config_dir);
     let base_raw = if input.plan_mode {
-        external.system_plan.as_deref().unwrap_or(SYSTEM_NORMS_PLAN)
+        external
+            .system_plan
+            .as_deref()
+            .unwrap_or(SYSTEM_NORMS_PLAN.as_str())
     } else {
-        external.system_build.as_deref().unwrap_or(SYSTEM_NORMS)
+        external
+            .system_build
+            .as_deref()
+            .unwrap_or(SYSTEM_NORMS.as_str())
     };
     let mut sections = vec![truncate_utf8_bytes(base_raw, SYSTEM_NORMS_MAX_BYTES)];
     sections.push(runtime_env_section(input.working_dir, input.plan_mode));

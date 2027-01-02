@@ -35,7 +35,7 @@ async fn metacharacter_name_fails_loudly_instead_of_empty_result() {
 
     let text = outcome.to_string();
     assert!(
-        text.contains(SYMBOL_FALLBACK_PATTERN_FAILED),
+        text.contains(SYMBOL_FALLBACK_PATTERN_FAILED.as_str()),
         "metacharacter name reports the pattern failure: {text}"
     );
 }

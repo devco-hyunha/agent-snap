@@ -32,9 +32,9 @@ pub fn run_hook_script(source: &str, input_json: &str, timeout_seconds: u64) -> 
     {
         Ok(worker) => match worker.join() {
             Ok(run) => run,
-            Err(_) => denied(HOOK_ENGINE_FAILED, HookDenialKind::EngineFailure),
+            Err(_) => denied(HOOK_ENGINE_FAILED.as_str(), HookDenialKind::EngineFailure),
         },
-        Err(_) => denied(HOOK_ENGINE_FAILED, HookDenialKind::EngineFailure),
+        Err(_) => denied(HOOK_ENGINE_FAILED.as_str(), HookDenialKind::EngineFailure),
     }
 }
 
@@ -42,7 +42,7 @@ pub fn run_hook_script(source: &str, input_json: &str, timeout_seconds: u64) -> 
 fn run_in_worker(source: &str, input_json: &str, limit: Duration) -> HookRun {
     let started = Instant::now();
     let Ok(runtime) = Runtime::new() else {
-        return denied(HOOK_ENGINE_FAILED, HookDenialKind::EngineFailure);
+        return denied(HOOK_ENGINE_FAILED.as_str(), HookDenialKind::EngineFailure);
     };
     runtime.set_memory_limit(HOOK_MEMORY_LIMIT_BYTES);
     runtime.set_max_stack_size(HOOK_STACK_LIMIT_BYTES);
@@ -50,11 +50,11 @@ fn run_in_worker(source: &str, input_json: &str, limit: Duration) -> HookRun {
     runtime.set_interrupt_handler(Some(interrupt));
 
     let Ok(entered) = Context::full(&runtime) else {
-        return denied(HOOK_ENGINE_FAILED, HookDenialKind::EngineFailure);
+        return denied(HOOK_ENGINE_FAILED.as_str(), HookDenialKind::EngineFailure);
     };
     let result = entered.with(|ctx| evaluate(ctx, source, input_json));
     if started.elapsed() >= limit {
-        return denied(HOOK_TIME_EXCEEDED, HookDenialKind::Timeout);
+        return denied(HOOK_TIME_EXCEEDED.as_str(), HookDenialKind::Timeout);
     }
     result
 }
@@ -66,14 +66,14 @@ fn evaluate(ctx: rquickjs::Ctx<'_>, source: &str, input_json: &str) -> HookRun {
     let Ok(_) = rquickjs::String::from_str(ctx.clone(), input_json)
         .and_then(|text| ctx.globals().set("input", text))
     else {
-        return denied(HOOK_ENGINE_FAILED, HookDenialKind::EngineFailure);
+        return denied(HOOK_ENGINE_FAILED.as_str(), HookDenialKind::EngineFailure);
     };
     match ctx.eval::<String, _>(source).catch(ctx) {
         Ok(summary) if summary.trim() == HOOK_RESULT_DENY_MARK => {
-            denied(HOOK_RESULT_REJECTED, HookDenialKind::ScriptDeny)
+            denied(HOOK_RESULT_REJECTED.as_str(), HookDenialKind::ScriptDeny)
         }
         Ok(summary) => HookRun::Passed { summary },
-        Err(_) => denied(HOOK_ENGINE_FAILED, HookDenialKind::EngineFailure),
+        Err(_) => denied(HOOK_ENGINE_FAILED.as_str(), HookDenialKind::EngineFailure),
     }
 }
 

@@ -16,7 +16,7 @@ fn known_key_is_replaced_before_storage() {
         "known key does not stay in the record"
     );
     assert!(
-        redacted.contains(SECRET_REDACTED),
+        redacted.contains(SECRET_REDACTED.as_str()),
         "known key becomes the redacted mark"
     );
 }

@@ -88,8 +88,8 @@ harness = false
 [target.'cfg(windows)'.dependencies]
 # 연 핸들과 요청 자리의 파일 동일 여부. `unsafe`·불안정 API 없이 자리 표식을 비교함.
 same-file = "1.0.6"
-# 프로세스 트리 종료용 Job Object 날호출. 저수준 크레이트.
-windows-sys = { version = "0.101.0", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects", "Win32_System_Threading"] }
+# 프로세스 트리 종료용 Job Object 및 슬립 방지용 전원 상태 API 날호출.
+windows-sys = { version = "0.101.0", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects", "Win32_System_Power", "Win32_System_Threading"] }
 
 [target.'cfg(unix)'.dependencies]
 # 프로세스 그룹 시그널 날호출. 저수준 크레이트.

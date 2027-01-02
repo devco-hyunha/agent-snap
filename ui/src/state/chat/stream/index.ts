@@ -14,10 +14,17 @@ export const createStreamStore = (): StreamStoreInternals => {
     connected: false,
   });
 
+  let storedHistory: ChatRow[] = [];
+  let liveRows: ChatRow[] = [];
+
+  const syncRows = (prev: StreamState) => {
+    prev.rows = mergeHistoryAndLive(storedHistory, liveRows);
+  };
+
   const pushRow = (row: ChatRow) => {
     setState((prev) => {
-      const next = mergeRow(prev.rows, row);
-      prev.rows = next;
+      liveRows = mergeRow(liveRows, row);
+      syncRows(prev);
       if (row.after > prev.lastAfter) {
         prev.lastAfter = row.after;
       }
@@ -32,8 +39,8 @@ export const createStreamStore = (): StreamStoreInternals => {
     images?: readonly { name: string; mediaType: string; data: string }[],
   ) => {
     setState((prev) => {
-      prev.rows = [
-        ...prev.rows,
+      liveRows = [
+        ...liveRows,
         {
           after: 0,
           kind: "user_message",
@@ -41,42 +48,46 @@ export const createStreamStore = (): StreamStoreInternals => {
           meta: { clientId, attachmentCount, images, pending: true, failed: false },
         },
       ];
+      syncRows(prev);
     });
   };
 
   const markOptimisticFailed = (clientId: string) => {
     setState((prev) => {
-      const idx = prev.rows.findIndex(
+      const idx = liveRows.findIndex(
         (r) => r.kind === "user_message" && r.meta?.clientId === clientId,
       );
       if (idx === -1) return;
-      const target = prev.rows[idx];
-      prev.rows[idx] = {
-        ...target,
-        meta: { ...target.meta, pending: false, failed: true },
-      };
+      const target = liveRows[idx];
+      liveRows = [
+        ...liveRows.slice(0, idx),
+        { ...target, meta: { ...target.meta, pending: false, failed: true } },
+        ...liveRows.slice(idx + 1),
+      ];
+      syncRows(prev);
     });
   };
 
   // 저장된 턴 이력 앞부분 채움(라이브 행과 본문 중복 제거)
   const hydrateHistory = (turns: readonly StoredTurnItem[]) => {
-    const historyRows = historyToRows(turns);
+    storedHistory = historyToRows(turns);
     setState((prev) => {
-      const liveRows = prev.rows.filter((r) => !r.meta?.fromHistory);
-      prev.rows = mergeHistoryAndLive(historyRows, liveRows);
+      syncRows(prev);
     });
   };
 
   // 결정 통보를 받으면 같은 열쇠의 승인 행을 결정 상태로 바꿈.
   const resolveApproval = (key: string, approved: boolean) => {
     setState((prev) => {
-      const idx = prev.rows.findIndex((row) => row.meta?.approvalKey === key);
+      const idx = liveRows.findIndex((row) => row.meta?.approvalKey === key);
       if (idx === -1) return;
-      const target = prev.rows[idx];
-      prev.rows[idx] = {
-        ...target,
-        meta: { ...target.meta, approvalState: approved ? "approved" : "denied" },
-      };
+      const target = liveRows[idx];
+      liveRows = [
+        ...liveRows.slice(0, idx),
+        { ...target, meta: { ...target.meta, approvalState: approved ? "approved" : "denied" } },
+        ...liveRows.slice(idx + 1),
+      ];
+      syncRows(prev);
     });
   };
 
@@ -87,6 +98,8 @@ export const createStreamStore = (): StreamStoreInternals => {
   };
 
   const clearRows = () => {
+    storedHistory = [];
+    liveRows = [];
     setState((prev) => {
       prev.rows = [];
     });

@@ -168,6 +168,6 @@ fn terminated_entry_writes_one_wake_line() {
     let line = record
         .messages()
         .iter()
-        .find(|message| message.content.contains(WAKE_CHECK_MARK));
+        .find(|message| message.content.contains(WAKE_CHECK_MARK.as_str()));
     assert!(line.is_none(), "no wake line without a termination check");
 }

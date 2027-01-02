@@ -25,13 +25,13 @@ pub fn restore_text_call(content: &str, registry: &ToolRegistry) -> TextRestore 
         return TextRestore::NoCall;
     }
     let Some(parsed) = parse_tool_arguments(content) else {
-        return rejected(TEXT_PROTOCOL_AMBIGUOUS);
+        return rejected(TEXT_PROTOCOL_AMBIGUOUS.as_str());
     };
     if !parsed.is_object() || has_second_object(content) {
-        return rejected(TEXT_PROTOCOL_AMBIGUOUS);
+        return rejected(TEXT_PROTOCOL_AMBIGUOUS.as_str());
     }
     let Some(name) = call_name(&parsed) else {
-        return rejected(TEXT_PROTOCOL_NAME_MISSING);
+        return rejected(TEXT_PROTOCOL_NAME_MISSING.as_str());
     };
     let Some(tool) = registry.find(name) else {
         return rejected(&format!("{TOOL_NOT_REGISTERED}: {name}"));

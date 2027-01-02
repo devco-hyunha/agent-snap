@@ -25,7 +25,7 @@ fn config_replace_failure_after_credentials_is_partial() {
 
     let message = error.to_string();
     assert!(
-        message.contains(CONFIG_SAVE_PARTIAL_AFTER_CREDENTIALS),
+        message.contains(CONFIG_SAVE_PARTIAL_AFTER_CREDENTIALS.as_str()),
         "error must mark partial failure: {message}"
     );
     let saved = std::fs::read_to_string(&credentials).expect("test reads credentials");

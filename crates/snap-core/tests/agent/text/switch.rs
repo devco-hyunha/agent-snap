@@ -114,7 +114,7 @@ async fn declared_openai_keeps_tools_array() {
         "openai declaration keeps the tools array: {body}"
     );
     assert!(
-        !system_content_of(&body).contains(TEXT_PROTOCOL_GUIDE),
+        !system_content_of(&body).contains(TEXT_PROTOCOL_GUIDE.as_str()),
         "openai declaration keeps the system text clean"
     );
 

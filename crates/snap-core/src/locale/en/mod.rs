@@ -1,5 +1,6 @@
 //! 영어 문구. 도메인별 파일로 나눔.
 pub mod agent;
+pub mod app;
 pub mod approval;
 pub mod ask_user;
 pub mod chat;

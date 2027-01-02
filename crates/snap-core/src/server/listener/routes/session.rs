@@ -49,11 +49,12 @@ pub(super) async fn continue_handler(
     Path(session_id): Path<String>,
     body: String,
 ) -> Response {
+    let project = state.workspace.project_for_session(&session_id);
     let mut outcome = continue_route(
         &ctx_of(&state),
         header_of(&headers),
         &session_id,
-        &state.project,
+        &project,
         &body,
     );
     fill_continue_window(&state, &mut outcome.body);
@@ -75,12 +76,14 @@ pub(super) async fn list_handler(
     json_response(outcome.status, outcome.body)
 }
 
-/// 새 세션 생성 핸들러. 생성 성공 시 `SessionStart` 훅을 실행.
+/// 새 세션 생성 핸들러. 생성 성공 시 세션에 현재 작업 폴더를 고정하고 `SessionStart` 훅을 실행.
 pub(super) async fn create_handler(State(state): State<AppState>, headers: HeaderMap) -> Response {
-    let outcome = create_session_route(&ctx_of(&state), header_of(&headers), &state.project);
+    let project = state.workspace.current();
+    let outcome = create_session_route(&ctx_of(&state), header_of(&headers), &project);
     if outcome.status == 200
         && let Some(crate::server::session::RouteBody::Created(ref created)) = outcome.body
     {
+        state.workspace.bind_session(&created.session_id, project);
         fire_session_hook(
             &state,
             crate::consts::hooks::HOOK_EVENT_SESSION_START,
@@ -98,11 +101,12 @@ pub(super) async fn rename_handler(
     Path(session_id): Path<String>,
     body: String,
 ) -> Response {
+    let project = state.workspace.project_for_session(&session_id);
     let outcome = rename_session_route(
         &ctx_of(&state),
         header_of(&headers),
         &session_id,
-        &state.project,
+        &project,
         &body,
     );
     json_response(outcome.status, outcome.body)
@@ -114,12 +118,9 @@ pub(super) async fn archive_handler(
     headers: HeaderMap,
     Path(session_id): Path<String>,
 ) -> Response {
-    let outcome = archive_session_route(
-        &ctx_of(&state),
-        header_of(&headers),
-        &session_id,
-        &state.project,
-    );
+    let project = state.workspace.project_for_session(&session_id);
+    let outcome =
+        archive_session_route(&ctx_of(&state), header_of(&headers), &session_id, &project);
     if outcome.status == 200 {
         state.prompts.remove(&session_id);
         crate::tools::symbol::lsp::client::shutdown_lsp_session(&session_id);
@@ -137,8 +138,9 @@ pub(super) async fn archive_handler(
 async fn fire_session_hook(state: &AppState, event: &str, session_id: &str) {
     let effective = state.runtime_settings.effective_config(&state.config);
     let bg = crate::tools::BackgroundList::new();
+    let project = state.workspace.project_for_session(session_id);
     let ctx = crate::tools::ToolContext::new(
-        &state.project,
+        &project,
         &state.config_dir,
         &effective,
         &crate::run::RejectAll,

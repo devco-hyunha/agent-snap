@@ -35,7 +35,7 @@ async fn rejected_rename_does_not_edit() {
     let text = run_call(&call, &registry, &context).await;
 
     assert!(
-        text.contains(TOOL_APPROVAL_REJECTED),
+        text.contains(TOOL_APPROVAL_REJECTED.as_str()),
         "rejected rename reports rejection: {text}"
     );
     assert_eq!(
@@ -66,7 +66,7 @@ async fn same_name_rename_is_rejected_even_when_approved() {
     let text = run_call(&call, &registry, &context).await;
 
     assert!(
-        text.contains(SYMBOL_RENAME_SAME),
+        text.contains(SYMBOL_RENAME_SAME.as_str()),
         "same-name rename reports same-name rejection: {text}"
     );
     assert_eq!(

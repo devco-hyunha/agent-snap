@@ -24,7 +24,7 @@ impl Tool for FindSymbol {
     }
 
     fn description(&self) -> &str {
-        SYMBOL_DESCRIPTION_FIND
+        SYMBOL_DESCRIPTION_FIND.as_str()
     }
 
     fn schema(&self) -> Value {

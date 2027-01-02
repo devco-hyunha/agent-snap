@@ -12,10 +12,10 @@ pub fn show_outcome(outcome: &LoopOutcome, cancel: &TurnCancel) {
     match outcome {
         LoopOutcome::Answered(answered) => println!("{}", answered.content),
         LoopOutcome::Failed { error, .. } => {
-            println!("{}", fill(CHAT_TURN_FAILED, &[&error.to_string()]));
+            println!("{}", fill(CHAT_TURN_FAILED.as_str(), &[&error.to_string()]));
         }
         LoopOutcome::Unsupported { error, .. } => {
-            println!("{}", fill(CHAT_TURN_FAILED, &[&error.to_string()]));
+            println!("{}", fill(CHAT_TURN_FAILED.as_str(), &[&error.to_string()]));
         }
         LoopOutcome::TurnLimit { .. } => {}
     }

@@ -36,7 +36,7 @@ pub fn validate_summary(text: &str) -> Result<(), SummaryProblem> {
 #[must_use]
 pub fn problem_text(problem: &SummaryProblem) -> &'static str {
     match problem {
-        SummaryProblem::Empty => COMPACT_SUMMARY_EMPTY,
-        SummaryProblem::MissingSections => COMPACT_TEMPLATE_MISSING,
+        SummaryProblem::Empty => COMPACT_SUMMARY_EMPTY.as_str(),
+        SummaryProblem::MissingSections => COMPACT_TEMPLATE_MISSING.as_str(),
     }
 }

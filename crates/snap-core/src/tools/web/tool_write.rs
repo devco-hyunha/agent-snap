@@ -25,7 +25,7 @@ impl Tool for WebWrite {
     }
 
     fn description(&self) -> &str {
-        WEB_WRITE_DESCRIPTION
+        WEB_WRITE_DESCRIPTION.as_str()
     }
 
     fn schema(&self) -> Value {

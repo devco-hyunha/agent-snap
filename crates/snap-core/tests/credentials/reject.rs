@@ -17,7 +17,7 @@ fn missing_api_keys_is_shape_error() {
     let message = err.to_string();
 
     assert!(
-        message.starts_with(CREDENTIALS_TYPE_FAILED),
+        message.starts_with(CREDENTIALS_TYPE_FAILED.as_str()),
         "message comes from locale key"
     );
     assert!(message.contains(PATH), "message carries path");
@@ -33,7 +33,7 @@ fn non_string_value_is_shape_error() {
     let message = err.to_string();
 
     assert!(
-        message.starts_with(CREDENTIALS_TYPE_FAILED),
+        message.starts_with(CREDENTIALS_TYPE_FAILED.as_str()),
         "message comes from locale key"
     );
     assert!(message.contains(PATH), "message carries path");
@@ -48,7 +48,7 @@ fn absent_file_is_missing_file_error() {
     let message = err.to_string();
 
     assert!(
-        message.starts_with(CREDENTIALS_FILE_NOT_FOUND),
+        message.starts_with(CREDENTIALS_FILE_NOT_FOUND.as_str()),
         "message comes from locale key"
     );
     assert!(

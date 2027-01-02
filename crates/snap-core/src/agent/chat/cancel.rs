@@ -45,7 +45,7 @@ impl TurnCancel {
 
     /// 취소 표시 문구. 로케일 키만 씀.
     pub fn notice(&self) -> &'static str {
-        CHAT_TURN_CANCELLED
+        CHAT_TURN_CANCELLED.as_str()
     }
 }
 

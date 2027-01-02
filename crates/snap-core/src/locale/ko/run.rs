@@ -65,7 +65,13 @@ pub const RUN_VERIFY_SPAWN_FAILED: &str = "검증 명령을 시작할 수 없습
 pub const RUN_VERIFY_KILL_FAILED: &str = "검증 명령 트리를 끝낼 수 없습니다";
 
 /// 사용법 안내 문구. 인자 형식이 맞지 않을 때 씀.
-pub const RUN_USAGE: &str = "사용법: snap run \"<과제>\" [--model <이름>] [--verify \"<명령>\"] [--auto-approve] | snap chat [--model <이름>] [--auto-approve] | snap server";
+pub const RUN_USAGE: &str = "사용법: snap run \"<과제>\" [--model <이름>] [--verify \"<명령>\"] [--auto-approve] | snap chat [--model <이름>] [--auto-approve] | snap server | snap ui [경로]";
+
+/// 데스크톱 앱 실행 파일 미발견 문구. 파일 이름을 뒤에 붙임.
+pub const UI_APP_NOT_FOUND: &str = "데스크톱 앱 실행 파일을 찾을 수 없습니다";
+
+/// 데스크톱 앱 실행 실패 문구. 오류 원인을 뒤에 붙임.
+pub const UI_LAUNCH_FAILED: &str = "데스크톱 앱을 실행할 수 없습니다";
 
 /// 설정 파일이 없을 때 문구. 설정 폴더 경로를 뒤에 붙임.
 pub const RUN_CONFIG_MISSING: &str = "설정 파일을 읽을 수 없습니다";

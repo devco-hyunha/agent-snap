@@ -1,9 +1,15 @@
 // 앱 조립 뷰(3분할 그리드 열 계산 및 핸들·패널 배선)
+import { Show, createEffect, createSignal } from "solid-js";
 import { downloadTextFile, formatChatAsMarkdown } from "./state/chat/export.ts";
 import { createChatSearchStore } from "./state/chat/search.ts";
 import { createSession } from "./state/session/session-store.ts";
 import { useAppChannel } from "./state/app/use-app-channel.ts";
 import { useAppChrome } from "./state/app/use-app-chrome.ts";
+import { getStartupStatus, retryStartup } from "./services/auth.ts";
+import { listenOpenWorkspaceEvent, openExternalLink, saveTextWithDialog } from "./services/native.ts";
+import { registerWorkspace, switchWorkspace } from "./services/workspace.ts";
+import type { StartupStatusInfo } from "./services/types.ts";
+import { StartupErrorView } from "./components/common/startup-error-view.tsx";
 import { getLocale } from "./constants/locale";
 import { COLLAPSED_RAIL_WIDTH } from "./constants/layout.constants.ts";
 import { RESIZE_HANDLE_CURSOR, RESIZE_HANDLE_PX } from "./constants/resize.constants.ts";
@@ -24,6 +30,45 @@ import type { AppProps } from "./types/app.types";
 export const App = (props: AppProps) => {
   const t = getLocale();
   const { store } = props;
+  const [startup, setStartup] = createSignal<StartupStatusInfo | null>(null);
+  const [retryingStartup, setRetryingStartup] = createSignal(false);
+  createEffect(
+    () => {},
+    () => {
+      void getStartupStatus().then(setStartup);
+      let unlisten: (() => void) | undefined;
+      void listenOpenWorkspaceEvent((path) => {
+        void registerWorkspace(path)
+          .then(() => switchWorkspace(path))
+          .then(() => window.location.reload());
+      }).then((fn) => {
+        unlisten = fn;
+      });
+      const handleLinkClick = (event: MouseEvent): void => {
+        const anchor = (event.target as HTMLElement | null)?.closest("a");
+        const href = anchor?.getAttribute("href");
+        if (href && /^https?:\/\//i.test(href)) {
+          event.preventDefault();
+          void openExternalLink(href);
+        }
+      };
+      window.addEventListener("click", handleLinkClick);
+      return () => {
+        unlisten?.();
+        window.removeEventListener("click", handleLinkClick);
+      };
+    },
+  );
+  const handleRetryStartup = async (): Promise<void> => {
+    setRetryingStartup(true);
+    try {
+      const next = await retryStartup();
+      setStartup(next);
+      if (next.ok) window.location.reload();
+    } finally {
+      setRetryingStartup(false);
+    }
+  };
   const { channel, promptStore, refreshHistory, tokenStats } = useAppChannel(store);
   const {
     paletteStore,
@@ -51,8 +96,23 @@ export const App = (props: AppProps) => {
   };
 
   return (
-    <div class="h-screen w-screen overflow-hidden bg-surface text-ink" style={{ "--resize-cursor": RESIZE_HANDLE_CURSOR }}>
-      <div class="grid h-full w-full overflow-hidden" style={{ "grid-template-columns": columns() }}>
+    <Show
+      when={!startup() || startup()?.ok}
+      fallback={
+        <StartupErrorView
+          status={startup() ?? { ok: false, error: "", config_dir: "", https: false }}
+          retrying={retryingStartup()}
+          onRetry={() => void handleRetryStartup()}
+        />
+      }
+    >
+    <div class="flex h-screen w-screen flex-col overflow-hidden bg-surface text-ink" style={{ "--resize-cursor": RESIZE_HANDLE_CURSOR }}>
+      <Show when={startup()?.https}>
+        <div class="shrink-0 border-b border-line bg-surface-raised px-3 py-1 text-[11px] text-ink-soft">
+          {t.HTTPS_CA_NOTICE}
+        </div>
+      </Show>
+      <div class="grid min-h-0 flex-1 w-full overflow-hidden" style={{ "grid-template-columns": columns() }}>
         <SessionList
           show={store.layout.leftCollapsed}
           onToggle={() => store.toggleLeftCollapsed()}
@@ -86,11 +146,13 @@ export const App = (props: AppProps) => {
             }}
             onExportChat={() => {
               const sid = store.layout.selectedSession || "session";
-              downloadTextFile(
-                `${sid}.md`,
-                formatChatAsMarkdown(sid, channel().store.state.rows),
-                "text/markdown;charset=utf-8",
-              );
+              const filename = `${sid}.md`;
+              const content = formatChatAsMarkdown(sid, channel().store.state.rows);
+              void saveTextWithDialog(filename, content).then((saved) => {
+                if (!saved) {
+                  downloadTextFile(filename, content, "text/markdown;charset=utf-8");
+                }
+              });
             }}
           />
         </div>
@@ -125,5 +187,6 @@ export const App = (props: AppProps) => {
         <Settings store={settingsStore} />
       </ModalShell>
     </div>
+    </Show>
   );
 };
