@@ -33,11 +33,15 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: UI install, lint and build
-        run: |
-          npm --prefix ui install
-          npm --prefix ui run lint
-          npm --prefix ui run build
+      - name: UI install
+        working-directory: ui
+        run: npm install
+      - name: UI lint
+        working-directory: ui
+        run: npm run lint
+      - name: UI build
+        working-directory: ui
+        run: npm run build
       - name: Format
         run: cargo fmt --check
       - name: Clippy
