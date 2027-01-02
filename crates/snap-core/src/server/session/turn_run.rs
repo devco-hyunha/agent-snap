@@ -2,6 +2,7 @@
 
 use serde_json::Value;
 
+use crate::agent::PromptFreezeBoard;
 use crate::server::listener::routes::compact::take_compacted_turns;
 use crate::server::session::context_files::prepend_context_files;
 use crate::server::session::queued_prompt::join_queued;
@@ -33,6 +34,16 @@ pub async fn run_and_store_turn(
     session_id: &str,
     body: &TurnRequestBody,
 ) -> Result<StoredTurn, TurnRunError> {
+    run_and_store_turn_with_prompts(materials, session_id, body, None).await
+}
+
+/// 세션별 프롬프트 동결 보드를 받아 턴을 실행하고 세션 파일에 저장함.
+pub async fn run_and_store_turn_with_prompts(
+    materials: &TurnRunMaterials<'_>,
+    session_id: &str,
+    body: &TurnRequestBody,
+    prompts: Option<&PromptFreezeBoard>,
+) -> Result<StoredTurn, TurnRunError> {
     let resumed = resume_session(materials.working_dir, session_id)
         .map_err(|_| TurnRunError::PrepareFailed)?;
     let index = resumed.turns.len() as u64 + 1;
@@ -59,7 +70,16 @@ pub async fn run_and_store_turn(
     let attachments = image_blocks(&split.accepted).map(Value::Array);
     let task = prepend_context_files(materials.working_dir, &task, &body.context_files);
     let task = with_attachment_notice(&task, &split.notice());
-    let outcome = run_loop(materials, session_id, body, &task, attachments, prior_turns).await?;
+    let outcome = run_loop(
+        materials,
+        session_id,
+        body,
+        &task,
+        attachments,
+        prior_turns,
+        prompts,
+    )
+    .await?;
     let ended_at = now_seconds();
     let turn = StoredTurn {
         index,

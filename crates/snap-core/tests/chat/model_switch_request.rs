@@ -104,17 +104,9 @@ async fn next_request_uses_new_model_and_history_survives() {
 
     // 첫 턴: 첫 모델로 보내고 기록에 남김.
     let mut current = ModelSwitch::new("first-id", "first-model");
-    let mut history = vec![ChatMessage {
-        role: "user".to_owned(),
-        content: "첫 질문".to_owned(),
-        attachments: None,
-    }];
+    let mut history = vec![ChatMessage::new("user", "첫 질문")];
     send_turn(&transport, current.model_id(), history.clone()).await;
-    history.push(ChatMessage {
-        role: "assistant".to_owned(),
-        content: "첫 답".to_owned(),
-        attachments: None,
-    });
+    history.push(ChatMessage::new("assistant", "첫 답"));
 
     // `/models` 목록 뒤 교체: 대화 기록은 그대로, 다음 요청 모델만 바뀜.
     let config = config();
@@ -128,11 +120,7 @@ async fn next_request_uses_new_model_and_history_survives() {
         .expect("switch works");
 
     // 두 번째 턴: 새 모델로, 기록(이전 턴 포함)을 실어 보냄.
-    history.push(ChatMessage {
-        role: "user".to_owned(),
-        content: "둘째 질문".to_owned(),
-        attachments: None,
-    });
+    history.push(ChatMessage::new("user", "둘째 질문"));
     send_turn(&transport, current.model_id(), history).await;
 
     let requests = server.requests().snapshot();

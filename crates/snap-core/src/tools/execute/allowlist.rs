@@ -1,6 +1,6 @@
-//! `execute` 스크립트 허용 목록. 1차 허용 도구 이름과 허용 밖 거부 한곳 정본.
+//! `execute` 스크립트 도구 허용 목록. 허용 도구 판별과 허용 밖 거부 한곳 정본.
 //!
-//! 1차는 읽기 전용 4종만 스크립트에 노출하고 쓰기·편집·명령 도구는 허용 목록에 두지 않아 봉인함.
+//! 읽기 4종은 바로 허용하고 쓰기·명령 5종은 승인 게이트를 거쳐 실행.
 //! 허용 목록을 넓혀도 쓰기 판정 도구는 승인 게이트를 먼저 지난 뒤 실행됨.
 
 use crate::locale::execute::EXECUTE_TOOL_DENIED;
@@ -11,8 +11,18 @@ use crate::tools::execute::bridge;
 use crate::tools::execute::engine::ToolCall;
 use crate::tools::failure;
 
-/// 1차 허용 도구 이름. 스크립트 함수로 노출하는 4종만 담음.
-pub const ALLOWED_TOOL_NAMES: [&str; 4] = ["read_file", "grep", "glob", "list_dir"];
+/// 스크립트에서 호출 가능한 도구 이름 목록(읽기 4종 + 승인 게이트 경유 쓰기·명령 5종).
+pub const ALLOWED_TOOL_NAMES: [&str; 9] = [
+    "read_file",
+    "grep",
+    "glob",
+    "list_dir",
+    "write_file",
+    "edit_file",
+    "delete_file",
+    "move_file",
+    "run_command",
+];
 
 /// 스크립트에서 도구 함수를 부를 때 쓰는 전역 함수 이름.
 pub const TOOL_CALL_FUNCTION_NAME: &str = "call";

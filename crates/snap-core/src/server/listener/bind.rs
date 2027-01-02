@@ -99,5 +99,9 @@ fn stateful_router(settings: &BindSettings<'_>) -> FilledRouter {
         interrupts: Arc::clone(settings.interrupts),
         queues: Arc::clone(settings.queues),
         comments: Arc::new(CommentBoard::new()),
+        prompts: Arc::new(crate::agent::PromptFreezeBoard::new()),
+        runtime_settings: Arc::new(
+            crate::server::listener::routes::RuntimeSettingsBoard::from_config(settings.config),
+        ),
     })
 }

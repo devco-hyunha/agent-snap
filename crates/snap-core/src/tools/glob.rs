@@ -89,9 +89,9 @@ fn overrides_of(root: &Path, pattern: &str) -> Option<ignore::overrides::Overrid
     builder.build().ok()
 }
 
-/// 시작 폴더 아래에서 패턴과 일치하는 파일 경로만 순서대로 모음.
+/// 시작 폴더 아래에서 패턴과 일치하는 파일 경로를 수정 시각(`mtime`) 최신순으로 모음.
 fn matched_paths(root: &Path, overrides: &ignore::overrides::Override) -> Vec<PathBuf> {
-    walker(root)
+    let mut paths: Vec<PathBuf> = walker(root)
         .build()
         .flatten()
         .filter(|entry| entry.file_type().is_some_and(|kind| kind.is_file()))
@@ -101,7 +101,13 @@ fn matched_paths(root: &Path, overrides: &ignore::overrides::Override) -> Vec<Pa
                 .matched(relative(root, path), false)
                 .is_whitelist()
         })
-        .collect()
+        .collect();
+    paths.sort_by(|a, b| {
+        let ma = std::fs::metadata(a).and_then(|m| m.modified()).ok();
+        let mb = std::fs::metadata(b).and_then(|m| m.modified()).ok();
+        mb.cmp(&ma).then_with(|| a.cmp(b))
+    });
+    paths
 }
 
 /// 결과 본문을 조립함. 경로 수와 상한을 넘어 잘린 수를 앞에 붙임.

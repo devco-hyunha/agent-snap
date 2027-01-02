@@ -23,6 +23,7 @@ async fn legacy_probe_failure_falls_back_and_round_trips() {
         command,
         url: String::new(),
         approval_mode: MCP_APPROVAL_ALLOW_LIST.into(),
+        ..Default::default()
     };
 
     // 연결: 프로브 실패 → initialize 폴백 경로가 타야 함.
@@ -58,6 +59,7 @@ async fn failed_connection_reports_one_line_error() {
         command: "snap-nonexistent-command-000".into(),
         url: String::new(),
         approval_mode: MCP_APPROVAL_ALLOW_LIST.into(),
+        ..Default::default()
     };
 
     let result = McpSession::connect(&decl).await;

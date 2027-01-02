@@ -7,7 +7,7 @@ use crate::config::types::Config;
 use crate::run::toolset::build_local_session_registry;
 use crate::tools::ToolRegistry;
 use crate::tools::load_rules;
-use crate::tools::mcp::load_decls;
+use crate::tools::mcp::load_merged_decls;
 use crate::tools::mcp::register::register_decls_sync;
 
 /// 세션용 확장 도구 등록 목록(동기 경로).
@@ -19,7 +19,7 @@ pub fn build_session_registry(
     working_dir: &Path,
 ) -> ToolRegistry {
     let mut registry = build_local_session_registry(config, working_dir);
-    register_mcp_if_declared(&mut registry, config_dir);
+    register_mcp_if_declared(&mut registry, config_dir, working_dir);
     registry
 }
 
@@ -30,7 +30,7 @@ pub async fn build_session_registry_async(
     working_dir: &Path,
 ) -> ToolRegistry {
     let registry = build_local_session_registry(config, working_dir);
-    let decls = load_decls(config_dir);
+    let decls = load_merged_decls(config_dir, working_dir);
     if decls.is_empty() {
         return registry;
     }
@@ -44,9 +44,9 @@ pub async fn build_session_registry_async(
     joined.unwrap_or_else(|_| build_local_session_registry(config, working_dir))
 }
 
-/// 사용자 설정 폴더에 MCP 선언이 있을 때만 등록함. 없거나 실패해도 세션을 멈추지 않음.
-fn register_mcp_if_declared(registry: &mut ToolRegistry, config_dir: &Path) {
-    let decls = load_decls(config_dir);
+/// 사용자·프로젝트 MCP 선언이 있을 때만 등록함. 없거나 실패해도 세션을 멈추지 않음.
+fn register_mcp_if_declared(registry: &mut ToolRegistry, config_dir: &Path, working_dir: &Path) {
+    let decls = load_merged_decls(config_dir, working_dir);
     if decls.is_empty() {
         return;
     }

@@ -55,6 +55,16 @@ pub(crate) async fn post_hook_body(
     record_lines(&records)
 }
 
+/// 생애주기 이벤트 훅(`SessionStart`·`UserPromptSubmit`·`Stop`·`SessionEnd`) 실행.
+pub(crate) async fn run_lifecycle_hooks(
+    event: &str,
+    payload: &Value,
+    context: &ToolContext<'_>,
+) -> Vec<String> {
+    let records = run_hooks_for(event, &hook_context(context), event, payload, context).await;
+    record_lines(&records)
+}
+
 /// 훅 실행 컨텍스트 하나를 매 호출마다 생성. 선언 없으면 빈 목록으로 통과.
 fn hook_context(context: &ToolContext<'_>) -> HookRunContext {
     HookRunContext::from_rules(context)

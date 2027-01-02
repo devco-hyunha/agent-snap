@@ -1,4 +1,4 @@
-//! 체크포인트 2플래그 3모드 복원 핸들러(결정 111).
+//! 체크포인트 복원 핸들러. `restore_code`·`restore_conversation` 조합으로 코드·대화를 선택 복원.
 //! `restore_code`는 그림자 Git 복원, `restore_conversation`은 마지막 저장 턴을 원자 제거함.
 
 use axum::extract::Path;
@@ -34,15 +34,22 @@ pub(super) async fn list_checkpoints_handler(
     if let Err(rejection) = check_scope(&state.project, &session_id) {
         return json_response::<()>(status_of(rejection), None);
     }
+    let store_dir = shadow_dir_for(&state.config_dir, &state.project);
+    let commits = shadow::list_commits(&store_dir, 50);
     let checkpoints = resume_session(&state.project, &session_id)
         .map(|resumed| {
+            let total = resumed.turns.len();
             resumed
                 .turns
                 .iter()
                 .enumerate()
-                .map(|(idx, turn)| CheckpointEntrySummary {
-                    index: idx + 1,
-                    prompt_preview: turn.input.chars().take(80).collect(),
+                .map(|(idx, turn)| {
+                    let rev = total.saturating_sub(idx + 1);
+                    CheckpointEntrySummary {
+                        index: idx + 1,
+                        prompt_preview: turn.input.chars().take(80).collect(),
+                        commit: commits.get(rev).map(|(hash, _)| hash.clone()),
+                    }
                 })
                 .collect()
         })
@@ -69,7 +76,10 @@ pub(super) async fn restore_checkpoint_handler(
     };
     let code_restored = if req.restore_code {
         let store_dir = shadow_dir_for(&state.config_dir, &state.project);
-        shadow::restore(&store_dir, &state.project)
+        match req.commit.as_deref() {
+            Some(commit) => shadow::restore_commit(&store_dir, &state.project, commit),
+            None => shadow::restore(&store_dir, &state.project),
+        }
     } else {
         false
     };

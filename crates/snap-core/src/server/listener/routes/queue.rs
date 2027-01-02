@@ -86,6 +86,6 @@ fn queue_ctx(state: &AppState) -> QueueContext<'_> {
         token: state.token.token(),
         queues: &state.queues,
         live: &state.live,
-        depth: state.config.agent.queue_depth,
+        depth: state.runtime_settings.queue_depth(),
     }
 }

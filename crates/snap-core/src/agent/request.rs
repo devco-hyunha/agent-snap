@@ -5,10 +5,16 @@ use std::path::Path;
 use std::path::PathBuf;
 
 use crate::agent::format::ToolCallFormat;
+use crate::agent::project::LayeredRules;
 use crate::agent::project::ProjectRulesRead;
+use crate::agent::project::assemble_rules;
+use crate::agent::project::over_limit_notice;
+use crate::config::types::Config;
+use crate::config::types::ModelConfig;
 use crate::config::types::Sampling;
 use crate::consts::agent::DEFAULT_AGENT_TEMPERATURE;
 use crate::consts::agent::DEFAULT_MAX_TOOL_ROUNDS;
+use crate::llm::ReasoningEffort;
 
 /// 루프가 따를 상한과 샘플링 값.
 #[derive(Debug, Clone, Copy)]
@@ -69,6 +75,12 @@ pub struct LoopRequest {
 
     /// 메모리 색인·지시 파일 색인 등 선택적 보조 시스템 문맥. 없으면 비용 0.
     pub context_supplement: Option<String>,
+
+    /// 모델별 생각 강도 설정. 없으면 본문에 싣지 않음.
+    pub reasoning: Option<ReasoningEffort>,
+
+    /// 모델별 추가 요청 필드(`extra`). 없으면 생략.
+    pub extra: Option<serde_json::Map<String, serde_json::Value>>,
 }
 
 impl LoopRequest {
@@ -87,7 +99,23 @@ impl LoopRequest {
             attachments: None,
             prior_turns: Vec::new(),
             context_supplement: None,
+            reasoning: None,
+            extra: None,
         }
+    }
+
+    /// 선택된 모델 설정(`tool_call_form`·`sampling`·`max_tool_rounds`·`reasoning`·`extra`)을 루프 입력에 반영.
+    pub fn apply_model_config(&mut self, config: &Config, model: &ModelConfig) {
+        self.model_id = model.id.clone();
+        self.tool_call_format = model.tool_call_form;
+        if let Some(rounds) = model.max_tool_rounds {
+            self.limits.max_tool_rounds = rounds;
+        }
+        if let Some(sampling) = model.sampling.or(config.sampling) {
+            self.limits.sampling = sampling;
+        }
+        self.reasoning = model.reasoning.as_deref().and_then(ReasoningEffort::parse);
+        self.extra = model.extra.clone();
     }
 
     /// 메모리 요약·지시 파일 색인 등 보조 시스템 문맥을 채움.
@@ -109,5 +137,16 @@ impl LoopRequest {
     pub fn fill_project_rules(&mut self, read: &ProjectRulesRead) {
         self.project_rules = read.rules_text();
         self.project_rules_notice = read.notice_text();
+    }
+
+    /// 조상 방향 계층 AGENTS.md 합본 결과를 루프 입력에 채움.
+    pub fn fill_layered_rules(&mut self, layers: &LayeredRules) {
+        let notice = over_limit_notice(layers);
+        self.project_rules = if notice.is_some() {
+            None
+        } else {
+            assemble_rules(layers)
+        };
+        self.project_rules_notice = notice;
     }
 }

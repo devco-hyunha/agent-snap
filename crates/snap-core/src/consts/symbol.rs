@@ -16,6 +16,9 @@ pub const SYMBOL_DEFAULT_MAX_ITEMS: usize = 100;
 /// `file_diagnostics` 진단 대기 시간 상한 초. 넘으면 대기를 거부로 처리.
 pub const SYMBOL_DIAGNOSTICS_TIMEOUT_SECONDS: u64 = 30;
 
+/// 편집 직후 자동 LSP 진단 대기 시간 상한(초). 초과 시 오류 없이 건너뜀.
+pub const AUTO_DIAGNOSTICS_TIMEOUT_SECONDS: u64 = 3;
+
 /// `find_refs` 그립 폴백이 쓰는 파일당 매치 줄 상한.
 pub const SYMBOL_FALLBACK_MAX_MATCHES: u64 = 50;
 

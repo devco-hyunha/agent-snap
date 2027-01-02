@@ -47,18 +47,42 @@ impl<'a> AsyncRuleApprover<'a> {
 
 impl AsyncApprover for AsyncRuleApprover<'_> {
     fn request(&self, action: ApprovalAction) -> ApprovalFuture<'_> {
-        // 규칙 매칭 축: `action` 열은 동작 단위 영문 고정 키, `resource` 열은 도구 이름과 비교.
-        let outcome = judge(
+        // 규칙 매칭 축: `action` 열은 동작 단위 영문 고정 키, `resource` 열은 도구 이름과 명령·경로 원문 모두 비교.
+        let by_tool = judge(
             self.rules,
             matches_rule,
             &action.action_key,
             &action.tool_name,
         );
-        match outcome.verdict {
-            RuleVerdict::Deny => Box::pin(async { Approval::Rejected }),
-            RuleVerdict::Allow => Box::pin(async { Approval::Approved }),
-            RuleVerdict::Ask => self.inner.request(action),
+        let by_cmd = if action.command.is_empty() {
+            None
+        } else {
+            Some(judge(
+                self.rules,
+                matches_rule,
+                &action.action_key,
+                &action.command,
+            ))
+        };
+        if by_tool.verdict == RuleVerdict::Deny
+            || by_cmd
+                .as_ref()
+                .is_some_and(|o| o.verdict == RuleVerdict::Deny)
+        {
+            return Box::pin(async { Approval::Rejected });
         }
+        if by_tool.verdict == RuleVerdict::Allow
+            || by_cmd
+                .as_ref()
+                .is_some_and(|o| o.verdict == RuleVerdict::Allow)
+        {
+            return Box::pin(async { Approval::Approved });
+        }
+        self.inner.request(action)
+    }
+
+    fn ask_question<'b>(&'b self, question: &'b str) -> crate::tools::QuestionFuture<'b> {
+        self.inner.ask_question(question)
     }
 }
 

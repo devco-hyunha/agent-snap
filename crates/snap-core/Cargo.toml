@@ -66,6 +66,7 @@ tree-sitter-ruby = "0.23.1"
 tree-sitter-rust = "0.24.2"
 tree-sitter-swift = "0.7.4"
 tree-sitter-typescript = "0.23.2"
+jsonschema = { version = "0.68.0", default-features = false }
 
 [dev-dependencies]
 # 시험용 모의 서버와 스트림 본문 인터페이스. 제품 의존과 분리.

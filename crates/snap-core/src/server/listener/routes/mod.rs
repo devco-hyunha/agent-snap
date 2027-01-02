@@ -17,6 +17,7 @@ mod queue;
 mod queue_flush;
 mod queue_flush_run;
 mod queue_flush_types;
+mod runtime_settings;
 mod session;
 mod session_extra;
 mod session_extra_types;
@@ -41,6 +42,7 @@ use axum::routing::put;
 use crate::consts::server as paths;
 use crate::server::terminal::bridge::terminal_ws_route;
 
+pub use runtime_settings::RuntimeSettingsBoard;
 pub use state::AppState;
 
 /// 요청 상태를 받는 전체 Axum 라우터 조립.

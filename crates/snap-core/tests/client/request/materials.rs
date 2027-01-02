@@ -51,11 +51,7 @@ pub(crate) fn request_with_user_message() -> ChatRequest {
 
 /// 사용자 메시지 하나.
 pub(crate) fn user_message() -> ChatMessage {
-    ChatMessage {
-        role: "user".to_owned(),
-        content: "hello".to_owned(),
-        attachments: None,
-    }
+    ChatMessage::new("user", "hello")
 }
 
 /// 값이 있는 샘플링 하나. 전송 시험이 서버에 받는 그대로 확인용.

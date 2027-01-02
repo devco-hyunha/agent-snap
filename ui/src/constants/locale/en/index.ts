@@ -203,4 +203,12 @@ export const EN: LocaleText = {
   APPROVAL_KIND_QUESTION: "Question",
   APPROVAL_KIND_SECRET: "Secret access approval",
   DIFF_COMMENTS_TITLE: "Inline comments",
+  SETTING_TOOL_GROUPS: "Tool groups",
+  SETTING_TOOL_SYMBOL: "Symbol (7)",
+  SETTING_TOOL_WEB: "Web (3)",
+  SETTING_TOOL_EXECUTE: "Execute",
+  SETTING_MONITOR_MODE: "Monitor mode",
+  MONITOR_MODE_OFF: "Off",
+  MONITOR_MODE_DETECT_ONLY: "Detect only",
+  MONITOR_MODE_CORRECT: "Correct",
 };

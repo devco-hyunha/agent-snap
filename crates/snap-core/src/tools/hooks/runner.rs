@@ -5,6 +5,10 @@ use serde_json::Value;
 
 use crate::consts::hooks::HOOK_EVENT_POST_TOOL_USE;
 use crate::consts::hooks::HOOK_EVENT_PRE_TOOL_USE;
+use crate::consts::hooks::HOOK_EVENT_SESSION_END;
+use crate::consts::hooks::HOOK_EVENT_SESSION_START;
+use crate::consts::hooks::HOOK_EVENT_STOP;
+use crate::consts::hooks::HOOK_EVENT_USER_PROMPT_SUBMIT;
 use crate::locale::hooks::HOOK_INPUT_SERIALIZATION_FAILED;
 use crate::tools::ToolContext;
 use crate::tools::hooks::decl::HookDecl;
@@ -44,12 +48,15 @@ impl HookRunContext {
         }
     }
 
-    /// 프로젝트 규칙(AGENTS.md 자리)에서 훅 선언을 읽어 만듦(제품 경로는 플래그를 참으로 세우지 않음).
-    /// 설정이 없으면 빈 목록이라 훅 없이 그냥 통과.
+    /// 프로젝트 규칙(AGENTS.md 자리)에서 훅 선언을 읽어 만듦.
+    /// 감시-교정 재시도 사슬 활성 여부를 컨텍스트에서 읽어 `retry_chain_active`에 반영.
     pub fn from_rules(context: &ToolContext<'_>) -> Self {
         let read = crate::agent::read_project_rules(context.working_dir);
         let decls = crate::tools::hooks_from_rules(&read);
-        Self::new(decls, false)
+        let retry_active = context
+            .monitor_state()
+            .is_some_and(|state| state.break_flag.raised() || state.limit.raised());
+        Self::new(decls, retry_active)
     }
 
     /// 이벤트 이름으로 걸린 선언 찾기.
@@ -94,6 +101,10 @@ pub async fn run_hooks_for(
         return Vec::new();
     };
     if handler_for(event).is_none() {
+        return Vec::new();
+    }
+    // 재시도 사슬 실행 중 Stop 훅이 다시 돌면 무한 재귀가 발생하므로 차단.
+    if call.retry_chain_active && event == HOOK_EVENT_STOP {
         return Vec::new();
     }
     run_event_hooks(decl, tool, inputs, call.retry_chain_active, context).await
@@ -155,6 +166,10 @@ fn static_event(event: &str) -> Option<&'static str> {
     match event {
         HOOK_EVENT_PRE_TOOL_USE => Some(HOOK_EVENT_PRE_TOOL_USE),
         HOOK_EVENT_POST_TOOL_USE => Some(HOOK_EVENT_POST_TOOL_USE),
+        HOOK_EVENT_SESSION_START => Some(HOOK_EVENT_SESSION_START),
+        HOOK_EVENT_USER_PROMPT_SUBMIT => Some(HOOK_EVENT_USER_PROMPT_SUBMIT),
+        HOOK_EVENT_STOP => Some(HOOK_EVENT_STOP),
+        HOOK_EVENT_SESSION_END => Some(HOOK_EVENT_SESSION_END),
         _ => None,
     }
 }

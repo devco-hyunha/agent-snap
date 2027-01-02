@@ -12,6 +12,7 @@ use crate::tools::Approval;
 use crate::tools::ApprovalAction;
 use crate::tools::ApprovalFuture;
 use crate::tools::AsyncApprover;
+use crate::tools::QuestionFuture;
 
 /// 대기 중인 승인 요청을 목록에 올리고 결정·거부·만료를 돌려주는 서버 승인자.
 pub struct ServerApprover {
@@ -56,6 +57,30 @@ impl AsyncApprover for ServerApprover {
                 return Approval::Missing;
             };
             wait_decision(&board, &key, deadline, &interrupts, &session_id).await
+        })
+    }
+
+    /// 질문형 카드를 대기 목록에 등록하고 사용자의 회신 메모를 기다림.
+    fn ask_question<'a>(&'a self, question: &'a str) -> QuestionFuture<'a> {
+        let board = Arc::clone(&self.board);
+        let deadline = self.deadline;
+        let interrupts = Arc::clone(&self.interrupts);
+        let session_id = self.session_id.clone();
+        let prompt = format!("[question] {question}");
+        Box::pin(async move {
+            let Ok(key) = board.try_register(&session_id, &prompt, deadline) else {
+                return None;
+            };
+            let approval = wait_decision(&board, &key, deadline, &interrupts, &session_id).await;
+            if !approval.is_allowed() {
+                return None;
+            }
+            Some(
+                board
+                    .note_of(&key)
+                    .filter(|n| !n.trim().is_empty())
+                    .unwrap_or_else(|| "approved".to_owned()),
+            )
         })
     }
 }

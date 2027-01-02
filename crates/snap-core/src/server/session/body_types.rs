@@ -50,7 +50,7 @@ pub struct RenameBody {
     pub name: String,
 }
 
-/// 설정 쓰기 요청 본문. 큐 깊이와 선택 언어(`ko`·`en`)를 받음.
+/// 설정 쓰기 요청 본문. 큐 깊이·선택 언어·선택 도구 그룹·감시 모드를 받음.
 #[derive(Debug, Deserialize)]
 pub struct SettingsBody {
     /// 바꿀 큐 깊이.
@@ -59,9 +59,25 @@ pub struct SettingsBody {
     /// 바꿀 언어 코드(선택, `ko` 또는 `en`).
     #[serde(default)]
     pub language: Option<String>,
+
+    /// 심볼 도구 7종 활성화 여부(선택).
+    #[serde(default)]
+    pub enable_symbol_tools: Option<bool>,
+
+    /// 웹 도구 3종 활성화 여부(선택).
+    #[serde(default)]
+    pub enable_web_tools: Option<bool>,
+
+    /// `execute` 스크립트 도구 활성화 여부(선택).
+    #[serde(default)]
+    pub enable_execute_tool: Option<bool>,
+
+    /// 감시 모드(`off`·`detect_only`·`correct`, 선택).
+    #[serde(default)]
+    pub monitor_mode: Option<String>,
 }
 
-/// 설정 읽기 응답 본문. 적용된 큐 깊이와 선택 언어.
+/// 설정 읽기 응답 본문. 적용된 큐 깊이·언어·도구 토글·감시 모드.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct SettingsResponseBody {
     /// 현재 큐 깊이.
@@ -70,6 +86,22 @@ pub struct SettingsResponseBody {
     /// 설정된 언어 코드(있는 경우만 직렬화해 기존 응답 호환 유지).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub language: Option<String>,
+
+    /// 심볼 도구 7종 활성화 여부(있는 경우만 직렬화).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub enable_symbol_tools: Option<bool>,
+
+    /// 웹 도구 3종 활성화 여부(있는 경우만 직렬화).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub enable_web_tools: Option<bool>,
+
+    /// `execute` 스크립트 도구 활성화 여부(있는 경우만 직렬화).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub enable_execute_tool: Option<bool>,
+
+    /// 감시 모드(있는 경우만 직렬화).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub monitor_mode: Option<String>,
 }
 
 /// 세션 이름 변경 응답 본문. 바꾼 이름 한 칸.

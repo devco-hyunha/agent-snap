@@ -3,6 +3,7 @@
 use serde_json::Value;
 
 use crate::llm::ChatMessage;
+use crate::llm::ChatToolCall;
 use crate::llm::ToolCall;
 
 /// 루프가 쓰는 네 가지 메시지 역할.
@@ -80,6 +81,9 @@ pub struct RecordedMessage {
     /// 어시스턴트 응답의 도구 호출 목록. 그 밖의 역할은 빈 목록.
     pub tool_calls: Vec<RecordedToolCall>,
 
+    /// 도구 결과 메시지의 호출 식별자. `Role::Tool`에만 값.
+    pub tool_call_id: Option<String>,
+
     /// 사용자 첨부 이미지 콘텐츠 블록 목록. 그 밖의 역할과 첨부 없는 경우는 없음.
     pub attachments: Option<Value>,
 }
@@ -91,6 +95,19 @@ impl RecordedMessage {
             role,
             content: content.to_owned(),
             tool_calls: tool_calls.to_vec(),
+            tool_call_id: None,
+            attachments: None,
+        }
+    }
+
+    /// 도구 결과 메시지 만들기. 호출 식별자를 정식 필드에 담음.
+    #[must_use]
+    pub fn tool_result(tool_call_id: &str, content: &str) -> Self {
+        Self {
+            role: Role::Tool,
+            content: content.to_owned(),
+            tool_calls: Vec::new(),
+            tool_call_id: Some(tool_call_id.to_owned()),
             attachments: None,
         }
     }
@@ -102,16 +119,33 @@ impl RecordedMessage {
             role,
             content: content.to_owned(),
             tool_calls: Vec::new(),
+            tool_call_id: None,
             attachments,
         }
     }
 
-    /// 요청 본문용 메시지로 옮김. 호출 목록과 첨부는 본문으로 그대로 옮김.
+    /// 요청 본문용 메시지로 옮김. 호출 목록·도구 호출 ID·첨부를 그대로 옮김.
     pub fn chat_message(&self) -> ChatMessage {
+        let tool_calls = (!self.tool_calls.is_empty()).then(|| {
+            self.tool_calls
+                .iter()
+                .enumerate()
+                .map(|(idx, call)| ChatToolCall {
+                    id: call
+                        .id
+                        .clone()
+                        .unwrap_or_else(|| format!("call_{}_{idx}", call.name)),
+                    name: call.name.clone(),
+                    arguments: call.arguments.clone(),
+                })
+                .collect()
+        });
         ChatMessage {
             role: self.role.as_str().to_owned(),
             content: self.content.clone(),
             attachments: self.attachments.clone(),
+            tool_calls,
+            tool_call_id: self.tool_call_id.clone(),
         }
     }
 }

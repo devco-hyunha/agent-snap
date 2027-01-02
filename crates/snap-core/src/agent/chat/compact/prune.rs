@@ -27,7 +27,9 @@ pub fn prune_old_tool_outputs(messages: &[RecordedMessage], limits: &PruneLimits
         .map(|(index, message)| {
             if index < tail_start && message.role == Role::Tool {
                 pruned += 1;
-                RecordedMessage::new(Role::Tool, &shorten(&message.content, limits), &[])
+                let mut shortened = message.clone();
+                shortened.content = shorten(&message.content, limits);
+                shortened
             } else {
                 message.clone()
             }

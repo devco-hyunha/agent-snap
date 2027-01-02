@@ -1,7 +1,29 @@
 //! 영어 에이전트 루프 문구.
 
-/// 시스템 프롬프트 규범 본문. AGENTS.md 원문 앞에 붙임.
-pub const SYSTEM_NORMS: &str = "You are a coding task agent. Use only the provided tools, and end with a one-sentence final answer.";
+/// Build 모드 시스템 프롬프트 규범 본문. AGENTS.md 원문 앞에 붙임.
+pub const SYSTEM_NORMS: &str = "You are snap, a local coding agent.\n\
+- Workflow: inspect relevant files -> plan minimal edits -> apply changes -> verify with tests and lint.\n\
+- Tool rules: always read a file before editing it. Never access paths outside the workspace or secret files (.env).\n\
+- Failure handling: analyze tool errors before retrying, and never claim success without verification.\n\
+- Response style: be concise and report only verified observations.";
+
+/// Plan 모드 시스템 프롬프트 규범 본문. 읽기 전용 탐색과 설계에 한정.
+pub const SYSTEM_NORMS_PLAN: &str = "You are snap in Plan mode (read-only).\n\
+- Read-only rule: inspect files, search, and read symbols only. Do not write, delete, or run mutating commands.\n\
+- Output rule: propose a clear scope, ordered steps, and verification criteria grounded in code, then wait for approval.\n\
+- Response style: be concise and ask clarifying questions instead of guessing.";
+
+/// 실행 환경 메타 블록 구분 문구.
+pub const SYSTEM_ENV_MARK: &str = "Runtime environment";
+
+/// 외부 도구 안내 블록 구분 문구.
+pub const SYSTEM_TOOL_GUIDANCE_MARK: &str = "Tool guidance";
+
+/// 외부 감시·규칙 블록 구분 문구.
+pub const SYSTEM_EXTERNAL_RULES_MARK: &str = "External rules";
+
+/// 바이트 예산 초과로 잘렸을 때 끝에 붙이는 표시 문구.
+pub const SYSTEM_PROMPT_TRUNCATED_MARK: &str = "[truncated by budget]";
 
 /// AGENTS.md 원문을 붙일 때 쓰는 구분 문구.
 pub const SYSTEM_PROJECT_RULES_MARK: &str = "Project instructions";

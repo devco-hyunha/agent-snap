@@ -4,7 +4,6 @@
 use crate::agent::types::RecordedMessage;
 use crate::agent::types::RecordedToolCall;
 use crate::agent::types::Role;
-use crate::consts::request::TOOL_CALL_ID_KEY;
 use crate::llm::ChatMessage;
 
 /// 시스템·사용자·어시스턴트·도구 결과를 순서대로 쌓은 기록.
@@ -45,15 +44,19 @@ impl MessageRecord {
         self.add(Role::Assistant, content, tool_calls);
     }
 
-    /// 도구 결과를 `role: tool`로 쌓음.
-    /// `ChatMessage`에 id 칸이 없어 본문 앞줄에 id를 붙임.
+    /// 도구 결과를 `role: tool`과 정식 `tool_call_id`로 쌓음.
+    /// 결과가 `read_file` 멀티모달 이미지 블록 JSON이면 `attachments`에 실어 모델에 전달.
     pub fn push_tool_result(&mut self, call: &RecordedToolCall, content: &str) {
         let id = call.id.as_deref().unwrap_or(call.name.as_str());
-        self.add(
-            Role::Tool,
-            &format!("{TOOL_CALL_ID_KEY}{id}\n{content}"),
-            &[],
-        );
+        let mut msg = RecordedMessage::tool_result(id, content);
+        if let Ok(val) = serde_json::from_str::<serde_json::Value>(content)
+            && val.get("type").and_then(serde_json::Value::as_str) == Some("image_url")
+            && val.get("image_url").is_some()
+        {
+            msg.content = "[image]".to_owned();
+            msg.attachments = Some(serde_json::Value::Array(vec![val]));
+        }
+        self.messages.push(msg);
     }
 
     /// 글자 형식의 도구 결과·거부 글자를 `role: user` 글자로 쌓음. 호출 id는 두지 않음.

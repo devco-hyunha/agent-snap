@@ -203,4 +203,12 @@ export const KO: LocaleText = {
   APPROVAL_KIND_QUESTION: "질문 응답",
   APPROVAL_KIND_SECRET: "민감 접근 승인",
   DIFF_COMMENTS_TITLE: "인라인 코멘트",
+  SETTING_TOOL_GROUPS: "도구 그룹",
+  SETTING_TOOL_SYMBOL: "심볼 (7)",
+  SETTING_TOOL_WEB: "웹 (3)",
+  SETTING_TOOL_EXECUTE: "실행 (Execute)",
+  SETTING_MONITOR_MODE: "감시 모드",
+  MONITOR_MODE_OFF: "끄기",
+  MONITOR_MODE_DETECT_ONLY: "감지만",
+  MONITOR_MODE_CORRECT: "자동 교정",
 };

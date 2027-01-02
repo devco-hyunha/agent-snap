@@ -38,12 +38,16 @@ impl MonitorBroadcaster {
     }
 
     /// 감지 하나를 스트림에 쌓고 감사 파일에 범주 변화를 남김.
-    fn broadcast(&self, hit: &DetectionHit) {
+    fn broadcast(&self, hit: &DetectionHit, suffix: Option<&str>) {
+        let rule = match suffix {
+            Some(tag) => format!("{}:{tag}", hit.rule),
+            None => hit.rule.clone(),
+        };
         self.board.push(
             &self.session_id,
             LiveEvent::MonitorDetected {
                 category: category_key(hit.category).to_owned(),
-                rule: hit.rule.clone(),
+                rule,
             },
         );
         self.audit.record_state(category_key(hit.category));
@@ -55,10 +59,11 @@ impl MonitorEventSink for MonitorBroadcaster {
     /// 이 창구는 표시 경로가 아니라 실패를 돌려주지 않음(기록 실패는 삼키는 쪽이 정본).
     fn record(&self, event: MonitorEvent<'_>) -> Result<(), SessionLogError> {
         match event {
-            MonitorEvent::Detection(hit) => self.broadcast(hit),
+            MonitorEvent::Detection(hit) => self.broadcast(hit, None),
             MonitorEvent::Correction { hit, outcome } => {
-                self.broadcast(hit);
-                self.audit.record_state(correction_state(outcome));
+                let state = correction_state(outcome);
+                self.broadcast(hit, Some(state));
+                self.audit.record_state(state);
             }
         }
         Ok(())

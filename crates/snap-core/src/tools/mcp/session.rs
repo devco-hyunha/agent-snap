@@ -58,16 +58,39 @@ impl McpSession {
         }
     }
 
-    /// stdio 전송으로 세션 열기. 서버를 자식 프로세스로 띄우고 이중 시대 연결 시도.
+    /// stdio 전송으로 세션 열기. `args`·`env`를 적용해 자식 프로세스로 띄우고 이중 시대 연결 시도.
     async fn connect_stdio(decl: &McpServerDecl) -> Result<McpSession, String> {
-        let transport = TokioChildProcess::new(Command::new(&decl.command))
-            .map_err(|_| MCP_CONNECT_FAILED.to_owned())?;
+        let mut cmd = Command::new(&decl.command);
+        cmd.args(&decl.args);
+        cmd.envs(&decl.env);
+        let transport = TokioChildProcess::new(cmd).map_err(|_| MCP_CONNECT_FAILED.to_owned())?;
         serve_auto(transport).await
     }
 
-    /// 원격(Streamable HTTP) 전송으로 세션 열기. 서버 주소로 이중 시대 연결 시도.
+    /// 원격(Streamable HTTP) 전송으로 세션 열기. `headers`가 있으면 reqwest 기본 헤더로 주입.
     async fn connect_remote(decl: &McpServerDecl) -> Result<McpSession, String> {
-        let transport = StreamableHttpClientTransport::from_uri(decl.url.clone());
+        if decl.headers.is_empty() {
+            let transport = StreamableHttpClientTransport::from_uri(decl.url.clone());
+            return serve_auto(transport).await;
+        }
+        let mut header_map = reqwest::header::HeaderMap::new();
+        for (name, value) in &decl.headers {
+            if let (Ok(k), Ok(v)) = (
+                reqwest::header::HeaderName::from_bytes(name.as_bytes()),
+                reqwest::header::HeaderValue::from_str(value),
+            ) {
+                header_map.insert(k, v);
+            }
+        }
+        let client = reqwest::Client::builder()
+            .default_headers(header_map)
+            .build()
+            .map_err(|_| MCP_CONNECT_FAILED.to_owned())?;
+        let config =
+            rmcp::transport::streamable_http_client::StreamableHttpClientTransportConfig::with_uri(
+                decl.url.clone(),
+            );
+        let transport = StreamableHttpClientTransport::with_client(client, config);
         serve_auto(transport).await
     }
 }

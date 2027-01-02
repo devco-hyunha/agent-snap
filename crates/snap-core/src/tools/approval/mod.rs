@@ -19,6 +19,7 @@ pub use action::command_action;
 pub use action_type::ApprovalAction;
 pub use async_contract::ApprovalFuture;
 pub use async_contract::AsyncApprover;
+pub use async_contract::QuestionFuture;
 pub(crate) use call::approval_of;
 pub use contract::Approver;
 pub use evaluate::judge;

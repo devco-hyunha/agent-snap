@@ -12,7 +12,9 @@ use crate::monitor::correct::continuation_plan;
 use crate::monitor::correct::corrected_sampling;
 use crate::monitor::correct::critique_message;
 use crate::monitor::correct::regenerate_plan;
+use crate::monitor::correct::repetition_penalty;
 use crate::monitor::correct::strategy_without_continuation;
+use crate::monitor::detect::DetectionCategory;
 use crate::monitor::detect::DetectionHit;
 
 /// 끊기 표시가 선 재요청 재료 하나. 첫 요청과 감지 결과를 함께 담음.
@@ -54,13 +56,14 @@ pub fn reissue_request(material: &ReissueRequest) -> ChatRequest {
             );
         }
         CorrectionStrategy::Sampling => {
-            // 샘플링 조정: 온도·반복 벌점을 조정해 재요청을 보냄.
+            // 샘플링 조정: 온도·반복 벌점(`repetition_penalty`·`frequency_penalty`)을 조정해 재요청.
             push_assistant(
                 &mut request,
                 &regenerate_plan(material.hit.category, material.hit.measured.as_deref())
                     .instruction,
             );
             request.sampling = corrected_sampling(material.hit.category, &request.sampling);
+            apply_repetition_penalties(&mut request, material.hit.category);
         }
         CorrectionStrategy::RepetitionCritique => {
             push_assistant(
@@ -87,6 +90,7 @@ fn fallback_request(
                 &regenerate_plan(hit.category, hit.measured.as_deref()).instruction,
             );
             request.sampling = corrected_sampling(hit.category, &request.sampling);
+            apply_repetition_penalties(request, hit.category);
         }
         FallbackStrategy::Regenerate => {
             push_assistant(
@@ -99,9 +103,29 @@ fn fallback_request(
 
 /// 어시스턴트 응답 자리에 본문 하나를 이어 붙임.
 fn push_assistant(request: &mut ChatRequest, content: &str) {
-    request.messages.push(ChatMessage {
-        role: Role::Assistant.as_str().to_owned(),
-        content: content.to_owned(),
-        attachments: None,
-    });
+    request
+        .messages
+        .push(ChatMessage::new(Role::Assistant.as_str(), content));
+}
+
+/// 반복 교정용 `repetition_penalty`·`frequency_penalty`를 `extra` 맵에 실배선.
+fn apply_repetition_penalties(request: &mut ChatRequest, category: DetectionCategory) {
+    let base = request
+        .extra
+        .as_ref()
+        .and_then(|m| m.get("repetition_penalty"))
+        .and_then(serde_json::Value::as_f64)
+        .unwrap_or(1.0);
+    let penalty = repetition_penalty(category, base);
+    if (penalty - base).abs() > f64::EPSILON {
+        let extra = request.extra.get_or_insert_with(serde_json::Map::new);
+        extra.insert(
+            "repetition_penalty".to_owned(),
+            serde_json::Value::from(penalty),
+        );
+        extra.insert(
+            "frequency_penalty".to_owned(),
+            serde_json::Value::from((penalty - 1.0).clamp(0.0, 2.0)),
+        );
+    }
 }

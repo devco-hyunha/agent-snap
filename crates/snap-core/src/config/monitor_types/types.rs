@@ -12,7 +12,7 @@ use crate::config::monitor_types::mode::mode_from_name;
 use crate::monitor::CorrectionMode;
 
 /// 감시·자동 교정 설정. 키 5종과 감시별 켜기 4종, 범주별 전략 4종만 인정.
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct MonitorSettings {
     /// 감시 켬/끔. 꺼져 있으면 감시 자체가 돌지 않음. 기본 켜짐.
     #[serde(default = "default_monitor_enabled")]

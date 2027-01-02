@@ -99,4 +99,15 @@ impl<'a> ToolContext<'a> {
     pub const fn tool_notice(&self) -> &ToolNotice {
         &self.tool_notice
     }
+
+    /// 세션 식별자 기록(LSP 세션 풀 격리·아카이브 정리용).
+    pub fn set_session_id(&self, id: impl Into<String>) {
+        let _ = self.session_id.set(id.into());
+    }
+
+    /// 세션 식별자 조회(미설정 시 `"default"`).
+    #[must_use]
+    pub fn session_id(&self) -> &str {
+        self.session_id.get().map_or("default", String::as_str)
+    }
 }

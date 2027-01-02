@@ -46,7 +46,37 @@ pub(crate) fn restore(store_dir: &Path, work_dir: &Path) -> bool {
     let Some(commit) = head_ref(store_dir) else {
         return false;
     };
-    run_work_tree(store_dir, work_dir, &["checkout", &commit, "--", "."])
+    restore_commit(store_dir, work_dir, &commit)
+}
+
+/// 지정한 그림자 커밋의 파일 상태를 작업 폴더에 되돌림.
+pub(crate) fn restore_commit(store_dir: &Path, work_dir: &Path, commit: &str) -> bool {
+    if commit.trim().is_empty() {
+        return false;
+    }
+    run_work_tree(store_dir, work_dir, &["checkout", commit, "--", "."])
+}
+
+/// 그림자 저장소 커밋 목록(최신순 `(커밋 해시, 메시지)`) 조회.
+pub(crate) fn list_commits(store_dir: &Path, limit: usize) -> Vec<(String, String)> {
+    let count = limit.max(1).to_string();
+    let Ok(output) = Command::new("git")
+        .args(["log", "-n", &count, "--format=%H\t%s", CHECKPOINT_REF_NAME])
+        .current_dir(store_dir)
+        .output()
+    else {
+        return Vec::new();
+    };
+    if !output.status.success() {
+        return Vec::new();
+    }
+    String::from_utf8_lossy(&output.stdout)
+        .lines()
+        .filter_map(|line| {
+            let (hash, subject) = line.split_once('\t')?;
+            Some((hash.to_owned(), subject.to_owned()))
+        })
+        .collect()
 }
 
 /// 그림자 저장소가 아니면 만들고, 고정 가지를 아직 세우지 않음.

@@ -59,8 +59,8 @@ async fn broken_arguments_send_short_error_to_model() {
     assert!(content.contains(TOOL_NAME), "short error names the tool");
     assert_eq!(
         content.lines().count(),
-        2,
-        "error is one line besides the id line"
+        1,
+        "error is one line because tool_call_id is a dedicated field"
     );
 
     server.stop();

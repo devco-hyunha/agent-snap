@@ -33,6 +33,9 @@ pub async fn run_call(
     let Some(arguments) = parse_tool_arguments(&call.arguments) else {
         return format!("{ARGUMENTS_PARSE_FAILED}: {}", call.name);
     };
+    if let Err(reason) = crate::tools::validate_tool_arguments(tool, &arguments) {
+        return format!("{ARGUMENTS_PARSE_FAILED}: {} ({reason})", call.name);
+    }
     if is_blocked(context.plan_mode(), tool.executes_writes()) {
         return format!("{PLAN_MODE_WRITE_REJECTED}: {}", call.name);
     }

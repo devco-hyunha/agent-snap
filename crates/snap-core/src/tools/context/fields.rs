@@ -17,6 +17,26 @@ use crate::tools::background::clock::Clock;
 use crate::tools::checkpoint::CheckpointStore;
 use crate::tools::tool_notice::ToolNotice;
 
+/// 체크포인트 저장소 슬롯. 외부 주입 참조 또는 세션별 독립 소유 인스턴스를 감쌈.
+pub(crate) enum CheckpointSlot<'a> {
+    /// 테스트·상위가 주입한 저장소 참조.
+    Borrowed(&'a CheckpointStore),
+
+    /// 세션·컨텍스트별 독립 소유 저장소(전역 static 격리 제거).
+    Owned(CheckpointStore),
+}
+
+impl std::ops::Deref for CheckpointSlot<'_> {
+    type Target = CheckpointStore;
+
+    fn deref(&self) -> &Self::Target {
+        match self {
+            Self::Borrowed(store) => store,
+            Self::Owned(store) => store,
+        }
+    }
+}
+
 /// 도구 실행에 주입하는 값.
 /// 승인자는 `Approver` 트레이트로만 받음.
 pub struct ToolContext<'a> {
@@ -59,7 +79,7 @@ pub struct ToolContext<'a> {
     pub(crate) questions: &'a QuestionList,
 
     /// 체크포인트 커밋 목록. 파일 변화 전에 이전 상태를 기록하는 한곳 정본.
-    pub(crate) checkpoints: &'a CheckpointStore,
+    pub(crate) checkpoints: CheckpointSlot<'a>,
 
     /// 감시-교정 상태. 턴마다 한 번 만들어 담고, 도구 왕복은 이 칸을 읽음.
     /// 감시가 도는 모드에서 감지 결과를 재요청·이벤트·상한과 이어 붙이는 데 씀. 빈 자리면 감시 조합만 사용.
@@ -67,4 +87,10 @@ pub struct ToolContext<'a> {
 
     /// 도구 왕복 알림 채널. 세팅하지 않으면 빈 채널이라 알림이 나가지 않음(실행 동작 불변).
     pub(crate) tool_notice: ToolNotice,
+
+    /// 턴 전체 수명을 유지하는 스텝 감시기(라운드별 리셋 방지).
+    pub(crate) step_monitor: std::sync::Mutex<Option<crate::agent::step_watch::StepMonitor>>,
+
+    /// 세션 식별자(LSP 세션 풀 격리·종료 정리 키).
+    pub(crate) session_id: OnceLock<String>,
 }

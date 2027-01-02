@@ -38,7 +38,7 @@ pub fn address_session(
 }
 
 /// 프로젝트 폴더 아래 세션 목록. `.snap/sessions/` 안 jsonl 파일의 세션 ID만 모음.
-/// D103 계약대로 식별자만 싣는다(표시 이름은 클라이언트가 따로 조회). 폴더가 없으면 빈 목록.
+/// 세션 식별자만 반환(표시 이름은 클라이언트가 별도 조회). 폴더가 없으면 빈 목록.
 #[must_use]
 pub fn list_sessions(project_dir: &Path) -> Vec<String> {
     let dir = session_dir_in(project_dir);
@@ -54,7 +54,7 @@ pub fn list_sessions(project_dir: &Path) -> Vec<String> {
 }
 
 /// 목록에 싣는 한 줄 이름. 메타데이터 이름이 있으면 그 이름, 없으면 세션 ID.
-/// D103: 표시 이름은 클라이언트가 따로 조회하므로 지금은 호출부가 없음.
+/// 표시 이름은 클라이언트가 별도 조회하므로 현재 미사용.
 #[must_use]
 #[allow(dead_code)]
 pub fn session_label(project_dir: &Path, session_id: &str) -> String {

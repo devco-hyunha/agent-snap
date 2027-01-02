@@ -11,7 +11,7 @@ use crate::run::context::AsyncRuleApprover;
 use crate::run::context::RejectAll;
 use crate::run::health::wait_until_healthy;
 use crate::run::once_error::RunOnceError;
-use crate::run::request::build_request;
+use crate::run::request::build_runtime_request;
 use crate::run::select::select_model;
 use crate::run::session::SessionMaterials;
 use crate::run::session::prepare_async;
@@ -66,9 +66,16 @@ pub async fn run_once_with_plan(
         auto_approve,
     })
     .await?;
-    // 규범 본문과 프로젝트 규칙을 함께 채운 루프 입력(과제 원문만 이 경로가 정함).
-    let request = build_request(task, working_dir);
-    // 규칙 승인자는 이 함수가 수명을 지킨다(컨텍스트가 이 자리를 가리킴).
+    // 모드별 규범·외부 로더·조상 계층 AGENTS.md·선택 모델 설정을 함께 채운 루프 입력.
+    let mut request = build_runtime_request(
+        task,
+        working_dir,
+        Some(config_dir),
+        plan_mode == PlanMode::On,
+        None,
+    );
+    request.apply_model_config(config, session.model_config());
+    // 규칙 승인자는 이 함수가 수명을 지킴(컨텍스트가 이 자리를 가리킴).
     let rules = load_rules(config_dir)?;
     let rule_approver = AsyncRuleApprover::new(&rules, &RejectAll);
     let agent = session.agent(working_dir, config_dir, config, &rule_approver);

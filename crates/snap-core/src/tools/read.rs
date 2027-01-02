@@ -19,6 +19,7 @@ use crate::tools::guard::OpenPath;
 use crate::tools::guard::guarded_path;
 use crate::tools::page::exceeds_read_limits;
 use crate::tools::page::read_page;
+use crate::tools::read_image::try_read_image;
 use crate::tools::support::arguments::positive_number;
 use crate::tools::support::texts::invalid_number_failure;
 
@@ -60,10 +61,14 @@ impl Tool for ReadFile {
             Ok(path) => path,
             Err(outcome) => return outcome,
         };
-        let opened = OpenPath::from_guarded(context.working_dir, path);
+        if let Some(image_outcome) = try_read_image(&path) {
+            return image_outcome;
+        }
+        let opened = OpenPath::from_guarded(context.working_dir, path.clone());
         let Ok(text) = opened.read_text() else {
             return failure(GUARD_OPEN_DENIED.to_owned());
         };
+        crate::tools::edit::read_state::record_file_read(&path);
         let offset_given = arguments.get(OFFSET_KEY).is_some();
         let limit_given = arguments.get(LIMIT_KEY).is_some();
         if !offset_given && !limit_given && exceeds_read_limits(&text) {

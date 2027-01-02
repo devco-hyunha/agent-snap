@@ -2,7 +2,6 @@
 //! 주입 값 조합마다 생성자를 따로 둠.
 
 use std::path::Path;
-use std::sync::LazyLock;
 use std::sync::OnceLock;
 use std::sync::atomic::AtomicBool;
 use std::sync::atomic::AtomicU8;
@@ -20,6 +19,7 @@ use crate::tools::background::clock::SystemClock;
 use crate::tools::checkpoint::CheckpointStore;
 use crate::tools::tool_notice::ToolNotice;
 
+use super::fields::CheckpointSlot;
 use super::fields::ToolContext;
 use super::state::plan_mode_code;
 
@@ -28,10 +28,6 @@ pub(super) static SYSTEM_CLOCK: SystemClock = SystemClock;
 
 /// 질문 목록 미지정 시 쓰는 기본 대기 목록 상수 칸.
 pub(super) static DEFAULT_QUESTIONS: QuestionList = QuestionList::new();
-
-/// 체크포인트 목록 미지정 시 쓰는 기본 저장소 상수 칸.
-pub(super) static DEFAULT_CHECKPOINTS: LazyLock<CheckpointStore> =
-    LazyLock::new(CheckpointStore::new);
 
 impl<'a> ToolContext<'a> {
     /// 주입 값으로 컨텍스트를 묶음. 비동기 승인자 없이 시작.
@@ -57,9 +53,11 @@ impl<'a> ToolContext<'a> {
             hook_approval_mark: AtomicBool::new(false),
             plan_mode: AtomicU8::new(plan_mode_code(PlanMode::Off)),
             questions: &DEFAULT_QUESTIONS,
-            checkpoints: &DEFAULT_CHECKPOINTS,
+            checkpoints: CheckpointSlot::Owned(CheckpointStore::new()),
             monitor_state: OnceLock::new(),
             tool_notice: ToolNotice::new(),
+            step_monitor: std::sync::Mutex::new(None),
+            session_id: OnceLock::new(),
         }
     }
 
@@ -86,9 +84,11 @@ impl<'a> ToolContext<'a> {
             hook_approval_mark: AtomicBool::new(false),
             plan_mode: AtomicU8::new(plan_mode_code(PlanMode::Off)),
             questions: &DEFAULT_QUESTIONS,
-            checkpoints: &DEFAULT_CHECKPOINTS,
+            checkpoints: CheckpointSlot::Owned(CheckpointStore::new()),
             monitor_state: OnceLock::new(),
             tool_notice: ToolNotice::new(),
+            step_monitor: std::sync::Mutex::new(None),
+            session_id: OnceLock::new(),
         }
     }
 
@@ -115,9 +115,11 @@ impl<'a> ToolContext<'a> {
             hook_approval_mark: AtomicBool::new(false),
             plan_mode: AtomicU8::new(plan_mode_code(PlanMode::Off)),
             questions: &DEFAULT_QUESTIONS,
-            checkpoints: &DEFAULT_CHECKPOINTS,
+            checkpoints: CheckpointSlot::Owned(CheckpointStore::new()),
             monitor_state: OnceLock::new(),
             tool_notice: ToolNotice::new(),
+            step_monitor: std::sync::Mutex::new(None),
+            session_id: OnceLock::new(),
         }
     }
 
@@ -145,9 +147,11 @@ impl<'a> ToolContext<'a> {
             hook_approval_mark: AtomicBool::new(false),
             plan_mode: AtomicU8::new(plan_mode_code(PlanMode::Off)),
             questions,
-            checkpoints: &DEFAULT_CHECKPOINTS,
+            checkpoints: CheckpointSlot::Owned(CheckpointStore::new()),
             monitor_state: OnceLock::new(),
             tool_notice: ToolNotice::new(),
+            step_monitor: std::sync::Mutex::new(None),
+            session_id: OnceLock::new(),
         }
     }
 
@@ -175,9 +179,11 @@ impl<'a> ToolContext<'a> {
             hook_approval_mark: AtomicBool::new(false),
             plan_mode: AtomicU8::new(plan_mode_code(PlanMode::Off)),
             questions: &DEFAULT_QUESTIONS,
-            checkpoints,
+            checkpoints: CheckpointSlot::Borrowed(checkpoints),
             monitor_state: OnceLock::new(),
             tool_notice: ToolNotice::new(),
+            step_monitor: std::sync::Mutex::new(None),
+            session_id: OnceLock::new(),
         }
     }
 
@@ -206,9 +212,11 @@ impl<'a> ToolContext<'a> {
             hook_approval_mark: AtomicBool::new(false),
             plan_mode: AtomicU8::new(plan_mode_code(PlanMode::Off)),
             questions: &DEFAULT_QUESTIONS,
-            checkpoints,
+            checkpoints: CheckpointSlot::Borrowed(checkpoints),
             monitor_state: OnceLock::new(),
             tool_notice: ToolNotice::new(),
+            step_monitor: std::sync::Mutex::new(None),
+            session_id: OnceLock::new(),
         }
     }
 
@@ -237,9 +245,11 @@ impl<'a> ToolContext<'a> {
             hook_approval_mark: AtomicBool::new(false),
             plan_mode: AtomicU8::new(plan_mode_code(PlanMode::Off)),
             questions,
-            checkpoints: &DEFAULT_CHECKPOINTS,
+            checkpoints: CheckpointSlot::Owned(CheckpointStore::new()),
             monitor_state: OnceLock::new(),
             tool_notice: ToolNotice::new(),
+            step_monitor: std::sync::Mutex::new(None),
+            session_id: OnceLock::new(),
         }
     }
 }

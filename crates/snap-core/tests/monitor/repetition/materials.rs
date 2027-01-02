@@ -22,7 +22,7 @@ pub(crate) fn chunk(text: &str) -> ChunkDelta {
 
 /// 빈 글자 반복 감시체 하나.
 pub(crate) fn monitor() -> RepetitionMonitor {
-    RepetitionMonitor
+    RepetitionMonitor::default()
 }
 
 /// 델타를 감시체에 넣고 첫 감지의 반복 구간 정보를 반환. 감지 없으면 없음.

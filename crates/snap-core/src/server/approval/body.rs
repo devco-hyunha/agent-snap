@@ -8,7 +8,7 @@ pub use crate::server::approval::body_types::DecisionBody;
 use crate::server::approval::types::BodyError;
 use crate::server::approval::types::DecisionRequest;
 
-/// 셸 체이닝·비밀 조각이 포함된 패턴은 영속 규칙 저장을 서버 측에서도 차단함(결정 111).
+/// 셸 체이닝·비밀 조각이 포함된 패턴은 영속 승인 규칙 저장을 서버 측에서 차단.
 #[must_use]
 pub fn is_safe_approval_pattern(pattern: &str) -> bool {
     let trimmed = pattern.trim();

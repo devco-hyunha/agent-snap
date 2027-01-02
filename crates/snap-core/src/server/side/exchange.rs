@@ -25,6 +25,7 @@ pub async fn exchange(
     materials: &SideRunMaterials<'_>,
     session_id: &str,
     text: &str,
+    model: Option<&str>,
 ) -> Result<Vec<SideMessage>, ExchangeError> {
     let user = SideMessage {
         role: "user".to_owned(),
@@ -34,7 +35,7 @@ pub async fn exchange(
     append_side_message(materials.project_dir, session_id, &user)
         .map_err(|_| ExchangeError::StoreFailed)?;
     let history = read_side_messages(materials.project_dir, session_id);
-    let answer = ask_side(materials, &history)
+    let answer = ask_side(materials, &history, model)
         .await
         .map_err(|_| ExchangeError::ModelFailed)?;
     let assistant = SideMessage {

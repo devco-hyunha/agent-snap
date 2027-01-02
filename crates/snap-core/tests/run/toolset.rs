@@ -25,7 +25,13 @@ fn session_registry_adds_ask_user_and_checkpoint_by_default() {
     let temp = tempfile::tempdir().expect("temp dir");
     let config = config_with_agent("");
     let reg = build_session_registry(&config, temp.path(), temp.path());
-    assert_eq!(reg.len(), 9, "7 base + ask_user + checkpoint");
+    assert_eq!(
+        reg.len(),
+        11,
+        "7 base + delete_file + move_file + ask_user + checkpoint"
+    );
+    assert!(reg.find("delete_file").is_some());
+    assert!(reg.find("move_file").is_some());
     assert!(reg.find("ask_user").is_some());
     assert!(reg.find("checkpoint").is_some());
     assert!(reg.find("web_fetch").is_none());
@@ -52,7 +58,7 @@ fn session_registry_enables_optional_tool_groups() {
     assert!(reg.find("rename_symbol").is_some());
     assert!(reg.find("replace_symbol").is_some());
     assert!(reg.find("execute").is_some());
-    assert_eq!(reg.len(), 20, "9 + web 3 + symbol 7 + execute 1");
+    assert_eq!(reg.len(), 22, "11 + web 3 + symbol 7 + execute 1");
 }
 
 #[test]
@@ -66,5 +72,5 @@ fn session_registry_skips_unreachable_mcp_server_safely() {
     .expect("write mcp.jsonc");
     let config = config_with_agent("");
     let reg = build_session_registry(&config, temp.path(), temp.path());
-    assert_eq!(reg.len(), 9, "broken MCP does not abort session");
+    assert_eq!(reg.len(), 11, "broken MCP does not abort session");
 }

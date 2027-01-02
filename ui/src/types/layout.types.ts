@@ -1,4 +1,4 @@
-// 우측 패널 탭 식별자. 순서는 spec 1절 정본 순서를 따름.
+// 우측 패널 탭 식별자 유니온(표시 순서: files → changes → terminal → browser → chat)
 export type SidePanelTab = "files" | "changes" | "terminal" | "browser" | "chat";
 
 // 레이아웃 상태 단일 객체의 모양. 열 너비·패널 열림·선택 세션·패널 탭을 한자리에 모은다.

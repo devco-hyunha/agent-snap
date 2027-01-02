@@ -7,6 +7,19 @@ pub const FILE_EMPTY: &str = "File is empty";
 pub const FILE_READ_OVER_LIMIT: &str =
     "File exceeds the read limit. Use offset and limit for a range, or grep to search";
 
+/// 이미지 파일 용량 상한(5MiB) 초과 안내.
+pub const FILE_IMAGE_OVER_LIMIT: &str = "Image file exceeds the 5MiB limit and was not attached";
+
+/// 파일 삭제 성공 접두 문구.
+pub const FILE_DELETE_DONE: &str = "Deleted";
+
+/// 파일 이동 성공 접두 문구.
+pub const FILE_MOVE_DONE: &str = "Moved";
+
+/// 마지막 읽기 이후 외부 변경으로 편집 거부 안내.
+pub const FILE_EXTERNALLY_MODIFIED: &str =
+    "File was modified externally after last read. Read it again before editing";
+
 /// 마지막 줄 이후 구간 시작 안내. 파일 전체 줄 수를 뒤에 붙임.
 pub const FILE_RANGE_PAST_END: &str = "Range start line is past the last line of the file";
 

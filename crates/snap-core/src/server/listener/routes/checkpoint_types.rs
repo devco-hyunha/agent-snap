@@ -13,6 +13,10 @@ pub(super) struct CheckpointRestoreRequest {
     /// 대화 이력 되돌리기(마지막 턴 제거 + 프롬프트 복원) 여부.
     #[serde(default)]
     pub restore_conversation: bool,
+
+    /// 선택 복원할 그림자 git 커밋 해시(생략 시 최신 커밋).
+    #[serde(default)]
+    pub commit: Option<String>,
 }
 
 /// 체크포인트 복원 응답 본문.
@@ -36,6 +40,10 @@ pub(super) struct CheckpointEntrySummary {
 
     /// 해당 턴의 사용자 프롬프트 미리보기.
     pub prompt_preview: String,
+
+    /// 대응 그림자 git 커밋 해시(선택).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub commit: Option<String>,
 }
 
 /// 체크포인트 타임라인 목록 응답.

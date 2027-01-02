@@ -12,6 +12,24 @@ pub const BODY_ROLE_KEY: &str = "role";
 /// 요청 본문 메시지 본문 키.
 pub const BODY_CONTENT_KEY: &str = "content";
 
+/// 요청 본문 어시스턴트 도구 호출 목록 키.
+pub const BODY_TOOL_CALLS_KEY: &str = "tool_calls";
+
+/// 요청 본문 도구 결과 호출 식별자 키.
+pub const BODY_TOOL_CALL_ID_KEY: &str = "tool_call_id";
+
+/// 요청 본문 도구 호출 함수 객체 키.
+pub const BODY_FUNCTION_KEY: &str = "function";
+
+/// 요청 본문 도구 호출 종류 값.
+pub const BODY_FUNCTION_TYPE: &str = "function";
+
+/// 요청 본문 도구 호출 함수 이름 키.
+pub const BODY_NAME_KEY: &str = "name";
+
+/// 요청 본문 도구 호출 인자 문자열 키.
+pub const BODY_ARGUMENTS_KEY: &str = "arguments";
+
 /// 요청 본문 도구 목록 키.
 pub const BODY_TOOLS_KEY: &str = "tools";
 

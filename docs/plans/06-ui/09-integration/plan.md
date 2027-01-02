@@ -1,100 +1,57 @@
-# 09-integration `snap ui` 통합 + 전체 검증: 상세 기획
+# 09-integration `snap ui` 통합 + Tauri 앱 완성 + 전체 검증: 상세 기획
 
-- 상태: 계획 (결정 112로 `09-integration`으로 재정렬, `08-context-memory-engine` 후속·`10-voice` 선행)
-- 상위 문서: [../../06-ui.md](../../06-ui.md)
-- 선행: 02 서버, 03 클라이언트, 04 우측 패널, 유지보수 `stability-fix`, `05-rich-ux`, `06-ux-polish`
+- 상태: 계획 (결정 112로 `09-integration` 재정렬, 2027-01-02 문서 충돌 5건 정합 및 Tauri 누락 보강)
+- 상위 문서: [../../06-ui.md](../../06-ui.md) · 대조표: [../parity-checklist.md](../parity-checklist.md)
+- 선행: `07-core-runtime-wiring` → `08-context-memory-engine` → `maintenance/06/ux-parity` 완료 후 착수 (`10-voice`보다 먼저 진행)
 
 ## 목적
 
-06-2~06-5로 나온 서버·클라이언트·우측 패널·음성을 Tauri 내장 Axum 데스크톱 앱(`crates/snap-app`)과 `snap ui` 명령 하나로 묶는다(결정 94). 작업 폴더(프로젝트 경로) 선택/CLI 인자 전달, `tauri.conf.json` 개발 설정 정합, 장시간 작업 슬립 방지 옵트인(`GET/POST /settings` 확장, 결정 87)을 마무리하고 전체 재현 시나리오와 상위 06 AC를 닫는다.
+서버·클라이언트·우측 패널을 Tauri 내장 Axum 데스크톱 앱(`crates/snap-app`)과 `snap ui` 명령 하나로 통합한다(결정 94). 상위 `06-ui.md`에 잡힌 **런타임 다국어·멀티 워크스페이스·터미널 다중 탭·알림 트레이(결정 98)**와 **Tauri 데스크톱 앱 실사용 보완(기동 오류 UX·포트 폴백·네이티브 다이얼로그·창 상태/종료 정리·OS 알림·CSP/메뉴)**, 슬립 방지 옵트인(결정 87), 번들/로딩 실측, 이관 검증 8건을 모두 마감한다.
 
-## 근거(선행 계획 잔여)
+## 근거(선행 계획 잔여 및 정합)
 
-- 상위 06 계획 「UI 재현」 절·「AC」 절과 결정 87(슬립 방지 옵트인)·결정 94(Tauri 내장 Axum)을 이 세부 계획이 받는다.
-- 선행 06-2~06-5: 각 세부 PASS가 끝나야 묶을 것이 모인다.
-- 기존 `crates/snap-app/`(내장 Axum 점화·Tauri 창 실행)과 `crates/snap-cli/src/main.rs`(CLI 명령 등록 자리). 현재 `crates/snap-app/src/setup.rs`는 프로젝트 경로가 `PathBuf::from(".")`로 고정돼 있고, `crates/snap-app/tauri.conf.json`은 포트(`5173`)·명령(`npm run dev`)이 `ui/vite.config.ts`(`55345`·`pnpm dev`)와 어긋나 있어 이 계획에서 정합을 맞춘다.
+- 상위 `06-ui.md` AC 6·세부 플랜 표와 결정 87(슬립 방지)·결정 94(Tauri 내장 Axum)·결정 98(알림 트레이)·결정 112(순서 재정렬: `09-integration` → `10-voice`)를 정본으로 반영한다.
+- 2027-01-02 정합: `tauri.conf.json` 개발 포트(`55345`)는 이미 코드에 반영됨(`ui/`는 `npm` 스크립트 기준). `09-integration`이 `10-voice` 선행이므로 음성 시나리오는 `10-voice` 완료 시점으로 이관한다.
+- `docs/plans/06-ui/browser-test.md` 이관 LLM 대면 8건(`C3`·`C4`·`D3`·`D4`·`D5`·`E3`·`F1`·`F2`) 및 `J3`(WebView2 가속기 키·컨텍스트 손실)을 이 계획 T6에서 최종 확인한다.
 
 ## 범위(In)
 
-- `snap ui` 명령: Tauri 데스크톱 앱(`crates/snap-app`)을 실행해 코어에 내장한 Axum 서버를 띄우고 웹뷰 창을 연다(결정 94).
-- 작업 폴더(프로젝트 경로) 전달: CLI 인자 또는 앱 내 폴더 선택으로 프로젝트 경로를 `snap-app` 내장 서버에 전달한다(`PathBuf::from(".")` 고정 해소).
-- `tauri.conf.json` 정합: 개발 서버 포트를 `55345`(`ui/vite.config.ts` 일치), `beforeDevCommand`를 `pnpm dev`로 맞춘다.
-- 종료 정리: 앱 창 종료 시 내장 Axum 서버 태스크·PTY 등 리소스를 깨끗이 정리한다.
-- 슬립 방지(결정 87): 장시간 작업 중 OS 절전 차단을 **옵트인 설정**으로만 제공하고, `GET/POST /settings` 서버 저장 확장으로 영속화한다(결정 107 범위 확장).
-- 번들 크기·초기 로딩 실측(06-1에서 안 한 항목을 여기서 한 번 재고, 결정 94 감수 기준과 크게 벗어나면 다시 정한다).
-- 전체 재현 시나리오 검증: 대화·승인·interrupt·중간 지시·우측 패널 5탭·음성·이미지를 한 번에 확인.
-- 상위 06 AC 대조표 작성([../../06-ui.md](../../06-ui.md) `## AC` 항목마다 어느 세부·어떤 검증으로 열렸는지).
+- **T1 `snap ui` 통합 · 작업 폴더 · 멀티 워크스페이스 실전환 (`P-APP-01`, `P-UI-14`)**: `snap ui [경로]` CLI 런처, `snap-app` 내장 Axum 전달(`PathBuf::from(".")` 해소), `workspace.rs` 단일 경로 고정 해제(동적 허용 목록 + 세션별 `workspace_root` 고정, 결정 111), `tauri.conf.json` `beforeBuildCommand` 정합.
+- **T2 기동 실패 UX · 포트 폴백 · 종료 정리 (`P-APP-01`, `P-APP-02`)**: `main.rs` 무음 종료 제거(오류 안내·초기 설정 온보딩), `55344` 포트 충돌 시 동적 포트 폴백·단일 인스턴스 포커스 전환, 앱 종료 시 내장 Axum graceful shutdown 및 PTY·LSP 자식 회수.
+- **T3 네이티브 데스크톱 표면 · 보안 (`P-APP-03`, `P-APP-04`)**: 네이티브 다이얼로그(`tauri-plugin-dialog`: 폴더·파일·저장), 창 크기/위치 저장, 알림 트레이(결정 98) 및 OS 알림(승인 대기·턴 완료), 네이티브 메뉴·줌·DevTools 토글, 최소 허용 CSP 적용(`"csp": null` 제거), 외부 링크 OS 브라우저 위임, 내장 HTTPS 로컬 CA 안내.
+- **T4 런타임 다국어 · 터미널 다중 탭 · 슬립 방지 (`P-CORE-13`, `P-UI-14`, 결정 87)**: `snap-core` `config.language` ↔ `locale/ko|en` 런타임 전환, 터미널 다중 탭, 장시간 작업 슬립 방지 옵트인(`GET/POST /settings` 영속화, Windows·WSL).
+- **T5 번들 크기 · 초기 로딩 실측 (결정 94, `P-APP-05`)**: 추정 없이 실제 빌드 크기·초기 로딩 시간 실측 기록.
+- **T6 전체 재현 시나리오(음성 제외 7종) + 이관 8건 + `J3` + 상위 `06-ui.md` AC 대조표 (`P-APP-05`)**.
 
 ## 비범위(Out)
 
-- Take control·Computer Use(결정 89).
-- 컨테이너·원격 PC 실행(결정 70: 2차).
-- 데스크톱 `wry` 자식 웹뷰(06-4 브라우저 2차).
-- 07 실사용 데이터 수집·08 판정 모델 후보 목록·09 판정 모델 통합과 평가·10 종단 검증.
-
-## 설계 요약
-
-- `snap ui`는 `crates/snap-app` Tauri 앱을 실행하고, 앱 코어가 같은 프로세스 안에서 Axum 서버를 점화한 뒤 웹뷰 창을 연다(사이드카·별도 자식 서버 미사용, 결정 94).
-- 프로젝트 경로는 `snap ui [경로]`(또는 `--project <경로>`) 인자와 앱 내 폴더 선택으로 받아 `ignite_server`에 넘긴다.
-- `crates/snap-app/tauri.conf.json`의 `devUrl`·`beforeDevCommand`를 `ui/` Vite 설정(`55345`·`pnpm dev`)과 일치시킨다.
-- 앱 종료 시 내장 서버와 하위 리소스를 회수해 고아 프로세스가 남지 않게 한다.
-- 슬립 방지는 `GET/POST /settings`로 저장되는 옵트인 설정이고, 꺼져 있으면 아무것도 하지 않는다.
-- 번들 크기·초기 로딩은 실측 결과를 문서에 남긴다(추정 금지).
-- 전체 검증은 상위 `06-ui.md` `## AC`를 하나씩 대조하고, 안 열린 AC(예: 이후 별도 계획인 06-7·4단계)가 있으면 그 이유를 적는다.
-- 금지: 06-1 분석 재실행, Take control, 기존 06-2 API 계약 파괴, 07~10 기능.
+- 음성 입력 및 음성 포함 종단 검증(`10-voice/`).
+- A2UI(`11-a2ui/`), `Take control`·서브에이전트·패키징/업데이터·`wry` 자식 웹뷰 2차(`12-next-gen/`).
+- 07 실사용 데이터 수집 이후 단계.
 
 ## 착수 전 점검 항목 표
 
 | 확인한 출처 | 확인한 항목 | 나온 추가 점검점 | 사용자 확인 여부 | 결정 번호 |
 |---|---|---|---|---|
 | `harness/HARNESS.md` | 5절 6원칙 | 승인 전에는 문서만 쓴다 | 확인 (2026-12-22) | 해당 없음 |
-| `docs/DECISIONS.md` | 결정 87(5) 슬립 방지·결정 107 | 옵트인 설정 `GET/POST /settings` 서버 저장 확장으로 영속화 | 확인 (2026-12-28) | 결정 87·107 |
-| 결정 94 | Tauri 내장 Axum·번들 크기/초기 로딩 실측 | `snap-app`·`tauri.conf.json`(`55345`·`pnpm dev`)·작업 폴더 전달 정합 | 확인 (2026-12-28) | 결정 94 |
-| `crates/snap-cli/src/main.rs`·`crates/snap-app/src/setup.rs` | 진입 자리·프로젝트 경로 고정 | `snap ui` 연결, `PathBuf::from(".")` 고정 해소, 종료 정리 | 확인 (2026-12-28) | - |
-| `docs/plans/06-ui.md` 「AC」·「DoD」·「UI 재현」 절 | 상위 06 완료 조건(AC 1~7) | `06-ui.md` `## AC` 대조표 작성 | 확인 (2026-12-28) | - |
-
-## 리스크
-
-- 앱 종료 시 내장 서버 태스크나 PTY 자식이 회수되지 않으면 잔여 프로세스가 남는다. 종료 경로를 확인하고 남지 않는지 시험으로 본다.
-- 웹뷰 로드 시점이 내장 서버 점화보다 빠르면 초기 요청이 실패한다. Tauri `setup`에서 점화 완료 후 상태를 등록하고 준비 대기를 확인한다.
-- `tauri.conf.json` 포트·명령이 `ui/vite.config.ts`와 어긋나면 개발 실행이 실패한다. T1에서 정합을 맞춘다.
-- 슬립 방지는 OS마다 방식이 다르다. Windows·WSL 양쪽에서 옵트인일 때만 걸리는지 확인한다.
-- 상위 06 AC 중 별도 후속 계획(06-7·4단계)으로 이어지는 항목은 억지로 채우지 않고 이유와 후속 문서 위치를 적는다.
+| `docs/DECISIONS.md` | 결정 87·94·98·107·111·112 | Tauri 내장 Axum 정본, 알림 트레이·멀티 워크스페이스·슬립 방지·`10-voice` 선행 순서 반영 | 확인 (2027-01-02) | 결정 87·94·98·107·111·112 |
+| `docs/plans/06-ui/parity-checklist.md` | `P-CORE-13`, `P-UI-14`, `P-APP-01`~`05` | Tauri 기동 오류·포트 폴백·다이얼로그·CSP·이관 8건 전부 편입 | 확인 (2027-01-02) | - |
 
 ## 작업계획
 
 | 단계 | 범위 | 금지 | 산출물 | 검증 명령 |
 |---|---|---|---|---|
-| T1 | `snap ui` 명령 + `snap-app` 내장 Axum 실행 + 작업 폴더 전달 + `tauri.conf.json` 정합(`55345`·`pnpm dev`) | 기존 06-2 API 계약 파괴(슬립 방지 `GET/POST /settings` 확장만 T3 허용) | `snap ui`·`snap-app` 동작 | `snap ui [경로]`로 Tauri 창 열림·개발 설정 일치 |
-| T2 | 종료 정리(내장 서버·PTY 리소스 회수) | 고아 프로세스 남기기 | 종료 정리 | 종료 후 프로세스 없음 |
-| T3 | 슬립 방지 옵트인(결정 87, `GET/POST /settings` 서버 저장 확장) | 기본으로 켜기 | 옵트인 설정 | 설정 영속화, 켤 때만 절전 차단 |
-| T4 | 번들 크기·초기 로딩 실측(결정 94) | 추정 값 기록 | 실측 표 | 실측 수치 기록 |
-| T5 | 전체 재현 시나리오 + [../../06-ui.md](../../06-ui.md) `## AC` 대조표 | AC 억지로 채우기 | 검증 보고서·AC 대조표 | 시나리오 전체 실행 |
-| T-FIN | 구조 점검 | - | 구조 점검 표 | 작업 파일 전체 표 작성 |
-
-## 작업 파일
-
-| 파일 | 작업 | 상태 |
-|---|---|---|
-| `crates/snap-cli/src/main.rs` | `snap ui` 명령 추가(Tauri 앱 실행·작업 폴더 인자 전달) | 계획 |
-| `crates/snap-cli/src/ui_args.rs`·`ui_run.rs` | `snap ui` CLI 인자 파싱·Tauri 앱 실행 배선 | 계획 |
-| `crates/snap-app/src/main.rs`·`crates/snap-app/src/setup.rs` | 내장 Axum 서버 점화, 작업 폴더 선택/인자 수신(`PathBuf::from(".")` 해소), 종료 정리, 슬립 방지 연동 | 계획 |
-| `crates/snap-app/tauri.conf.json` | 개발 포트 `55345`·`beforeDevCommand` `pnpm dev` 정합 | 계획 |
-| `crates/snap-core/src/server/` | 슬립 방지 옵트인 `GET/POST /settings` 서버 저장 확장 | 계획 |
-| `docs/tasks/06/09-integration/T1-snap-ui.md` | 라운드 보고 | 계획 |
-| `docs/tasks/06/09-integration/T2-cleanup.md` | 라운드 보고 | 계획 |
-| `docs/tasks/06/09-integration/T3-sleep-guard.md` | 라운드 보고 | 계획 |
-| `docs/tasks/06/09-integration/T4-bundle-measure.md` | 라운드 보고(실측 표) | 계획 |
-| `docs/tasks/06/09-integration/T5-full-scenario.md` | 라운드 보고(`06-ui.md` `## AC` 대조표) | 계획 |
-| `docs/tasks/06/09-integration/T-FIN-structure-check.md` | 구조 점검 표 | 계획 |
+| T1 | `snap ui` CLI + 내장 Axum 작업 폴더 전달 + 멀티 워크스페이스 실전환 + `beforeBuildCommand` 정합 | 기존 06-2 계약 파괴 | `snap ui`·멀티 워크스페이스 | `snap ui [경로]` 기동·폴더 전환 |
+| T2 | 기동 오류 UX·포트 충돌 폴백·단일 인스턴스·graceful shutdown·PTY/LSP 회수 | 고아 프로세스·무음 종료 | 복구 UX·종료 정리 | 충돌/종료 시험(Windows·WSL) |
+| T3 | 네이티브 다이얼로그·창 상태·알림 트레이·OS 알림·메뉴/줌/DevTools·CSP·외부 링크 | `"csp": null` 유지 | Tauri 데스크톱 표면 | 앱 실기동·CSP 콘솔 오류 0건 |
+| T4 | `snap-core` 런타임 다국어 + 터미널 다중 탭 + 슬립 방지 옵트인(`GET/POST /settings`) | 슬립 방지 기본 켜기 | 다국어·멀티탭·슬립 설정 | 양쪽 OS 게이트·설정 영속 |
+| T5 | 번들 크기·초기 로딩 실측 | 추정 수치 기록 | 실측 표 | 실제 빌드 수치 기록 |
+| T6 | 7종 재현 시나리오 + `browser-test.md` 이관 8건 + `J3` + 상위 `06-ui.md` AC 대조표 | 음성 시나리오 혼입·AC 억지 채움 | 검증 보고서·AC 대조표 | 전체 시나리오 실행 |
+| T-FIN | 구조 점검 | - | `T-FIN-structure-check.md` | 전수 표 + 독립 리뷰 PASS |
 
 ## DoD
 
-- `snap ui` 한 명령으로 Tauri 내장 Axum 앱이 뜨고 작업 폴더가 서버에 전달된다.
-- `crates/snap-app/tauri.conf.json`이 `ui/vite.config.ts`(`55345`·`pnpm dev`)와 일치한다.
-- 종료 시 내장 서버와 하위 리소스(PTY 등)가 회수되고 고아 프로세스가 없다.
-- 슬립 방지는 `GET/POST /settings` 옵트인일 때만 걸린다.
-- 번들 크기·초기 로딩 실측이 문서에 있다(추정 없음).
-- 상위 [../../06-ui.md](../../06-ui.md) `## AC` 대조표가 작성되고, 안 열린 AC는 이유가 적혀 있다.
-- Rust 게이트 3종(Windows·WSL 각 1회) 및 프론트 게이트(`pnpm exec tsc --noEmit`, `pnpm lint`, 단위 테스트) 통과.
-- 리뷰 PASS.
+- `snap ui`로 Tauri 내장 Axum 앱이 기동되고 멀티 워크스페이스·런타임 다국어·터미널 다중 탭·알림 트레이·슬립 방지 옵트인이 동작한다.
+- 기동 실패 무음 종료·포트 충돌·`"csp": null`·종료 시 고아 프로세스가 모두 해소된다.
+- 번들 크기·초기 로딩 실측, 7종 시나리오 + 이관 8건 + `J3`, 상위 `06-ui.md` AC 대조표가 완료된다.
+- Rust 게이트 4종(Windows·WSL) 및 프론트 게이트 통과, 독립 리뷰 PASS.

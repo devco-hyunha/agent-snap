@@ -30,13 +30,25 @@ async fn allowed_four_tools_combine_into_one_value() {
 async fn writer_tool_is_denied_in_script() {
     let dir = materials::working_dir_with_file("note.txt", "hello\n");
     let registry = crate::tools::registry_with_writer();
+    // 쓰기 도구는 허용 목록에 포함되되 승인 게이트를 거침(승인자 없으면 거부).
     let script = r#"call("write_file", {path: "note.txt", content: "x"})"#;
-
     let got = run(registry, dir.as_path(), script).await;
-
     assert!(
-        got.contains(EXECUTE_TOOL_DENIED),
-        "writer tool is sealed from script: {got}"
+        got.contains("승인되지 않았습니다"),
+        "writer tool goes through approval gate in script: {got}"
+    );
+
+    // 허용 목록 밖 도구는 여전히 허용 목록 거부.
+    let unknown_script = r#"call("nonexistent_tool", {})"#;
+    let unknown_got = run(
+        crate::tools::read_only_registry(),
+        dir.as_path(),
+        unknown_script,
+    )
+    .await;
+    assert!(
+        unknown_got.contains(EXECUTE_TOOL_DENIED),
+        "unknown tool is denied by allowlist: {unknown_got}"
     );
 }
 

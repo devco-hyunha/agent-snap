@@ -30,6 +30,7 @@ pub use once::run_once;
 pub use once::run_once_with_plan;
 pub use once_error::RunOnceError;
 pub use request::build_request;
+pub use request::build_runtime_request;
 pub use select::select_model;
 pub use select_error::SelectError;
 pub use session::Session;

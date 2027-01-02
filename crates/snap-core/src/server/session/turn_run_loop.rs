@@ -5,10 +5,13 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use crate::agent::LoopOutcome;
+use crate::agent::PromptFreezeBoard;
+use crate::agent::RuntimePromptInput;
+use crate::agent::build_runtime_norms;
 use crate::agent::chat::compact_prior_turns;
 use crate::run::AsyncRuleApprover;
 use crate::run::SessionMaterials;
-use crate::run::build_request;
+use crate::run::build_runtime_request;
 use crate::run::prepare_async;
 use crate::server::approval::ServerApprover;
 use crate::server::audit::AuditRecorder;
@@ -35,6 +38,7 @@ pub(super) async fn run_loop(
     task: &str,
     attachments: Option<Value>,
     prior_turns: Vec<(String, String)>,
+    prompts: Option<&PromptFreezeBoard>,
 ) -> Result<LoopOutcome, TurnRunError> {
     let session = prepare_async(&SessionMaterials {
         config: materials.config,
@@ -45,7 +49,23 @@ pub(super) async fn run_loop(
     })
     .await
     .map_err(|_| TurnRunError::PrepareFailed)?;
-    let mut request = build_request(task, materials.working_dir);
+    let plan_mode = body.plan_mode == Some(true);
+    let frozen_norms = prompts.map(|board| {
+        board.get_or_freeze(session_id, plan_mode, || {
+            build_runtime_norms(RuntimePromptInput {
+                working_dir: materials.working_dir,
+                config_dir: Some(materials.config_dir),
+                plan_mode,
+            })
+        })
+    });
+    let mut request = build_runtime_request(
+        task,
+        materials.working_dir,
+        Some(materials.config_dir),
+        plan_mode,
+        frozen_norms.as_deref(),
+    );
     let target_window = selected_context_window(materials.config, body.model.as_deref());
     let (prior_turns, _) = compact_prior_turns(
         prior_turns,
@@ -55,7 +75,7 @@ pub(super) async fn run_loop(
     );
     request.set_attachments(attachments);
     request.set_prior_turns(prior_turns);
-    request.model_id = session.bundle().model_id.clone();
+    request.apply_model_config(materials.config, session.model_config());
     let rules = load_rules(materials.config_dir).map_err(|_| TurnRunError::PrepareFailed)?;
     let server_approver = ServerApprover::new(
         Arc::clone(&materials.approval),
@@ -90,6 +110,7 @@ pub(super) async fn run_loop(
         &rule_approver,
         &monitored.client,
     );
+    agent.context().set_session_id(session_id);
     attach_tool_notices(&agent, &wiring, session_id);
     if body.plan_mode == Some(true) {
         agent
@@ -105,7 +126,19 @@ pub(super) async fn run_loop(
         session_id.to_owned(),
         cancel.clone(),
     )));
+    let _ = crate::agent::tool::hooks::run_lifecycle_hooks(
+        crate::consts::hooks::HOOK_EVENT_USER_PROMPT_SUBMIT,
+        &serde_json::json!({ "session_id": session_id, "task": task }),
+        agent.context(),
+    )
+    .await;
     let outcome = agent.run(&request, cancel).await;
+    let _ = crate::agent::tool::hooks::run_lifecycle_hooks(
+        crate::consts::hooks::HOOK_EVENT_STOP,
+        &serde_json::json!({ "session_id": session_id }),
+        agent.context(),
+    )
+    .await;
     drop(_watch_guard);
     drop(agent);
     drop(monitored.client);

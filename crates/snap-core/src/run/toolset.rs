@@ -6,6 +6,7 @@ use std::path::Path;
 use crate::config::types::Config;
 use crate::tools::AskUser;
 use crate::tools::CheckpointTool;
+use crate::tools::DeleteFile;
 use crate::tools::EditFile;
 use crate::tools::ExecuteScript;
 use crate::tools::FileDiagnostics;
@@ -16,6 +17,7 @@ use crate::tools::FindSymbol;
 use crate::tools::GlobPaths;
 use crate::tools::GrepText;
 use crate::tools::ListDir;
+use crate::tools::MoveFile;
 use crate::tools::ReadFile;
 use crate::tools::RenameSymbol;
 use crate::tools::ReplaceSymbol;
@@ -39,6 +41,8 @@ pub fn build_registry() -> ToolRegistry {
 /// MCP를 제외한 세션용 로컬 도구 등록 목록 조립.
 pub(super) fn build_local_session_registry(config: &Config, _working_dir: &Path) -> ToolRegistry {
     let mut registry = build_registry();
+    let _ = registry.register(Box::new(DeleteFile));
+    let _ = registry.register(Box::new(MoveFile));
     let _ = registry.register(Box::new(AskUser));
     let _ = registry.register(Box::new(CheckpointTool));
     if config.agent.enable_web_tools {
@@ -48,7 +52,10 @@ pub(super) fn build_local_session_registry(config: &Config, _working_dir: &Path)
         register_symbol_tools(&mut registry);
     }
     if config.agent.enable_execute_tool {
-        let _ = registry.register(Box::new(ExecuteScript::new(build_read_only_registry())));
+        let mut exec_reg = build_registry();
+        let _ = exec_reg.register(Box::new(DeleteFile));
+        let _ = exec_reg.register(Box::new(MoveFile));
+        let _ = registry.register(Box::new(ExecuteScript::new(exec_reg)));
     }
     registry
 }

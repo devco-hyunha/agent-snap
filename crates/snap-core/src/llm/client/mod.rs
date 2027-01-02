@@ -56,6 +56,7 @@ pub use receiver::RestoreReceiver;
 pub use receiver::SharedDeltaHook;
 pub use request::ChatMessage;
 pub use request::ChatRequest;
+pub use request::ChatToolCall;
 pub use request::ReasoningEffort;
 pub use retry::RetryClient;
 pub use retry_after::RetryAfterHeader;

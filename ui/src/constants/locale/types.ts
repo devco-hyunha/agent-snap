@@ -203,4 +203,12 @@ export interface LocaleText {
   APPROVAL_KIND_QUESTION: string;
   APPROVAL_KIND_SECRET: string;
   DIFF_COMMENTS_TITLE: string;
+  SETTING_TOOL_GROUPS: string;
+  SETTING_TOOL_SYMBOL: string;
+  SETTING_TOOL_WEB: string;
+  SETTING_TOOL_EXECUTE: string;
+  SETTING_MONITOR_MODE: string;
+  MONITOR_MODE_OFF: string;
+  MONITOR_MODE_DETECT_ONLY: string;
+  MONITOR_MODE_CORRECT: string;
 }

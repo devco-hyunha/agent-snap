@@ -4,7 +4,9 @@
 use crate::agent::MessageRecord;
 use crate::agent::chat::compact::attempts::AttemptState;
 use crate::agent::chat::compact::constraints::ConstraintRegistry;
+use crate::agent::chat::compact::limits::PruneLimits;
 use crate::agent::chat::compact::pipeline::compact_pipeline;
+use crate::agent::chat::compact::prune::prune_old_tool_outputs;
 use crate::agent::chat::compact::replace::replaced_messages;
 use crate::agent::chat::compact::types::CompactFailure;
 use crate::agent::chat::compact::types::CompactOutcome;
@@ -91,8 +93,9 @@ pub fn run_compact(
         summarize,
     ) {
         Ok(outcome) => {
+            let pruned = prune_old_tool_outputs(&guarded, &PruneLimits::default()).messages;
             record.replace(replaced_messages(
-                &guarded,
+                &pruned,
                 &outcome,
                 reinjected,
                 instructions,

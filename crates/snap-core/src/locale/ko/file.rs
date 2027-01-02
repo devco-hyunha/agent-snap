@@ -7,6 +7,19 @@ pub const FILE_EMPTY: &str = "파일이 비어 있습니다";
 pub const FILE_READ_OVER_LIMIT: &str =
     "파일이 읽기 상한을 넘습니다. offset·limit으로 구간을 읽거나 grep으로 검색하세요";
 
+/// 이미지 파일 용량 상한(5MiB) 초과 안내.
+pub const FILE_IMAGE_OVER_LIMIT: &str = "이미지 파일이 5MiB 상한을 넘어 첨부하지 않았습니다";
+
+/// 파일 삭제 성공 접두 문구.
+pub const FILE_DELETE_DONE: &str = "삭제 완료";
+
+/// 파일 이동 성공 접두 문구.
+pub const FILE_MOVE_DONE: &str = "이동 완료";
+
+/// 마지막 읽기 이후 외부 변경으로 편집 거부 안내.
+pub const FILE_EXTERNALLY_MODIFIED: &str =
+    "파일이 마지막 읽기 이후 외부에서 변경되었습니다. 다시 읽고 편집하세요";
+
 /// 마지막 줄 이후 구간 시작 안내. 파일 전체 줄 수를 뒤에 붙임.
 pub const FILE_RANGE_PAST_END: &str = "구간 시작 줄이 파일 마지막 줄보다 뒤입니다";
 

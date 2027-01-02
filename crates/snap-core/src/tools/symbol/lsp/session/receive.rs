@@ -8,9 +8,9 @@ use serde_json::Value;
 use crate::tools::symbol::lsp::frame::take_frame;
 use crate::tools::symbol::types::DiagnosticHit;
 
-/// `publishDiagnostics` 알림이 올 때까지 읽으며 진단을 모음.
-pub(crate) fn wait_for_diagnostics(
-    mut reader: BufReader<std::process::ChildStdout>,
+/// 빌린 버퍼 리더에서 `publishDiagnostics` 알림 1회를 수신(상주 세션 풀용).
+pub(crate) fn wait_for_diagnostics_ref(
+    reader: &mut BufReader<std::process::ChildStdout>,
 ) -> Result<Vec<DiagnosticHit>, &'static str> {
     let mut buffer = String::new();
     let mut line = String::new();
