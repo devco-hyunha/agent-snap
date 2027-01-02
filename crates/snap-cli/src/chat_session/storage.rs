@@ -73,6 +73,10 @@ pub(super) fn persist_turn(
         output: output.clone(),
         completion_tokens: completion_tokens(outcome),
         prompt_tokens: estimate_prompt_tokens(&[user_input]),
+        cached_tokens: match outcome {
+            LoopOutcome::Answered(answer) => answer.cached_tokens.unwrap_or(0),
+            _ => 0,
+        },
         tokens_estimated: !matches!(outcome, LoopOutcome::Answered(_)),
         model: current_model_id(config, active_model),
     };

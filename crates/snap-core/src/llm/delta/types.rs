@@ -37,6 +37,9 @@ pub struct Usage {
 
     /// `total_tokens` 숫자. 숫자가 아니면 없음.
     pub total_tokens: Option<u64>,
+
+    /// 캐시 적중 입력 토큰 수(`prompt_tokens_details.cached_tokens` 또는 `timings.cache_n`).
+    pub cached_tokens: Option<u64>,
 }
 
 /// index별로 합친 도구 호출 하나.

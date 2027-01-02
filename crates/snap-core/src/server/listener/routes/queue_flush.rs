@@ -45,6 +45,7 @@ pub(super) async fn queue_flush_handler(
         attachments: Vec::new(),
         client_id: req.client_id,
         context_files: Vec::new(),
+        context_items: Vec::new(),
     };
     spawn_flushed_turn(state, session_id.clone(), parsed);
     json_response(

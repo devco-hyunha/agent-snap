@@ -11,6 +11,7 @@ use crate::server::session::turn_attachment::split_attachments;
 use crate::server::session::turn_body_types::TurnRequestBody;
 use crate::server::session::turn_run_loop::run_loop;
 use crate::server::session::turn_run_metrics::answer_text;
+use crate::server::session::turn_run_metrics::cached_tokens;
 use crate::server::session::turn_run_metrics::completion_tokens;
 use crate::server::session::turn_run_metrics::model_id;
 use crate::server::session::turn_run_metrics::now_seconds;
@@ -46,6 +47,17 @@ pub async fn run_and_store_turn_with_prompts(
 ) -> Result<StoredTurn, TurnRunError> {
     let resumed = resume_session(materials.working_dir, session_id)
         .map_err(|_| TurnRunError::PrepareFailed)?;
+    let selected_pricing = crate::run::select_model(materials.config, body.model.as_deref())
+        .map(|t| crate::session::pricing_of(t.model))
+        .unwrap_or_default();
+    let cost_summary = crate::session::summarize_session_cost(
+        &resumed.turns,
+        selected_pricing,
+        materials.config.agent.max_cost,
+    );
+    if cost_summary.over_budget {
+        return Err(TurnRunError::BudgetExceeded);
+    }
     let index = resumed.turns.len() as u64 + 1;
     let prior_turns: Vec<(String, String)> =
         take_compacted_turns(session_id).unwrap_or_else(|| {
@@ -69,6 +81,12 @@ pub async fn run_and_store_turn_with_prompts(
     );
     let attachments = image_blocks(&split.accepted).map(Value::Array);
     let task = prepend_context_files(materials.working_dir, &task, &body.context_files);
+    let task = crate::server::session::context_inject::prepend_context_items(
+        materials.working_dir,
+        &task,
+        &body.context_items,
+    )
+    .await;
     let task = with_attachment_notice(&task, &split.notice());
     let outcome = run_loop(
         materials,
@@ -89,6 +107,7 @@ pub async fn run_and_store_turn_with_prompts(
         output: redact_text(&answer_text(&outcome)),
         completion_tokens: completion_tokens(&outcome),
         prompt_tokens: estimate_prompt_tokens(&[&body.prompt]),
+        cached_tokens: cached_tokens(&outcome),
         tokens_estimated: !outcome_usage_known(&outcome),
         model: model_id(materials, body),
     };

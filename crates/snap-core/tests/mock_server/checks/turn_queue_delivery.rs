@@ -109,6 +109,7 @@ async fn queued_messages_reach_the_next_turn_prompt() {
         plan_mode: None,
         client_id: None,
         context_files: Vec::new(),
+        context_items: Vec::new(),
     };
 
     // 첫 턴은 큐가 비어 있는 상태로 돌림.

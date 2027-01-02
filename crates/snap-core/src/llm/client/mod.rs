@@ -3,7 +3,9 @@
 mod auth;
 mod backoff;
 mod body;
+mod body_messages;
 mod build;
+mod caching;
 mod connect;
 mod connect_kind;
 mod decision;
@@ -35,8 +37,10 @@ mod transport;
 
 pub use auth::auth_header;
 pub use body::build_body;
+pub use body::build_body_with_caching;
 pub use build::ClientBundle;
 pub use build::assemble_client;
+pub use caching::attach_prompt_caching;
 pub use discovery::DiscoveryOutcome;
 pub use discovery::default_base_url;
 pub use discovery::discover_from;

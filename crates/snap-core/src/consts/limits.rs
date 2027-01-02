@@ -79,7 +79,7 @@ pub const ALLOWED_SEARCH_KEYS: [&str; 3] = ["url", "service_url", "key"];
 pub const ALLOWED_CONTEXT_KEYS: [&str; 2] = ["compact_percent", "compact_tokens"];
 
 /// 허용 `agent` 키. 이 목록 밖은 모르는 키로 거부.
-pub const ALLOWED_AGENT_KEYS: [&str; 8] = [
+pub const ALLOWED_AGENT_KEYS: [&str; 9] = [
     "run_command_deadline",
     "approval_deadline",
     "script_timeout_seconds",
@@ -88,6 +88,7 @@ pub const ALLOWED_AGENT_KEYS: [&str; 8] = [
     "enable_web_tools",
     "enable_symbol_tools",
     "enable_execute_tool",
+    "max_cost",
 ];
 
 /// `agent` 중 불리언 값만 허용하는 선택 도구 그룹 키.

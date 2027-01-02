@@ -22,6 +22,10 @@ pub enum TurnRunError {
     /// 턴 결과를 저장하지 못함.
     #[error("{TURN_STORE_FAILED}")]
     StoreFailed,
+
+    /// 설정된 세션 비용 예산(`max_cost`)을 초과해 턴 실행을 차단함.
+    #[error("세션 비용 예산 상한(max_cost)을 초과함")]
+    BudgetExceeded,
 }
 
 /// 턴 실실행 재료. 실행에 쓰는 경로와 설정, 실시간 이벤트 자리를 담음.

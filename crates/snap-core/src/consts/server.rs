@@ -246,6 +246,9 @@ pub const LIVE_EVENT_MESSAGE_REJECTED: &str = "message_rejected";
 /// 실시간 세션 스트림 이벤트 이름: 감시가 감지 하나를 알림.
 pub const LIVE_EVENT_MONITOR_DETECTED: &str = "monitor_detected";
 
+/// 실시간 세션 스트림 이벤트 이름: 컨텍스트 압축 발생 알림.
+pub const LIVE_EVENT_COMPACT_NOTICE: &str = "compact_notice";
+
 /// 스트림 응답 콘텐츠 타입.
 pub const SSE_CONTENT_TYPE: &str = "text/event-stream";
 
@@ -330,6 +333,9 @@ pub const QUEUE_FLUSH_WAIT_MAX_ATTEMPTS: usize = 100;
 
 /// 세션 수동 압축 라우트 경로.
 pub const SESSION_COMPACT_ROUTE_PATH: &str = "/sessions/{id}/compact";
+
+/// 세션 누적 토큰·비용·예산 조회 라우트 경로.
+pub const SESSION_USAGE_ROUTE_PATH: &str = "/sessions/{id}/usage";
 
 /// 첨부 컨텍스트 파일 1건당 최대 읽기 바이트 수(32 KiB).
 pub const CONTEXT_FILE_MAX_BYTES: usize = 32 * 1024;

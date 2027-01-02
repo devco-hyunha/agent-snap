@@ -4,6 +4,7 @@ mod approval;
 mod checkpoint;
 mod checkpoint_types;
 pub(crate) mod compact;
+mod compact_helpers;
 pub(crate) mod cors;
 mod diff_revert;
 mod diff_revert_types;
@@ -21,6 +22,7 @@ mod runtime_settings;
 mod session;
 mod session_extra;
 mod session_extra_types;
+mod session_scope;
 mod session_status;
 mod settings;
 mod side;
@@ -28,6 +30,7 @@ mod state;
 mod stream;
 mod turn;
 mod turn_guard;
+mod usage;
 mod workspace;
 mod workspace_types;
 
@@ -104,6 +107,10 @@ pub fn make_router() -> Router<AppState> {
         .route(
             paths::SESSION_COMPACT_ROUTE_PATH,
             post(compact::compact_session_handler),
+        )
+        .route(
+            paths::SESSION_USAGE_ROUTE_PATH,
+            get(usage::session_usage_handler),
         )
         .route(
             paths::SESSION_RENAME_ROUTE_PATH,

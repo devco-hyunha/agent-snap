@@ -1,9 +1,13 @@
-//! 2단 압축 조립. 1단 잘라내기 → 모자라면 요약 → 제약 재부착 → 지시 재주입 순서.
+//! 2단 압축 조립. 1단 잘라내기 → 요약 → 제약 재부착 → 지시 재주입 순서.
 //! 요약 생성은 주입 클로저가 맡고, 원본은 세션 jsonl에 보존.
 
 use crate::agent::chat::compact::attempts::AttemptState;
 use crate::agent::chat::compact::constraints::ConstraintRegistry;
 use crate::agent::chat::compact::limits::PruneLimits;
+use crate::agent::chat::compact::pipeline_helpers::fits_window;
+use crate::agent::chat::compact::pipeline_helpers::old_part;
+use crate::agent::chat::compact::pipeline_helpers::summarized_message;
+use crate::agent::chat::compact::pipeline_helpers::target_size;
 use crate::agent::chat::compact::prune::prune_old_tool_outputs;
 use crate::agent::chat::compact::summary::validate_summary;
 use crate::agent::chat::compact::types::CompactFailure;
@@ -11,14 +15,12 @@ use crate::agent::chat::compact::types::CompactOutcome;
 use crate::agent::types::RecordedMessage;
 use crate::agent::types::Role;
 use crate::locale::compact::COMPACT_CONSTRAINT_MARKERS;
-use crate::session::estimate_prompt_tokens;
 use crate::session::redact_text;
 
-/// 2단 압축 파이프라인 결과. 성공 결과나 실패 형태.
+/// 2단 압축 파이프라인 결과.
 pub type PipelineResult = Result<CompactOutcome, CompactFailure>;
 
 /// 2단 압축 실행. 1단 잘라내기 후에도 창 한도를 넘으면 요약 2단 사용.
-/// `summarize`는 압축 대상 대화만 받아 요약 응답을 돌려주는 주입 클로저(모델 호출은 호출부가 결정).
 #[allow(clippy::too_many_arguments)]
 pub fn compact_pipeline(
     messages: &[RecordedMessage],
@@ -33,8 +35,6 @@ pub fn compact_pipeline(
         return Err(CompactFailure::NothingToDo);
     }
     registry.collect_from(messages, &COMPACT_CONSTRAINT_MARKERS);
-    // 전송 맥락 사본만 생성. 원본 기록은 건드리지 않고 여기서는 목록과 순서만 유지.
-    // 세션 저장(`append_turn`)은 아직 가리기를 타지 않음 — 서버 연동 시 이 지점에 붙일 것.
     let hidden: Vec<RecordedMessage> = messages
         .iter()
         .map(|message| RecordedMessage::new(message.role, &message.content, &message.tool_calls))
@@ -59,7 +59,6 @@ pub fn compact_pipeline(
     if validate_summary(&summary).is_err() {
         return Err(CompactFailure::SummaryInvalid);
     }
-    // 압축 전송본 가리기. 요약 본문에 비밀 조각이 있으면 가린 뒤 판정.
     let summary = redact_text(&summary);
     if fits_window(&summarized_message(&summary), context_window) {
         return Ok(CompactOutcome {
@@ -72,33 +71,4 @@ pub fn compact_pipeline(
     Err(CompactFailure::StillOver {
         pruned: stage_one.pruned,
     })
-}
-
-/// 메시지 목록의 입력 토큰 추정이 창 한도를 넘지 않는지.
-fn fits_window(messages: &[RecordedMessage], context_window: u64) -> bool {
-    let texts: Vec<&str> = messages
-        .iter()
-        .map(|message| message.content.as_str())
-        .collect();
-    let tokens = estimate_prompt_tokens(&texts);
-    tokens <= context_window
-}
-
-/// 압축 대상 규모. 백오프 기준점으로 쓰는 메시지 수.
-fn target_size(messages: &[RecordedMessage]) -> usize {
-    messages.len()
-}
-
-/// 시스템(지시) 부분을 뺀 압축 대상 대화만. 요약 파이프라인에 넘기는 대화.
-fn old_part(messages: &[RecordedMessage]) -> Vec<RecordedMessage> {
-    messages
-        .iter()
-        .filter(|message| message.role != Role::System)
-        .cloned()
-        .collect()
-}
-
-/// 요약 본문을 어시스턴트 메시지로 실은 한 메시지 목록.
-fn summarized_message(summary: &str) -> Vec<RecordedMessage> {
-    vec![RecordedMessage::new(Role::Assistant, summary, &[])]
 }

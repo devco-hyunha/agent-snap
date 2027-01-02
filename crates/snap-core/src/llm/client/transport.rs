@@ -18,7 +18,7 @@ use crate::llm::EndpointKind;
 use crate::llm::LlmClient;
 use crate::llm::RestoreReceiver;
 use crate::llm::TransportError;
-use crate::llm::client::body::build_body;
+use crate::llm::client::body::build_body_with_caching;
 use crate::llm::client::known_secrets::KnownSecrets;
 use crate::llm::client::open::open_stream;
 use crate::llm::client::read::read_stream;
@@ -47,6 +47,12 @@ pub struct HttpTransport {
     /// 조각마다 부르는 델타 훅 슬롯. 대화형 델타 표시 배선이 씀.
     /// 전송이 조각 읽기 사이에 await를 두므로 스레드 간 넘김이 허용된 콜백만 받음.
     on_delta: Option<DeltaHook>,
+
+    /// 모델별 Prompt Caching 요청 필드 활성화 여부.
+    prompt_caching: Option<bool>,
+
+    /// OpenAI `prompt_cache_key`용 안정 식별자.
+    cache_key: Option<String>,
 }
 
 impl std::fmt::Debug for HttpTransport {
@@ -99,7 +105,17 @@ impl HttpTransport {
             key,
             timings,
             on_delta: None,
+            prompt_caching: None,
+            cache_key: None,
         }
+    }
+
+    /// 모델별 Prompt Caching 옵션 및 캐시 키 설정.
+    #[must_use]
+    pub fn with_prompt_caching(mut self, enabled: Option<bool>, cache_key: Option<String>) -> Self {
+        self.prompt_caching = enabled;
+        self.cache_key = cache_key;
+        self
     }
 
     /// 이 요청이 알고 있는 키·엔드포인트 주소.
@@ -144,7 +160,12 @@ impl LlmClient for HttpTransport {
     type Receiver = RestoreReceiver;
 
     fn open(&self, request: &ChatRequest, cancel: CancellationToken) -> Self::Open<'_> {
-        let body = build_body(request, self.kind);
+        let body = build_body_with_caching(
+            request,
+            self.kind,
+            self.prompt_caching,
+            self.cache_key.as_deref(),
+        );
         Box::pin(self.clone().stream(body, cancel))
     }
 }

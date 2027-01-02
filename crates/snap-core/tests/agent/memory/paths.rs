@@ -1,22 +1,24 @@
-//! 메모리 저장 경로와 파일 이름 고정 시험.
+//! 프로젝트별 메모리 저장 경로와 파일 이름 고정 시험.
 
 use std::path::Path;
 
 use snap_core::agent::memory::paths::index_file_in;
-use snap_core::agent::memory::paths::memory_dir_in;
+use snap_core::agent::memory::paths::memory_dir_for_project;
 use snap_core::agent::memory::paths::standing_file_in;
 use snap_core::consts::memory::MEMORY_DIR_NAME;
 use snap_core::consts::memory::MEMORY_INDEX_FILE_NAME;
 
 #[test]
-fn memory_dir_sits_under_the_config_home() {
-    let dir = memory_dir_in(Path::new("C:/config-home"));
+fn memory_dir_sits_under_config_home_per_project_hash() {
+    let dir_a = memory_dir_for_project(Path::new("C:/config-home"), Path::new("C:/proj-a"));
+    let dir_b = memory_dir_for_project(Path::new("C:/config-home"), Path::new("C:/proj-b"));
 
+    assert!(dir_a.starts_with(Path::new("C:/config-home").join("projects")));
     assert_eq!(
-        dir,
-        Path::new("C:/config-home").join(MEMORY_DIR_NAME),
-        "memory folder is separated from the instruction file location (decision 73)"
+        dir_a.file_name().and_then(|n| n.to_str()),
+        Some(MEMORY_DIR_NAME)
     );
+    assert_ne!(dir_a, dir_b);
 }
 
 #[test]

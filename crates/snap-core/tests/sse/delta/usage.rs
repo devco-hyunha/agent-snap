@@ -29,6 +29,7 @@ fn usage_from_chunk_is_read_as_numbers() {
             prompt_tokens: Some(11),
             completion_tokens: Some(7),
             total_tokens: Some(18),
+            cached_tokens: None,
         },
         "the three numbers are read as sent"
     );
@@ -85,6 +86,7 @@ fn usage_from_latest_chunk_wins() {
             prompt_tokens: Some(3),
             completion_tokens: Some(4),
             total_tokens: Some(7),
+            cached_tokens: None,
         },
         "the last usage chunk replaces the earlier one"
     );

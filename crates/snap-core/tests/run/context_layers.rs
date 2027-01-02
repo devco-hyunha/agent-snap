@@ -18,7 +18,10 @@ fn empty_workspace_skips_supplement_with_none() {
 #[allow(clippy::expect_used)]
 fn memory_files_are_loaded_and_redacted() {
     let temp = tempfile::tempdir().expect("temp dir");
-    let mem_dir = temp.path().join(".snap").join("memory");
+    let mem_dir = snap_core::agent::memory::memory_dir_for_project(
+        &snap_core::config::config_dir(),
+        temp.path(),
+    );
     std::fs::create_dir_all(&mem_dir).expect("memory dir");
     std::fs::write(
         mem_dir.join("MEMORY.md"),
@@ -28,6 +31,7 @@ fn memory_files_are_loaded_and_redacted() {
     std::fs::write(mem_dir.join("standing.md"), "상시 제약: 테스트 필수").expect("write standing");
 
     let request = build_request("과제", temp.path());
+    let _ = std::fs::remove_dir_all(mem_dir.parent().unwrap_or(&mem_dir));
     let supplement = request.context_supplement.expect("supplement exists");
     assert!(supplement.contains(SYSTEM_MEMORY_MARK));
     assert!(supplement.contains("기억 항목 하나"));

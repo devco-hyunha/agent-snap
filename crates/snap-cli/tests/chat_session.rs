@@ -74,6 +74,7 @@ fn answered(text: &str) -> LoopOutcome {
         switches: Vec::new(),
         finish_reason: Some("stop".to_owned()),
         tokens_predicted: Some(12),
+        cached_tokens: None,
     })
 }
 

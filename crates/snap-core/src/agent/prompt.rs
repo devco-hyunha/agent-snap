@@ -8,6 +8,7 @@ mod types;
 
 pub use assemble::build_runtime_norms;
 pub use assemble::system_text;
+pub use assemble::system_text_with_direct;
 pub use budget::truncate_utf8_bytes;
 pub use freeze::PromptFreezeBoard;
 pub use loader::load_external_prompt_files;

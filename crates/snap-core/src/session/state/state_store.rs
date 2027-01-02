@@ -17,6 +17,18 @@ pub fn write_state(working_dir: &Path, state: &SessionState) -> Result<(), Sessi
     Ok(())
 }
 
+/// 임시 상태 문서를 읽어 비밀 가림을 적용한 참고 본문 반환(없으면 없음).
+#[must_use]
+pub fn read_state(working_dir: &Path) -> Option<String> {
+    let path = state_file_in(working_dir);
+    let raw = std::fs::read_to_string(path).ok()?;
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    Some(crate::session::redact_text(trimmed))
+}
+
 /// 임시 상태 문서 저장 실패. 값 대신 이유만 밝힘.
 /// 원인 오류(`source`)는 Debug에만 남기고 Display에는 싣지 않음(같은 도메인 `session/store.rs` 관례).
 #[derive(Debug, thiserror::Error)]

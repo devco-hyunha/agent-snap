@@ -147,6 +147,7 @@ async fn run_one_turn(config: &Config, dir: &Path, board: Arc<LiveBoard>) {
         plan_mode: None,
         client_id: None,
         context_files: Vec::new(),
+        context_items: Vec::new(),
     };
     run_and_store_turn(&materials, SESSION_ID, &body)
         .await

@@ -70,5 +70,6 @@ fn answer(record: &MessageRecord, delta: &Delta, state: &FormatState) -> LoopOut
             .usage
             .as_ref()
             .and_then(|usage| usage.completion_tokens),
+        cached_tokens: delta.usage.as_ref().and_then(|usage| usage.cached_tokens),
     })
 }

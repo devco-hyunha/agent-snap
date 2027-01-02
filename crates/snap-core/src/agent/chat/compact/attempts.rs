@@ -5,7 +5,7 @@ use crate::consts::compact::COMPACT_BACKOFF_MULTIPLIER;
 use crate::consts::compact::COMPACT_MAX_ATTEMPTS;
 
 /// 반복 제어 상태. 시도 횟수와 직전 압축 시점의 대화 규모를 함께 들고 다님.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct AttemptState {
     /// 요약 압축을 시도한 횟수.
     attempts: u32,

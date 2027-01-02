@@ -37,5 +37,10 @@ pub async fn turn_route(
         Ok(turn) => allowed(RouteBody::Turned(turn_body(session_id, &turn))),
         Err(TurnRunError::PrepareFailed) => rejected(Rejection::TurnPrepareFailed),
         Err(TurnRunError::StoreFailed) => rejected(Rejection::TurnStoreFailed),
+        Err(TurnRunError::BudgetExceeded) => RouteOutcome {
+            status: 402,
+            rejection: None,
+            body: None,
+        },
     }
 }

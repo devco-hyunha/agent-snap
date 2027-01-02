@@ -7,12 +7,13 @@ pub mod index;
 pub mod limits;
 pub mod paths;
 pub mod standing;
+pub mod write_helpers;
 
 pub use age::age_mark;
 pub use index::IndexLoad;
 pub use index::load_index;
 pub use limits::IndexLimit;
 pub use limits::apply_limit;
-pub use paths::memory_dir_in;
+pub use paths::memory_dir_for_project;
 pub use paths::standing_file_in;
 pub use standing::standing_line;

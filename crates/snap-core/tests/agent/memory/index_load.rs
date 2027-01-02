@@ -8,7 +8,7 @@ use snap_core::agent::memory::index::load_index;
 use snap_core::agent::memory::limits::IndexLimit;
 use snap_core::agent::memory::limits::apply_limit;
 use snap_core::agent::memory::paths::index_file_in;
-use snap_core::agent::memory::paths::memory_dir_in;
+use snap_core::agent::memory::paths::memory_dir_for_project;
 use snap_core::consts::memory::MEMORY_INDEX_MAX_BYTES;
 
 /// 메모리 폴더 아래 색인 파일을 씀. 메모리 폴더 자체가 없으면 함께 만듦.
@@ -21,7 +21,7 @@ fn write_index(memory_dir: &Path, text: &str) {
 #[test]
 fn index_loads_every_time_and_keeps_the_whole_text_within_limit() {
     let temp = tempfile::tempdir().expect("test creates temp folder");
-    let memory_dir = memory_dir_in(temp.path());
+    let memory_dir = memory_dir_for_project(temp.path(), temp.path());
     write_index(&memory_dir, "- 주제: 빌드 규칙");
 
     let first = load_index(&memory_dir);
@@ -40,7 +40,7 @@ fn index_loads_every_time_and_keeps_the_whole_text_within_limit() {
 #[test]
 fn index_over_limit_drops_the_excess_and_reports_it() {
     let temp = tempfile::tempdir().expect("test creates temp folder");
-    let memory_dir = memory_dir_in(temp.path());
+    let memory_dir = memory_dir_for_project(temp.path(), temp.path());
     let body = "가".repeat(MEMORY_INDEX_MAX_BYTES + 512);
     write_index(&memory_dir, &body);
 
@@ -65,7 +65,7 @@ fn index_over_limit_drops_the_excess_and_reports_it() {
 #[test]
 fn missing_index_is_reported_apart_from_failures() {
     let temp = tempfile::tempdir().expect("test creates temp folder");
-    let memory_dir = memory_dir_in(temp.path());
+    let memory_dir = memory_dir_for_project(temp.path(), temp.path());
 
     assert_eq!(
         load_index(&memory_dir),

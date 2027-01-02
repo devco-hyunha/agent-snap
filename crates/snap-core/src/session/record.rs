@@ -27,6 +27,10 @@ pub struct StoredTurn {
     /// 입력(전송) 토큰 추정.
     pub prompt_tokens: u64,
 
+    /// 캐시 적중 입력 토큰 수(미지원 시 0).
+    #[serde(default)]
+    pub cached_tokens: u64,
+
     /// 서버 사용량 여부. 참이면 서버 값, 거짓이면 추정.
     pub tokens_estimated: bool,
 

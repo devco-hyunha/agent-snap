@@ -26,6 +26,9 @@ pub struct LoopAnswer {
 
     /// 마지막 응답의 생성 토큰 수(`usage.completion_tokens`). 서버가 보내지 않으면 없음.
     pub tokens_predicted: Option<u64>,
+
+    /// 마지막 응답의 캐시 적중 입력 토큰 수(`usage.prompt_tokens_details.cached_tokens`·`timings.cache_n`).
+    pub cached_tokens: Option<u64>,
 }
 
 /// 루프 종료 네 형태.

@@ -46,6 +46,7 @@ fn server_usage_replaces_the_estimate() {
         prompt_tokens: Some(120),
         completion_tokens: Some(40),
         total_tokens: Some(160),
+        cached_tokens: None,
     };
 
     assert_eq!(

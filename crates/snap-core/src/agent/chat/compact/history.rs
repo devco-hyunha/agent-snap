@@ -56,11 +56,32 @@ pub fn compact_session_turns(
     registry: &mut ConstraintRegistry,
     current_instructions: Option<&str>,
 ) -> (Vec<(String, String)>, Vec<String>) {
-    let mut record = record_from_turns(&prior_turns);
-    let redactor = RecordRedactor::new();
     let summary_of = |messages: &[crate::agent::types::RecordedMessage]| {
         template_summary_of(messages, target_window)
     };
+    compact_session_turns_with(
+        prior_turns,
+        target_window,
+        hard_window,
+        state,
+        registry,
+        current_instructions,
+        &summary_of,
+    )
+}
+
+/// 요약 생성 클로저를 외부에서 주입받아 세션 대화 이력을 압축함.
+pub fn compact_session_turns_with(
+    prior_turns: Vec<(String, String)>,
+    target_window: u64,
+    hard_window: u64,
+    state: &mut AttemptState,
+    registry: &mut ConstraintRegistry,
+    current_instructions: Option<&str>,
+    summarize: &dyn Fn(&[crate::agent::types::RecordedMessage]) -> String,
+) -> (Vec<(String, String)>, Vec<String>) {
+    let mut record = record_from_turns(&prior_turns);
+    let redactor = RecordRedactor::new();
     let mut request = CompactRequest {
         record: &mut record,
         context_window: target_window,
@@ -68,7 +89,7 @@ pub fn compact_session_turns(
         registry,
         redactor: &redactor,
         instructions: current_instructions,
-        summarize: &summary_of,
+        summarize,
     };
     let run = run_compact_command(&mut request);
     let notices = compact_result_notices(&run);
