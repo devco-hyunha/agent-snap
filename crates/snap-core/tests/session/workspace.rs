@@ -39,6 +39,7 @@ pub fn turn(index: u64, input: &str, output: &str) -> StoredTurn {
         output: output.to_owned(),
         completion_tokens: 20,
         prompt_tokens: 30,
+        cached_tokens: 0,
         tokens_estimated: true,
         model: "test-model".to_owned(),
     }

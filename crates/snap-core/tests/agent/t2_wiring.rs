@@ -60,6 +60,10 @@ fn apply_model_config_populates_all_fields_into_chat_request() {
         reasoning: Some("high".to_owned()),
         tool_call_form: ToolCallFormat::Auto,
         max_tool_rounds: Some(12),
+        prompt_caching: None,
+        input_cost_per_1m: None,
+        output_cost_per_1m: None,
+        cached_input_cost_per_1m: None,
         extra: Some(extra),
     };
     let config: Config = serde_json::from_str("{}").expect("default config");

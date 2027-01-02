@@ -18,8 +18,8 @@
 | P-CORE-08 | `edit_file` 다중 편집·`replace_all`·들여쓰기 완화 매칭·mtime 검사·diff 미리보기 + `delete_file`·`move_file` | 완료 | `07-core-runtime-wiring` |
 | P-CORE-09 | `grep` 옵션(`-i`·glob/타입 필터·문맥 줄·파일명만 출력) 및 `glob` mtime 정렬 | 완료 | `07-core-runtime-wiring` |
 | P-CORE-10 | LSP 세션 단위 재사용 + 편집 직후 자동 진단 피드백(Diagnostics-on-Edit) | 완료 | `07-core-runtime-wiring` |
-| P-CORE-11 | 다종 `@` 컨텍스트 서버 주입 API(`@folder`·`@diff`·`@symbol`·`@terminal`·`@url`·`@rules`·`@session`) | 부분(파일만) | `08-context-memory-engine` |
-| P-CORE-12 | Prompt Caching 헤더/필드 및 턴 비용·예산 상한 추적 | 미구현 | `08-context-memory-engine` |
+| P-CORE-11 | 다종 `@` 컨텍스트 서버 주입 API(`@folder`·`@diff`·`@symbol`·`@terminal`·`@url`·`@rules`·`@session`) | 완료 | `08-context-memory-engine` |
+| P-CORE-12 | Prompt Caching 헤더/필드 및 턴 비용·예산 상한 추적 | 완료 | `08-context-memory-engine` |
 | P-CORE-13 | `snap-core` 런타임 `config.language` ↔ `locale/` 전환 | 미구현 | `09-integration` |
 | P-CORE-14 | 구조화 Git 도구(`git_status`/`diff`/`log`/`commit`/`branch`)·Todo/Task 도구 | 미구현 | `12-next-gen` (12a) |
 | P-CORE-15 | 서브에이전트 생성/위임·한 턴 읽기 전용 병렬 도구 실행·백그라운드 조회/로그/종료·`run_command` 실시간 스트리밍 | 미구현 | `12-next-gen` (12a) |

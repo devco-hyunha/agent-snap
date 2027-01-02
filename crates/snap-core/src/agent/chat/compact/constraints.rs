@@ -4,7 +4,7 @@
 use crate::agent::types::Role;
 
 /// 사용자 지시·승인·금지 한 건. 대화에서 찾은 원문 그대로 담음.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ConstraintEntry {
     /// 제약이 나온 메시지 인덱스. 원문 참조용(요약만 믿지 않고 여기로 되찾음).
     pub index: usize,
@@ -14,7 +14,7 @@ pub struct ConstraintEntry {
 }
 
 /// 대화 기록에서 제약 후보를 모음. 요약 파이프라인 밖에 두고 압축 뒤 재부착에 씀.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ConstraintRegistry {
     entries: Vec<ConstraintEntry>,
 }

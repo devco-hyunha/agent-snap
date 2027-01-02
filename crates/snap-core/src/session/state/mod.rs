@@ -9,5 +9,6 @@ mod state_types;
 pub use state_body::state_markdown;
 pub use state_path::state_file_in;
 pub use state_store::SessionStateError;
+pub use state_store::read_state;
 pub use state_store::write_state;
 pub use state_types::SessionState;

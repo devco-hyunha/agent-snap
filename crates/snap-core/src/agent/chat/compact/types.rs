@@ -34,3 +34,23 @@ pub enum CompactFailure {
         pruned: usize,
     },
 }
+
+/// 경량 출처 검증(SJC) 결과.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SjcVerdict {
+    /// 출처 검증 통과 여부.
+    pub grounded: bool,
+
+    /// 원본 대화에서 찾지 못한 미검증 참조 목록.
+    pub ungrounded: Vec<String>,
+}
+
+/// 세션별 압축 상태 영속 묶음.
+#[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct PersistedCompactState {
+    /// 요약 반복 제어 상태.
+    pub attempts: crate::agent::chat::compact::attempts::AttemptState,
+
+    /// 분리 보존된 제약 레지스트리.
+    pub constraints: crate::agent::chat::compact::constraints::ConstraintRegistry,
+}

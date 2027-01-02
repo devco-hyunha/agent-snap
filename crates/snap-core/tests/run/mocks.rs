@@ -65,6 +65,7 @@ impl StreamReceiver for MockReceiver {
                     prompt_tokens: None,
                     completion_tokens: Some(completion_tokens),
                     total_tokens: None,
+                    cached_tokens: None,
                 }),
                 ..Delta::default()
             },

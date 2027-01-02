@@ -2,6 +2,9 @@
 
 use std::path::Path;
 
+use crate::agent::chat::instruction::InstructionBlock;
+use crate::agent::chat::instruction::InstructionKind;
+use crate::agent::chat::instruction::assemble_top_first;
 use crate::agent::prompt::budget::truncate_utf8_bytes;
 use crate::agent::prompt::loader::load_external_prompt_files;
 use crate::agent::prompt::types::RuntimePromptInput;
@@ -17,13 +20,35 @@ use crate::locale::agent::SYSTEM_TOOL_GUIDANCE_MARK;
 /// 규범 뒤에 AGENTS.md 원문을 붙인 시스템 프롬프트 본문.
 #[must_use]
 pub fn system_text(norms: &str, project_rules: Option<&str>) -> String {
-    let Some(rules) = project_rules
-        .map(str::trim)
-        .filter(|rules| !rules.is_empty())
-    else {
-        return norms.to_owned();
-    };
-    format!("{norms}\n\n{SYSTEM_PROJECT_RULES_MARK}\n{rules}")
+    system_text_with_direct(norms, None, project_rules)
+}
+
+/// 사용자 직접 지시를 파일 지시(`AGENTS.md`)보다 최상위에 배치해 시스템 프롬프트 조립.
+#[must_use]
+pub fn system_text_with_direct(
+    norms: &str,
+    user_direct: Option<&str>,
+    project_rules: Option<&str>,
+) -> String {
+    let mut blocks = Vec::new();
+    if let Some(direct) = user_direct.map(str::trim).filter(|s| !s.is_empty()) {
+        blocks.push(InstructionBlock {
+            kind: InstructionKind::UserDirect,
+            text: direct.to_owned(),
+        });
+    }
+    if let Some(rules) = project_rules.map(str::trim).filter(|s| !s.is_empty()) {
+        blocks.push(InstructionBlock {
+            kind: InstructionKind::FileBased,
+            text: format!("{SYSTEM_PROJECT_RULES_MARK}\n{rules}"),
+        });
+    }
+    let ordered = assemble_top_first(&blocks);
+    if ordered.is_empty() {
+        norms.to_owned()
+    } else {
+        format!("{norms}\n\n{ordered}")
+    }
 }
 
 /// 모드별 기본 규범·외부 파일·실행 환경을 바이트 예산 안에서 조립.

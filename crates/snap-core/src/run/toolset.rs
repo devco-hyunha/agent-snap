@@ -6,6 +6,8 @@ use std::path::Path;
 use crate::config::types::Config;
 use crate::tools::AskUser;
 use crate::tools::CheckpointTool;
+use crate::tools::CtxResume;
+use crate::tools::CtxSearch;
 use crate::tools::DeleteFile;
 use crate::tools::EditFile;
 use crate::tools::ExecuteScript;
@@ -17,6 +19,8 @@ use crate::tools::FindSymbol;
 use crate::tools::GlobPaths;
 use crate::tools::GrepText;
 use crate::tools::ListDir;
+use crate::tools::MemoryDelete;
+use crate::tools::MemoryWrite;
 use crate::tools::MoveFile;
 use crate::tools::ReadFile;
 use crate::tools::RenameSymbol;
@@ -45,6 +49,10 @@ pub(super) fn build_local_session_registry(config: &Config, _working_dir: &Path)
     let _ = registry.register(Box::new(MoveFile));
     let _ = registry.register(Box::new(AskUser));
     let _ = registry.register(Box::new(CheckpointTool));
+    let _ = registry.register(Box::new(CtxSearch));
+    let _ = registry.register(Box::new(CtxResume));
+    let _ = registry.register(Box::new(MemoryWrite));
+    let _ = registry.register(Box::new(MemoryDelete));
     if config.agent.enable_web_tools {
         register_web_tools(&mut registry);
     }

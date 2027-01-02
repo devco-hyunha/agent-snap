@@ -34,6 +34,7 @@ fn check_model(model: &Value) -> Result<(), ValidationError> {
     check_extra(model, &model_name)?;
     check_context_window(model, &model_name)?;
     check_tool_call_form(model, &model_name)?;
+    check_pricing_and_caching(model, &model_name)?;
     check_sampling(model.get("sampling"), Some(&model_name))?;
     Ok(())
 }
@@ -94,4 +95,29 @@ fn check_tool_call_form(model: &Value, model_name: &str) -> Result<(), Validatio
     Err(ValidationError::ToolCallFormRejected {
         model: model_name.to_owned(),
     })
+}
+
+/// 모델 선택 단가(유한 비음수) 및 `prompt_caching`(불리언) 확인.
+fn check_pricing_and_caching(model: &Value, model_name: &str) -> Result<(), ValidationError> {
+    if let Some(caching) = model.get("prompt_caching")
+        && !caching.is_boolean()
+    {
+        return Err(ValidationError::AgentRejected {
+            item: format!("{model_name}.prompt_caching"),
+        });
+    }
+    for key in [
+        "input_cost_per_1m",
+        "output_cost_per_1m",
+        "cached_input_cost_per_1m",
+    ] {
+        if let Some(val) = model.get(key)
+            && !val.as_f64().is_some_and(|n| n.is_finite() && n >= 0.0)
+        {
+            return Err(ValidationError::AgentRejected {
+                item: format!("{model_name}.{key}"),
+            });
+        }
+    }
+    Ok(())
 }

@@ -22,7 +22,8 @@ pub fn assemble_client(
         endpoint_kind(target),
         key,
         http,
-    );
+    )
+    .with_prompt_caching(target.model.prompt_caching, Some(target.model.name.clone()));
     let client = RetryClient::new(
         transport,
         retry_settings_of(http),

@@ -92,6 +92,17 @@ fn payload(session_id: &str, event: &LiveEvent, after: u64) -> String {
         LiveEvent::MonitorDetected { category, rule } => {
             json!({ "category": category, "rule": rule })
         }
+        LiveEvent::CompactNotice {
+            summary_applied,
+            before_turns,
+            after_turns,
+            notices,
+        } => json!({
+            "summary_applied": summary_applied,
+            "before_turns": before_turns,
+            "after_turns": after_turns,
+            "notices": notices,
+        }),
         LiveEvent::SessionEnd => json!({}),
     };
     let mut content = serde_json::Map::new();

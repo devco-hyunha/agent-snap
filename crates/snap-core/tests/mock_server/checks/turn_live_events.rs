@@ -58,6 +58,7 @@ async fn turn_run_pushes_deltas_then_session_end() {
         plan_mode: None,
         client_id: None,
         context_files: Vec::new(),
+        context_items: Vec::new(),
     };
 
     run_and_store_turn(&materials, SESSION_ID, &body)
@@ -115,6 +116,7 @@ async fn turn_run_keeps_events_of_its_own_session() {
         plan_mode: None,
         client_id: None,
         context_files: Vec::new(),
+        context_items: Vec::new(),
     };
 
     run_and_store_turn(&materials, SESSION_ID, &body)
@@ -194,6 +196,7 @@ async fn turn_run_pushes_tool_call_then_tool_result() {
         plan_mode: None,
         client_id: None,
         context_files: Vec::new(),
+        context_items: Vec::new(),
     };
 
     run_and_store_turn(&materials, SESSION_ID, &body)
@@ -264,6 +267,7 @@ async fn turn_run_writes_tool_calls_to_the_audit_file() {
         plan_mode: None,
         client_id: None,
         context_files: Vec::new(),
+        context_items: Vec::new(),
     };
 
     run_and_store_turn(&materials, SESSION_ID, &body)

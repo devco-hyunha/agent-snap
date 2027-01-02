@@ -47,6 +47,14 @@ pub(super) fn completion_tokens(outcome: &LoopOutcome) -> u64 {
     }
 }
 
+/// 결과에서 캐시 적중 입력 토큰 수. 서버가 안 주면 0.
+pub(super) fn cached_tokens(outcome: &LoopOutcome) -> u64 {
+    match outcome {
+        LoopOutcome::Answered(answer) => answer.cached_tokens.unwrap_or(0),
+        _ => 0,
+    }
+}
+
 /// 서버가 사용량을 주었는지. 정상이면 참.
 pub(super) fn outcome_usage_known(outcome: &LoopOutcome) -> bool {
     matches!(outcome, LoopOutcome::Answered(_))

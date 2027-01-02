@@ -7,6 +7,7 @@ pub mod background;
 pub mod chat;
 pub mod checkpoint;
 pub mod compact;
+pub mod context;
 pub mod defaults;
 pub mod execute;
 pub mod guard;

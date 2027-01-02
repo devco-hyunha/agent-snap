@@ -136,6 +136,18 @@ pub struct ModelConfig {
     /// 모델별 도구 라운드 상한(생략 시 기본 상수).
     #[serde(default)]
     pub max_tool_rounds: Option<u32>,
+    /// Prompt Caching 요청 필드 활성화 여부(엔드포인트별 보수적 매핑).
+    #[serde(default)]
+    pub prompt_caching: Option<bool>,
+    /// 입력 토큰 100만 개당 비용(선택, 미설정 시 로컬 무료 모델로 간주).
+    #[serde(default)]
+    pub input_cost_per_1m: Option<f64>,
+    /// 출력 토큰 100만 개당 비용(선택).
+    #[serde(default)]
+    pub output_cost_per_1m: Option<f64>,
+    /// 캐시 적중 입력 토큰 100만 개당 비용(선택).
+    #[serde(default)]
+    pub cached_input_cost_per_1m: Option<f64>,
     /// 공통 옵션에 없는 값. 본문 합치기는 요청 조립 코드.
     #[serde(default)]
     pub extra: Option<serde_json::Map<String, serde_json::Value>>,
@@ -230,6 +242,9 @@ pub struct AgentSettings {
     /// `execute` 스크립트 도구 등록 여부. 기본 꺼짐.
     #[serde(default)]
     pub enable_execute_tool: bool,
+    /// 세션/턴 추정 비용 예산 상한(선택, 단가 미설정 로컬 모델에는 미적용).
+    #[serde(default)]
+    pub max_cost: Option<f64>,
 }
 
 impl Default for AgentSettings {
@@ -243,6 +258,7 @@ impl Default for AgentSettings {
             enable_web_tools: false,
             enable_symbol_tools: false,
             enable_execute_tool: false,
+            max_cost: None,
         }
     }
 }

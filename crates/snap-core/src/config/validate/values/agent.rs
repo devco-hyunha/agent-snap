@@ -34,6 +34,8 @@ fn check_agent_items(items: &Map<String, Value>) -> Result<(), ValidationError> 
         }
         let valid = if ALLOWED_AGENT_BOOL_KEYS.contains(&key.as_str()) {
             value.is_boolean()
+        } else if key == "max_cost" {
+            value.as_f64().is_some_and(|v| v.is_finite() && v > 0.0)
         } else {
             is_integer_at_least(value, AGENT_SECONDS_MIN)
         };

@@ -8,7 +8,6 @@ use crate::agent::LoopOutcome;
 use crate::agent::PromptFreezeBoard;
 use crate::agent::RuntimePromptInput;
 use crate::agent::build_runtime_norms;
-use crate::agent::chat::compact_prior_turns;
 use crate::run::AsyncRuleApprover;
 use crate::run::SessionMaterials;
 use crate::run::build_runtime_request;
@@ -59,6 +58,8 @@ pub(super) async fn run_loop(
             })
         })
     });
+    let turn_num = (prior_turns.len() as u32).saturating_add(1);
+    crate::context::record_turn_prompt(materials.working_dir, session_id, turn_num, &body.prompt);
     let mut request = build_runtime_request(
         task,
         materials.working_dir,
@@ -67,12 +68,39 @@ pub(super) async fn run_loop(
         frozen_norms.as_deref(),
     );
     let target_window = selected_context_window(materials.config, body.model.as_deref());
-    let (prior_turns, _) = compact_prior_turns(
-        prior_turns,
+    let (prior_turns, compacted) = crate::server::session::turn_compact::run_auto_compact(
+        &session.bundle().client,
+        &session.model_config().name,
+        &session.model_config().id,
+        materials.working_dir,
+        session_id,
         materials.config,
         target_window,
+        prior_turns,
         request.project_rules.as_deref(),
+        &materials.board,
+    )
+    .await;
+    let index_sync = crate::server::session::turn_compact::sync_turn_index_boundary(
+        materials.working_dir,
+        session_id,
+        !compacted && request.project_rules.is_some(),
     );
+    if (index_sync.reinject_needed || !index_sync.changes.is_empty())
+        && let Some(idx_text) = index_sync.index_text
+    {
+        let next_supp = match request.context_supplement.take() {
+            Some(existing) => format!("{existing}\n\n{idx_text}"),
+            None => idx_text,
+        };
+        request.set_context_supplement(Some(next_supp));
+    }
+    if compacted
+        && let Some(block) =
+            crate::context::state_block_supplement(materials.working_dir, session_id, turn_num)
+    {
+        request.task = format!("{}\n\n{block}", request.task);
+    }
     request.set_attachments(attachments);
     request.set_prior_turns(prior_turns);
     request.apply_model_config(materials.config, session.model_config());

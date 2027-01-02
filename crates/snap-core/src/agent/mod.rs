@@ -50,6 +50,7 @@ pub use prompt::RuntimePromptInput;
 pub use prompt::build_runtime_norms;
 pub use prompt::load_external_prompt_files;
 pub use prompt::system_text;
+pub use prompt::system_text_with_direct;
 pub use prompt::truncate_utf8_bytes;
 pub use record::MessageRecord;
 pub use request::LoopLimits;

@@ -1,5 +1,4 @@
 //! 세션 수동 컨텍스트 압축 라우트(`POST /sessions/{id}/compact`) 및 전송 맥락 오버라이드 캐시.
-//! 원본 세션 `.jsonl`은 보존하고 다음 턴 전송 맥락에만 압축 결과를 적용.
 
 use std::collections::HashMap;
 use std::sync::Mutex;
@@ -10,15 +9,20 @@ use axum::extract::State;
 use axum::http::HeaderMap;
 use axum::response::Response;
 
-use crate::agent::chat::compact::AttemptState;
-use crate::agent::chat::compact::ConstraintRegistry;
-use crate::agent::chat::compact_session_turns;
+use crate::agent::chat::compact::compact_session_turns_with;
+use crate::agent::chat::compact::load_compact_state;
+use crate::agent::chat::compact::record_from_turns;
+use crate::agent::chat::compact::save_compact_state;
 use crate::agent::chat::config_window;
+use crate::context::state_block_supplement;
 use crate::server::listener::reply::status_response;
+use crate::server::listener::routes::compact_helpers::try_llm_summary;
+use crate::server::listener::routes::compact_helpers::write_compact_state_doc;
 use crate::server::listener::routes::helpers::header_of;
 use crate::server::listener::routes::state::AppState;
 use crate::server::session::guard::check_scope;
 use crate::server::session::guard::check_token;
+use crate::server::stream::live_contract::LiveEvent;
 use crate::session::resume_session;
 
 type CompactedTurns = Vec<(String, String)>;
@@ -59,17 +63,38 @@ pub(super) async fn compact_session_handler(
         .collect();
     let before = prior_turns.len();
     let window = config_window(&state.config);
-    let mut attempt_state = AttemptState::new();
-    let mut registry = ConstraintRegistry::new();
-    let (after_turns, notices) = compact_session_turns(
+    let mut persisted = load_compact_state(&state.project, &session_id);
+    let record = record_from_turns(&prior_turns);
+    let state_block = state_block_supplement(&state.project, &session_id, before as u32);
+    let (precomputed, summary_applied) = try_llm_summary(
+        &state,
+        record.messages(),
+        window / 2,
+        state_block.as_deref(),
+    )
+    .await;
+    let summarize = |_msgs: &[crate::agent::RecordedMessage]| precomputed.clone();
+    let (after_turns, notices) = compact_session_turns_with(
         prior_turns,
         window / 2,
         window,
-        &mut attempt_state,
-        &mut registry,
+        &mut persisted.attempts,
+        &mut persisted.constraints,
         None,
+        &summarize,
     );
+    let _ = save_compact_state(&state.project, &session_id, &persisted);
+    write_compact_state_doc(&state, window, precomputed, &persisted);
     let after_len = after_turns.len();
+    state.live.push(
+        &session_id,
+        LiveEvent::CompactNotice {
+            summary_applied,
+            before_turns: before,
+            after_turns: after_len,
+            notices: notices.clone(),
+        },
+    );
     if let Ok(mut map) = compact_cache().lock() {
         map.insert(session_id, after_turns);
     }
@@ -77,6 +102,7 @@ pub(super) async fn compact_session_handler(
         200,
         serde_json::json!({
             "compacted": true,
+            "summary_applied": summary_applied,
             "before_turns": before,
             "after_turns": after_len,
             "notices": notices,

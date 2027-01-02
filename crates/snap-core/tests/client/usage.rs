@@ -20,6 +20,7 @@ async fn usage_chunk_reaches_outcome_as_server_value() {
             prompt_tokens: Some(3),
             completion_tokens: Some(2),
             total_tokens: Some(5),
+            cached_tokens: None,
         },
         "usage is the server value"
     );

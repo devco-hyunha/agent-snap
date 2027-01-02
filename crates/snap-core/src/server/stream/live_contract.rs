@@ -5,6 +5,7 @@ use crate::consts::server::LIVE_EVENT_AFTER_FIELD;
 use crate::consts::server::LIVE_EVENT_APPROVAL_DECISION;
 use crate::consts::server::LIVE_EVENT_APPROVAL_REQUEST;
 use crate::consts::server::LIVE_EVENT_ASSISTANT_TEXT;
+use crate::consts::server::LIVE_EVENT_COMPACT_NOTICE;
 use crate::consts::server::LIVE_EVENT_MESSAGE_QUEUED;
 use crate::consts::server::LIVE_EVENT_MESSAGE_REJECTED;
 use crate::consts::server::LIVE_EVENT_MONITOR_DETECTED;
@@ -129,6 +130,21 @@ pub enum LiveEvent {
         rule: String,
     },
 
+    /// 컨텍스트 압축 실행 및 알림 발행.
+    CompactNotice {
+        /// 실제 LLM 요약 적용 여부.
+        summary_applied: bool,
+
+        /// 압축 전 턴 수.
+        before_turns: usize,
+
+        /// 압축 후 턴 수.
+        after_turns: usize,
+
+        /// 사용자 표시용 압축 알림 문구 목록.
+        notices: Vec<String>,
+    },
+
     /// 세션(턴)이 끝남.
     SessionEnd,
 }
@@ -150,6 +166,7 @@ pub const fn name_of(event: &LiveEvent) -> &'static str {
         LiveEvent::MessageQueued => LIVE_EVENT_MESSAGE_QUEUED,
         LiveEvent::MessageRejected { .. } => LIVE_EVENT_MESSAGE_REJECTED,
         LiveEvent::MonitorDetected { .. } => LIVE_EVENT_MONITOR_DETECTED,
+        LiveEvent::CompactNotice { .. } => LIVE_EVENT_COMPACT_NOTICE,
         LiveEvent::SessionEnd => LIVE_EVENT_SESSION_END,
     }
 }

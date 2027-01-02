@@ -1,12 +1,15 @@
 //! 세션 조회·목록·생성·이어가기·이름 변경·아카이브 라우트 핸들러.
 
 use axum::extract::Path;
+use axum::extract::Query;
 use axum::extract::State;
 use axum::http::HeaderMap;
 use axum::response::Response;
 
 use crate::server::listener::routes::helpers::header_of;
 use crate::server::listener::routes::helpers::json_response;
+use crate::server::listener::routes::session_scope::ProjectQuery;
+use crate::server::listener::routes::session_scope::authorize_project_scope;
 use crate::server::listener::routes::session_status::fill_continue_window;
 use crate::server::listener::routes::session_status::fill_session_statuses;
 use crate::server::listener::routes::state::AppState;
@@ -24,18 +27,18 @@ fn ctx_of(state: &AppState) -> RouterContext {
     }
 }
 
-/// 지목 라우트 핸들러.
+/// 지목 라우트 핸들러(`GET /session/{id}?project=<경로>`).
 pub(super) async fn session_handler(
     State(state): State<AppState>,
     headers: HeaderMap,
     Path(session_id): Path<String>,
+    Query(query): Query<ProjectQuery>,
 ) -> Response {
-    let outcome = session_route(
-        &ctx_of(&state),
-        header_of(&headers),
-        &session_id,
-        &state.project,
-    );
+    let project = match authorize_project_scope(&state, &headers, &query) {
+        Ok(dir) => dir,
+        Err(resp) => return *resp,
+    };
+    let outcome = session_route(&ctx_of(&state), header_of(&headers), &session_id, &project);
     json_response(outcome.status, outcome.body)
 }
 
@@ -57,9 +60,17 @@ pub(super) async fn continue_handler(
     json_response(outcome.status, outcome.body)
 }
 
-/// 세션 목록 조회 핸들러.
-pub(super) async fn list_handler(State(state): State<AppState>, headers: HeaderMap) -> Response {
-    let mut outcome = list_sessions_route(&ctx_of(&state), header_of(&headers), &state.project);
+/// 세션 목록 조회 핸들러(`GET /sessions?project=<경로>`).
+pub(super) async fn list_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Query(query): Query<ProjectQuery>,
+) -> Response {
+    let project = match authorize_project_scope(&state, &headers, &query) {
+        Ok(dir) => dir,
+        Err(resp) => return *resp,
+    };
+    let mut outcome = list_sessions_route(&ctx_of(&state), header_of(&headers), &project);
     fill_session_statuses(&state, &mut outcome.body);
     json_response(outcome.status, outcome.body)
 }

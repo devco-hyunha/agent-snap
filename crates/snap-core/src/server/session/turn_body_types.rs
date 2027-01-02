@@ -4,6 +4,7 @@ use serde::Deserialize;
 
 use crate::locale::server::SESSION_BODY_FAILED;
 use crate::locale::server::TURN_PROMPT_MISSING;
+use crate::server::session::context_inject::ContextItem;
 use crate::server::session::turn_attachment_types::AttachmentBody;
 
 /// 턴 요청 본문. 과제 문장·모델 이름(선택)·첨부 목록(선택)을 받음.
@@ -31,6 +32,10 @@ pub struct TurnRequestBody {
     /// 프롬프트에 본문을 함께 주입할 작업 폴더 파일 상대 경로 목록(선택).
     #[serde(default)]
     pub context_files: Vec<String>,
+
+    /// 프롬프트에 함께 주입할 다종 `@` 컨텍스트 항목 목록(선택).
+    #[serde(default)]
+    pub context_items: Vec<ContextItem>,
 }
 
 impl TurnRequestBody {
@@ -44,6 +49,7 @@ impl TurnRequestBody {
             plan_mode: None,
             client_id: None,
             context_files: Vec::new(),
+            context_items: Vec::new(),
         }
     }
 }
