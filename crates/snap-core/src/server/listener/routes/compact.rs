@@ -1,5 +1,5 @@
 //! 세션 수동 컨텍스트 압축 라우트(`POST /sessions/{id}/compact`) 및 전송 맥락 오버라이드 캐시.
-//! 원본 세션 `.jsonl`은 보존하고(결정 71) 다음 턴 전송 맥락에만 압축 결과를 적용.
+//! 원본 세션 `.jsonl`은 보존하고 다음 턴 전송 맥락에만 압축 결과를 적용.
 
 use std::collections::HashMap;
 use std::sync::Mutex;

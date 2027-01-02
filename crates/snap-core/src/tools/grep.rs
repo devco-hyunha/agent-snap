@@ -51,6 +51,10 @@ impl Tool for GrepText {
                 "max_matches": {"type": ["integer", "string"], "description": SEARCH_SCHEMA_MAX_MATCHES},
                 "max_columns": {"type": ["integer", "string"], "description": SEARCH_SCHEMA_MAX_COLUMNS},
                 "max_bytes": {"type": ["integer", "string"], "description": SEARCH_SCHEMA_MAX_BYTES},
+                "case_insensitive": {"type": "boolean"},
+                "include_glob": {"type": "string"},
+                "context_lines": {"type": "integer"},
+                "files_only": {"type": "boolean"},
             },
             "required": ["pattern"],
         })
@@ -74,7 +78,14 @@ impl Tool for GrepText {
         let Some(limits) = limits_of(arguments) else {
             return invalid_number_failure(MAX_MATCHES_KEY);
         };
-        let Ok(matcher) = grep::regex::RegexMatcher::new(pattern) else {
+        let case_insensitive = arguments
+            .get("case_insensitive")
+            .and_then(Value::as_bool)
+            .unwrap_or(false);
+        let Ok(matcher) = grep::regex::RegexMatcherBuilder::new()
+            .case_insensitive(case_insensitive)
+            .build(pattern)
+        else {
             return failure(format!("{SEARCH_GREP_BAD_PATTERN}: {pattern}"));
         };
         let root = match guarded_root(context, arguments) {

@@ -31,7 +31,7 @@ use crate::config::monitor_types::types::MonitorSettings;
 use crate::config::secret_string::SecretString;
 
 /// 최상위 설정. 생략한 목록은 빈 배열.
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct Config {
     /// 화면 문구 언어. 기본 `ko`.
     #[serde(default = "default_language")]
@@ -63,7 +63,7 @@ pub struct Config {
 }
 
 /// 압축 임계치 설정 값. 두 값 중 더 이른 값 기준으로 미리 압축.
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct ContextSettings {
     /// 창 대비 사용률 퍼센트(1~90, 상한 초과분은 90으로 클램프).
     #[serde(default = "default_compact_threshold_percent")]
@@ -84,7 +84,7 @@ impl Default for ContextSettings {
 
 /// 웹 검색 백엔드 설정. 주소는 전부 설정으로 받고 기본 값 없음.
 /// `url`은 셀프호스트, `service_url`과 `key`가 함께 있으면 외부 서비스.
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct SearchSettings {
     /// 셀프호스트 검색 주소. 생략하면 없음. Debug에 값이 나오지 않음.
     #[serde(default)]
@@ -101,7 +101,7 @@ pub struct SearchSettings {
 }
 
 /// 엔드포인트 하나. 키 칸은 자격 파일에만 둠.
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct EndpointConfig {
     /// 엔드포인트 이름.
     pub name: String,
@@ -115,7 +115,7 @@ pub struct EndpointConfig {
 }
 
 /// 모델 하나. 서버에 보낼 `id`는 이름과 별도.
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct ModelConfig {
     /// 모델 이름.
     pub name: String,
@@ -133,6 +133,9 @@ pub struct ModelConfig {
     /// 도구 호출 형식. 생략하면 기본값 `openai`.
     #[serde(default = "default_tool_call_form")]
     pub tool_call_form: ToolCallFormat,
+    /// 모델별 도구 라운드 상한(생략 시 기본 상수).
+    #[serde(default)]
+    pub max_tool_rounds: Option<u32>,
     /// 공통 옵션에 없는 값. 본문 합치기는 요청 조립 코드.
     #[serde(default)]
     pub extra: Option<serde_json::Map<String, serde_json::Value>>,
@@ -153,7 +156,7 @@ pub struct Sampling {
 }
 
 /// 시간·재시도 값. 키 9종만 인정.
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct HttpSettings {
     /// 재시도 횟수.
     #[serde(default = "default_retries")]
@@ -201,7 +204,7 @@ impl Default for HttpSettings {
 }
 
 /// 에이전트 동작 값. 기한 5종과 선택 도구 그룹 플래그 3종을 담음.
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct AgentSettings {
     /// `run_command` 실행 기한 초.
     #[serde(default = "default_run_command_seconds")]
@@ -245,7 +248,7 @@ impl Default for AgentSettings {
 }
 
 /// 서버 설정 값. 키 5종만 인정.
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct ServerSettings {
     /// 서버가 받아들을 수신 주소. 기본 로컬 루프백.
     #[serde(default = "default_server_bind_address")]

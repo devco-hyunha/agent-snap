@@ -11,7 +11,6 @@ use crate::llm::ChatRequest;
 use crate::tools::ToolRegistry;
 
 /// 루프 입력과 기록을 채팅 요청 본문으로 조립함.
-/// `reasoning`·`extra`는 비움.
 pub fn chat_request(
     request: &LoopRequest,
     record: &MessageRecord,
@@ -23,8 +22,8 @@ pub fn chat_request(
         messages: messages_of(record, registry, format),
         tools: tools_of(registry, format),
         sampling: request.limits.sampling,
-        reasoning: None,
-        extra: None,
+        reasoning: request.reasoning,
+        extra: request.extra.clone(),
     }
 }
 

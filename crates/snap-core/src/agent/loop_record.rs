@@ -2,8 +2,7 @@
 
 use crate::agent::record::MessageRecord;
 use crate::agent::request::LoopRequest;
-use crate::agent::step_watch::step_step_monitor;
-use crate::agent::step_watch::watch_tool_step;
+use crate::agent::step_watch::watch_tool_step_in_context;
 use crate::agent::tool::run_call;
 use crate::agent::types::RecordedToolCall;
 use crate::llm::Delta;
@@ -75,9 +74,8 @@ pub async fn record_tool_results(
     context: &ToolContext<'_>,
     is_text: bool,
 ) {
-    let mut monitor = step_step_monitor(context);
     for call in calls {
-        watch_tool_step(&mut monitor, call);
+        watch_tool_step_in_context(context, call);
         // 도구를 쓰기 직전과 실행이 끝난 직후를 알림 채널로 알림(구독자가 없으면 아무것도 하지 않음).
         let target = extract_tool_target(&call.arguments);
         let call_id = call.id.clone().unwrap_or_default();
@@ -99,6 +97,7 @@ pub async fn record_tool_results(
         let duration_ms = started.elapsed().as_millis() as u64;
         let is_error = content.starts_with(crate::locale::tools::TOOL_FAILURE_PREFIX)
             || content.contains(crate::locale::agent::TOOL_APPROVAL_REJECTED);
+        let diff = extract_inline_diff(&content);
         let after_detail = ToolNoticeDetail {
             call_id,
             name: call.name.clone(),
@@ -106,7 +105,7 @@ pub async fn record_tool_results(
             is_error,
             duration_ms,
             result: summarize_tool_result(&content),
-            diff: None,
+            diff,
         };
         context.tool_notice().notify(ToolMoment::After, &call.name);
         context
@@ -125,4 +124,13 @@ pub async fn record_tool_results(
             record.push_text_tool_result(&line);
         }
     }
+}
+
+/// 도구 결과 본문에 포함된 ```` ```diff ... ``` ```` 코드 블록을 추출.
+fn extract_inline_diff(content: &str) -> Option<String> {
+    let start = content.find("```diff\n")?;
+    let body = &content[start + "```diff\n".len()..];
+    let end = body.find("\n```")?;
+    let diff = body[..end].trim();
+    (!diff.is_empty()).then(|| diff.to_owned())
 }

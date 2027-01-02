@@ -4,19 +4,27 @@ use serde_json::Map;
 use serde_json::Value;
 
 use crate::config::types::Sampling;
+use crate::consts::request::BODY_ARGUMENTS_KEY;
 use crate::consts::request::BODY_CONTENT_KEY;
+use crate::consts::request::BODY_FUNCTION_KEY;
+use crate::consts::request::BODY_FUNCTION_TYPE;
 use crate::consts::request::BODY_MAX_TOKENS_KEY;
 use crate::consts::request::BODY_MESSAGES_KEY;
 use crate::consts::request::BODY_MODEL_KEY;
+use crate::consts::request::BODY_NAME_KEY;
 use crate::consts::request::BODY_ROLE_KEY;
 use crate::consts::request::BODY_STREAM_KEY;
 use crate::consts::request::BODY_TEMPERATURE_KEY;
+use crate::consts::request::BODY_TOOL_CALL_ID_KEY;
+use crate::consts::request::BODY_TOOL_CALLS_KEY;
 use crate::consts::request::BODY_TOOLS_KEY;
 use crate::consts::request::BODY_TOP_P_KEY;
+use crate::consts::request::ID_KEY;
 use crate::llm::client::kind::EndpointKind;
 use crate::llm::client::reasoning::attach_reasoning;
 use crate::llm::client::request::ChatMessage;
 use crate::llm::client::request::ChatRequest;
+use crate::llm::client::request::ChatToolCall;
 
 /// `content` 배열 항목의 종류 키.
 const BODY_TYPE_KEY: &str = "type";
@@ -54,7 +62,7 @@ fn messages_value(messages: &[ChatMessage]) -> Value {
 }
 
 /// 메시지 하나를 본문용 객체로 옮김.
-/// 첨부 이미지 블록이 있으면 `content`를 배열로 보냄. 없으면 지금까지처럼 글자만 보냄.
+/// 첨부 이미지 블록이 있으면 `content`를 배열로 보내고, `tool_calls`·`tool_call_id`를 OpenAI 규격으로 직렬화.
 fn message_value(message: &ChatMessage) -> Value {
     let mut object = Map::new();
     object.insert(
@@ -66,7 +74,37 @@ fn message_value(message: &ChatMessage) -> Value {
         None => Value::String(message.content.clone()),
     };
     object.insert(BODY_CONTENT_KEY.to_owned(), content);
+    if let Some(calls) = &message.tool_calls
+        && !calls.is_empty()
+    {
+        let items: Vec<Value> = calls.iter().map(tool_call_value).collect();
+        object.insert(BODY_TOOL_CALLS_KEY.to_owned(), Value::Array(items));
+    }
+    if let Some(call_id) = &message.tool_call_id {
+        object.insert(
+            BODY_TOOL_CALL_ID_KEY.to_owned(),
+            Value::String(call_id.clone()),
+        );
+    }
     Value::Object(object)
+}
+
+/// 도구 호출 하나를 OpenAI `tool_calls` 항목 객체로 변환.
+fn tool_call_value(call: &ChatToolCall) -> Value {
+    let mut func = Map::new();
+    func.insert(BODY_NAME_KEY.to_owned(), Value::String(call.name.clone()));
+    func.insert(
+        BODY_ARGUMENTS_KEY.to_owned(),
+        Value::String(call.arguments.clone()),
+    );
+    let mut item = Map::new();
+    item.insert(ID_KEY.to_owned(), Value::String(call.id.clone()));
+    item.insert(
+        BODY_TYPE_KEY.to_owned(),
+        Value::String(BODY_FUNCTION_TYPE.to_owned()),
+    );
+    item.insert(BODY_FUNCTION_KEY.to_owned(), Value::Object(func));
+    Value::Object(item)
 }
 
 /// 글자 본문과 이미지 블록을 OpenAI `content` 배열로 합침. 블록이 배열이 아니면 글자만 보냄.

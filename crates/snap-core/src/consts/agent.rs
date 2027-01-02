@@ -32,3 +32,33 @@ pub const DEFAULT_WAKE_INTERVAL_SECONDS: u64 = 30;
 
 /// 중간 지시 큐 깊이 기본값. 이 수를 넘기면 새 지시를 거부함.
 pub const DEFAULT_QUEUE_DEPTH: usize = 5;
+
+/// 시스템 프롬프트 기본 규범 바이트 상한.
+pub const SYSTEM_NORMS_MAX_BYTES: usize = 8 * 1024;
+
+/// 외부 프롬프트·규칙 파일 단일 항목 바이트 상한.
+pub const EXTERNAL_PROMPT_MAX_BYTES: usize = 16 * 1024;
+
+/// 시스템 프롬프트 전체 조립 바이트 상한.
+pub const SYSTEM_PROMPT_MAX_BYTES: usize = 48 * 1024;
+
+/// 프로젝트 로컬 설정 폴더 이름.
+pub const PROJECT_SNAP_DIR_NAME: &str = ".snap";
+
+/// 외부 프롬프트 하위 폴더 이름.
+pub const PROMPTS_DIR_NAME: &str = "prompts";
+
+/// 외부 규칙 하위 폴더 이름.
+pub const RULES_DIR_NAME: &str = "rules";
+
+/// Build 모드 시스템 프롬프트 외부 파일 이름.
+pub const PROMPT_BUILD_FILE: &str = "system_build.md";
+
+/// Plan 모드 시스템 프롬프트 외부 파일 이름.
+pub const PROMPT_PLAN_FILE: &str = "system_plan.md";
+
+/// 도구 사용 안내 외부 파일 이름.
+pub const PROMPT_TOOL_GUIDANCE_FILE: &str = "tool_guidance.md";
+
+/// 감시 규칙 외부 파일 이름.
+pub const RULE_MONITOR_FILE: &str = "monitor_rules.md";

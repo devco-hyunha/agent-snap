@@ -1,5 +1,5 @@
 //! 사이드 채팅 모델 단발 실행. 사이드 스레드 컨텍스트만 읽어 모델을 한 번 돌림.
-//! 메인 세션의 턴·큐·감사를 건드리지 않는 별도 루프(결정: T5 서버 형상).
+//! 메인 세션의 턴·큐·감사를 건드리지 않는 독립 대화 루프.
 
 use std::path::Path;
 
@@ -10,10 +10,11 @@ use crate::config::types::Sampling;
 use crate::llm::ChatMessage;
 use crate::llm::ChatRequest;
 use crate::llm::LlmClient;
+use crate::llm::ReasoningEffort;
 use crate::llm::StreamReceiver;
 use crate::locale::server::SIDE_PREPARE_FAILED;
 use crate::run::SessionMaterials;
-use crate::run::prepare;
+use crate::run::prepare_async;
 use crate::server::side::types::SideMessage;
 
 /// 사이드 모델 단발 실행 재료. 모델 준비에 쓰는 경로와 설정만 담음.
@@ -36,30 +37,40 @@ pub enum SideRunError {
     PrepareFailed,
 }
 
-/// 사이드 스레드 대화만 싣고 모델을 한 번 돌림. 도구·감사·승인 없이 단발 호출만 함.
+/// 사이드 스레드 대화만 싣고 모델을 한 번 돌림. 도구·감사·승인 없이 비동기 단발 호출.
 pub async fn ask_side(
     materials: &SideRunMaterials<'_>,
     history: &[SideMessage],
+    model: Option<&str>,
 ) -> Result<String, SideRunError> {
-    let session = prepare(&SessionMaterials {
+    let session = prepare_async(&SessionMaterials {
         config: materials.config,
         config_dir: materials.config_dir,
         working_dir: materials.project_dir,
-        model: None,
+        model,
         auto_approve: false,
     })
+    .await
     .map_err(|_| SideRunError::PrepareFailed)?;
+    let selected = session.model_config();
+    let sampling = selected
+        .sampling
+        .or(materials.config.sampling)
+        .unwrap_or(Sampling {
+            temperature: None,
+            top_p: None,
+            max_tokens: None,
+        });
     let request = ChatRequest {
         model_id: session.bundle().model_id.clone(),
         messages: messages_of(history),
         tools: Vec::new(),
-        sampling: Sampling {
-            temperature: None,
-            top_p: None,
-            max_tokens: None,
-        },
-        reasoning: None,
-        extra: None,
+        sampling,
+        reasoning: selected
+            .reasoning
+            .as_deref()
+            .and_then(ReasoningEffort::parse),
+        extra: selected.extra.clone(),
     };
     let mut receiver = session
         .bundle()

@@ -16,6 +16,7 @@ mod summary;
 
 pub use client::ChatMessage;
 pub use client::ChatRequest;
+pub use client::ChatToolCall;
 pub use client::ClientBundle;
 pub use client::DiscoveryOutcome;
 pub use client::EndpointKind;

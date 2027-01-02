@@ -35,7 +35,10 @@ pub fn decision_route(
     };
     let note = parse_decision_note(body_text);
     let info = context.board.entry_info(key);
-    match context.board.decide(key, approval_of(request)) {
+    match context
+        .board
+        .decide_with_note(key, approval_of(request), note.clone())
+    {
         Ok(given) => {
             record_allow_decision(request, info, note);
             allowed(vec![decided_event(key, given)])
@@ -88,7 +91,10 @@ pub fn session_approval_route(
     };
     let note = parse_decision_note(body_text);
     let info = context.board.entry_info(&key);
-    match context.board.decide(&key, approval_of(request)) {
+    match context
+        .board
+        .decide_with_note(&key, approval_of(request), note.clone())
+    {
         Ok(given) => {
             record_allow_decision(request, info, note);
             allowed(vec![decided_event(&key, given)])

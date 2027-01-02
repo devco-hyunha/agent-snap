@@ -17,8 +17,8 @@ path = "src/main.rs"
 
 [dependencies]
 snap-core = { path = "../snap-core" }
-# Tauri 셸. 데스크톱 기본 기능(wry 런타임)만 켜고 플러그인은 추가하지 않음.
-tauri = { version = "2.13.1", features = [] }
+# Tauri 셸. 내장 프론트 로딩에 custom-protocol, 데스크톱 기본 기능만 켜고 플러그인은 추가하지 않음.
+tauri = { version = "2.13.1", features = ["custom-protocol"] }
 # 앱 런타임. 코어 Axum 구동에 멀티 스레드 런타임이 필요함.
 tokio = { version = "1.54.1", default-features = false, features = ["rt-multi-thread", "sync"] }
 

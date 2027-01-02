@@ -72,9 +72,10 @@ async fn loop_runs_tool_call_then_final_answer() {
     let Some(tool_message) = tool_message else {
         return;
     };
-    assert!(
-        tool_message.content.contains("call-1"),
-        "tool result carries the call id"
+    assert_eq!(
+        tool_message.tool_call_id.as_deref(),
+        Some("call-1"),
+        "tool result carries the call id in tool_call_id field"
     );
     assert!(
         tool_message.content.contains(TOOL_CONTENT),

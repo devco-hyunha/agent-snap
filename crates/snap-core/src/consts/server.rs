@@ -162,7 +162,7 @@ pub const SESSION_RENAME_ROUTE_PATH: &str = "/sessions/{session_id}";
 /// 세션 아카이브 라우트 경로. 세션 파일을 아카이브 폴더로 옮김.
 pub const SESSION_ARCHIVE_ROUTE_PATH: &str = "/sessions/{session_id}";
 
-/// 사이드 채팅 라우트 경로. 같은 세션의 별도 스레드(결정 91).
+/// 사이드 채팅 라우트 경로. 같은 세션 안에서 독립 대화 스레드를 여는 창구.
 pub const SIDE_CHAT_ROUTE_PATH: &str = "/sessions/{session_id}/side";
 
 /// 사이드 채팅 라우트 거부 상태: 사이드 메시지 모델 실행 실패.
@@ -177,7 +177,7 @@ pub const SETTINGS_WRITE_ROUTE_PATH: &str = "/settings";
 /// 모델 목록 조회 라우트 경로. 키·주소 없이 이름·ID·창 크기만 반환.
 pub const MODELS_LIST_ROUTE_PATH: &str = "/models";
 
-/// 체크포인트 복원 라우트 경로. `restore_code`·`restore_conversation` 2플래그 지원(결정 111).
+/// 체크포인트 복원 라우트 경로. `restore_code`·`restore_conversation` 조합으로 코드·대화 선택 복원.
 pub const CHECKPOINT_RESTORE_ROUTE_PATH: &str = "/sessions/{session_id}/checkpoint/restore";
 
 /// 워크스페이스 조회 라우트 경로. 현재 바인딩된 작업 폴더 요약을 반환.
@@ -204,7 +204,7 @@ pub const FILES_ROUTE_PATH: &str = "/files";
 /// 변경사항 diff 조회 라우트 경로. 프로젝트의 git 워킹 트리 변경을 받음.
 pub const DIFF_ROUTE_PATH: &str = "/diff";
 
-/// 인라인 코멘트 등록 라우트 경로. diff 라인에 코멘트를 단다(결정 87).
+/// 인라인 코멘트 등록 라우트 경로. diff 특정 라인에 리뷰 코멘트를 저장.
 pub const COMMENTS_ROUTE_PATH: &str = "/comments";
 
 /// diff hunk 위아래 문맥 줄 수. unified diff 관행 기본값과 같다.
@@ -291,6 +291,18 @@ pub const CORS_ALLOWED_EXACT_ORIGINS: [&str; 3] = [
 
 /// CORS에서 http/https 및 선택적 포트와 함께 허용하는 루프백 호스트 목록.
 pub const CORS_ALLOWED_LOOPBACK_HOSTS: [&str; 3] = ["localhost", "127.0.0.1", "[::1]"];
+
+/// CORS 프리플라이트에서 허용하는 HTTP 메서드 목록.
+pub const CORS_ALLOWED_METHODS: &str = "GET, POST, PUT, PATCH, DELETE, OPTIONS";
+
+/// CORS 프리플라이트에서 허용하는 요청 헤더 목록.
+pub const CORS_ALLOWED_HEADERS: &str = "Authorization, Content-Type, Last-Event-ID";
+
+/// 교차 출처 클라이언트에 노출하는 응답 헤더 목록.
+pub const CORS_EXPOSED_HEADERS: &str = "retry";
+
+/// CORS 프리플라이트 응답 캐시 유효 시간(초).
+pub const CORS_PREFLIGHT_MAX_AGE: &str = "600";
 
 /// 아카이브 세션 목록 조회 경로.
 pub const SESSION_ARCHIVED_LIST_ROUTE_PATH: &str = "/sessions/archived";

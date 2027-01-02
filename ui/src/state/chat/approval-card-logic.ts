@@ -11,7 +11,7 @@ const WRITE_BADGE_CLASS = "border-info/40 bg-info/15 text-info";
 const EDIT_BADGE_CLASS = "border-success/40 bg-success/15 text-success";
 const DEFAULT_BADGE_CLASS = "border-line bg-surface text-ink-soft";
 
-// 설명 문구에서 정본 승인 kind 추출(도구·계획·질문·비밀 4계열 분기, 결정 90).
+// 설명 문구에서 승인 종류(도구·계획·질문·비밀 4계열) 판별.
 export const approvalKindOf = (text: string): ApprovalCardState["kind"] => {
   if (text.includes("secret") || text.includes(".env")) return "secret";
   if (text.includes("ask_user") || text.includes("question")) return "question";
@@ -95,6 +95,6 @@ export const nextFocusIndex = (
 
 const UNSAFE_PATTERN_RE = /(&&|\|\||[;|`]|\$\(|sk-[A-Za-z0-9]|Bearer\s|PASSWORD=|\.env\b)/i;
 
-// 셸 체이닝·비밀 조각이 포함된 명령은 영속 패턴 저장을 금지한다(결정 111).
+// 셸 체이닝·비밀 조각이 포함된 명령은 영속 패턴 저장 금지.
 export const isPatternPersistAllowed = (description: string): boolean =>
   description.trim().length > 0 && !UNSAFE_PATTERN_RE.test(description);

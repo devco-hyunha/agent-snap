@@ -37,6 +37,7 @@ async fn registered_tools_join_loop_and_run() {
         command,
         url: String::new(),
         approval_mode: MCP_APPROVAL_ALLOW_LIST.into(),
+        ..Default::default()
     }];
     let rules: Vec<RuleRow> = Vec::new();
     register_decls(&mut registry, &decls, &rules).await;
@@ -87,6 +88,7 @@ async fn mcp_tool_carries_server_values() {
         command,
         url: String::new(),
         approval_mode: MCP_APPROVAL_ALLOW_LIST.into(),
+        ..Default::default()
     };
     let bridge =
         snap_core::tools::mcp::session_bridge::connect(&decl).expect("test connects legacy server");

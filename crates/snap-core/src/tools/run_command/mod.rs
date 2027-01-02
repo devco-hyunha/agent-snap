@@ -131,7 +131,7 @@ impl Tool for RunCommand {
         let truncated = truncate_outcome(&content, SEARCH_MAX_OUTPUT_CHARS);
         match report.exit_code {
             Some(0) => truncated,
-            _ => failure(content),
+            _ => failure(truncated.to_string()),
         }
     }
 }

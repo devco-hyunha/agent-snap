@@ -16,11 +16,15 @@ pub struct SideMessage {
     pub at: u64,
 }
 
-/// 사이드 채팅 전송 요청 본문. 텍스트 한 칸만 받음.
+/// 사이드 채팅 전송 요청 본문. 텍스트와 선택 모델 이름을 받음.
 #[derive(Debug, Deserialize)]
 pub struct SidePostBody {
     /// 사용자 메시지 문장.
     pub text: String,
+
+    /// 선택 모델 이름. 생략하면 기본 모델 사용.
+    #[serde(default)]
+    pub model: Option<String>,
 }
 
 /// 사이드 채팅 라우트 처리 결과. 상태 코드와 응답 본문만 담음.

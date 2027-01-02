@@ -1,4 +1,4 @@
-// 체크포인트 2플래그 3모드 복원 서비스(결정 111).
+// 체크포인트 복원 API 클라이언트(`restore_code`·`restore_conversation` 조합 지원).
 import { authHeaders, resolveRequestUrl } from "./auth.ts";
 import { getJson } from "./http.ts";
 import type {

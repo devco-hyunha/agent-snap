@@ -28,6 +28,9 @@ pub struct Entry {
 
     /// 현재 상태.
     pub state: EntryState,
+
+    /// 사용자가 승인·거부·질문 회신에 남긴 메모(선택).
+    pub note: Option<String>,
 }
 
 impl Entry {

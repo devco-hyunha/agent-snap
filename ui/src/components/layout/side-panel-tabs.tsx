@@ -5,7 +5,7 @@ import { getLocale } from "../../constants/locale";
 import type { SidePanelTab } from "../../types/layout.types";
 import type { SidePanelTabsProps } from "./side-panel-tabs.types";
 
-// spec 1절 정본 순서(결정 91) 고정
+// 우측 패널 탭 고정 표시 순서(파일 → 변경 → 터미널 → 브라우저 → 사이드)
 const TAB_ORDER: readonly SidePanelTab[] = ["files", "changes", "terminal", "browser", "chat"];
 
 /** 5탭 막대 렌더 및 활성 탭 전환 요청 */

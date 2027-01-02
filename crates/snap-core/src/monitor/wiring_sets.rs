@@ -20,7 +20,7 @@ pub fn chunk_monitor_set(rules: &MonitorRuleSettings) -> CompositeMonitor {
         monitor.push(LanguageDriftMonitor);
     }
     if rules.repetition {
-        monitor.push(RepetitionMonitor);
+        monitor.push(RepetitionMonitor::default());
     }
     monitor
 }

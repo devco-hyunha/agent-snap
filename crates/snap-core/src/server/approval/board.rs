@@ -55,6 +55,7 @@ impl ApprovalBoard {
                 description: description.to_owned(),
                 expires_at: Instant::now() + deadline,
                 state: EntryState::Waiting,
+                note: None,
             },
         ));
         drop(entries);
@@ -70,6 +71,16 @@ impl ApprovalBoard {
 
     /// 열쇠에 맞는 대기 건에 결정을 정함.
     pub fn decide(&self, key: &str, approval: Approval) -> Result<Approval, DecideError> {
+        self.decide_with_note(key, approval, None)
+    }
+
+    /// 열쇠에 맞는 대기 건에 결정과 회신 메모를 함께 저장.
+    pub fn decide_with_note(
+        &self,
+        key: &str,
+        approval: Approval,
+        note: Option<String>,
+    ) -> Result<Approval, DecideError> {
         let Ok(mut entries) = self.entries.lock() else {
             return Err(DecideError::NotFound);
         };
@@ -81,6 +92,19 @@ impl ApprovalBoard {
             return Err(DecideError::AlreadyDecided(given));
         }
         entry.state = EntryState::Decided(approval);
+        entry.note = note;
         Ok(approval)
+    }
+
+    /// 결정된 건에 저장된 사용자 회신 메모 조회.
+    #[must_use]
+    pub fn note_of(&self, key: &str) -> Option<String> {
+        let Ok(entries) = self.entries.lock() else {
+            return None;
+        };
+        entries
+            .iter()
+            .find(|(found, _)| found == key)
+            .and_then(|(_, entry)| entry.note.clone())
     }
 }

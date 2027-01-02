@@ -3,9 +3,11 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use crate::agent::PromptFreezeBoard;
 use crate::config::types::Config;
 use crate::server::approval::ApprovalBoard;
 use crate::server::diff::board::CommentBoard;
+use crate::server::listener::routes::runtime_settings::RuntimeSettingsBoard;
 use crate::server::listener::token::TokenPolicy;
 use crate::server::session::InterruptBoard;
 use crate::server::session::QueueBoard;
@@ -41,4 +43,10 @@ pub struct AppState {
 
     /// 인라인 코멘트 인메모리 보관. diff 라인 코멘트 세션별 저장과 조회.
     pub comments: Arc<CommentBoard>,
+
+    /// 세션별 첫 턴 시스템 프롬프트 동결 보드.
+    pub prompts: Arc<PromptFreezeBoard>,
+
+    /// `/settings` 저장 직후 즉시 반영하는 런타임 설정 보드.
+    pub runtime_settings: Arc<RuntimeSettingsBoard>,
 }

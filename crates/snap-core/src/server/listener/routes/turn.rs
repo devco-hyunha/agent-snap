@@ -23,7 +23,7 @@ use crate::server::session::rejection::status_of;
 use crate::server::session::turn_body::parse_turn_body;
 use crate::server::session::turn_route;
 use crate::server::session::turn_run::TurnRunMaterials;
-use crate::server::session::turn_run::run_and_store_turn;
+use crate::server::session::turn_run::run_and_store_turn_with_prompts;
 use crate::server::stream::live_contract::LiveEvent;
 
 /// 동기 턴 실행 핸들러. 기존 통합 테스트 및 동기 호출 호환용.
@@ -36,6 +36,7 @@ pub(super) async fn turn_handler(
     let ctx = RouterContext {
         token: state.token.token().clone(),
     };
+    let effective_config = state.runtime_settings.effective_config(&state.config);
     let outcome = turn_route(
         &ctx,
         header_of(&headers),
@@ -43,7 +44,7 @@ pub(super) async fn turn_handler(
         &body,
         &TurnRouteMaterials {
             project_dir: &state.project,
-            config: &state.config,
+            config: &effective_config,
             config_dir: &state.config_dir,
             live: Arc::clone(&state.live),
             approval: Arc::clone(&state.board),
@@ -78,8 +79,9 @@ pub(super) async fn turn_async_handler(
     let sid = session_id.clone();
     tokio::spawn(async move {
         let _guard = turn_guard;
+        let effective_config = state.runtime_settings.effective_config(&state.config);
         let materials = TurnRunMaterials {
-            config: &state.config,
+            config: &effective_config,
             config_dir: &state.config_dir,
             working_dir: &state.project,
             board: Arc::clone(&state.live),
@@ -87,7 +89,10 @@ pub(super) async fn turn_async_handler(
             interrupts: Arc::clone(&state.interrupts),
             queues: Arc::clone(&state.queues),
         };
-        if run_and_store_turn(&materials, &sid, &parsed).await.is_err() {
+        if run_and_store_turn_with_prompts(&materials, &sid, &parsed, Some(&state.prompts))
+            .await
+            .is_err()
+        {
             // 준비·저장 실패 시에도 종료 이벤트를 발행해 UI가 영구 대기에 빠지지 않게 함.
             state.live.push(&sid, LiveEvent::SessionEnd);
         }

@@ -36,3 +36,7 @@
 ## T-FIN: 구조 점검
 
 - 범위: 커밋되지 않은 전체 작업 파일 전수 구조 점검 표 작성(`docs/tasks/06/06-ux-polish/T-FIN-structure-check.md`, 위반 0건) 및 독립 리뷰 PASS.
+
+## 잔여
+
+- 선행 보강 3건(CORS·포트 정합, Dev 토큰 처리, 타 코딩 에이전트 동등성 대조표 `docs/plans/06-ui/parity-checklist.md`·문서 충돌 5건 정합)은 [`07-core-runtime-wiring/plan.md`](../07-core-runtime-wiring/plan.md)의 `## 근거(선행 계획 잔여)`로 인계해 07 T-FIN 전수 검증에 함께 반영한다.

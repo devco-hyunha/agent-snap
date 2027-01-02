@@ -51,12 +51,15 @@ impl Tool for AskUser {
             return missing_argument_failure(QUESTION_KEY);
         };
         // 배치(비대화형) 판정: 비동기 승인자가 없으면 질문 기록 후 대기. 임의 진행 없음.
-        if context.async_approver.is_none() {
+        let Some(approver) = context.async_approver else {
             context.record_question(question.clone());
             return failure(ASK_USER_BATCH_WAIT.to_owned());
+        };
+        // 대화형: 승인 보드(question 카드)에 등록해 사용자 회신을 기다림.
+        match approver.ask_question(&question).await {
+            Some(reply) => success(reply),
+            None => failure(ASK_USER_BATCH_WAIT.to_owned()),
         }
-        // 대화형: 질문을 남기고 대기. 응답 경로는 승인 경로가 맡음.
-        success(question)
     }
 }
 

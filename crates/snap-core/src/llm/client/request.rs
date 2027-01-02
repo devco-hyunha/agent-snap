@@ -27,6 +27,19 @@ pub struct ChatRequest {
     pub extra: Option<Map<String, Value>>,
 }
 
+/// 어시스턴트 메시지에 싣는 OpenAI 표준 도구 호출 항목 하나.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ChatToolCall {
+    /// 도구 호출 식별자.
+    pub id: String,
+
+    /// 호출한 도구 이름.
+    pub name: String,
+
+    /// 인자 JSON 원문 문자열.
+    pub arguments: String,
+}
+
 /// 대화 메시지 하나. 역할과 본문.
 /// 첨부 칸은 멀티모달 이미지 블록 목록. 본문 조립만 이 칸을 읽음.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -39,16 +52,24 @@ pub struct ChatMessage {
 
     /// 이미지 콘텐츠 블록 목록. 없으면 본문 문자열만 보냄.
     pub attachments: Option<Value>,
+
+    /// 어시스턴트 도구 호출 목록. OpenAI 정식 직렬화용.
+    pub tool_calls: Option<Vec<ChatToolCall>>,
+
+    /// 도구 결과 메시지의 호출 식별자. `role == "tool"`에 직렬화.
+    pub tool_call_id: Option<String>,
 }
 
 impl ChatMessage {
-    /// 역할·본문으로 메시지 만들기. 첨부는 없음.
+    /// 역할·본문으로 메시지 만들기. 첨부·도구 호출은 없음.
     #[must_use]
     pub fn new(role: &str, content: &str) -> Self {
         Self {
             role: role.to_owned(),
             content: content.to_owned(),
             attachments: None,
+            tool_calls: None,
+            tool_call_id: None,
         }
     }
 }
@@ -67,4 +88,18 @@ pub enum ReasoningEffort {
 
     /// 설정 값 `high`.
     High,
+}
+
+impl ReasoningEffort {
+    /// 설정 문자열을 생각 강도 값으로 변환. 알 수 없는 값은 None.
+    #[must_use]
+    pub fn parse(raw: &str) -> Option<Self> {
+        match raw.trim() {
+            "off" => Some(Self::Off),
+            "low" => Some(Self::Low),
+            "medium" => Some(Self::Medium),
+            "high" => Some(Self::High),
+            _ => None,
+        }
+    }
 }

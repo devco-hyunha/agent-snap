@@ -12,6 +12,7 @@
 - 작업마다 논문·자료를 조사해 `docs/RESEARCH.md`(및 단일 작업 문서 `## 리서치 및 설계 근거`)에 기록하고, 적용 위치나 미적용 이유를 남긴다. 링크는 직접 열어 실제로 있는지 확인한 것만 적는다.
 - 기획 정본은 `docs/plans/`에 두고, 위임용 상세 작업 문서는 `docs/tasks/`에 둔다. 작업 문서에 참고 논문 절과 세부 작업 절이 채워져 있어야 승인을 요청한다.
 - 논문 원문과 번역 전문은 `.local/research/`(git 제외, 플랜별 폴더)에 두고, 공개 문서에는 링크와 요약만 둔다. 번역은 플랜 착수 시점에 채택·채택예정 논문만 순차 번역한다(`eli5-clarity` 문체, 첫머리 300자 요약).
+- 프로젝트 전용 스킬 `.agents/skills/open-design-ds`는 하네스 원본에 없는 스킬이다. 하네스 업데이트 시 스킬 폴더 정합 대상에서 제외하고 그대로 둔다(사용자 결정 2026-12-30).
 
 ## 서브에이전트 호출 규격 (snap 보충)
 
@@ -102,5 +103,6 @@
 ## 프론트엔드 개발 규칙 (`ui/src/**`)
 
 - **적용 범위**: `ui/src/**`만. Rust 백엔드와 공유하지 않는다.
+- **규칙 적용 방식**: `code-conventions.mdc`·`quality-verification.mdc`는 `alwaysApply: false` + `globs: ui/src/**`로 범위 적용한다(항상 적용이 아님). 따라서 실효 상시 글자 합계는 3,118자로 하네스 상한(5,089자) 안이다. 하네스 계산식은 mdc 파일 전체 합(6,802자)을 세나, 실효 상시 분은 어댑터 mdc 2종만이다(사용자 확인 2026-12-30).
 - **코드 작성·품질 검증**: `.cursor/rules/code-conventions.mdc`, `.cursor/rules/quality-verification.mdc`를 따른다(프론트 전용 규칙이 더 엄격하면 우선).
 - **UI 패키지·스타일 정본**: 결정 101에 따라 `@kobalte/core` 2.1.2 + Tailwind CSS 유틸을 쓴다(`solid-ui` 미사용). 스타일 참고 예시는 [kobatalab](https://kobatalab.net).

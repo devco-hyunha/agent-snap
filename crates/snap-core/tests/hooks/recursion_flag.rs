@@ -40,10 +40,10 @@ fn false_flag_still_reads_declarations() {
 /// 목록 밖 이벤트 선언은 실행 컨텍스트에서 버려짐.
 #[test]
 fn unknown_events_are_dropped() {
-    let text = rules_text_with_hooks("SessionStart", &[r#""1""#]);
+    let text = rules_text_with_hooks("UnknownEvent", &[r#""1""#]);
     let call = HookRunContext::new(hooks_from_rules(&ProjectRulesRead::Present { text }), false);
     assert!(
-        call.decl_for("SessionStart").is_none(),
+        call.decl_for("UnknownEvent").is_none(),
         "events outside the table are dropped"
     );
 }

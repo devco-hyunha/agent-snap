@@ -37,7 +37,7 @@ pub fn file_diagnostics_outcome(context: &ToolContext<'_>, arguments: &Value) ->
     let Some(text) = read_body(&path) else {
         return failure(SYMBOL_DIAGNOSTICS_NO_SERVER.to_owned());
     };
-    let diagnostics = match diagnostics_for_file(&path, &text, language) {
+    let diagnostics = match diagnostics_for_file(context.session_id(), &path, &text, language) {
         Ok(found) => found,
         Err("timeout") => return failure(SYMBOL_DIAGNOSTICS_TIMEOUT.to_owned()),
         Err("server_missing") => return failure(SYMBOL_DIAGNOSTICS_NO_SERVER.to_owned()),

@@ -10,7 +10,7 @@ use super::materials::chunk;
 /// 감지 시 반복 구간과 앞뒤 문맥이 붙은 원문 조각이 실림.
 #[test]
 fn carries_sentence_text_with_repeat() {
-    let mut monitor = RepetitionMonitor;
+    let mut monitor = RepetitionMonitor::default();
     let text = "이 문장은aaaa로 끝난다";
     let Detection::Found(hit) = monitor.on_chunk(&chunk(text)) else {
         panic!("반복 문장은 감지해야 함");
@@ -23,7 +23,7 @@ fn carries_sentence_text_with_repeat() {
 /// 구분자 반복도 원문 문장 조각이 함께 실림.
 #[test]
 fn carries_text_for_punctuation_repeat() {
-    let mut monitor = RepetitionMonitor;
+    let mut monitor = RepetitionMonitor::default();
     let text = "끝난 뒤 표가 ... ... ... 로 닫힌다";
     let Detection::Found(hit) = monitor.on_chunk(&chunk(text)) else {
         panic!("구분자 반복은 감지해야 함");

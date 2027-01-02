@@ -55,6 +55,34 @@ export const Settings = (props: { store: SettingsStore }) => {
         </div>
       </div>
       <AppearanceSection />
+      <div class="mb-4 space-y-2 border-t border-line pt-3">
+        <p class="text-xs font-medium text-ink-muted">{t.SETTING_TOOL_GROUPS}</p>
+        <div class="flex flex-wrap gap-2">
+          <Button variant="toggle" selected={props.store.state.enableSymbolTools} class="px-3 py-1 text-xs" onClick={props.store.toggleSymbolTools}>
+            {t.SETTING_TOOL_SYMBOL}: {props.store.state.enableSymbolTools ? "ON" : "OFF"}
+          </Button>
+          <Button variant="toggle" selected={props.store.state.enableWebTools} class="px-3 py-1 text-xs" onClick={props.store.toggleWebTools}>
+            {t.SETTING_TOOL_WEB}: {props.store.state.enableWebTools ? "ON" : "OFF"}
+          </Button>
+          <Button variant="toggle" selected={props.store.state.enableExecuteTool} class="px-3 py-1 text-xs" onClick={props.store.toggleExecuteTool}>
+            {t.SETTING_TOOL_EXECUTE}: {props.store.state.enableExecuteTool ? "ON" : "OFF"}
+          </Button>
+        </div>
+      </div>
+      <div class="mb-4 space-y-2 border-t border-line pt-3">
+        <p class="text-xs font-medium text-ink-muted">{t.SETTING_MONITOR_MODE}</p>
+        <div class="flex gap-2">
+          <Button variant="toggle" selected={props.store.state.monitorMode === "off"} class="px-3 py-1 text-xs" onClick={() => props.store.setMonitorMode("off")}>
+            {t.MONITOR_MODE_OFF}
+          </Button>
+          <Button variant="toggle" selected={props.store.state.monitorMode === "detect_only"} class="px-3 py-1 text-xs" onClick={() => props.store.setMonitorMode("detect_only")}>
+            {t.MONITOR_MODE_DETECT_ONLY}
+          </Button>
+          <Button variant="toggle" selected={props.store.state.monitorMode === "correct"} class="px-3 py-1 text-xs" onClick={() => props.store.setMonitorMode("correct")}>
+            {t.MONITOR_MODE_CORRECT}
+          </Button>
+        </div>
+      </div>
       <div class="mb-2">
         <Button variant="toggle" selected={props.store.state.voiceRefine} class="px-3 py-1 text-sm" onClick={props.store.toggleVoiceRefine}>
           {t.SETTING_VOICE_REFINE}: {props.store.state.voiceRefine ? "ON" : "OFF"}

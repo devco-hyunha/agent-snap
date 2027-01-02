@@ -6,7 +6,7 @@ export const TERMINAL_TOKEN_QUERY = "token";
 // 기본 터미널 크기. 서버 pty 정본(80x24)과 일치시킨다.
 export const TERMINAL_DEFAULT_COLS = 80;
 export const TERMINAL_DEFAULT_ROWS = 24;
-// 스크롤백 보관 행 수. 소유권은 xterm.js에 둔다(결정 86).
+// 터미널 스크롤백 보관 행 수(버퍼 소유권은 xterm.js 유지).
 export const TERMINAL_SCROLLBACK = 1000;
 // WebView2가 삼키는 브라우저 가속기 키. 앱에서 차단해야 터미널 입력이 살붙는다.
 export const WEBVIEW2_ACCELERATOR_KEYS: ReadonlySet<string> = new Set([

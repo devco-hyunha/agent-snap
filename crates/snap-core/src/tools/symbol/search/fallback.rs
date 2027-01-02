@@ -24,6 +24,9 @@ pub fn grep_symbol(root: &Path, symbol: &str) -> (Vec<String>, Option<&'static s
         max_matches: SYMBOL_FALLBACK_MAX_MATCHES as usize,
         max_columns: GREP_DEFAULT_MAX_COLUMNS as usize,
         max_bytes: GREP_DEFAULT_MAX_BYTES as usize,
+        context_lines: 0,
+        files_only: false,
+        include_glob: None,
     };
     let Some(report) = search_files(root, &matcher, &limits) else {
         return (Vec::new(), None);

@@ -59,7 +59,7 @@ pub async fn side_post_route(
             body: None,
         };
     }
-    match exchange(materials, session_id, text).await {
+    match exchange(materials, session_id, text, parsed.model.as_deref()).await {
         Ok(messages) => SideRouteOutcome {
             status: 200,
             body: Some(SideRouteBody::Posted(SidePostResponseBody { messages })),

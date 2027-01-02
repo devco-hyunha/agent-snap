@@ -64,9 +64,19 @@ pub(super) async fn list_handler(State(state): State<AppState>, headers: HeaderM
     json_response(outcome.status, outcome.body)
 }
 
-/// 새 세션 생성 핸들러.
+/// 새 세션 생성 핸들러. 생성 성공 시 `SessionStart` 훅을 실행.
 pub(super) async fn create_handler(State(state): State<AppState>, headers: HeaderMap) -> Response {
     let outcome = create_session_route(&ctx_of(&state), header_of(&headers), &state.project);
+    if outcome.status == 200
+        && let Some(crate::server::session::RouteBody::Created(ref created)) = outcome.body
+    {
+        fire_session_hook(
+            &state,
+            crate::consts::hooks::HOOK_EVENT_SESSION_START,
+            &created.session_id,
+        )
+        .await;
+    }
     json_response(outcome.status, outcome.body)
 }
 
@@ -99,5 +109,35 @@ pub(super) async fn archive_handler(
         &session_id,
         &state.project,
     );
+    if outcome.status == 200 {
+        state.prompts.remove(&session_id);
+        crate::tools::symbol::lsp::client::shutdown_lsp_session(&session_id);
+        fire_session_hook(
+            &state,
+            crate::consts::hooks::HOOK_EVENT_SESSION_END,
+            &session_id,
+        )
+        .await;
+    }
     json_response(outcome.status, outcome.body)
+}
+
+/// 세션 생애주기 이벤트(`SessionStart`·`SessionEnd`) 훅 실행 헬퍼.
+async fn fire_session_hook(state: &AppState, event: &str, session_id: &str) {
+    let effective = state.runtime_settings.effective_config(&state.config);
+    let bg = crate::tools::BackgroundList::new();
+    let ctx = crate::tools::ToolContext::new(
+        &state.project,
+        &state.config_dir,
+        &effective,
+        &crate::run::RejectAll,
+        tokio_util::sync::CancellationToken::new(),
+        &bg,
+    );
+    let _ = crate::agent::tool::hooks::run_lifecycle_hooks(
+        event,
+        &serde_json::json!({ "session_id": session_id }),
+        &ctx,
+    )
+    .await;
 }

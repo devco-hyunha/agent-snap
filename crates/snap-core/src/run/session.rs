@@ -7,6 +7,7 @@ use crate::agent::AgentLoop;
 use crate::config::read_credentials;
 use crate::config::resolve_api_key;
 use crate::config::types::Config;
+use crate::config::types::ModelConfig;
 use crate::llm::ClientBundle;
 use crate::llm::HttpTransport;
 use crate::llm::RetryClient;
@@ -53,6 +54,9 @@ pub struct Session {
     /// 선택된 모델 표시 이름. 턴 끝 표시 재료로 씀.
     model_name: String,
 
+    /// 선택된 모델 전체 설정. 루프·채팅 요청에 전 필드 전달용.
+    model_config: ModelConfig,
+
     /// 재시도 래퍼가 감긴 클라이언트 묶음.
     bundle: ClientBundle,
 
@@ -79,6 +83,7 @@ pub fn prepare(materials: &SessionMaterials<'_>) -> Result<Session, RunOnceError
     )?;
     Ok(Session {
         model_name: target.model.name.clone(),
+        model_config: target.model.clone(),
         bundle: assemble_client(&target, key, &materials.config.http),
         registry: build_session_registry(
             materials.config,
@@ -106,6 +111,7 @@ pub async fn prepare_async(materials: &SessionMaterials<'_>) -> Result<Session, 
     .await;
     Ok(Session {
         model_name: target.model.name.clone(),
+        model_config: target.model.clone(),
         bundle: assemble_client(&target, key, &materials.config.http),
         registry,
         auto_approve: materials.auto_approve,
@@ -119,6 +125,12 @@ impl Session {
     #[must_use]
     pub fn model_name(&self) -> &str {
         &self.model_name
+    }
+
+    /// 선택된 모델 설정 정본.
+    #[must_use]
+    pub const fn model_config(&self) -> &ModelConfig {
+        &self.model_config
     }
 
     /// 재시도 래퍼가 감긴 클라이언트 묶음을 읽음.

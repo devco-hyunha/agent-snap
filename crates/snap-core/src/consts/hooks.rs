@@ -6,6 +6,18 @@ pub const HOOK_EVENT_PRE_TOOL_USE: &str = "PreToolUse";
 /// 도구 호출 실행 후 훅 이벤트 이름.
 pub const HOOK_EVENT_POST_TOOL_USE: &str = "PostToolUse";
 
+/// 세션 시작 훅 이벤트 이름.
+pub const HOOK_EVENT_SESSION_START: &str = "SessionStart";
+
+/// 사용자 프롬프트 제출 훅 이벤트 이름.
+pub const HOOK_EVENT_USER_PROMPT_SUBMIT: &str = "UserPromptSubmit";
+
+/// 턴 종료(중지) 훅 이벤트 이름.
+pub const HOOK_EVENT_STOP: &str = "Stop";
+
+/// 세션 종료 훅 이벤트 이름.
+pub const HOOK_EVENT_SESSION_END: &str = "SessionEnd";
+
 /// AGENTS.md 안 훅 설정 선언 시작 표식.
 pub const HOOKS_BLOCK_BEGIN: &str = "<!-- snap-hooks:begin -->";
 

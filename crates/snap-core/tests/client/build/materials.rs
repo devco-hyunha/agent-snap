@@ -58,6 +58,7 @@ pub(crate) fn config_with_kind(server: &MockServer, kind: &str) -> Config {
                 id: MODEL_ID.to_owned(),
                 context_window: DEFAULT_CONTEXT_WINDOW,
                 sampling: None,
+                max_tool_rounds: None,
                 reasoning: None,
                 tool_call_form: ToolCallFormat::default(),
                 extra: None,

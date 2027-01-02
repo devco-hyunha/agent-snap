@@ -9,4 +9,8 @@ mod materials;
 mod registry;
 mod result;
 mod static_approver;
+mod t3_wiring;
+mod t4_robustness;
+mod t5_lsp_mcp_checkpoint;
+mod t6_monitor_hooks;
 mod tool_notice;

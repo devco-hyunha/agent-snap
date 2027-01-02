@@ -54,8 +54,7 @@ description: Open Design으로 시안·디자인 시스템을 만들고 Storyboo
 
 ### 5.1 시안 생성
 
-- **Cloud**: Open Design Cloud에서 시안 생성. 문서 경로와 툴바 그룹을 인용한다.
-- **Local**: Open Design Local Codex에서 시안 생성. 로컬 모델로 빠른 반복.
+- 시안 생성: **Cloud**는 Open Design Cloud에서(문서 경로와 툴바 그룹 인용), **Local**은 Open Design Local Codex에서(로컬 모델로 빠른 반복).
 
 ### 5.2 Storybook 정본화
 

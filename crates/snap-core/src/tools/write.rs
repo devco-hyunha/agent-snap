@@ -82,7 +82,22 @@ impl Tool for WriteFile {
             opened.write_text(content)
         };
         match write_result {
-            Ok(()) => success(write_success_text(&path, created)),
+            Ok(()) => {
+                let mut msg = write_success_text(&path, created);
+                if let Some(diag) = crate::tools::symbol::lsp::auto_diag::diagnose_after_edit(
+                    context.session_id(),
+                    &path,
+                    content,
+                ) {
+                    msg = format!("{msg}\n{diag}");
+                }
+                if let Some(warn) =
+                    crate::monitor::doc_watch::watch_written_document(context, content)
+                {
+                    msg = format!("{msg}\n{warn}");
+                }
+                success(msg)
+            }
             Err(_) => failure(GUARD_OPEN_DENIED.to_owned()),
         }
     }

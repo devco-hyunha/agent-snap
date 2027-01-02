@@ -1,4 +1,4 @@
-//! 변경사항 diff 모듈. git 워킹 트리 변경을 수집하고 구조화된 diff로 전달함(06-4 결정 87).
+//! 변경사항 diff 모듈. git 워킹 트리 변경을 수집해 구조화된 diff로 반환.
 
 pub mod board;
 pub mod collect;
