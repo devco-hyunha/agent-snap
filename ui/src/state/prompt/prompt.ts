@@ -16,7 +16,7 @@ import type {
 
 export const createPromptStore = (context: PromptContext): PromptStore => {
   const [state, setState] = createStore<PromptState>({
-    text: "", attachments: [], contextFiles: [], queuedMessages: [], phase: "empty",
+    text: "", attachments: [], contextFiles: [], contextItems: [], queuedMessages: [], phase: "empty",
     rejections: [], isRunning: false, queueCount: 0, lastFailed: null, selectedModel: "", planMode: false,
   });
 
@@ -44,20 +44,29 @@ export const createPromptStore = (context: PromptContext): PromptStore => {
     const sentText = state.text;
     const sentAttachments = state.attachments;
     const sentContextFiles = [...state.contextFiles];
+    const sentContextItems = [...state.contextItems];
     const wasRunning = state.isRunning;
     const clientId = nextClientId();
     setState((s) => {
-      s.text = ""; s.attachments = []; s.contextFiles = []; s.phase = "sending";
+      s.text = ""; s.attachments = []; s.contextFiles = []; s.contextItems = []; s.phase = "sending";
       s.isRunning = true; s.lastFailed = null;
     });
     if (!wasRunning) context.onOptimisticUser?.(clientId, text, sentAttachments.length, toPreviewImages(sentAttachments));
     try {
-      await sendPromptTurn(context, { ...state, contextFiles: sentContextFiles }, text, sentAttachments, wasRunning, clientId);
+      await sendPromptTurn(
+        context,
+        { ...state, contextFiles: sentContextFiles, contextItems: sentContextItems },
+        text,
+        sentAttachments,
+        wasRunning,
+        clientId,
+      );
       setState((s) => { s.phase = "empty"; if (wasRunning) s.queuedMessages = [...s.queuedMessages, text]; });
     } catch {
       if (!wasRunning) context.onOptimisticFailed?.(clientId);
       setState((s) => {
         s.text = sentText; s.attachments = sentAttachments; s.contextFiles = sentContextFiles;
+        s.contextItems = sentContextItems;
         s.isRunning = wasRunning; s.lastFailed = { text: sentText, attachments: sentAttachments };
         s.phase = phaseOf(sentText, sentAttachments.length);
       });
@@ -88,6 +97,8 @@ export const createPromptStore = (context: PromptContext): PromptStore => {
     removeAttachment: (index: number) => setState((s) => withoutAttachmentAt(s, index)),
     addContextFile: (path: string) => setState((s) => { if (!s.contextFiles.includes(path)) s.contextFiles = [...s.contextFiles, path]; }),
     removeContextFile: (path: string) => setState((s) => { s.contextFiles = s.contextFiles.filter((p) => p !== path); }),
+    addContextItem: (chip) => setState((s) => { if (!s.contextItems.some((c) => c.id === chip.id)) s.contextItems = [...s.contextItems, chip]; }),
+    removeContextItem: (id: string) => setState((s) => { s.contextItems = s.contextItems.filter((c) => c.id !== id); }),
     submit, flushQueue,
     retryFailedTurn: () => runRetryTurn(context, state, setState),
     interrupt: () => sendInterrupt(context),

@@ -5,4 +5,6 @@ export interface DiffFileHeaderProps {
   collapsed: boolean;
   onToggle: () => void;
   onRevert: () => Promise<void>;
+  onStage?: () => Promise<void>;
+  onUnstage?: () => Promise<void>;
 }

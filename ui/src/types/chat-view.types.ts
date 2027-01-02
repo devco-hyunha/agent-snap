@@ -9,6 +9,8 @@ export interface ChatViewProps {
   searchStore?: ChatSearchStore;
   sessionId?: string;
   onSelectSession?: (id: string) => void;
+  onHistoryRefresh?: () => void;
+  onReconnectStream?: () => void;
   promptTokens?: number;
   contextWindow?: number;
 }

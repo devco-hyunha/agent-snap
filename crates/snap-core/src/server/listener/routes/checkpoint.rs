@@ -19,6 +19,7 @@ use crate::server::session::rejection::Rejection;
 use crate::server::session::rejection::status_of;
 use crate::session::pop_last_turn;
 use crate::session::resume_session;
+use crate::session::rewind_to_turn;
 use crate::tools::checkpoint::location::shadow_dir_for;
 use crate::tools::checkpoint::shadow;
 
@@ -84,7 +85,10 @@ pub(super) async fn restore_checkpoint_handler(
         false
     };
     let popped = if req.restore_conversation {
-        pop_last_turn(&state.project, &session_id)
+        match req.turn_index {
+            Some(index) => rewind_to_turn(&state.project, &session_id, index),
+            None => pop_last_turn(&state.project, &session_id),
+        }
     } else {
         None
     };

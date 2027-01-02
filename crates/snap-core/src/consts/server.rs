@@ -352,3 +352,66 @@ pub const FILES_RECURSIVE_SKIP_DIRS: [&str; 6] =
 
 /// `Host` 헤더 DNS 리바인딩 방어에서 허용하는 루프백 호스트 목록.
 pub const HOST_ALLOWED_LOOPBACK: [&str; 3] = ["localhost", "127.0.0.1", "[::1]"];
+
+/// 커스텀 슬래시 명령 목록 조회 라우트 경로.
+pub const COMMANDS_LIST_ROUTE_PATH: &str = "/commands";
+
+/// 커스텀 슬래시 명령 마크다운 파일 보관 폴더 이름.
+pub const COMMANDS_DIR_NAME: &str = "commands";
+
+/// 커스텀 슬래시 명령 파일 1건당 최대 읽기 바이트 수(32 KiB).
+pub const COMMANDS_MAX_FILE_BYTES: usize = 32 * 1024;
+
+/// 커스텀 슬래시 명령 최대 반환 개수.
+pub const COMMANDS_MAX_COUNT: usize = 50;
+
+/// 체크포인트 턴별 Diff 미리보기 라우트 경로.
+pub const CHECKPOINT_DIFF_ROUTE_PATH: &str = "/sessions/{id}/checkpoints/{index}/diff";
+
+/// 영속 승인 패턴 목록 조회 라우트 경로.
+pub const APPROVAL_PATTERNS_ROUTE_PATH: &str = "/approval/patterns";
+
+/// 영속 승인 패턴 단건 삭제 라우트 경로.
+pub const APPROVAL_PATTERN_ITEM_ROUTE_PATH: &str = "/approval/patterns/{index}";
+
+/// 파일 내용 저장 라우트 경로.
+pub const FILES_WRITE_ROUTE_PATH: &str = "/files/write";
+
+/// 파일·폴더 생성 라우트 경로.
+pub const FILES_CREATE_ROUTE_PATH: &str = "/files/create";
+
+/// 파일·폴더 이름 변경 라우트 경로.
+pub const FILES_RENAME_ROUTE_PATH: &str = "/files/rename";
+
+/// 워크스페이스 전역 텍스트 검색(grep) 라우트 경로.
+pub const FILES_SEARCH_ROUTE_PATH: &str = "/files/search";
+
+/// 전역 텍스트 검색 최대 반환 매치 수.
+pub const FILES_SEARCH_MAX_MATCHES: usize = 200;
+
+/// 변경사항 스테이징 라우트 경로.
+pub const DIFF_STAGE_ROUTE_PATH: &str = "/diff/stage";
+
+/// 변경사항 언스테이징 라우트 경로.
+pub const DIFF_UNSTAGE_ROUTE_PATH: &str = "/diff/unstage";
+
+/// 변경사항 Hunk 단위 되돌리기 라우트 경로.
+pub const DIFF_REVERT_HUNK_ROUTE_PATH: &str = "/diff/revert-hunk";
+
+/// 변경사항 로컬 커밋 라우트 경로.
+pub const DIFF_COMMIT_ROUTE_PATH: &str = "/diff/commit";
+
+/// 설정 엔드포인트·모델·키 마스킹 조회 라우트 경로.
+pub const SETTINGS_CONFIG_ROUTE_PATH: &str = "/settings/config";
+
+/// 설정 엔드포인트 CRUD 라우트 경로.
+pub const SETTINGS_ENDPOINTS_ROUTE_PATH: &str = "/settings/endpoints";
+
+/// 설정 모델 CRUD 라우트 경로.
+pub const SETTINGS_MODELS_ROUTE_PATH: &str = "/settings/models";
+
+/// 설정 API 키 저장·삭제 라우트 경로.
+pub const SETTINGS_KEY_ITEM_ROUTE_PATH: &str = "/settings/keys/{endpoint}";
+
+/// 프로젝트 규칙 파일 조회·저장 라우트 경로.
+pub const SETTINGS_RULES_ROUTE_PATH: &str = "/settings/rules";

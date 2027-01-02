@@ -1,19 +1,14 @@
-// 사이드 채팅 탭 패널. 별도 스레드 메시지 목록과 입력창을 그림.
+// 사이드 채팅 탭 패널. MarkdownContent 직접 재사용·스트리밍 표시·메인 대화 승격.
 import { For, Show } from "@solidjs/web";
 import { createEffect, createSignal } from "solid-js";
 import { createSideChatStore } from "../../state/side-chat/side-chat.ts";
 import { fetchSideMessages, postSideMessage } from "../../services/side-chat.ts";
 import { getLocale } from "../../constants/locale";
+import { MarkdownContent } from "../chat/markdown-content.tsx";
 import { Button } from "../common/button";
 import { isImeKeyEvent } from "../shortcuts/input/is-ime-event.ts";
 import type { SideChatPanelProps } from "./side-chat-panel.types.ts";
 
-/**
- * 사이드 채팅 패널을 그림. 메시지 목록과 빈 상태 안내, 입력창을 표시.
- *
- * @param props - 현재 세션 지목 함수
- * @returns 사이드 채팅 패널
- */
 export const SideChatPanel = (props: SideChatPanelProps) => {
   const t = getLocale();
   const store = createSideChatStore({ list: fetchSideMessages, send: postSideMessage });
@@ -26,7 +21,6 @@ export const SideChatPanel = (props: SideChatPanelProps) => {
     setDraft("");
   };
 
-  // 선택 세션이 바뀔 때마다 해당 세션의 사이드 채팅 목록을 다시 불러온다.
   createEffect(
     () => props.getSessionId(),
     (sessionId) => {
@@ -43,15 +37,28 @@ export const SideChatPanel = (props: SideChatPanelProps) => {
         >
           <For each={store.state.messages}>
             {(message) => (
-              <div class="mb-2">
-                <p class="text-[11px] font-semibold text-ink-soft">{message.role}</p>
-                <p class="whitespace-pre-wrap break-words text-xs text-ink">{message.content}</p>
+              <div class="mb-3 rounded border border-line/60 bg-surface-raised/40 p-2">
+                <div class="mb-1 flex items-center justify-between">
+                  <p class="text-[11px] font-semibold text-ink-soft">{message.role}</p>
+                  <Show when={props.onPromoteToMain}>
+                    <Button
+                      variant="quiet"
+                      onClick={() => props.onPromoteToMain?.(message.content)}
+                    >
+                      {t.SIDE_CHAT_PROMOTE_BTN}
+                    </Button>
+                  </Show>
+                </div>
+                <MarkdownContent text={message.content} />
               </div>
             )}
           </For>
         </Show>
         <Show when={store.state.sending}>
-          <p class="text-xs text-ink-muted">{t.SIDE_CHAT_LOADING}</p>
+          <div class="flex items-center gap-1.5 text-xs text-ink-muted">
+            <span class="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
+            {t.SIDE_CHAT_LOADING}
+          </div>
         </Show>
       </div>
       <div class="flex shrink-0 gap-1 border-t border-line p-2">

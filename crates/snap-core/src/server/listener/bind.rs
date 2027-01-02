@@ -87,7 +87,10 @@ async fn https_service(settings: &BindSettings<'_>) -> Result<HttpsService, Bind
 /// 토큰 정책·승인 창구·실행 재료는 점화 설정에서 그대로 받아야 요청 토큰과 비교가 맞고
 /// 등록한 승인이 보이며 턴 실실행이 실제로 돌아감.
 fn stateful_router(settings: &BindSettings<'_>) -> FilledRouter {
-    let persisted = crate::server::approval::pattern_store::init_pattern_store(settings.project);
+    let persisted = crate::server::approval::pattern_store::init_pattern_store(
+        settings.config_dir,
+        settings.project,
+    );
     crate::server::approval::session_allow::seed_pattern_allows(persisted);
     make_router().with_state(AppState {
         token: Arc::new(settings.token.clone()),

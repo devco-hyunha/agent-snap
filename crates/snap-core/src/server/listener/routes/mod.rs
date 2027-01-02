@@ -1,13 +1,24 @@
 //! Axum 라우터 조립. 상태 타입과 도메인별 핸들러 및 CORS 미들웨어 연결.
 
 mod approval;
+mod approval_patterns;
+mod approval_patterns_types;
 mod checkpoint;
+mod checkpoint_diff;
 mod checkpoint_types;
+mod commands;
+mod commands_types;
 pub(crate) mod compact;
 mod compact_helpers;
 pub(crate) mod cors;
+mod diff_commit;
+mod diff_git;
+mod diff_git_types;
 mod diff_revert;
+mod diff_revert_hunk;
 mod diff_revert_types;
+mod files_ops;
+mod files_search;
 mod helpers;
 mod host_guard;
 mod interrupt;
@@ -25,6 +36,12 @@ mod session_extra_types;
 mod session_scope;
 mod session_status;
 mod settings;
+mod settings_config;
+mod settings_config_types;
+mod settings_endpoints;
+mod settings_keys;
+mod settings_models;
+mod settings_rules;
 mod side;
 mod state;
 mod stream;
@@ -93,6 +110,14 @@ pub fn make_router() -> Router<AppState> {
             get(approval::waiting_handler),
         )
         .route(
+            paths::APPROVAL_PATTERNS_ROUTE_PATH,
+            get(approval_patterns::list_patterns_handler),
+        )
+        .route(
+            paths::APPROVAL_PATTERN_ITEM_ROUTE_PATH,
+            delete(approval_patterns::delete_pattern_handler),
+        )
+        .route(
             paths::SESSION_ARCHIVED_LIST_ROUTE_PATH,
             get(session_extra::archived_list_handler),
         )
@@ -129,8 +154,36 @@ pub fn make_router() -> Router<AppState> {
             post(settings::write_settings_handler),
         )
         .route(
+            paths::SETTINGS_CONFIG_ROUTE_PATH,
+            get(settings_config::read_config_handler),
+        )
+        .route(
+            paths::SETTINGS_ENDPOINTS_ROUTE_PATH,
+            post(settings_endpoints::add_endpoint_handler)
+                .put(settings_endpoints::update_endpoint_handler)
+                .delete(settings_endpoints::delete_endpoint_handler),
+        )
+        .route(
+            paths::SETTINGS_MODELS_ROUTE_PATH,
+            post(settings_models::add_model_handler)
+                .put(settings_models::update_model_handler)
+                .delete(settings_models::delete_model_handler),
+        )
+        .route(
+            paths::SETTINGS_KEY_ITEM_ROUTE_PATH,
+            put(settings_keys::put_key_handler).delete(settings_keys::delete_key_handler),
+        )
+        .route(
+            paths::SETTINGS_RULES_ROUTE_PATH,
+            get(settings_rules::list_rules_handler).post(settings_rules::save_rule_handler),
+        )
+        .route(
             paths::MODELS_LIST_ROUTE_PATH,
             get(models::list_models_handler),
+        )
+        .route(
+            paths::COMMANDS_LIST_ROUTE_PATH,
+            get(commands::list_commands_handler),
         )
         .route(
             paths::CHECKPOINT_LIST_ROUTE_PATH,
@@ -141,15 +194,51 @@ pub fn make_router() -> Router<AppState> {
             post(checkpoint::restore_checkpoint_handler),
         )
         .route(
+            paths::CHECKPOINT_DIFF_ROUTE_PATH,
+            get(checkpoint_diff::checkpoint_diff_handler),
+        )
+        .route(
             paths::WORKSPACE_ROUTE_PATH,
             get(workspace::workspace_handler).post(workspace::switch_workspace_handler),
         )
         .route(paths::TERMINAL_WS_ROUTE_PATH, get(terminal_ws_route))
-        .route(paths::FILES_ROUTE_PATH, get(panel::files_handler))
+        .route(
+            paths::FILES_ROUTE_PATH,
+            get(panel::files_handler).delete(files_ops::delete_file_handler),
+        )
+        .route(
+            paths::FILES_WRITE_ROUTE_PATH,
+            post(files_ops::write_file_handler),
+        )
+        .route(
+            paths::FILES_CREATE_ROUTE_PATH,
+            post(files_ops::create_file_handler),
+        )
+        .route(
+            paths::FILES_RENAME_ROUTE_PATH,
+            post(files_ops::rename_file_handler),
+        )
+        .route(
+            paths::FILES_SEARCH_ROUTE_PATH,
+            get(files_search::search_files_handler),
+        )
         .route(paths::DIFF_ROUTE_PATH, get(panel::diff_handler))
         .route(
             paths::DIFF_REVERT_ROUTE_PATH,
             post(diff_revert::revert_diff_handler),
+        )
+        .route(paths::DIFF_STAGE_ROUTE_PATH, post(diff_git::stage_handler))
+        .route(
+            paths::DIFF_UNSTAGE_ROUTE_PATH,
+            post(diff_git::unstage_handler),
+        )
+        .route(
+            paths::DIFF_REVERT_HUNK_ROUTE_PATH,
+            post(diff_revert_hunk::revert_hunk_handler),
+        )
+        .route(
+            paths::DIFF_COMMIT_ROUTE_PATH,
+            post(diff_commit::commit_handler),
         )
         .route(
             paths::COMMENTS_ROUTE_PATH,

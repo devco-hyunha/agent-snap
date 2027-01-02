@@ -36,6 +36,9 @@ export const sendPromptTurn = async (
   }
   const payload: Record<string, unknown> = { prompt: text, attachments, client_id: clientId };
   if (state.contextFiles.length > 0) payload["context_files"] = [...state.contextFiles];
+  if (state.contextItems && state.contextItems.length > 0) {
+    payload["context_items"] = state.contextItems.map((chip) => chip.payload);
+  }
   if (state.selectedModel && state.selectedModel.length > 0) payload["model"] = state.selectedModel;
   if (state.planMode === true) payload["plan_mode"] = true;
   await context.send(`${path}/turn_async`, payload);

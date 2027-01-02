@@ -14,5 +14,8 @@ export interface DiffFileCardProps {
   onShowMore: () => void;
   onComment: (line: number, text: string) => Promise<void>;
   onRevert: () => Promise<void>;
+  onStage?: () => Promise<void>;
+  onUnstage?: () => Promise<void>;
+  onRevertHunk?: (patch: string) => Promise<void>;
   onSendToChat?: (text: string) => void;
 }

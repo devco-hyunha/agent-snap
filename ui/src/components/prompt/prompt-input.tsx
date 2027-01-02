@@ -1,5 +1,5 @@
 // 입력창 뷰(textarea·전송 버튼·첨부 바·자동완성·큐 카드·하단 툴바)
-import { Show } from "solid-js";
+import { Show, createSignal } from "solid-js";
 import { Button } from "../common/button";
 import { getLocale } from "../../constants/locale";
 import type { PromptStore } from "../../types/prompt.types";
@@ -19,15 +19,27 @@ export const PromptInput = (props: {
   sessionId?: string;
   onHistoryRefresh?: () => void;
   onClearChat?: () => void;
+  onNewSession?: () => void;
+  onOpenDiff?: () => void;
+  onExportChat?: () => void;
 }) => {
   const t = getLocale();
   const { store } = props;
-  const slash = useSlashExecutor(store, () => props.sessionId ?? "", props.onClearChat);
-  const ac = usePromptAutocomplete(store, slash.execute);
-  const handlers = usePromptInputHandlers(store, ac, slash.execute);
+  const [cursorPos, setCursorPos] = createSignal<number | undefined>(undefined);
+  const slash = useSlashExecutor(store, () => props.sessionId ?? "", {
+    onClearChat: props.onClearChat,
+    onNewSession: props.onNewSession,
+    onOpenDiff: props.onOpenDiff,
+    onExportChat: props.onExportChat,
+    onHistoryRefresh: props.onHistoryRefresh,
+  });
+  const ac = usePromptAutocomplete(store, cursorPos, slash.execute);
+  const handlers = usePromptInputHandlers(store, ac, setCursorPos, (raw) =>
+    slash.execute(raw, ac.customCommands()),
+  );
 
   const handleSendClick = () => {
-    if (!slash.execute(store.state.text)) void store.submit();
+    if (!slash.execute(store.state.text, ac.customCommands())) void store.submit();
   };
 
   return (

@@ -17,6 +17,10 @@ pub(super) struct CheckpointRestoreRequest {
     /// 선택 복원할 그림자 git 커밋 해시(생략 시 최신 커밋).
     #[serde(default)]
     pub commit: Option<String>,
+
+    /// 되감기 대상 1-based 턴 순번(생략 시 마지막 턴만 제거).
+    #[serde(default)]
+    pub turn_index: Option<usize>,
 }
 
 /// 체크포인트 복원 응답 본문.
@@ -51,4 +55,14 @@ pub(super) struct CheckpointEntrySummary {
 pub(super) struct CheckpointListResponse {
     /// 턴별 체크포인트 요약 목록.
     pub checkpoints: Vec<CheckpointEntrySummary>,
+}
+
+/// 체크포인트 턴별 Diff 미리보기 응답.
+#[derive(Serialize)]
+pub(super) struct CheckpointDiffResponse {
+    /// 1-based 체크포인트 순번.
+    pub index: usize,
+
+    /// 그림자 Git 커밋과 현재 작업 트리 간 unified diff.
+    pub diff: String,
 }

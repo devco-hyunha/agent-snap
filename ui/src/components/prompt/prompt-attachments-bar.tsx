@@ -1,4 +1,4 @@
-// 입력창 첨부(이미지 + 컨텍스트 파일) 칩 및 거부 사유 표시 바.
+// 입력창 첨부(이미지 + 컨텍스트 파일 + 다종 컨텍스트 항목) 칩 및 거부 사유 표시 바.
 import { For, Show } from "solid-js";
 import { getLocale } from "../../constants/locale";
 import { Button } from "../common/button";
@@ -7,7 +7,9 @@ import type { PromptStoreOnlyProps } from "./prompt-store-only.types.ts";
 export const PromptAttachmentsBar = (props: PromptStoreOnlyProps) => {
   const t = getLocale();
   const hasAny = () =>
-    props.store.state.attachments.length > 0 || props.store.state.contextFiles.length > 0;
+    props.store.state.attachments.length > 0 ||
+    props.store.state.contextFiles.length > 0 ||
+    props.store.state.contextItems.length > 0;
   return (
     <>
       <Show when={hasAny()}>
@@ -20,6 +22,20 @@ export const PromptAttachmentsBar = (props: PromptStoreOnlyProps) => {
                   variant="quiet"
                   ariaLabel={t.BTN_ATTACHMENT_REMOVE}
                   onClick={() => props.store.removeContextFile(path)}
+                >
+                  ×
+                </Button>
+              </span>
+            )}
+          </For>
+          <For each={props.store.state.contextItems}>
+            {(chip) => (
+              <span class="inline-flex items-center gap-1 rounded border border-line-strong bg-surface-raised px-2 py-0.5 font-mono text-xs text-ink">
+                {chip.label}
+                <Button
+                  variant="quiet"
+                  ariaLabel={t.BTN_ATTACHMENT_REMOVE}
+                  onClick={() => props.store.removeContextItem(chip.id)}
                 >
                   ×
                 </Button>

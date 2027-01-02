@@ -45,6 +45,7 @@ pub use metrics::SessionMetrics;
 pub use metrics::conversation_metrics;
 pub use metrics::session_metrics;
 pub use pop::pop_last_turn;
+pub use pop::rewind_to_turn;
 pub use record::StoredTurn;
 pub use redact::RecordRedactor;
 pub use redact::redact_text;
