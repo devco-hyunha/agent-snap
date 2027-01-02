@@ -16,7 +16,9 @@ fn evidence_and_measured_both_go_into_message() {
     );
     assert!(message.content.contains("60/100"), "근거 값이 본문에 듦");
     assert!(
-        message.content.contains(CORRECTION_REPETITION_FEEDBACK),
+        message
+            .content
+            .contains(CORRECTION_REPETITION_FEEDBACK.as_str()),
         "교정 지시 문구가 본문에 듦"
     );
 }
@@ -48,7 +50,7 @@ fn empty_measured_is_dropped() {
     assert!(
         !message
             .content
-            .contains(CORRECTION_REPETITION_MEASURED_PREFIX),
+            .contains(CORRECTION_REPETITION_MEASURED_PREFIX.as_str()),
         "빈 근거 값은 접두 문구도 넣지 않음"
     );
 }

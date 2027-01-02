@@ -95,7 +95,7 @@ fn two_objects_are_rejected_as_ambiguous() {
         return;
     };
     assert!(
-        reason.contains(TEXT_PROTOCOL_AMBIGUOUS),
+        reason.contains(TEXT_PROTOCOL_AMBIGUOUS.as_str()),
         "two objects are rejected with the short ambiguous error: {reason}"
     );
 }
@@ -107,7 +107,7 @@ fn broken_json_is_rejected_as_ambiguous() {
         return;
     };
     assert!(
-        reason.contains(TEXT_PROTOCOL_AMBIGUOUS),
+        reason.contains(TEXT_PROTOCOL_AMBIGUOUS.as_str()),
         "unparseable object is rejected with the short ambiguous error: {reason}"
     );
 }
@@ -119,7 +119,7 @@ fn missing_name_is_rejected() {
         return;
     };
     assert!(
-        reason.contains(TEXT_PROTOCOL_NAME_MISSING),
+        reason.contains(TEXT_PROTOCOL_NAME_MISSING.as_str()),
         "missing tool name is rejected with the short error: {reason}"
     );
 }
@@ -134,7 +134,7 @@ fn unregistered_name_is_rejected() {
         return;
     };
     assert!(
-        reason.contains(TOOL_NOT_REGISTERED) && reason.contains("absent_tool"),
+        reason.contains(TOOL_NOT_REGISTERED.as_str()) && reason.contains("absent_tool"),
         "unregistered name is rejected with the short error: {reason}"
     );
 }
@@ -146,7 +146,7 @@ fn wrong_argument_type_is_rejected() {
         return;
     };
     assert!(
-        reason.contains(TEXT_PROTOCOL_SCHEMA_MISMATCH),
+        reason.contains(TEXT_PROTOCOL_SCHEMA_MISMATCH.as_str()),
         "argument type mismatch is rejected with the short error: {reason}"
     );
 }

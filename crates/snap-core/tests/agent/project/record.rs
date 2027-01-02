@@ -47,7 +47,7 @@ fn record_carries_missing_notice_in_system_message() {
     let system = system_message(&record_of(&request));
 
     assert!(
-        system.contains(PROJECT_RULES_MISSING),
+        system.contains(PROJECT_RULES_MISSING.as_str()),
         "request record carries the missing notice: {system}"
     );
     assert!(
@@ -67,11 +67,11 @@ fn record_carries_rules_text_after_norms() {
     let system = system_message(&record_of(&request));
 
     assert!(
-        system.contains(SYSTEM_PROJECT_RULES_MARK) && system.contains(rules),
+        system.contains(SYSTEM_PROJECT_RULES_MARK.as_str()) && system.contains(rules),
         "request record carries the rules text after the norms: {system}"
     );
     assert!(
-        !system.contains(PROJECT_RULES_MISSING),
+        !system.contains(PROJECT_RULES_MISSING.as_str()),
         "present file carries no missing notice: {system}"
     );
 }
@@ -101,7 +101,7 @@ fn read_of_missing_folder_fills_notice_for_record() {
 
     assert_eq!(
         request.project_rules_notice.as_deref(),
-        Some(PROJECT_RULES_MISSING),
+        Some(PROJECT_RULES_MISSING.as_str()),
         "missing folder fills the notice the record carries"
     );
     assert!(

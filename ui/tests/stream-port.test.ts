@@ -135,8 +135,8 @@ test("정상 EOF 뒤에는 retryCount가 초기화되어 백오프가 누적되�
   await flush();
   await flush();
   assert.equal(calls.length, 1);
-  assert.equal(store.state.connected, false);
-  // 정상 EOF 후 매번 1000ms 간격으로 재연결되어야 한다(2000ms로 늘어나면 안 됨).
+  assert.equal(store.state.connected, true);
+  // 정상 EOF 후 연결 상태 유지 및 매번 1000ms 간격 재연결 확인(2000ms 증가 방지).
   mock.timers.tick(1000);
   await flush();
   await flush();

@@ -47,7 +47,8 @@ fn the_threshold_warning_is_appended_when_reached() {
 
     assert!(line.warning, "the warning flag is set");
     assert!(
-        line.text.contains(CHAT_STATUS_LINE_THRESHOLD_WARNING),
+        line.text
+            .contains(CHAT_STATUS_LINE_THRESHOLD_WARNING.as_str()),
         "the warning text is the locale key: {}",
         line.text
     );
@@ -60,7 +61,9 @@ fn no_warning_when_below_the_threshold() {
 
     assert!(!line.warning, "no warning below the threshold");
     assert!(
-        !line.text.contains(CHAT_STATUS_LINE_THRESHOLD_WARNING),
+        !line
+            .text
+            .contains(CHAT_STATUS_LINE_THRESHOLD_WARNING.as_str()),
         "no warning text: {}",
         line.text
     );

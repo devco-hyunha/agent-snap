@@ -34,7 +34,7 @@ async fn rejection_reason_texts_reach_the_model() {
     )
     .await;
     assert!(
-        rejected.contains(APPROVAL_REJECTED),
+        rejected.contains(APPROVAL_REJECTED.as_str()),
         "rejected call carries the rejection text: {rejected}"
     );
 
@@ -48,7 +48,7 @@ async fn rejection_reason_texts_reach_the_model() {
     )
     .await;
     assert!(
-        expired.contains(APPROVAL_EXPIRED),
+        expired.contains(APPROVAL_EXPIRED.as_str()),
         "expired call carries the deadline text: {expired}"
     );
 
@@ -61,7 +61,7 @@ async fn rejection_reason_texts_reach_the_model() {
     )
     .await;
     assert!(
-        missing.contains(APPROVAL_MISSING),
+        missing.contains(APPROVAL_MISSING.as_str()),
         "missing-approver call carries the missing text: {missing}"
     );
 
@@ -78,7 +78,7 @@ async fn rejection_reason_texts_reach_the_model() {
     )
     .await;
     assert!(
-        cancelled.contains(APPROVAL_CANCELLED),
+        cancelled.contains(APPROVAL_CANCELLED.as_str()),
         "cancelled call carries the cancel text: {cancelled}"
     );
 }

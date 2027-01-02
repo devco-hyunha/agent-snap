@@ -75,7 +75,7 @@ async fn grep_omits_long_line_output() {
         panic!("test searches folder");
     };
     assert!(
-        content.contains(SEARCH_GREP_LIMIT_NOTE),
+        content.contains(SEARCH_GREP_LIMIT_NOTE.as_str()),
         "snap note is stated"
     );
     assert!(

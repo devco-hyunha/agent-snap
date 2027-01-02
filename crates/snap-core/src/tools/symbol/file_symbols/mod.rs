@@ -23,7 +23,7 @@ impl Tool for FileSymbols {
     }
 
     fn description(&self) -> &str {
-        SYMBOL_DESCRIPTION_OVERVIEW
+        SYMBOL_DESCRIPTION_OVERVIEW.as_str()
     }
 
     fn schema(&self) -> Value {

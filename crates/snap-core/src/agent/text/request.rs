@@ -86,7 +86,7 @@ fn example_line(registry: &ToolRegistry) -> String {
 fn guide_notice(registry: &ToolRegistry) -> &'static str {
     let is_over = registry.len() > TEXT_PROTOCOL_TOOL_GUIDE_LIMIT;
     if is_over {
-        return TEXT_PROTOCOL_TOOL_LIMIT_NOTICE;
+        return TEXT_PROTOCOL_TOOL_LIMIT_NOTICE.as_str();
     }
     ""
 }

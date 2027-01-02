@@ -1,5 +1,5 @@
 // 큐 대기 항목 개별 카드 목록 UI(인라인 수정·취소·즉시 전달)
-import { For, Show, createSignal } from "solid-js";
+import { For, Show, createEffect, createSignal } from "solid-js";
 import { Button } from "../common/button";
 import { getLocale } from "../../constants/locale";
 import type { QueueActionsProps } from "../../types/queue-actions.types";
@@ -8,6 +8,17 @@ export const QueueActions = (props: QueueActionsProps) => {
   const t = getLocale();
   const [editingIndex, setEditingIndex] = createSignal<number | null>(null);
   const [draft, setDraft] = createSignal("");
+
+  createEffect(
+    () => props.queueCount,
+    (count) => {
+      const current = editingIndex();
+      if (count === 0 || (current !== null && current >= count)) {
+        setEditingIndex(null);
+        setDraft("");
+      }
+    },
+  );
 
   const items = () =>
     props.queuedMessages.length > 0

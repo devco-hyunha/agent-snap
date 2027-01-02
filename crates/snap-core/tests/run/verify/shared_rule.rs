@@ -36,7 +36,7 @@ fn verify_path_passes_shared_rule() {
     );
 
     assert!(
-        outcome.success && outcome.output.contains(RUN_VERIFY_SUCCESS),
+        outcome.success && outcome.output.contains(RUN_VERIFY_SUCCESS.as_str()),
         "verify path passes the shared rule: {outcome:?}"
     );
 }
@@ -80,7 +80,7 @@ async fn locale_only_rule_passes_neither_path() {
         Duration::from_secs(10),
     );
     assert!(
-        !outcome.success && outcome.output.contains(RUN_VERIFY_REJECTED),
+        !outcome.success && outcome.output.contains(RUN_VERIFY_REJECTED.as_str()),
         "locale-only rule does not pass the verify path: {outcome:?}"
     );
 

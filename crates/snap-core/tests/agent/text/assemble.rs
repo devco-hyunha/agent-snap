@@ -63,7 +63,7 @@ async fn text_declaration_appends_schema_guide_to_system() {
         "system message keeps the norms text: {system}"
     );
     assert!(
-        system.contains(TEXT_PROTOCOL_GUIDE) && system.contains("JSON"),
+        system.contains(TEXT_PROTOCOL_GUIDE.as_str()) && system.contains("JSON"),
         "system message carries the text guide with the JSON word: {system}"
     );
     assert!(
@@ -75,7 +75,7 @@ async fn text_declaration_appends_schema_guide_to_system() {
         "system message carries the call example keys: {system}"
     );
     assert!(
-        !system.contains(TEXT_PROTOCOL_TOOL_LIMIT_NOTICE),
+        !system.contains(TEXT_PROTOCOL_TOOL_LIMIT_NOTICE.as_str()),
         "one registered tool stays under the limit notice: {system}"
     );
 
@@ -100,7 +100,7 @@ async fn text_guide_notices_when_tools_over_limit() {
 
     let system = system_content_of(&body_of(&server, 0));
     assert!(
-        system.contains(TEXT_PROTOCOL_TOOL_LIMIT_NOTICE),
+        system.contains(TEXT_PROTOCOL_TOOL_LIMIT_NOTICE.as_str()),
         "21 registered tools carry the over-limit notice: {system}"
     );
 

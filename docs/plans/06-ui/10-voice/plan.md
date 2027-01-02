@@ -8,6 +8,11 @@
 
 Tauri 웹뷰(WebView2·webkit2gtk) WebGPU 워커에서 Cohere Transcribe 2.0 Nano(ONNX q4)를 돌려 실시간 받아쓰기를 구현하고, STT 원문을 로컬 모델로 문장 정제해 입력창에 넣는다(결정 85·87). `llama-server`는 쓰지 않는다.
 
+## 근거(선행 계획 잔여)
+
+- 선행 계획 `docs/plans/06-ui/09-integration/tasks.md` `## 잔여`에서 이관된 음성 입력 및 음성 포함 종단 시나리오 검증(결정 112)을 이 계획에서 마감한다.
+- 결정 94 약점(WebView2 `navigator.gpu` 지원 실측)과 결정 87·107 받아쓰기 정제 옵트인(`GET/POST /settings` 영속화)·용어 사전 편집 UI를 함께 마무리한다.
+
 ## 범위(In)
 
 - **WebView2 `navigator.gpu` 실측**: Tauri WebView2 런타임에서 WebGPU 지원 여부를 먼저 실측해 기록한다(결정 94 약점 해소).

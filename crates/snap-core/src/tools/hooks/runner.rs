@@ -145,7 +145,7 @@ fn run_script_stage(
     let Ok(text) = serde_json::to_string(&input) else {
         return blocked(
             event,
-            HOOK_INPUT_SERIALIZATION_FAILED,
+            HOOK_INPUT_SERIALIZATION_FAILED.as_str(),
             HookDenialKind::InputSerialization,
         );
     };

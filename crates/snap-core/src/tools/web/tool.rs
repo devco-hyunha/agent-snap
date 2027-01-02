@@ -46,7 +46,7 @@ impl Tool for WebFetch {
     }
 
     fn description(&self) -> &str {
-        WEB_FETCH_DESCRIPTION
+        WEB_FETCH_DESCRIPTION.as_str()
     }
 
     fn schema(&self) -> Value {

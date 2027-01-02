@@ -242,6 +242,9 @@ pub struct AgentSettings {
     /// `execute` 스크립트 도구 등록 여부. 기본 꺼짐.
     #[serde(default)]
     pub enable_execute_tool: bool,
+    /// 장시간 턴 실행 중 OS 절전 방지 옵트인. 기본 꺼짐.
+    #[serde(default)]
+    pub prevent_sleep: bool,
     /// 세션/턴 추정 비용 예산 상한(선택, 단가 미설정 로컬 모델에는 미적용).
     #[serde(default)]
     pub max_cost: Option<f64>,
@@ -258,6 +261,7 @@ impl Default for AgentSettings {
             enable_web_tools: false,
             enable_symbol_tools: false,
             enable_execute_tool: false,
+            prevent_sleep: false,
             max_cost: None,
         }
     }

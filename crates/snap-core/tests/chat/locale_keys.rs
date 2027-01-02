@@ -9,42 +9,42 @@ fn assert_not_empty_both_languages(text: &str) {
 
 #[test]
 fn selected_language_texts_are_not_empty() {
-    assert_not_empty_both_languages(chat::CHAT_REASONING_MARK);
-    assert_not_empty_both_languages(chat::CHAT_TURN_CANCELLED);
-    assert_not_empty_both_languages(chat::CHAT_APPROVAL_TITLE);
-    assert_not_empty_both_languages(chat::CHAT_APPROVAL_REASON_LABEL);
-    assert_not_empty_both_languages(chat::CHAT_APPROVAL_WORKING_DIR_LABEL);
-    assert_not_empty_both_languages(chat::CHAT_APPROVAL_CHOICES_LABEL);
-    assert_not_empty_both_languages(chat::CHAT_APPROVAL_ONCE);
-    assert_not_empty_both_languages(chat::CHAT_APPROVAL_SESSION);
-    assert_not_empty_both_languages(chat::CHAT_APPROVAL_REJECT);
+    assert_not_empty_both_languages(chat::CHAT_REASONING_MARK.as_str());
+    assert_not_empty_both_languages(chat::CHAT_TURN_CANCELLED.as_str());
+    assert_not_empty_both_languages(chat::CHAT_APPROVAL_TITLE.as_str());
+    assert_not_empty_both_languages(chat::CHAT_APPROVAL_REASON_LABEL.as_str());
+    assert_not_empty_both_languages(chat::CHAT_APPROVAL_WORKING_DIR_LABEL.as_str());
+    assert_not_empty_both_languages(chat::CHAT_APPROVAL_CHOICES_LABEL.as_str());
+    assert_not_empty_both_languages(chat::CHAT_APPROVAL_ONCE.as_str());
+    assert_not_empty_both_languages(chat::CHAT_APPROVAL_SESSION.as_str());
+    assert_not_empty_both_languages(chat::CHAT_APPROVAL_REJECT.as_str());
 }
 
 #[test]
 fn slash_command_texts_are_not_empty() {
-    assert_not_empty_both_languages(chat::CHAT_COMMANDS_TITLE);
-    assert_not_empty_both_languages(chat::CHAT_MODELS_CONFIG_TITLE);
-    assert_not_empty_both_languages(chat::CHAT_MODELS_ENDPOINT_TITLE);
-    assert_not_empty_both_languages(chat::CHAT_MODELS_ENDPOINT_FAILED);
-    assert_not_empty_both_languages(chat::CHAT_MODEL_SWITCHED);
-    assert_not_empty_both_languages(chat::CHAT_MODEL_SWITCH_FAILED);
+    assert_not_empty_both_languages(chat::CHAT_COMMANDS_TITLE.as_str());
+    assert_not_empty_both_languages(chat::CHAT_MODELS_CONFIG_TITLE.as_str());
+    assert_not_empty_both_languages(chat::CHAT_MODELS_ENDPOINT_TITLE.as_str());
+    assert_not_empty_both_languages(chat::CHAT_MODELS_ENDPOINT_FAILED.as_str());
+    assert_not_empty_both_languages(chat::CHAT_MODEL_SWITCHED.as_str());
+    assert_not_empty_both_languages(chat::CHAT_MODEL_SWITCH_FAILED.as_str());
 }
 
 #[test]
 fn command_dispatch_texts_are_not_empty() {
-    assert_not_empty_both_languages(chat::CHAT_COMMAND_UNKNOWN);
-    assert_not_empty_both_languages(chat::CHAT_COMMAND_NOT_AVAILABLE);
-    assert_not_empty_both_languages(chat::CHAT_COMMAND_FAILED);
-    assert_not_empty_both_languages(chat::CHAT_COMMAND_QUEUED);
-    assert_not_empty_both_languages(chat::CHAT_COMMAND_INQUIRY_NOW);
-    assert_not_empty_both_languages(chat::CHAT_COMMAND_ENTRY);
+    assert_not_empty_both_languages(chat::CHAT_COMMAND_UNKNOWN.as_str());
+    assert_not_empty_both_languages(chat::CHAT_COMMAND_NOT_AVAILABLE.as_str());
+    assert_not_empty_both_languages(chat::CHAT_COMMAND_FAILED.as_str());
+    assert_not_empty_both_languages(chat::CHAT_COMMAND_QUEUED.as_str());
+    assert_not_empty_both_languages(chat::CHAT_COMMAND_INQUIRY_NOW.as_str());
+    assert_not_empty_both_languages(chat::CHAT_COMMAND_ENTRY.as_str());
 }
 
 #[test]
 fn status_line_texts_are_not_empty() {
     // 상태 라인 문구 2종(라인 형식·임계 경고)이 비어 있지 않음 확인.
-    assert_not_empty_both_languages(chat::CHAT_STATUS_LINE);
-    assert_not_empty_both_languages(chat::CHAT_STATUS_LINE_THRESHOLD_WARNING);
+    assert_not_empty_both_languages(chat::CHAT_STATUS_LINE.as_str());
+    assert_not_empty_both_languages(chat::CHAT_STATUS_LINE_THRESHOLD_WARNING.as_str());
 }
 
 #[test]

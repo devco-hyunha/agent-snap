@@ -22,7 +22,7 @@ fn sync_failure_keeps_original_before_replace() {
         "test expects SyncTemp, got {message}"
     );
     assert!(
-        message.contains(SAVE_SYNC_TEMP_FAILED),
+        message.contains(SAVE_SYNC_TEMP_FAILED.as_str()),
         "error must name sync failure: {message}"
     );
     let saved = std::fs::read_to_string(&path).expect("test reads original after sync fail");

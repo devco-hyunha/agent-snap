@@ -73,7 +73,7 @@ fn reasoning_marked_text_uses_locale_key() {
     let marked = reasoning_marked("생각");
 
     assert!(
-        marked.starts_with(snap_core::locale::chat::CHAT_REASONING_MARK),
+        marked.starts_with(snap_core::locale::chat::CHAT_REASONING_MARK.as_str()),
         "marked text starts with the locale key"
     );
 }

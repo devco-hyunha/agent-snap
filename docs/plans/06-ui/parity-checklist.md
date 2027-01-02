@@ -20,7 +20,7 @@
 | P-CORE-10 | LSP 세션 단위 재사용 + 편집 직후 자동 진단 피드백(Diagnostics-on-Edit) | 완료 | `07-core-runtime-wiring` |
 | P-CORE-11 | 다종 `@` 컨텍스트 서버 주입 API(`@folder`·`@diff`·`@symbol`·`@terminal`·`@url`·`@rules`·`@session`) | 완료 | `08-context-memory-engine` |
 | P-CORE-12 | Prompt Caching 헤더/필드 및 턴 비용·예산 상한 추적 | 완료 | `08-context-memory-engine` |
-| P-CORE-13 | `snap-core` 런타임 `config.language` ↔ `locale/` 전환 | 미구현 | `09-integration` |
+| P-CORE-13 | `snap-core` 런타임 `config.language` ↔ `locale/` 전환 | 완료 | `09-integration` |
 | P-CORE-14 | 구조화 Git 도구(`git_status`/`diff`/`log`/`commit`/`branch`)·Todo/Task 도구 | 미구현 | `12-next-gen` (12a) |
 | P-CORE-15 | 서브에이전트 생성/위임·한 턴 읽기 전용 병렬 도구 실행·백그라운드 조회/로그/종료·`run_command` 실시간 스트리밍 | 미구현 | `12-next-gen` (12a) |
 | P-CORE-16 | MCP Resources·Prompts·Roots·동적 갱신 + 셸 명령 훅·matcher·`.snap/hooks.json` + 스킬/커스텀 `/` 런타임 | 미구현 | `12-next-gen` (12b) |
@@ -43,7 +43,7 @@
 | P-UI-11 | 세션 목록 검색·필터 | 완료 | `maintenance/06/ux-parity` |
 | P-UI-12 | 설정 UI 완성(모델·엔드포인트·API 키·규칙·단축키) | 완료 | `maintenance/06/ux-parity` |
 | P-UI-13 | `ask_user` 질문형 서버 대기/회신 · 체크포인트 선택 턴 복원 · 도구/감시 토글 | 완료 | `07-core-runtime-wiring` |
-| P-UI-14 | 멀티 워크스페이스 전환 UI + 터미널 멀티탭 | 미구현/부분 | `09-integration` |
+| P-UI-14 | 멀티 워크스페이스 전환 UI + 터미널 멀티탭 | 완료 | `09-integration` |
 | P-UI-15 | 브라우저 탭 스크린샷·요소 선택·내비게이션·`Take control` | 부분(iframe만) | `12-next-gen` (12d) |
 | P-UI-16 | MCP · 스킬 · 훅 관리 UI | 미구현 | `12-next-gen` (12b) |
 
@@ -51,11 +51,11 @@
 
 | ID | 항목 | 상태 | 배정 계획 |
 |---|---|---|---|
-| P-APP-01 | `snap ui` CLI 런처 + Tauri 내장 Axum 통합 + 작업 폴더 전달 + 종료 정리(graceful shutdown·PTY 회수) | 미구현 | `09-integration` |
-| P-APP-02 | 기동 실패 안내 UX(무음 종료 제거·온보딩) + 포트 충돌 폴백/단일 인스턴스 | 미구현 | `09-integration` |
-| P-APP-03 | 네이티브 다이얼로그(폴더·파일·저장) + 창 상태 저장 + 알림 트레이(결정 98) + OS 알림(승인/완료) | 미구현 | `09-integration` |
-| P-APP-04 | 네이티브 메뉴·줌·DevTools 토글 + CSP 최소 허용 적용 + 외부 링크 OS 브라우저 위임 + 로컬 CA 안내 | 미구현 | `09-integration` |
-| P-APP-05 | `browser-test.md` 이관 LLM 대면 8건 + `J3` + 번들/초기 로딩 실측 | 미구현 | `09-integration` |
+| P-APP-01 | `snap ui` CLI 런처 + Tauri 내장 Axum 통합 + 작업 폴더 전달 + 종료 정리(graceful shutdown·PTY 회수) | 완료 | `09-integration` |
+| P-APP-02 | 기동 실패 안내 UX(무음 종료 제거·온보딩) + 포트 충돌 폴백/단일 인스턴스 | 완료 | `09-integration` |
+| P-APP-03 | 네이티브 다이얼로그(폴더·파일·저장) + 창 상태 저장 + 알림 트레이(결정 98) + OS 알림(승인/완료) | 완료 | `09-integration` |
+| P-APP-04 | 네이티브 메뉴·줌·DevTools 토글 + CSP 최소 허용 적용 + 외부 링크 OS 브라우저 위임 + 로컬 CA 안내 | 완료 | `09-integration` |
+| P-APP-05 | `browser-test.md` 이관 LLM 대면 8건 + `J3` + 번들/초기 로딩 실측 | 완료 | `09-integration` |
 | P-APP-06 | 음성 입력(WebView2 `navigator.gpu` 실측·마이크 권한·286MB 모델 전달·Push-to-talk·사전 편집 UI) | 미구현 | `10-voice` |
 | P-APP-07 | A2UI 부분 적용(로컬 LLM 스모크 기준·XSS/화이트리스트 보안 경계 포함) | 미구현 | `11-a2ui` |
 | P-APP-08 | 데스크톱 패키징(MSI/NSIS/AppImage/deb)·코드 서명·자동 업데이트 + `wry` 자식 웹뷰 2차 | 미구현 | `12-next-gen` (12d) |

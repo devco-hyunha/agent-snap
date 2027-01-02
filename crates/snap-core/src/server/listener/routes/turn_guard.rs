@@ -28,10 +28,11 @@ pub(super) fn is_turn_active(session_id: &str) -> bool {
 }
 
 /// 세션 턴 종료·패닉 시 활성 목록에서 반드시 제거하는 RAII 가드.
-pub(super) struct ActiveTurnGuard(String);
+pub struct ActiveTurnGuard(String);
 
 impl ActiveTurnGuard {
-    pub(super) fn try_acquire(session_id: &str) -> Option<Self> {
+    /// 지정 세션의 활성 턴 가드를 획득(이미 활성이면 `None`).
+    pub fn try_acquire(session_id: &str) -> Option<Self> {
         let mut guard = active_turns().lock().ok()?;
         if guard.insert(session_id.to_owned()) {
             Some(Self(session_id.to_owned()))

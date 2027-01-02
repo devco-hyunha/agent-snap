@@ -39,7 +39,7 @@ async fn run_deadline_expiry_keeps_tree_registered_and_alive() {
 
     // 만료는 트리를 끝내지 않고 백그라운드 등록으로 넘김. 목록에 등록이 남아 있어야 함.
     assert!(
-        text.contains(RUN_COMMAND_EXPIRED),
+        text.contains(RUN_COMMAND_EXPIRED.as_str()),
         "deadline expiry registers a background entry: {text}"
     );
     assert_eq!(

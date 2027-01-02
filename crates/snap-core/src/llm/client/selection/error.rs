@@ -22,7 +22,7 @@ impl std::fmt::Display for SelectionFormatProblem {
             Self::MissingSeparator => SELECTION_KEY_NO_SEPARATOR,
             Self::EmptyPart => SELECTION_KEY_EMPTY_PART,
         };
-        f.write_str(text)
+        f.write_str(text.as_str())
     }
 }
 

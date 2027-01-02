@@ -22,7 +22,7 @@ async fn run_deadline_expiry_shows_background_transition_mark() {
     let text = outcome.to_string();
 
     assert!(
-        text.contains(RUN_COMMAND_EXPIRED),
+        text.contains(RUN_COMMAND_EXPIRED.as_str()),
         "run deadline expiry turns into the background transition mark: {text}"
     );
 }

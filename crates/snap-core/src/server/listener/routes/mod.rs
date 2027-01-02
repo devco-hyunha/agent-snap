@@ -30,6 +30,7 @@ mod queue_flush;
 mod queue_flush_run;
 mod queue_flush_types;
 mod runtime_settings;
+mod runtime_settings_types;
 mod session;
 mod session_extra;
 mod session_extra_types;
@@ -49,6 +50,8 @@ mod turn;
 mod turn_guard;
 mod usage;
 mod workspace;
+mod workspace_board;
+mod workspace_path;
 mod workspace_types;
 
 use axum::Router;
@@ -64,6 +67,9 @@ use crate::server::terminal::bridge::terminal_ws_route;
 
 pub use runtime_settings::RuntimeSettingsBoard;
 pub use state::AppState;
+pub use turn_guard::ActiveTurnGuard;
+pub use workspace_board::WorkspaceBoard;
+pub use workspace_path::normalize_dir;
 
 /// 요청 상태를 받는 전체 Axum 라우터 조립.
 pub fn make_router() -> Router<AppState> {
@@ -200,6 +206,10 @@ pub fn make_router() -> Router<AppState> {
         .route(
             paths::WORKSPACE_ROUTE_PATH,
             get(workspace::workspace_handler).post(workspace::switch_workspace_handler),
+        )
+        .route(
+            paths::WORKSPACE_REGISTER_ROUTE_PATH,
+            post(workspace::register_workspace_handler),
         )
         .route(paths::TERMINAL_WS_ROUTE_PATH, get(terminal_ws_route))
         .route(

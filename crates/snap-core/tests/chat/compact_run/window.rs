@@ -86,7 +86,7 @@ fn notices_of_a_failed_run_carry_the_failure_reason() {
 
     assert_eq!(notices.len(), 1, "one notice line per failure");
     assert!(
-        notices[0].contains(snap_core::locale::compact::COMPACT_NOTHING_TO_DO),
+        notices[0].contains(snap_core::locale::compact::COMPACT_NOTHING_TO_DO.as_str()),
         "the failure reason text is shown"
     );
 }

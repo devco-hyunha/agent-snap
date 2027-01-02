@@ -1,7 +1,16 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "코어 기본 권한. 창 표시와 이벤트 루프에만 씀.",
+  "description": "코어 기본 권한과 공식 플러그인 최소 권한(다이얼로그·OS 알림·외부 링크 열기).",
   "windows": ["main"],
-  "permissions": ["core:default"]
+  "permissions": [
+    "core:default",
+    "dialog:allow-open",
+    "dialog:allow-save",
+    "notification:allow-is-permission-granted",
+    "notification:allow-request-permission",
+    "notification:allow-notify",
+    "opener:default",
+    "opener:allow-reveal-item-in-dir"
+  ]
 }

@@ -47,7 +47,7 @@ async fn writer_tool_is_denied_in_script() {
     )
     .await;
     assert!(
-        unknown_got.contains(EXECUTE_TOOL_DENIED),
+        unknown_got.contains(EXECUTE_TOOL_DENIED.as_str()),
         "unknown tool is denied by allowlist: {unknown_got}"
     );
 }

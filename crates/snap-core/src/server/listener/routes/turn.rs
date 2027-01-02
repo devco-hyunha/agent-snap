@@ -36,14 +36,17 @@ pub(super) async fn turn_handler(
     let ctx = RouterContext {
         token: state.token.token().clone(),
     };
+    let project = state.workspace.project_for_session(&session_id);
     let effective_config = state.runtime_settings.effective_config(&state.config);
+    let _sleep_guard =
+        crate::server::sleep::SleepGuard::acquire(effective_config.agent.prevent_sleep);
     let outcome = turn_route(
         &ctx,
         header_of(&headers),
         &session_id,
         &body,
         &TurnRouteMaterials {
-            project_dir: &state.project,
+            project_dir: &project,
             config: &effective_config,
             config_dir: &state.config_dir,
             live: Arc::clone(&state.live),
@@ -70,7 +73,8 @@ pub(super) async fn turn_async_handler(
         Ok(parsed) => parsed,
         Err(_) => return json_response::<()>(status_of(Rejection::BodyRejected), None),
     };
-    if let Err(rejection) = check_scope(&state.project, &session_id) {
+    let project = state.workspace.project_for_session(&session_id);
+    if let Err(rejection) = check_scope(&project, &session_id) {
         return json_response::<()>(status_of(rejection), None);
     }
     let Some(turn_guard) = ActiveTurnGuard::try_acquire(&session_id) else {
@@ -80,10 +84,12 @@ pub(super) async fn turn_async_handler(
     tokio::spawn(async move {
         let _guard = turn_guard;
         let effective_config = state.runtime_settings.effective_config(&state.config);
+        let _sleep_guard =
+            crate::server::sleep::SleepGuard::acquire(effective_config.agent.prevent_sleep);
         let materials = TurnRunMaterials {
             config: &effective_config,
             config_dir: &state.config_dir,
-            working_dir: &state.project,
+            working_dir: &project,
             board: Arc::clone(&state.live),
             approval: Arc::clone(&state.board),
             interrupts: Arc::clone(&state.interrupts),

@@ -37,10 +37,10 @@ fn both_languages_have_the_same_key_count() {
 /// 선택 언어(재수출) 문구 키 4종 목록.
 fn korean_keys() -> [&'static str; 4] {
     [
-        snap_core::locale::monitor::MONITOR_DETECT_LANGUAGE_MIX,
-        snap_core::locale::monitor::MONITOR_DETECT_LANGUAGE_DRIFT,
-        snap_core::locale::monitor::MONITOR_DETECT_CHAR_REPETITION,
-        snap_core::locale::monitor::MONITOR_DETECT_TOOL_REPEAT,
+        snap_core::locale::monitor::MONITOR_DETECT_LANGUAGE_MIX.as_str(),
+        snap_core::locale::monitor::MONITOR_DETECT_LANGUAGE_DRIFT.as_str(),
+        snap_core::locale::monitor::MONITOR_DETECT_CHAR_REPETITION.as_str(),
+        snap_core::locale::monitor::MONITOR_DETECT_TOOL_REPEAT.as_str(),
     ]
 }
 

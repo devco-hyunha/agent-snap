@@ -47,7 +47,7 @@ async fn unlisted_writer_stays_denied_even_with_approval() {
     .await;
 
     assert!(
-        got.contains(snap_core::locale::execute::EXECUTE_TOOL_DENIED),
+        got.contains(snap_core::locale::execute::EXECUTE_TOOL_DENIED.as_str()),
         "a tool outside the allow list stays denied even with approval: {got}"
     );
 }
@@ -85,8 +85,8 @@ async fn script_writer_call_does_not_run_when_rejected() {
     .await;
 
     assert!(
-        got.contains(snap_core::locale::execute::EXECUTE_APPROVAL_REJECTED)
-            && got.contains(snap_core::locale::run::APPROVAL_REJECTED),
+        got.contains(snap_core::locale::execute::EXECUTE_APPROVAL_REJECTED.as_str())
+            && got.contains(snap_core::locale::run::APPROVAL_REJECTED.as_str()),
         "a rejected writer call stops at the gate with the approval reason: {got}"
     );
     assert!(
@@ -110,8 +110,8 @@ async fn script_writer_call_denied_without_approver() {
 
     let text = outcome.to_string();
     assert!(
-        text.contains(snap_core::locale::execute::EXECUTE_APPROVAL_REJECTED)
-            && text.contains(snap_core::locale::run::APPROVAL_MISSING),
+        text.contains(snap_core::locale::execute::EXECUTE_APPROVAL_REJECTED.as_str())
+            && text.contains(snap_core::locale::run::APPROVAL_MISSING.as_str()),
         "a writer call without an approver is denied with the missing reason: {text}"
     );
     assert!(
@@ -135,8 +135,8 @@ async fn script_writer_call_denied_after_deadline() {
     .await;
 
     assert!(
-        got.contains(snap_core::locale::execute::EXECUTE_APPROVAL_REJECTED)
-            && got.contains(snap_core::locale::run::APPROVAL_EXPIRED),
+        got.contains(snap_core::locale::execute::EXECUTE_APPROVAL_REJECTED.as_str())
+            && got.contains(snap_core::locale::run::APPROVAL_EXPIRED.as_str()),
         "a silent approver ends the writer call with the expired reason: {got}"
     );
     assert!(

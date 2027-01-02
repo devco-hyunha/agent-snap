@@ -13,12 +13,14 @@ fn system_text_appends_rules_after_norms() {
     let got = system_text(NORMS, Some(PROJECT_RULES_TEXT));
     assert!(got.starts_with(NORMS), "norms stay at the head: {got}");
     assert!(
-        got.contains(SYSTEM_PROJECT_RULES_MARK),
+        got.contains(SYSTEM_PROJECT_RULES_MARK.as_str()),
         "rules mark sits between norms and rules: {got}"
     );
     let norms_at = got.find(NORMS).unwrap_or(usize::MAX);
     let rules_at = got.find(PROJECT_RULES_TEXT).unwrap_or(usize::MAX);
-    let mark_at = got.find(SYSTEM_PROJECT_RULES_MARK).unwrap_or(usize::MAX);
+    let mark_at = got
+        .find(SYSTEM_PROJECT_RULES_MARK.as_str())
+        .unwrap_or(usize::MAX);
     assert!(
         norms_at < mark_at && mark_at < rules_at,
         "order is norms, mark, rules: {got}"

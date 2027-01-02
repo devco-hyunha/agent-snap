@@ -33,7 +33,7 @@ fn memory_files_are_loaded_and_redacted() {
     let request = build_request("과제", temp.path());
     let _ = std::fs::remove_dir_all(mem_dir.parent().unwrap_or(&mem_dir));
     let supplement = request.context_supplement.expect("supplement exists");
-    assert!(supplement.contains(SYSTEM_MEMORY_MARK));
+    assert!(supplement.contains(SYSTEM_MEMORY_MARK.as_str()));
     assert!(supplement.contains("기억 항목 하나"));
     assert!(supplement.contains("상시 제약: 테스트 필수"));
     assert!(!supplement.contains("sk-1234567890abcdefghijklmnop"));
@@ -47,6 +47,6 @@ fn instruction_index_files_are_included_when_present() {
 
     let request = build_request("과제", temp.path());
     let supplement = request.context_supplement.expect("supplement exists");
-    assert!(supplement.contains(SYSTEM_INSTRUCTION_INDEX_MARK));
+    assert!(supplement.contains(SYSTEM_INSTRUCTION_INDEX_MARK.as_str()));
     assert!(supplement.contains("guide.md"));
 }

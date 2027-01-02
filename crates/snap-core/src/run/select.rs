@@ -18,7 +18,9 @@ pub fn select_model<'a>(
     match requested {
         Some(name) if name.contains('/') => select_by_key(config, name),
         Some(name) => select_named(config, name),
-        None => select_first_target(config).ok_or(SelectError::Empty(RUN_MODEL_LIST_EMPTY)),
+        None => {
+            select_first_target(config).ok_or(SelectError::Empty(RUN_MODEL_LIST_EMPTY.as_str()))
+        }
     }
 }
 
@@ -48,7 +50,7 @@ fn select_named<'a>(config: &'a Config, name: &str) -> Result<SelectionTarget<'a
     let endpoint = config
         .endpoints
         .first()
-        .ok_or(SelectError::Empty(RUN_MODEL_LIST_EMPTY))?;
+        .ok_or(SelectError::Empty(RUN_MODEL_LIST_EMPTY.as_str()))?;
     let model = endpoint
         .models
         .iter()

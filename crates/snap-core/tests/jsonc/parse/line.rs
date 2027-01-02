@@ -11,7 +11,7 @@ fn reports_line_of_missing_comma() {
     let message = err.to_string();
 
     assert!(
-        message.starts_with(JSONC_PARSE_FAILED),
+        message.starts_with(JSONC_PARSE_FAILED.as_str()),
         "message comes from locale key"
     );
     assert!(
@@ -32,7 +32,7 @@ fn rejects_trailing_comma_with_line() {
     let message = err.to_string();
 
     assert!(
-        message.starts_with(JSONC_PARSE_FAILED),
+        message.starts_with(JSONC_PARSE_FAILED.as_str()),
         "message comes from locale key"
     );
     assert!(

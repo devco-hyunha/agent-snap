@@ -21,7 +21,7 @@ pub(crate) async fn hook_approved(context: &ToolContext<'_>) -> HookGateVerdict 
     if context.take_hook_approval_mark() {
         return HookGateVerdict {
             allowed: true,
-            reason: APPROVAL_REASON_HOOK_MARK,
+            reason: APPROVAL_REASON_HOOK_MARK.as_str(),
         };
     }
     let outcome: ApprovalOutcome =
@@ -36,9 +36,9 @@ pub(crate) async fn hook_approved(context: &ToolContext<'_>) -> HookGateVerdict 
 #[must_use]
 pub(crate) fn gate_reject_text(event: &str) -> &'static str {
     if event == HOOK_EVENT_PRE_TOOL_USE {
-        HOOK_PRE_REJECTED
+        HOOK_PRE_REJECTED.as_str()
     } else {
-        HOOK_POST_REJECTED
+        HOOK_POST_REJECTED.as_str()
     }
 }
 

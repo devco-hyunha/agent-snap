@@ -29,7 +29,7 @@ impl Tool for CheckpointTool {
     }
 
     fn description(&self) -> &str {
-        CHECKPOINT_DESCRIPTION
+        CHECKPOINT_DESCRIPTION.as_str()
     }
 
     fn schema(&self) -> Value {

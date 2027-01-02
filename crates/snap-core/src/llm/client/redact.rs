@@ -20,7 +20,7 @@ pub(super) fn redact_known(summary: &RedactedSummary, secrets: &KnownSecrets) ->
         .iter()
         .filter(|needle| !needle.is_empty())
         .fold(text.to_owned(), |text, needle| {
-            text.replace(needle.as_str(), SECRET_REDACTED)
+            text.replace(needle.as_str(), SECRET_REDACTED.as_str())
         });
     let capped = &replaced[..clamp_len(&replaced, SUMMARY_MAX_CHARS)];
     RedactedSummary::new(capped.to_owned())

@@ -22,7 +22,7 @@ pub enum ModelsFormatProblem {
 impl std::fmt::Display for ModelsFormatProblem {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::DataMissing => f.write_str(MODELS_DATA_MISSING),
+            Self::DataMissing => f.write_str(MODELS_DATA_MISSING.as_str()),
             Self::IdNotString { index } => write!(f, "{MODELS_ID_NOT_STRING}: {index}"),
         }
     }

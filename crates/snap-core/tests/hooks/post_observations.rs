@@ -32,7 +32,7 @@ async fn post_hook_deny_appends_record_line() {
         "post hook does not roll back the result: {text}"
     );
     assert!(
-        text.contains(HOOK_RESULT_REJECTED),
+        text.contains(HOOK_RESULT_REJECTED.as_str()),
         "post hook denial is recorded on the result: {text}"
     );
 }
@@ -54,7 +54,7 @@ async fn partial_deny_mark_text_passes() {
 
     assert!(text.contains("tool-mark"), "tool result survives: {text}");
     assert!(
-        !text.contains(HOOK_RESULT_REJECTED),
+        !text.contains(HOOK_RESULT_REJECTED.as_str()),
         "text merely containing the mark does not deny: {text}"
     );
 }

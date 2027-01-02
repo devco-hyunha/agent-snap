@@ -69,7 +69,7 @@ async fn rejected_write_does_not_run() {
     .await;
 
     assert!(
-        text.contains(TOOL_APPROVAL_REJECTED),
+        text.contains(TOOL_APPROVAL_REJECTED.as_str()),
         "거부하면 승인 거부 문구: {text}"
     );
     assert!(!text.contains("ran"), "거부하면 실행 결과가 나오지 않음");
@@ -118,7 +118,7 @@ async fn expired_approval_blocks_write() {
         "승인 기한 만료면 실행되지 않음: {text}"
     );
     assert!(
-        text.contains(TOOL_APPROVAL_REJECTED),
+        text.contains(TOOL_APPROVAL_REJECTED.as_str()),
         "만료도 승인 거부 문구로 막힘: {text}"
     );
 }

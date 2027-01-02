@@ -27,7 +27,7 @@ async fn read_rejects_path_outside_working_dir() {
         .await;
 
     assert!(
-        outcome.to_string().contains(GUARD_OUTSIDE_WORKING),
+        outcome.to_string().contains(GUARD_OUTSIDE_WORKING.as_str()),
         "outside path is rejected: {outcome}"
     );
 }
@@ -47,7 +47,7 @@ async fn read_rejects_blocked_secret_file() {
         .await;
 
     assert!(
-        outcome.to_string().contains(GUARD_SECRET_FILE),
+        outcome.to_string().contains(GUARD_SECRET_FILE.as_str()),
         "secret file is rejected: {outcome}"
     );
 }
@@ -70,7 +70,7 @@ async fn write_rejects_path_outside_working_dir() {
         "outside path is rejected: {outcome}"
     );
     assert!(
-        outcome.to_string().contains(GUARD_OUTSIDE_WORKING),
+        outcome.to_string().contains(GUARD_OUTSIDE_WORKING.as_str()),
         "rejection uses the outside-working locale key: {outcome}"
     );
 }
@@ -94,7 +94,7 @@ async fn write_rejects_blocked_secret_file() {
         .await;
 
     assert!(
-        outcome.to_string().contains(GUARD_SECRET_FILE),
+        outcome.to_string().contains(GUARD_SECRET_FILE.as_str()),
         "secret file write is rejected: {outcome}"
     );
 }

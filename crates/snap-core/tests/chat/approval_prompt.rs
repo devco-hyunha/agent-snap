@@ -78,7 +78,10 @@ fn prompt_text_uses_locale_keys_only() {
         CHAT_APPROVAL_WORKING_DIR_LABEL,
         CHAT_APPROVAL_CHOICES_LABEL,
     ] {
-        assert!(text.contains(key), "text shows the locale key: {key}");
+        assert!(
+            text.contains(key.as_str()),
+            "text shows the locale key: {key}"
+        );
     }
     assert!(
         text.contains(&prompt.target),

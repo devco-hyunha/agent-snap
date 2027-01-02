@@ -64,7 +64,7 @@ async fn full_cycle_reaches_judgment_and_wakes_at_check_time() {
     let line = record
         .messages()
         .iter()
-        .find(|message| message.content.contains(WAKE_CHECK_MARK));
+        .find(|message| message.content.contains(WAKE_CHECK_MARK.as_str()));
     let Some(line) = line else {
         panic!("the wake line reaches the record");
     };

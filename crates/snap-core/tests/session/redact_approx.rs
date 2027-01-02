@@ -17,7 +17,7 @@ fn long_mixed_chunk_is_redacted() {
         "long mixed chunk does not stay in the record"
     );
     assert!(
-        redacted.contains(SECRET_REDACTED),
+        redacted.contains(SECRET_REDACTED.as_str()),
         "long mixed chunk becomes the redacted mark"
     );
 }
@@ -95,5 +95,8 @@ fn log_file_goes_through_the_same_redaction() {
         !text.contains("sk-logkey0000000"),
         "log file has no plain secret"
     );
-    assert!(text.contains(SECRET_REDACTED), "log line is redacted");
+    assert!(
+        text.contains(SECRET_REDACTED.as_str()),
+        "log line is redacted"
+    );
 }

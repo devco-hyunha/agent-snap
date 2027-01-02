@@ -1,55 +1,75 @@
-//! Tauri setup 단계. 설정을 읽고 Axum 서버를 점화한 뒤 코어 런타임에
-//! 서비스를 띄우고 주소를 상태에 올림. 점화 재료는 `ignite`, 보관은 `server_state`.
+//! Tauri setup 단계. 설정 읽기·내장 Axum 점화·초기 상태 등록만 담당(IPC 명령은 `commands`).
 
 use std::sync::Arc;
+use std::sync::RwLock;
 
 use tauri::App;
 use tauri::Manager;
 use tauri::Wry;
 
 use crate::ignite;
+use crate::server_state::AppRuntimeState;
 use crate::server_state::AxumServer;
+use crate::server_state::StartupStatus;
 use crate::setup_error::SetupError;
 
-/// Tauri setup 단계. 설정 읽기, Axum 점화, 서비스 구동, 상태 등록을 순서로 맡음.
-pub fn ignite_server(app: &mut App<Wry>) -> Result<(), SetupError> {
+/// 초기 점화 시도. 실패해도 앱을 종료하지 않고 오류 상태를 등록해 온보딩 화면을 표시.
+pub fn init_runtime(app: &mut App<Wry>) {
     let config_dir = snap_core::config::config_dir();
-    let config = snap_core::config::read_config(&config_dir)
+    let config_dir_str = config_dir.display().to_string();
+    match try_ignite_server(&config_dir) {
+        Ok(server) => {
+            let status = StartupStatus {
+                ok: true,
+                error: String::new(),
+                config_dir: config_dir_str,
+                https: server.https,
+            };
+            app.manage(AppRuntimeState {
+                server: RwLock::new(Some(server)),
+                status: RwLock::new(status),
+            });
+        }
+        Err(error) => {
+            let status = StartupStatus {
+                ok: false,
+                error: error.to_string(),
+                config_dir: config_dir_str,
+                https: false,
+            };
+            app.manage(AppRuntimeState {
+                server: RwLock::new(None),
+                status: RwLock::new(status),
+            });
+        }
+    }
+}
+
+/// 설정 읽기와 내장 Axum 점화를 수행하고 코어 런타임에 서비스를 구동.
+pub(crate) fn try_ignite_server(config_dir: &std::path::Path) -> Result<AxumServer, SetupError> {
+    let config = snap_core::config::read_config(config_dir)
         .map_err(|error| SetupError::Config(error.to_string()))?;
+    snap_core::locale::set_language_code(&config.language);
     let config = Arc::new(config);
-    let project = std::path::PathBuf::from(".");
-    // 점화는 코어 런타임에서 진행(리스너 소스 소유권 규칙).
+    let project = crate::cli_args::resolve_initial_workspace();
     let ignited = tauri::async_runtime::block_on(ignite::ignite(&ignite::IgniteInput {
         config: Arc::clone(&config),
-        config_dir: &config_dir,
+        config_dir,
         project: &project,
     }))
     .map_err(|error| SetupError::Ignite(error.to_string()))?;
-    // 서비스는 코어 런타임에 띄움. `live`는 구동까지 들고 있어야 라우트가 씀.
     let live = Arc::clone(&ignited.live);
+    let shutdown = ignited.shutdown.clone();
+    let service_shutdown = shutdown.clone();
     tauri::async_runtime::spawn(async move {
-        use std::future::IntoFuture;
         let _live = live;
-        ignited.service.into_future().await;
+        ignited.service.serve_until_shutdown(service_shutdown).await;
     });
-    app.manage(AxumServer {
+    Ok(AxumServer {
         addr: ignited.addr,
         https: ignited.https,
         live: ignited.live,
         token: ignited.token,
-    });
-    Ok(())
-}
-
-/// 점화 주소를 조회하는 명령. 프론트가 서버 주소를 확인하는 창구. 스킴까지 붙인 주소로 돌려줌.
-#[tauri::command]
-pub fn server_addr(state: tauri::State<'_, AxumServer>) -> String {
-    let scheme = if state.https { "https" } else { "http" };
-    format!("{scheme}://{}", state.addr)
-}
-
-/// 점화 토큰을 조회하는 명령. 프론트가 인증 헤더에 실을 값을 메모리로만 받음.
-#[tauri::command]
-pub fn server_token(state: tauri::State<'_, AxumServer>) -> String {
-    state.token.expose().to_owned()
+        shutdown,
+    })
 }

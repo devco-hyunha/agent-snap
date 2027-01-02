@@ -75,6 +75,10 @@ pub struct SettingsBody {
     /// 감시 모드(`off`·`detect_only`·`correct`, 선택).
     #[serde(default)]
     pub monitor_mode: Option<String>,
+
+    /// 장시간 작업 슬립 방지 옵트인(선택, 기본 꺼짐).
+    #[serde(default)]
+    pub prevent_sleep: Option<bool>,
 }
 
 /// 설정 읽기 응답 본문. 적용된 큐 깊이·언어·도구 토글·감시 모드.
@@ -102,6 +106,13 @@ pub struct SettingsResponseBody {
     /// 감시 모드(있는 경우만 직렬화).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub monitor_mode: Option<String>,
+
+    /// 슬립 방지 옵트인 설정 값(있는 경우만 직렬화).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub prevent_sleep: Option<bool>,
+
+    /// 현재 OS 환경의 슬립 방지 지원 여부.
+    pub sleep_prevent_supported: bool,
 }
 
 /// 세션 이름 변경 응답 본문. 바꾼 이름 한 칸.

@@ -16,17 +16,17 @@ use crate::locale::compact::COMPACT_TEMPLATE_MISSING;
 #[must_use]
 pub fn compact_failure_notices(failure: &CompactConnectFailure) -> Vec<String> {
     let reason = compact_failure_reason(failure);
-    vec![fill(CHAT_COMPACT_FAILED, &[reason])]
+    vec![fill(CHAT_COMPACT_FAILED.as_str(), &[reason])]
 }
 
 /// `/compact` 압축 실패 이유 문구. 이유 종류마다 로케일 키가 하나씩 있음(즉석 문자열 없음).
 #[must_use]
 pub fn compact_failure_reason(failure: &CompactConnectFailure) -> &'static str {
     match failure {
-        CompactConnectFailure::NothingToDo => COMPACT_NOTHING_TO_DO,
-        CompactConnectFailure::Backoff => COMPACT_BACKOFF,
-        CompactConnectFailure::SummaryInvalid => COMPACT_TEMPLATE_MISSING,
-        CompactConnectFailure::StillOver => COMPACT_REFUSED,
+        CompactConnectFailure::NothingToDo => COMPACT_NOTHING_TO_DO.as_str(),
+        CompactConnectFailure::Backoff => COMPACT_BACKOFF.as_str(),
+        CompactConnectFailure::SummaryInvalid => COMPACT_TEMPLATE_MISSING.as_str(),
+        CompactConnectFailure::StillOver => COMPACT_REFUSED.as_str(),
     }
 }
 
@@ -36,7 +36,10 @@ pub fn compact_failure_reason(failure: &CompactConnectFailure) -> &'static str {
 pub fn compact_notices(outcome: &CompactConnectOutcome) -> Vec<String> {
     let mut notices = Vec::new();
     if outcome.pruned > 0 {
-        notices.push(fill(CHAT_COMPACT_PRUNED, &[&outcome.pruned.to_string()]));
+        notices.push(fill(
+            CHAT_COMPACT_PRUNED.as_str(),
+            &[&outcome.pruned.to_string()],
+        ));
     }
     if !outcome.outcome.summary.is_empty() {
         notices.push(COMPACT_SUMMARIZED.to_owned());

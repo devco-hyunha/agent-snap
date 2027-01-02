@@ -37,7 +37,7 @@ async fn approved_replace_edits_definition() {
     let text = run_call(&call, &registry, &context).await;
 
     assert!(
-        text.contains(SYMBOL_EDIT_DONE),
+        text.contains(SYMBOL_EDIT_DONE.as_str()),
         "approved replace reports success: {text}"
     );
     let body = workspace.read(&file);
@@ -69,7 +69,7 @@ async fn rejected_replace_does_not_edit() {
     let text = run_call(&call, &registry, &context).await;
 
     assert!(
-        text.contains(TOOL_APPROVAL_REJECTED),
+        text.contains(TOOL_APPROVAL_REJECTED.as_str()),
         "rejected replace reports rejection: {text}"
     );
     assert_eq!(

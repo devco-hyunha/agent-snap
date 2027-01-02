@@ -27,7 +27,7 @@ pub(super) fn redact_key_parts(token: &str) -> String {
 fn flush_part(out: &mut String, part: &mut String) {
     if !part.is_empty() {
         if is_hidden(part) {
-            out.push_str(SECRET_REDACTED);
+            out.push_str(SECRET_REDACTED.as_str());
         } else {
             out.push_str(part);
         }

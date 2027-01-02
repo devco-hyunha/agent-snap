@@ -112,7 +112,7 @@ pub async fn run_user_turn(
             println!(
                 "{}",
                 snap_core::agent::chat::fill(
-                    snap_core::locale::monitor::MONITOR_CHANNEL_DROP,
+                    snap_core::locale::monitor::MONITOR_CHANNEL_DROP.as_str(),
                     &[&dropped.to_string()],
                 )
             );

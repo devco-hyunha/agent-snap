@@ -34,7 +34,7 @@ async fn approved_rename_renames_symbol() {
     let text = run_call(&call, &registry, &context).await;
 
     assert!(
-        text.contains(SYMBOL_EDIT_DONE),
+        text.contains(SYMBOL_EDIT_DONE.as_str()),
         "approved rename reports success: {text}"
     );
     let body = workspace.read(&file);

@@ -14,7 +14,7 @@ fn parse_failure_reports_line_only() {
     let message = err.to_string();
 
     assert!(
-        message.starts_with(CREDENTIALS_PARSE_FAILED),
+        message.starts_with(CREDENTIALS_PARSE_FAILED.as_str()),
         "message comes from locale key"
     );
     assert!(message.contains(PATH), "message carries path");

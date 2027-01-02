@@ -97,7 +97,7 @@ fn failure_notices_map_every_reason_to_a_locale_key() {
 
         assert_eq!(notices.len(), 1, "one notice per failure");
         assert!(
-            notices[0].contains(reason),
+            notices[0].contains(reason.as_str()),
             "the reason text comes from the locale key"
         );
         assert!(
@@ -129,7 +129,7 @@ fn the_pruned_count_fills_the_locale_format() {
 
     assert_eq!(
         notices,
-        vec![fill(CHAT_COMPACT_PRUNED, &["3"])],
+        vec![fill(CHAT_COMPACT_PRUNED.as_str(), &["3"])],
         "one line only, the count is filled into the locale format"
     );
 }

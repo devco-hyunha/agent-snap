@@ -48,7 +48,7 @@ impl Tool for WebSearch {
     }
 
     fn description(&self) -> &str {
-        WEB_SEARCH_DESCRIPTION
+        WEB_SEARCH_DESCRIPTION.as_str()
     }
 
     fn schema(&self) -> Value {

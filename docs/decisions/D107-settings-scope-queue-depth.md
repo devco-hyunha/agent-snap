@@ -5,6 +5,7 @@
 - 결정 104가 세운 설정 서버 창구(`GET`/`POST /settings`)의 범위를 **큐 깊이(`agent.queue_depth`)만**으로 좁힌다.
 - 음성 정제·슬립 방지는 서버 설정에 해당 자리가 아직 없어 이번 판에서 제외한다. 프론트 토글은 표시만 하고 서버 저장은 하지 않는다.
 - 정본 문서(`docs/decisions/D104-settings-read-write-routes.md`)에 이 정정을 함께 남긴다.
+- **범위 확장 정정 (2027-01-02)**: 09-integration에서 슬립 방지(`prevent_sleep`·`sleep_prevent_supported`)·언어(`language`)를 `/settings` 범위로 확장한다(결정 127·128 근거, 2027-01-02 사용자 확인).
 
 ## 이유
 

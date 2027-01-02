@@ -33,7 +33,10 @@ async fn finds_function_definition_in_rust_file() {
         matches!(outcome, ToolOutcome::Success { .. }),
         "found definition succeeds: {outcome}"
     );
-    assert!(text.contains(SYMBOL_COUNT), "result carries count: {text}");
+    assert!(
+        text.contains(SYMBOL_COUNT.as_str()),
+        "result carries count: {text}"
+    );
     assert!(text.contains("helper"), "result names the symbol: {text}");
     assert!(text.contains("1-3"), "result carries line range: {text}");
 }
@@ -58,7 +61,7 @@ async fn kind_mismatch_falls_back_to_text_search() {
 
     let text = outcome.to_string();
     assert!(
-        text.contains(SYMBOL_FALLBACK_TEXT) || text.contains("helper"),
+        text.contains(SYMBOL_FALLBACK_TEXT.as_str()) || text.contains("helper"),
         "kind mismatch shows fallback text results: {text}"
     );
 }
@@ -78,7 +81,7 @@ async fn missing_symbol_reports_not_found() {
         .await;
 
     assert!(
-        outcome.to_string().contains(SYMBOL_NOT_FOUND),
+        outcome.to_string().contains(SYMBOL_NOT_FOUND.as_str()),
         "unknown symbol fails as not found: {outcome}"
     );
 }

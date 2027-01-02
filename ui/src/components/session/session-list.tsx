@@ -12,6 +12,7 @@ import type { SessionListProps } from "../../types/session-list.types";
 import { ArchivedSessionsModal } from "./archived-sessions-modal";
 import { SessionRow } from "./session-row";
 import { useSessionListActions } from "./use-session-list-actions";
+import { WorkspaceSwitcher } from "./workspace-switcher";
 
 const FILTER_MODES: readonly SessionFilterMode[] = ["all", "pinned", "running", "waiting"];
 
@@ -66,10 +67,13 @@ export const SessionList = (props: SessionListProps) => {
           </div>
           <Show when={workspace()}>
             {(ws) => (
-              <div class="shrink-0 truncate rounded-[var(--radius-control)] border border-line bg-surface-raised px-2 py-1 text-[11px] leading-snug text-ink-soft" title={ws().current.root}>
-                <span class="mr-1 text-ink-muted">{t.WORKSPACE_LABEL}:</span>
-                {ws().current.name}
-              </div>
+              <WorkspaceSwitcher
+                workspace={ws()}
+                onChanged={(next) => {
+                  setWorkspace(next);
+                  void refresh();
+                }}
+              />
             )}
           </Show>
           <input

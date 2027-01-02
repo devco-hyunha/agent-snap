@@ -9,5 +9,6 @@ pub mod files;
 pub mod listener;
 pub mod session;
 pub mod side;
+pub mod sleep;
 pub mod stream;
 pub mod terminal;

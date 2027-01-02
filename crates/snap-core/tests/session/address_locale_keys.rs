@@ -40,7 +40,7 @@ fn refusal_error_uses_locale_key_text() {
 
     let error = result.expect_err("escape id is refused");
     assert!(
-        error.to_string().contains(SESSION_OUT_OF_SCOPE),
+        error.to_string().contains(SESSION_OUT_OF_SCOPE.as_str()),
         "refusal reason comes from the locale key"
     );
 }

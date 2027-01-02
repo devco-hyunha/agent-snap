@@ -42,25 +42,28 @@ pub fn fill(template: &str, values: &[&str]) -> String {
 /// 오타 커맨드 표시 문구. 형식 전체가 로케일 키 값이고, 이름·후보 목록만 자리 채움.
 #[must_use]
 pub fn unknown_command_text(name: &str, candidates: &[String]) -> String {
-    fill(CHAT_COMMAND_UNKNOWN, &[name, &candidates.join(", ")])
+    fill(
+        CHAT_COMMAND_UNKNOWN.as_str(),
+        &[name, &candidates.join(", ")],
+    )
 }
 
 /// 미제공(실행 불가) 커맨드 표시 문구. 커맨드 이름만 자리 채움.
 #[must_use]
 pub fn not_available_text(name: &str) -> String {
-    fill(CHAT_COMMAND_NOT_AVAILABLE, &[name])
+    fill(CHAT_COMMAND_NOT_AVAILABLE.as_str(), &[name])
 }
 
 /// 실행 실패 표시 문구. 실패 이유만 자리 채움.
 #[must_use]
 pub fn failed_text(reason: &str) -> String {
-    fill(CHAT_COMMAND_FAILED, &[reason])
+    fill(CHAT_COMMAND_FAILED.as_str(), &[reason])
 }
 
 /// 응답 중 큐잉 대기 표시 문구. 대기 개수만 자리 채움.
 #[must_use]
 pub fn queued_text(queued: usize) -> String {
-    fill(CHAT_COMMAND_QUEUED, &[&queued.to_string()])
+    fill(CHAT_COMMAND_QUEUED.as_str(), &[&queued.to_string()])
 }
 
 /// 조회성 즉시 실행 표시 문구.
@@ -75,7 +78,7 @@ pub fn help_lines(entries: &[CommandEntry]) -> Vec<String> {
     let mut lines = vec![CHAT_COMMANDS_TITLE.to_owned()];
     for entry in entries {
         lines.push(fill(
-            CHAT_COMMAND_ENTRY,
+            CHAT_COMMAND_ENTRY.as_str(),
             &[
                 &format!("{COMMAND_PREFIX}{}", entry.name),
                 &entry.description,

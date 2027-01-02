@@ -39,6 +39,8 @@ pub fn read_settings_route(
         enable_web_tools: read_agent_bool_file(&config_path, "enable_web_tools"),
         enable_execute_tool: read_agent_bool_file(&config_path, "enable_execute_tool"),
         monitor_mode: read_monitor_mode_file(&config_path),
+        prevent_sleep: read_agent_bool_file(&config_path, "prevent_sleep"),
+        sleep_prevent_supported: crate::server::sleep::is_sleep_prevent_supported(),
     }))
 }
 
@@ -77,5 +79,7 @@ pub fn write_settings_route(
         enable_web_tools: body.enable_web_tools,
         enable_execute_tool: body.enable_execute_tool,
         monitor_mode: body.monitor_mode,
+        prevent_sleep: body.prevent_sleep,
+        sleep_prevent_supported: crate::server::sleep::is_sleep_prevent_supported(),
     }))
 }

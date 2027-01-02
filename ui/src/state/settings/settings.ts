@@ -10,6 +10,7 @@ export const createSettingsStore = (): SettingsStore => {
     queueDepth: DEFAULT_QUEUE_DEPTH,
     voiceRefine: false,
     sleepPrevention: false,
+    sleepPreventSupported: true,
     enableSymbolTools: false,
     enableWebTools: false,
     enableExecuteTool: false,
@@ -24,6 +25,7 @@ export const createSettingsStore = (): SettingsStore => {
       enable_web_tools: state.enableWebTools,
       enable_execute_tool: state.enableExecuteTool,
       monitor_mode: state.monitorMode,
+      prevent_sleep: state.sleepPrevention,
     });
   };
 
@@ -54,6 +56,12 @@ export const createSettingsStore = (): SettingsStore => {
       if (data.monitor_mode) {
         s.monitorMode = data.monitor_mode;
       }
+      if (typeof data.prevent_sleep === "boolean") {
+        s.sleepPrevention = data.prevent_sleep;
+      }
+      if (typeof data.sleep_prevent_supported === "boolean") {
+        s.sleepPreventSupported = data.sleep_prevent_supported;
+      }
     });
   };
 
@@ -67,6 +75,7 @@ export const createSettingsStore = (): SettingsStore => {
     setState((s) => {
       s.sleepPrevention = !s.sleepPrevention;
     });
+    persist();
   };
 
   const toggleSymbolTools = () => {

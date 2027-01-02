@@ -22,7 +22,7 @@ pub(super) fn check_sampling(
     let Some(sampling) = sampling.filter(|value| !value.is_null()) else {
         return Ok(());
     };
-    let scope = model_name.unwrap_or(SAMPLING_SCOPE).to_owned();
+    let scope = model_name.unwrap_or(SAMPLING_SCOPE.as_str()).to_owned();
     let Some(items) = sampling.as_object() else {
         return Err(ValidationError::SamplingRejected {
             scope,

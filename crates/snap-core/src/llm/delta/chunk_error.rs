@@ -59,6 +59,6 @@ impl std::fmt::Display for ChunkErrorKind {
             Self::Data => CHUNK_ERROR_DATA,
             Self::IoOrEof => CHUNK_ERROR_IO_OR_EOF,
         };
-        f.write_str(kind)
+        f.write_str(kind.as_str())
     }
 }

@@ -80,6 +80,13 @@ pub(crate) fn shutdown_session(pool: &LspSessionPool, session_id: &str) {
     }
 }
 
+/// 프로세스 종료 시 상주 중인 모든 LSP 자식 프로세스를 일괄 회수.
+pub(crate) fn shutdown_all_sessions(pool: &LspSessionPool) {
+    if let Ok(mut map) = pool.servers.lock() {
+        map.clear();
+    }
+}
+
 /// 언어별 LSP 자식 프로세스 1회 기동 및 `initialize`/`initialized` 수행.
 fn spawn_server(language: &str) -> Result<LiveServer, &'static str> {
     let launch = launch_for(language).ok_or("server_missing")?;

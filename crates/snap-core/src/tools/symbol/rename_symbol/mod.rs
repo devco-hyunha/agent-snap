@@ -25,7 +25,7 @@ impl Tool for RenameSymbol {
     }
 
     fn description(&self) -> &str {
-        SYMBOL_DESCRIPTION_RENAME
+        SYMBOL_DESCRIPTION_RENAME.as_str()
     }
 
     fn schema(&self) -> Value {

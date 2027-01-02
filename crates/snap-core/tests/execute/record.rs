@@ -62,7 +62,7 @@ fn call_log_summary_cuts_to_200_chars() {
         .unwrap_or_default();
     let keep: String = "가".repeat(EXECUTE_SUMMARY_MAX_CHARS);
     assert!(
-        summary.starts_with(&keep) && summary.contains(TOOL_TRUNCATED_MARK),
+        summary.starts_with(&keep) && summary.contains(TOOL_TRUNCATED_MARK.as_str()),
         "summary keeps 200 chars and adds the cut mark: {summary}"
     );
 }

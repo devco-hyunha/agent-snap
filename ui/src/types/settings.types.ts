@@ -6,6 +6,7 @@ export interface SettingsState {
   queueDepth: number;
   voiceRefine: boolean;
   sleepPrevention: boolean;
+  sleepPreventSupported: boolean;
   enableSymbolTools: boolean;
   enableWebTools: boolean;
   enableExecuteTool: boolean;

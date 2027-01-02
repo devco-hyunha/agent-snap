@@ -63,8 +63,7 @@ export const createStreamPort = (
       await consumeStreamBody(res.body, store);
       inFlight = false;
       if (signal.aborted) return;
-      store.setConnected(false);
-      // 실행 중이면 짧은 간격으로 다음 스냅샷을 당겨 실시간 델타를 즉시 표시함.
+      // 정상 EOF는 스냅샷 폴링 완료이므로 연결 상태를 유지한 채 다음 주기를 예약함.
       const nextMs = isActive?.() ? Math.min(headerMs, POLL_ACTIVE_MS) : headerMs;
       scheduleRetry(sessionId, 0, nextMs);
     } catch {

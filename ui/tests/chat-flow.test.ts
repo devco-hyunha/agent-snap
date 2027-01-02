@@ -103,3 +103,18 @@ test("세션 전환·새로고침 시 라이브 보드와 겹치는 이력 턴�
   assert.equal(store.state.rows[0]?.text, "이전 질문");
   assert.equal(store.state.rows[2]?.text, "첫 질문");
 });
+
+test("이력 복원이 SSE 재생보다 먼저 도착해도 이후 pushRow에서 중복이 제거된다", () => {
+  const store = createStreamStore();
+  store.hydrateHistory([
+    { index: 1, input: "이전 질문", output: "이전 답변" },
+    { index: 2, input: "최근 질문", output: "최근 답변" },
+  ]);
+  store.pushRow({ after: 1, kind: "user_message", text: "최근 질문" });
+  store.pushRow({ after: 2, kind: "assistant_text", text: "최근 " });
+  store.pushRow({ after: 3, kind: "assistant_text", text: "답변" });
+  assert.equal(store.state.rows.length, 4);
+  assert.equal(store.state.rows[0]?.text, "이전 질문");
+  assert.equal(store.state.rows[2]?.text, "최근 질문");
+  assert.equal(store.state.rows[3]?.text, "최근 답변");
+});

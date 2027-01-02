@@ -23,7 +23,10 @@ pub fn toggle_state_text(enabled: bool, source: &str) -> String {
     } else {
         CHAT_INSTRUCTION_TOGGLE_SOURCE_FILE
     };
-    fill(CHAT_INSTRUCTION_TOGGLE_STATE, &[on_off, source_text])
+    fill(
+        CHAT_INSTRUCTION_TOGGLE_STATE.as_str(),
+        &[on_off.as_str(), source_text.as_str()],
+    )
 }
 
 /// 세션 강제 토글을 반영한 켜짐 여부. 세션 층이 있으면 그것을, 없으면 파일 기본값.

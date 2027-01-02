@@ -1,4 +1,4 @@
-//! snap 얇은 실행 파일. `snap run`·`snap chat`·`snap server` 서브명령 처리.
+//! snap 얇은 실행 파일. `snap run`·`snap chat`·`snap server`·`snap ui` 서브명령 처리.
 //! 실행 로직은 `snap-core`가 맡고 여기서는 파싱과 진입 배선만 맡음. 사람 문구는 로케일이 정본.
 
 use std::env;
@@ -49,6 +49,11 @@ mod server_ignite;
 #[cfg_attr(test, allow(dead_code))]
 #[path = "server_run.rs"]
 mod server_run;
+#[path = "ui_args.rs"]
+mod ui_args;
+#[cfg_attr(test, allow(dead_code))]
+#[path = "ui_run.rs"]
+mod ui_run;
 #[path = "wiring_pass.rs"]
 pub mod wiring_pass;
 
@@ -57,10 +62,18 @@ pub use args::RunArgs;
 pub use args::parse_run_args;
 pub use chat_args::parse_chat_args;
 pub use server_args::parse_server_args;
+pub use ui_args::parse_ui_args;
 
-/// 프로그램 진입점. 인자를 파싱하고 `run`·`chat`·`server` 서브명령을 처리.
+/// 프로그램 진입점. 인자를 파싱하고 `run`·`chat`·`server`·`ui` 서브명령을 처리.
 fn main() {
     let argv: Vec<String> = env::args().skip(1).collect();
+    if let Some(workspace) = parse_ui_args(&argv) {
+        let code = ui_run::run_ui(workspace.as_deref());
+        if code != 0 {
+            process::exit(code);
+        }
+        return;
+    }
     if parse_server_args(&argv).is_some() {
         server_run::run_server();
         return;
@@ -75,6 +88,7 @@ fn main() {
                 process::exit(1);
             }
         };
+        snap_core::locale::set_language_code(&config.language);
         let code = chat_run::run_chat(&parsed, &config, &config_dir);
         if code != 0 {
             process::exit(code);
@@ -93,6 +107,7 @@ fn main() {
             process::exit(1);
         }
     };
+    snap_core::locale::set_language_code(&config.language);
     let working_dir = PathBuf::from(".");
     let Ok(runtime) = tokio::runtime::Builder::new_current_thread()
         .enable_all()

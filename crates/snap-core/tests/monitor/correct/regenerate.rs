@@ -44,7 +44,7 @@ fn measured_value_is_appended_to_instruction() {
 
     assert!(
         plan.instruction
-            .starts_with(CORRECTION_INSTRUCTION_LANGUAGE_DRIFT),
+            .starts_with(CORRECTION_INSTRUCTION_LANGUAGE_DRIFT.as_str()),
         "지시 문구가 앞에 남음"
     );
     assert!(

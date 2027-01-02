@@ -21,7 +21,7 @@ fn acl_assemble_failure_rejects_new_credentials_write() {
 
     let message = error.to_string();
     assert!(
-        message.contains(CREDENTIALS_ACL_ASSEMBLE_FAILED),
+        message.contains(CREDENTIALS_ACL_ASSEMBLE_FAILED.as_str()),
         "error must name acl assemble failure: {message}"
     );
     assert!(

@@ -29,7 +29,9 @@ async fn approved_restore_rolls_back_files() {
     let outcome = restore_now(&context);
 
     assert!(
-        outcome.to_string().contains(CHECKPOINT_RESTORE_DONE),
+        outcome
+            .to_string()
+            .contains(CHECKPOINT_RESTORE_DONE.as_str()),
         "승인 통과 뒤 되돌리기가 성공: {outcome}"
     );
     assert_eq!(
@@ -54,7 +56,7 @@ async fn rejected_restore_does_not_rollback() {
     let text = run_call(&restore_call(), &registry, &context).await;
 
     assert!(
-        text.contains(TOOL_APPROVAL_REJECTED),
+        text.contains(TOOL_APPROVAL_REJECTED.as_str()),
         "거부 결과는 거부 문구: {text}"
     );
     assert_eq!(materials.read("note.txt"), "v2", "거부 시 파일이 그대로");

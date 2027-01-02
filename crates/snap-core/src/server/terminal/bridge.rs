@@ -40,8 +40,9 @@ pub async fn terminal_ws_route(
     if !query_token_allowed(uri.query(), state.token.token().expose()) {
         return axum::http::StatusCode::UNAUTHORIZED.into_response();
     }
-    let project = state.project.clone();
-    ws.on_upgrade(move |socket| serve_terminal(socket, project))
+    let project = state.workspace.current();
+    let shutdown = state.shutdown.clone();
+    ws.on_upgrade(move |socket| serve_terminal(socket, project, shutdown))
 }
 
 /// WebSocket 업그레이드 요청의 `Origin` 헤더 허용 여부 판별.
@@ -74,7 +75,11 @@ pub fn query_token_allowed(query: Option<&str>, expected: &str) -> bool {
 }
 
 /// WebSocket 연결 1개 = PTY 세션 1개. 펌프가 끝나면 세션이 드롭되어 프로세스가 정리됨.
-async fn serve_terminal(mut socket: WebSocket, project_dir: std::path::PathBuf) {
+async fn serve_terminal(
+    mut socket: WebSocket,
+    project_dir: std::path::PathBuf,
+    shutdown: tokio_util::sync::CancellationToken,
+) {
     let Ok(mut session) = PtySession::spawn_in(Some(&project_dir)) else {
         return;
     };
@@ -112,6 +117,7 @@ async fn serve_terminal(mut socket: WebSocket, project_dir: std::path::PathBuf) 
             break;
         }
         let continue_pumping = tokio::select! {
+            _ = shutdown.cancelled() => false,
             incoming = socket.recv() => {
                 match incoming {
                     Some(Ok(Message::Text(text))) => apply_command(&mut session, &text),

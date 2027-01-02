@@ -33,7 +33,7 @@ async fn many_definitions_are_capped_with_omitted_marker() {
         "capped overview still succeeds: {outcome}"
     );
     assert!(
-        text.contains(SYMBOL_OMITTED),
+        text.contains(SYMBOL_OMITTED.as_str()),
         "omitted marker present: {text}"
     );
     assert!(text.contains("10"), "omitted count is shown: {text}");

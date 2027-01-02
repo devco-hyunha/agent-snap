@@ -25,7 +25,7 @@ impl Tool for ReplaceSymbol {
     }
 
     fn description(&self) -> &str {
-        SYMBOL_DESCRIPTION_REPLACE
+        SYMBOL_DESCRIPTION_REPLACE.as_str()
     }
 
     fn schema(&self) -> Value {

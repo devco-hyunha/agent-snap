@@ -4,7 +4,7 @@ import { createEffect, createSignal } from "solid-js";
 import { CollapsedRail } from "../common/collapsed-rail";
 import { CollapseButton } from "../common/collapse-button";
 import { SidePanelTabs } from "./side-panel-tabs";
-import { TerminalView } from "../terminal/terminal-view";
+import { TerminalTabs } from "../terminal/terminal-tabs";
 import { FilesPanel } from "../files/files-panel";
 import { ChangesPanel } from "../diff/changes-panel";
 import { SideChatPanel } from "../side-chat/side-chat-panel";
@@ -40,7 +40,7 @@ export const SidePanel = (props: SidePanelProps) => {
         <SidePanelTabs activeTab={props.activeTab} onSelectTab={props.onSelectTab} />
         <Show when={isVisited("terminal")}>
           <div class={tabClass("terminal")}>
-            <TerminalView onAttachTerminal={props.onAttachTerminal} />
+            <TerminalTabs onAttachTerminal={props.onAttachTerminal} />
           </div>
         </Show>
         <Show when={isVisited("files")}>
