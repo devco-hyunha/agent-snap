@@ -15,6 +15,23 @@ export interface FailedTurn {
   attachments: PromptAttachment[];
 }
 
+/** 서버 `ContextItem` 7종 계약 정본. */
+export type ContextItemPayload =
+  | { readonly type: "folder"; readonly path: string }
+  | { readonly type: "diff"; readonly path?: string }
+  | { readonly type: "symbol"; readonly query: string; readonly path?: string }
+  | { readonly type: "terminal"; readonly snapshot?: string; readonly tail_lines?: number }
+  | { readonly type: "url"; readonly url: string }
+  | { readonly type: "rules"; readonly path?: string }
+  | { readonly type: "session"; readonly session_id: string; readonly project?: string };
+
+/** 입력창 칩 표시용 다종 컨텍스트 항목. */
+export interface PromptContextItemChip {
+  readonly id: string;
+  readonly label: string;
+  readonly payload: ContextItemPayload;
+}
+
 /** 입력 상태기계 전체. 초안 문장·첨부 목록·거부 이유·단계를 한곳에서 관리. */
 export interface PromptState {
   /** 입력 중인 초안 문장. */
@@ -23,6 +40,8 @@ export interface PromptState {
   attachments: PromptAttachment[];
   /** 프롬프트에 본문을 함께 주입할 작업 폴더 파일 상대 경로 목록. */
   contextFiles: string[];
+  /** 프롬프트에 함께 주입할 다종 `@` 컨텍스트 항목 목록. */
+  contextItems: PromptContextItemChip[];
   /** 큐에 대기 중인 지시 원문 목록. */
   queuedMessages: string[];
   /** 직전 첨부가 거부된 이유 키 목록. 뷰가 문구로 표시. */
@@ -72,6 +91,8 @@ export interface PromptStore {
   removeAttachment: (index: number) => void;
   addContextFile: (path: string) => void;
   removeContextFile: (path: string) => void;
+  addContextItem: (chip: PromptContextItemChip) => void;
+  removeContextItem: (id: string) => void;
   submit: () => Promise<void>;
   /** 실행 중 멈춤 요청. POST /sessions/{id}/interrupt. */
   interrupt: () => Promise<void>;

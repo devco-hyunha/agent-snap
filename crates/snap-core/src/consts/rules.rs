@@ -3,6 +3,9 @@
 /// 사용자 설정 폴더의 승인 규칙 파일 이름.
 pub const APPROVAL_RULES_FILE_NAME: &str = "approval_rules.jsonc";
 
+/// 영속 승인 패턴 파일 이름.
+pub const APPROVAL_PATTERNS_FILE_NAME: &str = "approval-patterns.json";
+
 /// 규칙 3열의 첫 번째 열 이름. 어떤 동작인지 밝힘.
 pub const RULE_ACTION_KEY: &str = "action";
 

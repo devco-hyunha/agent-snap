@@ -1,4 +1,4 @@
-﻿//! 리스너 점화 시험 재료. 점화 결과와 임시 설정 폴더만 둠.
+//! 리스너 점화 시험 재료. 점화 결과와 임시 설정 폴더만 둠.
 
 use std::future::IntoFuture;
 use std::net::TcpListener as StdTcpListener;
@@ -50,6 +50,26 @@ pub fn ignite(
     project: &std::path::Path,
     board: &Arc<ApprovalBoard>,
 ) -> ListenerFixture {
+    ignite_with_config_dir(
+        settings,
+        token,
+        tls,
+        project,
+        std::path::Path::new("."),
+        board,
+    )
+}
+
+/// 지정한 설정 폴더(`config_dir`)를 사용해 점화.
+#[allow(clippy::expect_used)]
+pub fn ignite_with_config_dir(
+    settings: &ServerSettings,
+    token: &TokenPolicy,
+    tls: Option<&TlsSettings>,
+    project: &std::path::Path,
+    config_dir: &std::path::Path,
+    board: &Arc<ApprovalBoard>,
+) -> ListenerFixture {
     let runtime = tokio::runtime::Runtime::new().expect("test creates runtime");
     let live = Arc::new(snap_core::server::stream::LiveBoard::new());
     let interrupts = Arc::new(snap_core::server::session::InterruptBoard::new());
@@ -62,7 +82,7 @@ pub fn ignite(
             project,
             board,
             config: &Arc::new(test_config()),
-            config_dir: std::path::Path::new("."),
+            config_dir,
             live: &live,
             interrupts: &interrupts,
             queues: &queues,

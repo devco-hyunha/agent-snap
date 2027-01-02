@@ -1,56 +1,142 @@
-// 파일 본문 뷰어(문법 강조·줄 번호·파일 내 검색)
-import { For, Show, createMemo, createSignal } from "solid-js";
+// 파일 코드 편집기(CodeMirror 6 바닐라 직접 마운트·언어 동적 로드·Ctrl+S 저장·선택 영역 첨부)
+import { Show, createEffect, createSignal, onCleanup } from "solid-js";
+import { Compartment, EditorState } from "@codemirror/state";
+import { EditorView, keymap, lineNumbers } from "@codemirror/view";
+import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
+import { defaultHighlightStyle, syntaxHighlighting } from "@codemirror/language";
+import { searchKeymap } from "@codemirror/search";
 import { getLocale } from "../../constants/locale";
-import { highlightFileLines } from "../../state/files/highlight-file.ts";
+import { writeFileContent } from "../../services/file-ops.ts";
+import { loadCodeMirrorLanguage } from "../../state/files/cm-language.ts";
+import { useToast } from "../../state/toast/toast.ts";
+import { Button } from "../common/button";
 import type { FileCodeViewerProps } from "./file-code-viewer.types.ts";
 
 export const FileCodeViewer = (props: FileCodeViewerProps) => {
   const t = getLocale();
-  const [findQuery, setFindQuery] = createSignal("");
+  const toast = useToast();
+  const [dirty, setDirty] = createSignal(false);
+  const [saving, setSaving] = createSignal(false);
+  const [selectionRange, setSelectionRange] = createSignal<{ start: number; end: number } | null>(null);
+  let hostRef: HTMLDivElement | undefined;
+  let viewRef: EditorView | null = null;
+  const langCompartment = new Compartment();
 
-  const rawLines = createMemo(() => (props.content === null ? [] : props.content.split("\n")));
-  const codeLines = createMemo(() =>
-    props.content === null ? [] : highlightFileLines(props.content, props.selectedPath),
+  const handleSave = async () => {
+    const path = props.selectedPath;
+    if (!path || !viewRef || props.truncated || saving()) return;
+    setSaving(true);
+    try {
+      const res = await writeFileContent(path, viewRef.state.doc.toString());
+      if (res.ok) {
+        setDirty(false);
+        toast.showInfo(t.FILE_SAVED);
+        props.onSaved?.();
+      } else if (res.conflict) {
+        toast.showError(t.FILE_SAVE_CONFLICT);
+      } else {
+        toast.showError(t.FILE_SAVE_FAILED);
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  createEffect(
+    () => ({ path: props.selectedPath, content: props.content, truncated: props.truncated }),
+    ({ path, content, truncated }) => {
+      if (!hostRef || content === null) {
+        viewRef?.destroy();
+        viewRef = null;
+        setDirty(false);
+        setSelectionRange(null);
+        return;
+      }
+      let disposed = false;
+      setDirty(false);
+      setSelectionRange(null);
+
+      const state = EditorState.create({
+        doc: content,
+        extensions: [
+          lineNumbers(),
+          history(),
+          syntaxHighlighting(defaultHighlightStyle),
+          langCompartment.of([]),
+          EditorState.readOnly.of(truncated),
+          keymap.of([
+            { key: "Mod-s", run: () => { void handleSave(); return true; } },
+            ...defaultKeymap,
+            ...historyKeymap,
+            ...searchKeymap,
+          ]),
+          EditorView.updateListener.of((update) => {
+            if (update.docChanged) setDirty(true);
+            if (update.selectionSet) {
+              const sel = update.state.selection.main;
+              if (sel.empty) {
+                setSelectionRange(null);
+              } else {
+                const start = update.state.doc.lineAt(sel.from).number;
+                const end = update.state.doc.lineAt(sel.to).number;
+                setSelectionRange({ start, end });
+              }
+            }
+          }),
+          EditorView.theme({
+            "&": { height: "100%", fontSize: "12px", backgroundColor: "transparent" },
+            ".cm-scroller": { overflow: "auto", fontFamily: "ui-monospace, monospace" },
+          }),
+        ],
+      });
+
+      const view = new EditorView({ state, parent: hostRef });
+      viewRef = view;
+
+      void loadCodeMirrorLanguage(path).then((ext) => {
+        if (!disposed && viewRef === view) {
+          view.dispatch({ effects: langCompartment.reconfigure(ext) });
+        }
+      });
+
+      onCleanup(() => {
+        disposed = true;
+        view.destroy();
+        if (viewRef === view) viewRef = null;
+      });
+    },
   );
 
-  const matchedLineSet = createMemo(() => {
-    const q = findQuery().trim().toLowerCase();
-    const set = new Set<number>();
-    if (q.length === 0) return set;
-    rawLines().forEach((line, idx) => {
-      if (line.toLowerCase().includes(q)) set.add(idx);
-    });
-    return set;
-  });
+  const attachCurrentSelection = () => {
+    const path = props.selectedPath;
+    const range = selectionRange();
+    if (!path || !range) return;
+    const refText = range.start === range.end ? `@${path}:L${range.start}` : `@${path}:L${range.start}-L${range.end}`;
+    props.onAttachSelection?.(refText);
+  };
 
   return (
     <div class="flex min-h-0 flex-1 flex-col overflow-hidden border border-line bg-surface-code">
       <Show when={props.content !== null}>
-        <div class="flex shrink-0 items-center gap-2 border-b border-line bg-surface px-2 py-1">
-          <input
-            type="text"
-            value={findQuery()}
-            placeholder={t.FILE_FIND_PLACEHOLDER}
-            class="min-w-0 flex-1 rounded border border-line bg-surface-raised px-1.5 py-0.5 text-[11px] text-ink outline-none focus:border-accent"
-            onInput={(e) => setFindQuery(e.currentTarget.value)}
-          />
-          <Show when={findQuery().trim().length > 0}>
-            <span class="shrink-0 text-[11px] text-ink-muted">
-              {matchedLineSet().size > 0 ? `${matchedLineSet().size}` : t.FILE_FIND_NONE}
-            </span>
-          </Show>
+        <div class="flex shrink-0 items-center justify-between gap-2 border-b border-line bg-surface px-2 py-1 text-[11px]">
+          <span class="truncate font-mono text-ink-soft">
+            {props.selectedPath}
+            <Show when={dirty()}> *</Show>
+          </span>
+          <div class="flex items-center gap-1">
+            <Show when={selectionRange() !== null && props.onAttachSelection}>
+              <Button variant="chip" onClick={attachCurrentSelection}>
+                {t.BTN_ATTACH_SELECTION}
+              </Button>
+            </Show>
+            <Show when={!props.truncated}>
+              <Button variant="primary" disabled={!dirty() || saving()} onClick={() => void handleSave()}>
+                {t.BTN_SAVE}
+              </Button>
+            </Show>
+          </div>
         </div>
-        <div class="min-h-0 flex-1 overflow-auto p-2 font-mono text-[11px] leading-relaxed text-ink">
-          <For each={codeLines()}>
-            {(lineHtml, idx) => (
-              <div class={`flex gap-2 ${matchedLineSet().has(idx()) ? "bg-warning/20" : ""}`}>
-                <span class="w-8 shrink-0 select-none text-right text-ink-muted">{idx() + 1}</span>
-                {/* eslint-disable-next-line solid/no-innerhtml -- highlight.js 이스케이프 출력만 삽입. */}
-                <span class="min-w-0 whitespace-pre-wrap break-all" innerHTML={lineHtml || " "} />
-              </div>
-            )}
-          </For>
-        </div>
+        <div ref={hostRef} class="min-h-0 flex-1 overflow-hidden text-ink" />
         <Show when={props.truncated}>
           <p class="px-2 pb-2 text-xs text-ink-muted">{t.FILES_TRUNCATED}</p>
         </Show>

@@ -1,4 +1,4 @@
-// 파일 카드 컴포넌트. 파일별 아코디언 본문과 라인 인라인 코멘트를 그림.
+// 파일 카드 컴포넌트. 파일별 아코디언 본문·스테이징·Hunk 되돌리기·라인 인라인 코멘트.
 import { For, Show } from "@solidjs/web";
 import { createSignal } from "solid-js";
 import { getLocale } from "../../constants/locale";
@@ -8,12 +8,22 @@ import { countFileLines, overflowLines } from "../../state/diff/diff.ts";
 import { DiffCommentBox } from "./diff-comment-box.tsx";
 import { DiffFileHeader } from "./diff-file-header.tsx";
 import type { DiffFileCardProps } from "./changes-panel.types.ts";
-import type { DiffLineView } from "../../types/diff.types.ts";
+import type { DiffHunkView, DiffLineView } from "../../types/diff.types.ts";
 
 const rowClasses: Record<DiffLineView["kind"], string> = {
   context: "text-ink-muted",
   deleted: "bg-danger/10 text-danger",
   added: "bg-success/10 text-success",
+};
+
+const buildHunkPatch = (filePath: string, hunk: DiffHunkView): string => {
+  const body = hunk.lines
+    .map((line) => {
+      const prefix = line.kind === "added" ? "+" : line.kind === "deleted" ? "-" : " ";
+      return `${prefix}${line.text}`;
+    })
+    .join("\n");
+  return `--- a/${filePath}\n+++ b/${filePath}\n${hunk.header}\n${body}\n`;
 };
 
 export const DiffFileCard = (props: DiffFileCardProps) => {
@@ -31,13 +41,26 @@ export const DiffFileCard = (props: DiffFileCardProps) => {
         collapsed={props.collapsed}
         onToggle={props.onToggle}
         onRevert={props.onRevert}
+        onStage={props.onStage}
+        onUnstage={props.onUnstage}
       />
       <Show when={!props.collapsed}>
         <div class="max-h-96 overflow-auto">
           <For each={props.file.hunks}>
             {(hunk) => (
               <div>
-                <p class="bg-line px-2 py-0.5 text-[10px] text-ink-muted">{hunk.header}</p>
+                <div class="flex items-center justify-between bg-line px-2 py-0.5 text-[10px] text-ink-muted">
+                  <span>{hunk.header}</span>
+                  <Show when={props.onRevertHunk}>
+                    <button
+                      type="button"
+                      class="text-danger hover:underline"
+                      onClick={() => void props.onRevertHunk?.(buildHunkPatch(props.file.path, hunk))}
+                    >
+                      {t.DIFF_REVERT_HUNK_BTN}
+                    </button>
+                  </Show>
+                </div>
                 <For each={hunk.lines.slice(0, limit())}>
                   {(line) => (
                     <div class={`grid grid-cols-2 gap-1 px-2 font-mono text-[11px] ${rowClasses[line.kind]}`}>

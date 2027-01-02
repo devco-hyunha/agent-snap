@@ -30,18 +30,18 @@
 
 | ID | 항목 | 상태 | 배정 계획 |
 |---|---|---|---|
-| P-UI-01 | `+ 컨텍스트` 팝업 & `@` 멘션 7종(파일·폴더·Diff·심볼·터미널·규칙·URL·세션) + 중간 커서 인식 | 부분(파일·이미지만) | `maintenance/06/ux-parity` |
-| P-UI-02 | `/` 슬래시 목록 정합(`/models` 노출)·확장 명령·커스텀 명령 | 부분 | `maintenance/06/ux-parity` |
-| P-UI-03 | 입력 히스토리(`↑`/`↓`) · 일반 파일/코드 드래그·붙여넣기 · 코드/터미널 선택 영역 첨부(`@file:L1-L20`) | 미구현/부분 | `maintenance/06/ux-parity` |
-| P-UI-04 | 키보드 단축키 확장(`Ctrl+N`, `Ctrl+,`, `Esc` 중단, 탭 전환) 및 단축키 안내/설정 | 부분(5종만) | `maintenance/06/ux-parity` |
-| P-UI-05 | 코드블록 파일 적용·터미널 실행 · 도구 카드 긴 결과 접기·구조화 인자 · Thinking 스트리밍 상태/소요 시간 | 부분 | `maintenance/06/ux-parity` |
-| P-UI-06 | 메시지 실제 턴 되감기 편집·재생성 · 오류 상세/SSE 재연결 배너 · 대화 내보내기(MD/JSON) | 부분/미구현 | `maintenance/06/ux-parity` |
-| P-UI-07 | 승인 패턴 규칙 조회·삭제 UI/API · 체크포인트 Diff 미리보기 | 미구현 | `maintenance/06/ux-parity` |
-| P-UI-08 | 파일 탭 편집/저장·파일 CRUD·전역 텍스트 검색(grep)·컨텍스트 추가 | 부분(읽기 전용) | `maintenance/06/ux-parity` |
-| P-UI-09 | 변경(Diff) 탭 스테이징·Hunk 단위 되돌리기·커밋 UI/API | 부분(파일 되돌리기만) | `maintenance/06/ux-parity` |
-| P-UI-10 | 사이드 채팅 마크다운·스트리밍·메인 승격 + 터미널 출력 컨텍스트 첨부 | 부분 | `maintenance/06/ux-parity` |
-| P-UI-11 | 세션 목록 검색·필터 | 부분 | `maintenance/06/ux-parity` |
-| P-UI-12 | 설정 UI 완성(모델·엔드포인트·API 키·규칙·단축키) | 부분(큐·테마·글꼴만) | `maintenance/06/ux-parity` |
+| P-UI-01 | `+ 컨텍스트` 팝업 & `@` 멘션 8종(파일·폴더·Diff·심볼·터미널·규칙·URL·세션) + 중간 커서 인식 | 완료 | `maintenance/06/ux-parity` |
+| P-UI-02 | `/` 슬래시 목록 정합(`/models` 노출)·확장 명령·커스텀 명령 | 완료 | `maintenance/06/ux-parity` |
+| P-UI-03 | 입력 히스토리(`↑`/`↓`) · 일반 파일/코드 드래그·붙여넣기 · 코드/터미널 선택 영역 첨부(`@file:L1-L20`) | 완료 | `maintenance/06/ux-parity` |
+| P-UI-04 | 키보드 단축키 확장(`Ctrl+N`, `Ctrl+,`, `Esc` 중단, 탭 전환) 및 단축키 안내/설정 | 완료 | `maintenance/06/ux-parity` |
+| P-UI-05 | 코드블록 파일 적용·터미널 실행 · 도구 카드 긴 결과 접기·구조화 인자 · Thinking 스트리밍 상태/소요 시간 | 완료 | `maintenance/06/ux-parity` |
+| P-UI-06 | 메시지 실제 턴 되감기 편집·재생성 · 오류 상세/SSE 재연결 배너 · 대화 내보내기(MD/JSON) | 완료 | `maintenance/06/ux-parity` |
+| P-UI-07 | 승인 패턴 규칙 조회·삭제 UI/API · 체크포인트 Diff 미리보기 | 완료 | `maintenance/06/ux-parity` |
+| P-UI-08 | 파일 탭 편집/저장·파일 CRUD·전역 텍스트 검색(grep)·컨텍스트 추가 | 완료 | `maintenance/06/ux-parity` |
+| P-UI-09 | 변경(Diff) 탭 스테이징·Hunk 단위 되돌리기·커밋 UI/API | 완료 | `maintenance/06/ux-parity` |
+| P-UI-10 | 사이드 채팅 마크다운·스트리밍·메인 승격 + 터미널 출력 컨텍스트 첨부 | 완료 | `maintenance/06/ux-parity` |
+| P-UI-11 | 세션 목록 검색·필터 | 완료 | `maintenance/06/ux-parity` |
+| P-UI-12 | 설정 UI 완성(모델·엔드포인트·API 키·규칙·단축키) | 완료 | `maintenance/06/ux-parity` |
 | P-UI-13 | `ask_user` 질문형 서버 대기/회신 · 체크포인트 선택 턴 복원 · 도구/감시 토글 | 완료 | `07-core-runtime-wiring` |
 | P-UI-14 | 멀티 워크스페이스 전환 UI + 터미널 멀티탭 | 미구현/부분 | `09-integration` |
 | P-UI-15 | 브라우저 탭 스크린샷·요소 선택·내비게이션·`Take control` | 부분(iframe만) | `12-next-gen` (12d) |

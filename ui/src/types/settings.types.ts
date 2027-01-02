@@ -1,5 +1,6 @@
 // 설정 타입.
 export type MonitorMode = "off" | "detect_only" | "correct";
+export type SettingsTab = "general" | "models" | "keys" | "rules" | "patterns" | "shortcuts";
 
 export interface SettingsState {
   queueDepth: number;

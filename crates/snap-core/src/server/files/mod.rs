@@ -2,7 +2,10 @@
 
 pub mod contents;
 pub mod guard;
+pub mod ops_types;
 pub mod recursive;
 pub mod routes;
+pub mod search;
 pub mod tree;
 pub mod types;
+pub mod write_ops;

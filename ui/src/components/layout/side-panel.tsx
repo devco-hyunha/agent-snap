@@ -40,12 +40,12 @@ export const SidePanel = (props: SidePanelProps) => {
         <SidePanelTabs activeTab={props.activeTab} onSelectTab={props.onSelectTab} />
         <Show when={isVisited("terminal")}>
           <div class={tabClass("terminal")}>
-            <TerminalView />
+            <TerminalView onAttachTerminal={props.onAttachTerminal} />
           </div>
         </Show>
         <Show when={isVisited("files")}>
           <div class={tabClass("files")}>
-            <FilesPanel />
+            <FilesPanel onAttachSelection={props.onSendToChat} />
           </div>
         </Show>
         <Show when={isVisited("changes")}>
@@ -55,7 +55,7 @@ export const SidePanel = (props: SidePanelProps) => {
         </Show>
         <Show when={isVisited("chat")}>
           <div class={tabClass("chat")}>
-            <SideChatPanel getSessionId={props.getSessionId} />
+            <SideChatPanel getSessionId={props.getSessionId} onPromoteToMain={props.onSendToChat} />
           </div>
         </Show>
         <Show when={isVisited("browser")}>

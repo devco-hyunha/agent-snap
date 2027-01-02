@@ -1,4 +1,4 @@
-// diff 파일 카드 헤더. 아코디언 토글과 인라인 되돌리기 확인을 맡음.
+// diff 파일 카드 헤더. 아코디언 토글·스테이지/언스테이지·인라인 되돌리기 확인을 맡음.
 import { Show } from "@solidjs/web";
 import { createSignal } from "solid-js";
 import { getLocale } from "../../constants/locale";
@@ -22,6 +22,16 @@ export const DiffFileHeader = (props: DiffFileHeaderProps) => {
           {t.DIFF_FILE_LINES.replace("{count}", String(props.totalLines))}
         </span>
       </button>
+      <Show when={props.onStage}>
+        <Button variant="quiet" onClick={() => void props.onStage?.()}>
+          {t.DIFF_STAGE_BTN}
+        </Button>
+      </Show>
+      <Show when={props.onUnstage}>
+        <Button variant="quiet" onClick={() => void props.onUnstage?.()}>
+          {t.DIFF_UNSTAGE_BTN}
+        </Button>
+      </Show>
       <Show
         when={confirmRevert()}
         fallback={

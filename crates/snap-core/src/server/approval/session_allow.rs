@@ -60,6 +60,16 @@ pub fn seed_pattern_allows(patterns: Vec<String>) {
     }
 }
 
+/// 메모리 허용 패턴 집합을 주어진 목록으로 교체(패턴 삭제 동기화용).
+pub fn replace_pattern_allows(patterns: Vec<String>) {
+    if let Ok(mut set) = pattern_allows().lock() {
+        set.clear();
+        for p in patterns {
+            set.insert(p);
+        }
+    }
+}
+
 /// 전역 허용 패턴에 일치하는지 확인.
 #[must_use]
 pub fn is_pattern_allowed(description: &str) -> bool {

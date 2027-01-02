@@ -57,6 +57,26 @@ pub(crate) fn restore_commit(store_dir: &Path, work_dir: &Path, commit: &str) ->
     run_work_tree(store_dir, work_dir, &["checkout", commit, "--", "."])
 }
 
+/// 지정한 그림자 커밋과 현재 작업 폴더 간 unified diff 문자열 생성.
+pub(crate) fn diff_commit(store_dir: &Path, work_dir: &Path, commit: &str) -> Option<String> {
+    if commit.trim().is_empty() {
+        return None;
+    }
+    let git_dir = format!("--git-dir={}", store_dir.join(".git").display());
+    let work_tree = format!("--work-tree={}", work_dir.display());
+    let output = Command::new("git")
+        .arg(git_dir)
+        .arg(work_tree)
+        .args(["diff", commit, "--"])
+        .current_dir(store_dir)
+        .output()
+        .ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    Some(String::from_utf8_lossy(&output.stdout).into_owned())
+}
+
 /// 그림자 저장소 커밋 목록(최신순 `(커밋 해시, 메시지)`) 조회.
 pub(crate) fn list_commits(store_dir: &Path, limit: usize) -> Vec<(String, String)> {
     let count = limit.max(1).to_string();

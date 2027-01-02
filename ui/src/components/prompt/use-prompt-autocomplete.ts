@@ -1,34 +1,54 @@
-// 입력창 슬래시·파일 멘션 자동완성 상태와 키보드 탐색 훅.
+// 입력창 슬래시·커서 기반 다종 `@` 멘션 자동완성 상태와 키보드 탐색 훅.
 import { createEffect, createMemo, createSignal } from "solid-js";
 import { getLocale } from "../../constants/locale";
+import { fetchCustomCommands } from "../../services/commands.ts";
 import { fetchRecursiveFiles } from "../../services/files.ts";
 import {
   applyFileMention,
   detectAutocompleteTrigger,
+  filterCustomCommands,
   filterFileSuggestions,
   filterSlashCommands,
 } from "../../state/prompt/autocomplete.ts";
+import type { CustomCommandItem } from "../../state/prompt/autocomplete.types.ts";
 import type { PromptStore } from "../../types/prompt.types";
 import type { AutocompleteOption } from "./autocomplete-popup.types";
 
+const STATIC_MENTION_PREFIXES = [
+  { value: "__kind:diff", label: "@diff", hint: "Git Diff" },
+  { value: "__kind:terminal", label: "@terminal", hint: "Terminal" },
+  { value: "__kind:rules", label: "@rules", hint: "AGENTS.md / Rules" },
+  { value: "__kind:folder:", label: "@folder:", hint: "Folder" },
+  { value: "__kind:symbol:", label: "@symbol:", hint: "Symbol" },
+  { value: "__kind:url:", label: "@url:", hint: "URL" },
+  { value: "__kind:session:", label: "@session:", hint: "Session" },
+] as const;
+
 export const usePromptAutocomplete = (
   store: PromptStore,
-  onExecuteSlash?: (cmd: string) => boolean,
+  cursorPos: () => number | undefined,
+  onExecuteSlash?: (cmd: string, customs: readonly CustomCommandItem[]) => boolean,
 ) => {
   const t = getLocale();
   const [filePaths, setFilePaths] = createSignal<string[]>([]);
   const [filesLoaded, setFilesLoaded] = createSignal(false);
+  const [customCommands, setCustomCommands] = createSignal<readonly CustomCommandItem[]>([]);
+  const [commandsLoaded, setCommandsLoaded] = createSignal(false);
   const [activeIndex, setActiveIndex] = createSignal(0);
 
-  const trigger = createMemo(() => detectAutocompleteTrigger(store.state.text));
+  const trigger = createMemo(() => detectAutocompleteTrigger(store.state.text, cursorPos()));
 
   createEffect(
     () => trigger()?.kind,
     (kind) => {
       setActiveIndex(0);
-      if (kind === "file" && !filesLoaded()) {
+      if (kind === "mention" && !filesLoaded()) {
         setFilesLoaded(true);
         void fetchRecursiveFiles().then(setFilePaths).catch(() => {});
+      }
+      if (kind === "slash" && !commandsLoaded()) {
+        setCommandsLoaded(true);
+        void fetchCustomCommands().then(setCustomCommands).catch(() => {});
       }
     },
   );
@@ -37,26 +57,67 @@ export const usePromptAutocomplete = (
     const tr = trigger();
     if (!tr) return [];
     if (tr.kind === "slash") {
-      return filterSlashCommands(tr.query).map((c) => ({
+      const builtIn = filterSlashCommands(tr.query).map((c) => ({
         value: c.command,
         label: c.command,
         hint: t[c.descKey],
       }));
+      const custom = filterCustomCommands(customCommands(), tr.query).map((c) => ({
+        value: c.command,
+        label: c.command,
+        hint: c.description,
+      }));
+      return [...builtIn, ...custom];
     }
-    return filterFileSuggestions(filePaths(), tr.query).map((p) => ({ value: p, label: `@${p}` }));
+    const kindMatches = STATIC_MENTION_PREFIXES.filter((item) =>
+      item.label.slice(1).toLowerCase().includes(tr.query),
+    ).map((item) => ({ value: item.value, label: item.label, hint: item.hint }));
+    const fileMatches = filterFileSuggestions(filePaths(), tr.query).map((p) => ({
+      value: p,
+      label: `@${p}`,
+    }));
+    return [...kindMatches, ...fileMatches].slice(0, 10);
   });
 
   const apply = (value: string): string => {
     const tr = trigger();
     if (!tr) return store.state.text;
     if (tr.kind === "slash") {
-      if (onExecuteSlash?.(value)) return "";
+      if (onExecuteSlash?.(value, customCommands())) return "";
       const next = `${value} `;
       store.setText(next);
       return next;
     }
+    if (value === "__kind:diff") {
+      store.addContextItem({ id: "diff:", label: "@diff", payload: { type: "diff" } });
+      const next = applyFileMention(store.state.text, tr.startIndex, "diff", tr.endIndex);
+      store.setText(next);
+      return next;
+    }
+    if (value === "__kind:terminal") {
+      store.addContextItem({
+        id: "terminal:",
+        label: "@terminal",
+        payload: { type: "terminal", tail_lines: 120 },
+      });
+      const next = applyFileMention(store.state.text, tr.startIndex, "terminal", tr.endIndex);
+      store.setText(next);
+      return next;
+    }
+    if (value === "__kind:rules") {
+      store.addContextItem({ id: "rules:", label: "@rules", payload: { type: "rules" } });
+      const next = applyFileMention(store.state.text, tr.startIndex, "rules", tr.endIndex);
+      store.setText(next);
+      return next;
+    }
+    if (value.startsWith("__kind:")) {
+      const prefix = value.slice("__kind:".length);
+      const next = `${store.state.text.slice(0, tr.startIndex)}@${prefix}${store.state.text.slice(tr.endIndex)}`;
+      store.setText(next);
+      return next;
+    }
     store.addContextFile(value);
-    const next = applyFileMention(store.state.text, tr.startIndex, value);
+    const next = applyFileMention(store.state.text, tr.startIndex, value, tr.endIndex);
     store.setText(next);
     return next;
   };
@@ -79,5 +140,5 @@ export const usePromptAutocomplete = (
     return { handled: false };
   };
 
-  return { trigger, options, activeIndex, apply, handleKey };
+  return { trigger, options, activeIndex, apply, handleKey, customCommands };
 };
